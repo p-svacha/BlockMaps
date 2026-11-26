@@ -119,6 +119,9 @@ namespace BlockmapFramework
             CreateVisionCollider();
         }
 
+        /// <summary>
+        /// Performance note: I tested multiple times and even with 30k walls this does not affect performance in any significant way.
+        /// </summary>
         private void CreateVisionCollider()
         {
             VisionColliderObject = new GameObject("wallVisionCollider_" + Shape.Label + "_" + Id);
