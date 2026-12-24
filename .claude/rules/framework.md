@@ -1,0 +1,87 @@
+---
+paths:
+  - "Assets/Scripts/BlockmapFramework/**"
+  - "Assets/Scripts/Helper/**"
+---
+
+# Framework reference
+
+Paths are relative to `Assets/Scripts/BlockmapFramework`.
+
+## Coordinates
+
+- `WorldCoordinates` is a `Vector2Int`: its `y` is Unity's z (north). Altitude is a separate int; one altitude step is `World.NodeHeight` = 0.5 units. Wall cells are `Vector3Int(x, altitude, y)`.
+- Chunks are 16x16 nodes. `LocalCoordinates` are within the chunk.
+- `Direction`: None, N, E, S, W, NE, NW, SE, SW. Sides are N/E/S/W, corners the rest. Node altitudes are `Dictionary<Direction, int>` over the 4 corners.
+- `Parcel` is a rectangular 2D area (position + dimensions), used for generation and local updates.
+
+## World elements
+
+- `World` (`Base/World.cs`): owns id-keyed dictionaries of everything, hover state (`HoveredNode`, `HoveredEntity`, `NodeHoverMode8`...), actions, getters. Regions: Init, Update, Systems Update, Navmesh, Actions, Draw, Getters, Save / Load.
+- Nodes: `BlockmapNode` > `DynamicNode` (shape can change) > `GroundNode` (exactly one per coordinate), `AirNode` (any number above). `WaterNode` belongs to a `WaterBody`.
+- `Wall` = `WallShapeDef` + `WallMaterialDef` on a side or corner of a 3D cell, independent of nodes. `Fence` is bound to a node and follows its shape.
+- `Entity` > `MovingEntity` (needs `Comp_Movement`, must be 1x1, max height 5). `Door` and `Ladder` are entities. `OriginNode` is the SW corner.
+- `Actor`: owner of entities and of a vision state. Id 0 is Gaia (neutral), 1 and 2 are the players.
+- `Zone` (set of coordinates per actor), `Room` (nodes + interior walls).
+
+## Updating the world
+
+`UpdateWorldSystems(parcel, callback)` queues an update that runs over 3 fixed updates: 1) redraw meshes, 2) node centers, navmesh, reposition entities, 3) entity vision, then callback. Results are therefore not available immediately, use the callback. `null` area = full world.
+
+`World.Initialize(callback)` does this once for the full world after generating or loading. Before that there is no navmesh, vision or passability (`EntitySpawner` handles this with `inWorldGen`).
+
+For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelayed(...)`, `UpdateVisibility(chunk)`.
+
+## Entity lifecycle
+
+- `World.SpawnEntity(...)`: `OnCreate` (creates comps, calls `OnCompInitialized` per comp), `OnCreated`, `preInit` callback, `Init` (`OnStartInitialization` ... `OnInitialized`), register (`OnRegister`). On load: `ExposeDataForSaveAndLoad`, `PostLoad` (`OnRegister`, `OnPostLoad`), `Init`.
+- Subclasses override these hooks plus `OnTick()` and `Render(alpha)`, and cache their comps in `OnCompInitialized`.
+- To randomly place entities use `EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(world) { Def, PositionProperties, Actor, ... })`.
+- To remove an entity during a tick use `World.MarkEntityToBeRemovedThisTick(e)`.
+- `WorldPosition`/`WorldRotation` are the simulation state. Rendering interpolates from the `Prev` values.
+- Render types: `NoRender`, `StandaloneModel`, `StandaloneGenerated` (function building a mesh), `Batch` (1x1, merged per chunk).
+
+## Defs
+
+- Load order in every project's start: `ClearAllDatabases()`, `AddAllGlobalDefs()`, project-specific `DefDatabase<T>.AddDefs(...)`, `ResolveAllReferences()`, `OnLoadingDone()`, `MaterialManager.InitializeBlendableSurfaceMaterial()`.
+- A Def that reads `XDefOf.Y` in its initializer needs Y to be loaded earlier. Use a `GetDefs()` method rather than a static list in that case.
+- `[DefOf]` classes are bound by reflection: field name must equal `DefName`, and there is one per Def type and project.
+- Shared content goes in `Defs/Global*Defs.cs`, project content in that project.
+- `Label` is lowercase (`LabelCap` for display).
+- Variants use the copy constructor: `new EntityDef(HumanBase) { ... }`. **When adding a property to `EntityDef`, `EntityRenderProperties` or a `CompProperties`, also add it to the copy constructor / `Clone()`**, else it is silently lost in derived defs.
+- New Def type: `XDef : Def`, `XDefOf`, `XDefs`, and `AddDefs` in the project's start (or `AddAllGlobalDefs`).
+
+## Stats and skills
+
+`Comp_Skills` (levels per `SkillDef`) and `Comp_Stats` (`StatDef`). A stat value is its base value (overridable with `CompProperties_Stats.StatBases`) transformed by `StatParts` in order. Read with `entity.GetStat(StatDefOf.X)`. Games override `MovingEntity` getters (`MovementSpeed`, `VisionRange`, `ClimbingSkill`...) to return stats.
+
+## Navmesh and pathfinding
+
+- Each node holds `Transitions` to other nodes: `AdjacentWalkTransition`, `HopTransition`, `SingleClimbTransition`, `DoubleClimbTransition`. Each implements passability, cost and the per-tick entity movement.
+- Transitions are recreated on navmesh updates, so never keep references to them long-term.
+- Walls, fences, ladders and cliffs implement `IClimbable`.
+- `Pathfinder.GetPath(entity, from, to, ...)` returns a `NavigationPath` or null. Move entities with `Comp_Movement.MoveTo(node)` / `MoveAlong(path)` and the event `OnTargetReached`.
+- Surface speed modifiers must be in (0, 1], otherwise A* breaks.
+
+## Vision
+
+- Ray-based against dedicated vision collider layers. Per actor: `Visible`, `FogOfWar` (explored), `Unrevealed`. Targets implement `IVisionTarget`.
+- `World.ActiveVisionActor` is whose view is rendered; null means everything is shown.
+- Removed entities leave ghost markers for actors that had explored them.
+
+## Rendering
+
+- Nodes, fences and batch entities: combined meshes per chunk (air nodes, fences and batch entities also per altitude), built with `MeshBuilder` in `MeshBuilding/Generators`. Per-node values (visibility, overlays, zones) are arrays in material property blocks, read by the node shaders in `Shaders/`.
+- Walls: GPU instanced by `ChunkWallInstancedRenderer`, using meshes from `GPUInstancingMeshDatabase` (created in `GameLoop.Awake`). **This port is unfinished** (see `todo.txt`): `WallMeshGenerator`, `Chunk.WallMeshes` and `WallShapeDef.RenderFunction` are the old path, now only used for the editor's wall preview and due for removal. Don't build on them.
+- Material folder conventions are in `_readme.txt` files in `Assets/Resources/Materials/*`, the Blender model workflow in `Assets/Resources/Models/EntityModels`.
+
+## Save / load
+
+`SaveLoadManager` uses one method, `ExposeDataForSaveAndLoad()`, for both directions, with `SaveOrLoadPrimitive/Def/Reference/...(ref field, "label")`. Values must be fields (passed by `ref`). The XML reader only moves forward, so **order matters and new or reordered entries break existing save files**. Classes need an empty constructor. Rebuild derived state in `PostLoad()`.
+
+## World generation
+
+- `WorldGenerator` subclasses return a list of steps from `GetGenerationSteps()`; one step runs per `UpdateGeneration()` call. Use `TerrainFunctions`, the heightmap helpers and `UltimateNoiseLibrary` noises.
+- Use `UnityEngine.Random` only, since it is seeded (multiplayer relies on identical maps). `HelperFunctions.GetRandomEnumValue` is not seeded.
+- New generators must be added to `BlockEditor.Generators` (and `CtfMatch.WorldGenerators` for CTF).
+- `ParcelWorldGenerator` splits the map into parcels filled by `ParcelGenerator`s (XCOM-like, see its `readme.txt`). `MapGenFeatureDef` is a placeable feature such as the shack.

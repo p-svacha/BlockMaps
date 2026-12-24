@@ -1,0 +1,13 @@
+---
+paths:
+  - "Assets/Scripts/BlockEditor/**"
+---
+
+# World editor reference
+
+- `BlockEditor : GameLoop` is the entry point. It loads the global, editor and CTF defs, and lists all generators and tools.
+- Each tool is an `EditorTool` MonoBehaviour in `Tools/` overriding `Id`, `Name`, `Icon` and hooks such as `UpdateTool`, `HandleLeftClick`, `HandleRightClick`, `HandleKeyboardInputs`, `OnSelect`, `OnDeselect`, `OnHoveredNodeChanged`. `FenceTool` is a good compact example.
+- New tool: enum value in `EditorToolId` (append at the end), tool class, public field and dictionary entry in `BlockEditor`, icon in `Resources/BlockEditor/ToolIcons`. The tool window and field references are set up by the owner in the scene.
+- Conventions: left click builds, right click removes, ctrl + mouse wheel changes height. Previews turn red when the matching `World.CanX` check fails.
+- `WorldModifierDef` (in `EditorDefs`) exposes single generation steps that can be applied to an existing world.
+- New framework features are normally made testable here.
