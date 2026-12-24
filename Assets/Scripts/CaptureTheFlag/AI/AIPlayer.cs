@@ -24,7 +24,7 @@ namespace CaptureTheFlag.AI
         private const float DEFEND_PERIMETER_RADIUS = 60; // Transition cost
 
         private List<CtfCharacter> ShuffledCharacters;
-        private int CurrentCharacterIndex; // Resets each turn - each character performs all actions before the next one starts
+        private int CurrentCharacterIndex; // Resets each turn - each character performs all actions before the next one starts (except for direct tags, which always go first)
         private CharacterAction CurrentAction; // Actions are performed one after the other
 
         private Dictionary<AICharacterRole, int> RoleProbabilities = new Dictionary<AICharacterRole, int>()
@@ -135,6 +135,14 @@ namespace CaptureTheFlag.AI
             // Characters are iterated through one by one
             if (CurrentAction == null || CurrentAction.IsDone)
             {
+                // If any character can tag an opponent directly, always do that first, no matter whose turn it is
+                Action_Movement tagAction = GetDirectTagAction();
+                if (tagAction != null)
+                {
+                    PerformAction(tagAction);
+                    return;
+                }
+
                 CtfCharacter currentCharacter = CurrentCharacterIndex > -1 ? ShuffledCharacters[CurrentCharacterIndex] : null;
                 CharacterAction nextAction = CurrentCharacterIndex > -1 ? GetNextCharacterAction(currentCharacter) : null;
 
@@ -159,11 +167,15 @@ namespace CaptureTheFlag.AI
                 if (nextAction != null)
                 {
                     if (!nextAction.CanPerformNow()) throw new System.Exception($"GetNextCharacterAction returned an action that can't be performed. Character = {currentCharacter.LabelCap}, Job = {Jobs[currentCharacter].DevmodeDisplayText}");
-                    CurrentAction = nextAction;
-                    nextAction.Perform();
-                    currentCharacter.MovementComp.EnableOverrideMovementSpeed(INVISIBLE_CHARACTER_SPEED); // Speed up enemy characters so player doesn't have to wait for long
+                    PerformAction(nextAction);
                 }
             }
+        }
+        private void PerformAction(CharacterAction action)
+        {
+            CurrentAction = action;
+            action.Perform();
+            action.Character.MovementComp.EnableOverrideMovementSpeed(INVISIBLE_CHARACTER_SPEED); // Speed up enemy characters so player doesn't have to wait for long
         }
         private void UpdateCameraFollow()
         {
@@ -249,6 +261,38 @@ namespace CaptureTheFlag.AI
         {
             Debug.Log($"[AI] Marking {c.LabelCap}'s last position to be no longer checked for search.");
             OpponentPositionsToCheckForDefense[c] = null;
+        }
+
+        /// <summary>
+        /// Returns the cheapest move with which any of our characters can tag an opponent right now, and assigns the corresponding job to that character.
+        /// <br/>Returns null if no character can tag an opponent directly.
+        /// </summary>
+        private Action_Movement GetDirectTagAction()
+        {
+            Action_Movement cheapestTagMove = null;
+            CtfCharacter cheapestTagTarget = null;
+
+            foreach (CtfCharacter c in ShuffledCharacters)
+            {
+                if (c.PossibleMoves.ContainsKey(Opponent.Flag.OriginNode)) continue; // Capturing the flag wins the game, so don't waste the action points of that character
+                if (!Jobs[c].CanTagCharacterDirectly(out CtfCharacter target)) continue;
+
+                Action_Movement tagMove = c.PossibleMoves[target.Node];
+                if (cheapestTagMove == null || tagMove.Cost < cheapestTagMove.Cost)
+                {
+                    cheapestTagMove = tagMove;
+                    cheapestTagTarget = target;
+                }
+            }
+
+            if (cheapestTagMove == null) return null;
+
+            CtfCharacter tagger = cheapestTagMove.Character;
+            Log(tagger, $"Acting first because we can tag {cheapestTagTarget.LabelCap} directly.");
+            Jobs[tagger] = new AIJob_ChaseToTagOpponent(tagger, cheapestTagTarget);
+            tagger.RefreshLabelText();
+
+            return cheapestTagMove;
         }
 
         /// <summary>

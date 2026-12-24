@@ -160,7 +160,7 @@ namespace CaptureTheFlag.AI
         /// <summary>
         /// Returns if the given character can tag an opponent with their possible moves.
         /// </summary>
-        protected bool CanTagCharacterDirectly(out CtfCharacter target)
+        public bool CanTagCharacterDirectly(out CtfCharacter target)
         {
             target = null;
 
