@@ -1,3 +1,4 @@
+using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -60,13 +61,16 @@ namespace CaptureTheFlag
         {
             if (Character == null) return;
 
-            bool showLabel = Character.IsVisible || Character.IsExploredBy(Character.Match.LocalPlayer.Actor);
+            Actor activeVisionActor = Character.World.ActiveVisionActor; // Not always the local player, can be changed in dev mode (null = full vision)
+            bool showLabel = Character.IsExploredBy(activeVisionActor);
 
             if (showLabel)
             {
                 NameText.gameObject.SetActive(true);
 
-                Vector3 targetWorldPosition = Character.GetLastSeenInfo(Character.Match.LocalPlayer.Actor).Position + WorldOffset;
+                // Show label at real position if currently visible, else at last known position
+                Vector3 characterPosition = Character.IsVisible ? Character.WorldPosition : Character.GetLastSeenInfo(activeVisionActor).Position;
+                Vector3 targetWorldPosition = characterPosition + WorldOffset;
                 Vector3 screenPosition = Character.Match.World.Camera.Camera.WorldToScreenPoint(targetWorldPosition);
                 transform.position = screenPosition;
 

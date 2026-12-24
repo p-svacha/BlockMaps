@@ -47,7 +47,6 @@ Shader "Custom/NodeMaterialShaderSimple"
         {
             float2 uv_MainTex;
             float2 uv2_TileOverlayTex;
-            float2 uv2_MultiOverlayTex;
             float2 uv2_GridTex;
             float3 worldPos;
             float3 worldNormal;

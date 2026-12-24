@@ -64,7 +64,7 @@ float _TileOverlayX;
 float _TileOverlayY;
 float _TileOverlaySize;
 
-// Overlay texture over multiple tiles repeated
+// Overlay texture over multiple tiles repeated. One tile is exactly 1x1 world units, so the world position is used as uv (texture needs wrap mode repeat).
 float _MultiOverlayColorIndices[256]; // index of which color of _MultiOverlayColors should be shown (-1 = overlay not drawn)
 sampler2D _MultiOverlayTex;
 fixed4 _MultiOverlayColors[8]; // color for the multi-overlay on each tile
@@ -292,7 +292,7 @@ void NodeMaterialSurf(Input IN, inout SurfaceOutputStandard o) {
     float colorIndex = _MultiOverlayColorIndices[tileIndex];
     if (colorIndex != -1 && isFacingUpwards == 1)
     {
-        fixed4 overlayColor = tex2D(_MultiOverlayTex, IN.uv2_MultiOverlayTex) * _MultiOverlayColors[colorIndex];
+        fixed4 overlayColor = tex2D(_MultiOverlayTex, IN.worldPos.xz) * _MultiOverlayColors[colorIndex];
         c = lerp(c, overlayColor, overlayColor.a);
     }
 
