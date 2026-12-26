@@ -234,6 +234,11 @@ namespace BlockmapFramework
             int newBaseHeight = newAltitude.Values.Min();
             int newMaxHeight = newAltitude.Values.Max();
 
+            // Check if the change would fully close the gap to the solid body above, or remove everything solid below this node
+            DynamicNode mergingNode = HasBody && newBaseHeight == newMaxHeight ? World.GetDynamicNodes(WorldCoordinates).FirstOrDefault(x => x != this && x.HasBody && x.BottomAltitude == newBaseHeight) : null;
+            bool isVanishing = HasBody && newMaxHeight == BottomAltitude;
+            if ((mergingNode != null || isVanishing) && TargetLadders.Count > 0) return false; // This node will be removed
+
             // Check if all heights are within allowed values
             if (newAltitude.Values.Any(x => x < 0)) return false;
             if (newAltitude.Values.Any(x => x > World.MAX_ALTITUDE)) return false;
@@ -242,28 +247,28 @@ namespace BlockmapFramework
             List<BlockmapNode> nodesOnCoordinate = World.GetNodes(WorldCoordinates);
             foreach (BlockmapNode node in nodesOnCoordinate)
             {
-                if (node == this) continue;
+                if (node == this || node == mergingNode) continue;
                 if (!World.IsAbove(newAltitude, node.Altitude) && !World.IsAbove(node.Altitude, newAltitude)) return false;
             }
 
             // Check if no more than 2 corners would overlap with another node
             foreach (BlockmapNode node in nodesOnCoordinate)
             {
-                if (node == this) continue;
+                if (node == this || node == mergingNode) continue;
                 if (World.GetNumOverlappingCorners(newAltitude, node.Altitude) > 2) return false;
             }
 
             // Check that we stay below the solid bodies above and don't touch their flat underside with more than 2 corners
             foreach (DynamicNode node in World.GetDynamicNodes(WorldCoordinates))
             {
-                if (node == this) continue;
+                if (node == this || node == mergingNode) continue;
                 if (!node.HasBody || !node.IsAbove(this)) continue;
                 if (newMaxHeight > node.BottomAltitude) return false;
                 if (newAltitude.Values.Count(x => x == node.BottomAltitude) > 2) return false;
             }
 
-            // Check that the own solid body doesn't get inverted or vanish
-            if (HasBody && (newBaseHeight < BottomAltitude || newMaxHeight == BottomAltitude)) return false;
+            // Check that the own solid body doesn't get inverted
+            if (HasBody && newBaseHeight < BottomAltitude) return false;
 
             // Check if increasing height would lead to a fence intersecting with a node above
             if (isIncrease)

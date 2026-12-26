@@ -111,7 +111,7 @@ namespace WorldEditor
 
                     foreach (DynamicNode node in affectedNodes)
                     {
-                        node.ChangeShape(Direction.None, isIncrease);
+                        World.ChangeShape(node, Direction.None, isIncrease, updateWorld: false);
                     }
 
                     // Smooth outside edges of affected nodes

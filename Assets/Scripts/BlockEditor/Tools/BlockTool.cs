@@ -10,7 +10,7 @@ namespace WorldEditor
 {
     /// <summary>
     /// Tool to build and remove solid blocks.
-    /// <br/>With the helper grid enabled, blocks are built on the chosen altitude. Else they are attached to the hovered face. Removing always affects the hovered block.
+    /// <br/>Blocks are built on the chosen altitude. Removing always affects the hovered block.
     /// </summary>
     public class BlockTool : EditorTool
     {
@@ -94,50 +94,19 @@ namespace WorldEditor
 
         private void UpdatePreview()
         {
-            // Check if we are hovering something to build on
-            if (!TryGetBuildPosition(out Vector2Int coordinates, out int altitude) || !World.IsInWorld(coordinates))
+            // Get hovered coordinates
+            Vector2Int hoveredCoordinates = World.GetHoveredCoordinates(BuildAltitude);
+
+            // Check if we are hovering in the world
+            if (!World.IsInWorld(hoveredCoordinates))
             {
                 BuildPreview.SetActive(false);
                 return;
             }
             BuildPreview.SetActive(true);
 
-            BuildPreview.transform.position = new Vector3(coordinates.x + 0.5f, (altitude + 0.5f) * World.NodeHeight, coordinates.y + 0.5f);
-            BuildPreview.GetComponent<MeshRenderer>().material.color = World.CanBuildBlock(coordinates, altitude) ? Color.white : Color.red;
-        }
-
-        /// <summary>
-        /// Returns if there is a position where a block would be built with the current mouse position, and which one it is.
-        /// </summary>
-        private bool TryGetBuildPosition(out Vector2Int coordinates, out int altitude)
-        {
-            // Build on helper grid
-            if (HelperGridToggle.isOn)
-            {
-                coordinates = World.GetHoveredCoordinates(BuildAltitude);
-                altitude = BuildAltitude;
-                return true;
-            }
-
-            // Attach to side of hovered block
-            if (World.HoveredWall != null && World.HoveredWall.IsBlockWall)
-            {
-                coordinates = HelperFunctions.GetCoordinatesInDirection(World.HoveredWall.WorldCoordinates, World.HoveredWall.Side);
-                altitude = World.HoveredWall.MinAltitude;
-                return true;
-            }
-
-            // Attach to top or underside of hovered node
-            if (World.HoveredDynamicNode != null)
-            {
-                coordinates = World.HoveredDynamicNode.WorldCoordinates;
-                altitude = IsHoveringUnderside() ? World.HoveredDynamicNode.BottomAltitude - 1 : World.HoveredDynamicNode.BaseAltitude;
-                return true;
-            }
-
-            coordinates = Vector2Int.zero;
-            altitude = 0;
-            return false;
+            BuildPreview.transform.position = new Vector3(hoveredCoordinates.x + 0.5f, (BuildAltitude + 0.5f) * World.NodeHeight, hoveredCoordinates.y + 0.5f);
+            BuildPreview.GetComponent<MeshRenderer>().material.color = World.CanBuildBlock(hoveredCoordinates, BuildAltitude) ? Color.white : Color.red;
         }
 
         /// <summary>
@@ -179,10 +148,10 @@ namespace WorldEditor
 
         public override void HandleLeftClick()
         {
-            if (!TryGetBuildPosition(out Vector2Int coordinates, out int altitude)) return;
-            if (!World.CanBuildBlock(coordinates, altitude)) return;
+            Vector2Int hoveredCoordinates = World.GetHoveredCoordinates(BuildAltitude);
+            if (!World.CanBuildBlock(hoveredCoordinates, BuildAltitude)) return;
 
-            World.BuildBlock(coordinates, altitude, SelectedSurface, SelectedWallMaterial, updateWorld: true);
+            World.BuildBlock(hoveredCoordinates, BuildAltitude, SelectedSurface, SelectedWallMaterial, updateWorld: true);
         }
 
         public override void HandleRightClick()

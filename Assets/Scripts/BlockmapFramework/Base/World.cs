@@ -1194,6 +1194,16 @@ namespace BlockmapFramework
         {
             node.ChangeShape(mode, isIncrease);
 
+            // Remove the node if there is nothing solid left below it, or merge it with the solid body above if there is no more space between them
+            if (node.HasBody && node.IsFlat())
+            {
+                DynamicNode nodeAbove = GetNodeAboveBlock(node.WorldCoordinates, node.BaseAltitude);
+                if (node.BaseAltitude == node.BottomAltitude) DeregisterNode(node);
+                else if (nodeAbove != null) MergeIntoNodeAbove(node, nodeAbove);
+
+                if (!Nodes.ContainsKey(node.Id)) OnWorldContentChanged?.Invoke();
+            }
+
             // Update world around coordinates
             if (updateWorld) UpdateWorldSystems(node.WorldCoordinates);
         }
@@ -1360,11 +1370,7 @@ namespace BlockmapFramework
             if (nodeAbove != null) // Block closes the gap to the node above, so that one takes over everything below
             {
                 topNode = nodeAbove;
-                if (nodeBelow != null)
-                {
-                    nodeBelow.TransferBlockWallMaterials(topNode, maxAltitude: topAltitude);
-                    DeregisterNode(nodeBelow);
-                }
+                if (nodeBelow != null) MergeIntoNodeAbove(nodeBelow, nodeAbove);
             }
             else if (nodeBelow != null) // Block raises the node below
             {
@@ -1466,6 +1472,16 @@ namespace BlockmapFramework
         private DynamicNode GetNodeAboveBlock(Vector2Int worldCoordinates, int topAltitude)
         {
             return GetDynamicNodes(worldCoordinates).FirstOrDefault(x => HelperFunctions.GetCorners().All(c => x.GetUndersideAltitude(c) == topAltitude));
+        }
+
+        /// <summary>
+        /// Removes a node and extends the solid body of the node above down to its bottom.
+        /// </summary>
+        private void MergeIntoNodeAbove(DynamicNode node, DynamicNode nodeAbove)
+        {
+            node.TransferBlockWallMaterials(nodeAbove, maxAltitude: nodeAbove.MinUndersideAltitude);
+            nodeAbove.SetBody(node.MinUndersideAltitude);
+            DeregisterNode(node);
         }
 
         /// <summary>

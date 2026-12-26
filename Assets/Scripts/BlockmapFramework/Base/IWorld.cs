@@ -83,6 +83,7 @@ namespace BlockmapFramework
 
         /// <summary>
         /// Applies a shape change to a dynamic node and optionally updates nearby systems.
+        /// <br/>The node gets removed if its solid body is flattened down to its underside or raised fully into the solid body above, in which case they merge.
         /// </summary>
         /// <param name="node">Dynamic node.</param>
         /// <param name="mode">Shape change direction.</param>

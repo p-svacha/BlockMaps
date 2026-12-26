@@ -14,4 +14,6 @@ Bodies are built and removed in blocks of one altitude step:
 - Removing a block in the middle splits the body in two. The upper part keeps everything standing on it.
 - Entities, fences, walls or water in the way prevent building. Entities on top or water next to it prevent removing.
 
+Changing the shape of the node does the same: raised fully into the body above, they merge. Flattened down to its own underside, it disappears.
+
 Code: `World.BuildBlock()`, `World.RemoveBlock()`

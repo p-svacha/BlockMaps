@@ -10,7 +10,7 @@ Tool to generate, build, change and test [[World|worlds]]. New framework feature
 | Edit Node Shapes | shape of any [[Node]] |
 | Surface Painting | [[Surface]] |
 | Build Air Node | [[Air Node]] |
-| Build Blocks | [[Solid Body]]. Helper grid on (H): builds at the chosen altitude. Off: attaches to the hovered face. Right click always removes the hovered block |
+| Build Blocks | [[Solid Body]]. Builds at the chosen altitude, right click removes the hovered block |
 | Void Tool | holes in the map |
 | Water | [[Water]] |
 | Build Walls | [[Wall]]. Middle click changes the material, also of [[Block Wall\|block walls]] |

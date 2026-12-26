@@ -810,6 +810,7 @@ namespace BlockmapFramework
         /// </summary>
         public void ShowOverlay(bool show)
         {
+            if (Mesh == null) return; // Mesh has been destroyed because this node was the last one on its layer
             Mesh.ShowOverlay(show);
         }
 

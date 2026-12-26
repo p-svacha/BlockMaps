@@ -301,7 +301,7 @@ namespace BlockmapFramework
 
         public override string ToString()
         {
-            return GlobalCellCoordinates.ToString() + " " + Side.ToString() + " " + Shape.Label + " " + Material.Label;
+            return (IsBlockWall ? "B" : "") + GlobalCellCoordinates.ToString() + " " + Side.ToString() + " " + Shape.Label + " " + Material.Label;
         }
         public string DebugInfoLong()
         {

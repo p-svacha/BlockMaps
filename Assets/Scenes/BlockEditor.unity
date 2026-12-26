@@ -21007,8 +21007,6 @@ MonoBehaviour:
 
     Rightclick to remove the hovered block.
 
-    With helper grid, blocks are built at the chosen altitude. Else at the hovered face.
-
     Press Ctrl + Scrollwheel to increase/decrease altitude.
 
 '
