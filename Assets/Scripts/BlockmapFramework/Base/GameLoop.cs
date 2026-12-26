@@ -49,7 +49,7 @@ namespace BlockmapFramework
         private void Awake()
         {
             lastFrameTime = Time.realtimeSinceStartup;
-            GPUInstancingMeshDatabase.CreateAllMeshes();
+            BlockWallColliderMeshes.CreateAllMeshes();
         }
 
         private void Update()

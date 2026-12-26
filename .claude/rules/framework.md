@@ -70,14 +70,14 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 
 - Ray-based against dedicated vision collider layers. Per actor: `Visible`, `FogOfWar` (explored), `Unrevealed`. Targets implement `IVisionTarget`.
 - Walls are seen per `WallColumn`: seeing one wall reveals the whole column, which also has the vision collider. The vision state itself is stored in the walls, so it survives rebuilding the columns. Block walls are also revealed by the node on top and the node in front of them, and seeing one explores these nodes. Nodes hit from below are only explored and end the ray, so nothing on them is revealed (`Entity.Look` orders nodes before things starting at the same height).
-- Vision cutoff also cuts solid bodies (`DynamicNode.IsHiddenByVisionCutoff`), `ChunkWallInstancedRenderer` closes them with a flat face.
+- Vision cutoff also cuts solid bodies (`DynamicNode.IsHiddenByVisionCutoff`), `WallMeshGenerator` closes them with a flat face.
 - `World.ActiveVisionActor` is whose view is rendered; null means everything is shown.
 - Removed entities leave ghost markers for actors that had explored them.
 
 ## Rendering
 
 - Nodes, fences and batch entities: combined meshes per chunk (nodes per layer, fences and batch entities per altitude), built with `MeshBuilder` in `MeshBuilding/Generators`. Per-node values (visibility, overlays, zones) are arrays in material property blocks, read by the node shaders in `Shaders/`. Node layer = index from bottom to top on its coordinate (`Chunk.DynamicNodes`), layer 0 is ground. Each `NodeMesh` has max 1 node per coordinate.
-- Walls: GPU instanced by `ChunkWallInstancedRenderer` (identical walls above each other in a column are one stretched instance, block walls are only single faces drawn slightly inside the block to avoid z-fighting), using meshes from `GPUInstancingMeshDatabase` (created in `GameLoop.Awake`). **This port is unfinished** (see `Assets/Documentation/Todo/Current Work.md`): `WallMeshGenerator`, `Chunk.WallMeshes` and `WallShapeDef.RenderFunction` are the old path, now only used for the editor's wall preview and due for removal. Don't build on them.
+- Walls: one `WallMesh` per chunk, built by `WallMeshGenerator` and redrawn in `Chunk.SetVisibility` (not in `DrawMeshes`): unrevealed walls are left out, fog of war is stored per vertex in UV2 and read by `WallShader`. Identical solid/corner walls above each other in a column are drawn as one piece. Block walls are only single faces drawn slightly inside the block to avoid z-fighting. The mesh has no collider, `WallColumn` has the vision colliders.
 - Material folder conventions are in `_readme.txt` files in `Assets/Resources/Materials/*`, the Blender model workflow in `Assets/Documentation/Guides/Making Entity Models.md`.
 
 ## Save / load

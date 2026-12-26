@@ -1,74 +1,165 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace BlockmapFramework
 {
     public static class WallMeshGenerator
     {
+        private const float WallWidth = 0.1f;
+
+        /// <summary>
+        /// Block walls are drawn this much inside of the block, so that everything else lying on the border between two nodes (stairs, curbs, walls) is always drawn in front of them without z-fighting.
+        /// </summary>
+        private const float BLOCK_WALL_INSET = 0.002f;
+
+        /// <summary>
+        /// Block walls reach this much into the ground, so that there is no visible gap at the bottom because of the inset.
+        /// </summary>
+        private const float BLOCK_WALL_BOTTOM_EXTENSION = 0.02f;
+
+        /// <summary>
+        /// Values stored in the first component of UV2 of each vertex, read by the wall shaders.
+        /// <br/>UV2 goes up to 1 in meshes that don't set it, so fog of war is a higher value than that.
+        /// </summary>
+        private const float VERTEX_VISIBLE = 0f;
+        private const float VERTEX_FOG_OF_WAR = 2f;
+
         #region Full chunk mesh
 
         /// <summary>
-        /// Generates the meshes for all altitude levels of a chunk
+        /// Adds all walls of a chunk that are visible or explored by the given actor to a MeshBuilder.
+        /// <br/>Identical walls directly above each other within a wall column are drawn as one piece.
         /// </summary>
-        public static Dictionary<int, Dictionary<Direction, WallMesh>> GenerateMeshes(Chunk chunk)
+        public static void DrawWalls(Chunk chunk, MeshBuilder meshBuilder, Actor activeVisionActor)
         {
-            Dictionary<int, Dictionary<Direction, WallMesh>> meshes = new Dictionary<int, Dictionary<Direction, WallMesh>>();
-
-            for (int altitude = 0; altitude < World.MAX_ALTITUDE; altitude++)
+            foreach (List<WallColumn> columns in chunk.WallColumns.Values)
             {
-                foreach (Direction side in HelperFunctions.GetAllDirections8())
-                {
-                    // Get walls for altitude level
-                    List<Wall> wallsToDraw = chunk.GetWalls(altitude, side).Where(w => w.Shape != WallShapeDefOf.Solid).ToList();
-                    if (wallsToDraw.Count == 0) continue;
-
-                    // Generate mesh
-                    GameObject meshObject = new GameObject("WallMesh_" + altitude + "_" + side);
-                    WallMesh mesh = meshObject.AddComponent<WallMesh>();
-                    mesh.Init(chunk, altitude, side);
-
-                    MeshBuilder meshBuilder = new MeshBuilder(meshObject);
-                    foreach (Wall wall in wallsToDraw)
-                    {
-                        wall.Shape.RenderFunction(chunk.World, meshBuilder, wall.GlobalCellCoordinates, wall.LocalCellCoordinates, wall.Side, wall.Material.Material, wall.IsMirrored);
-                        wall.SetMesh(mesh);
-                    }
-                    meshBuilder.ApplyMesh();
-                    mesh.OnMeshApplied();
-
-                    if (meshes.ContainsKey(altitude)) meshes[altitude].Add(side, mesh);
-                    else meshes.Add(altitude, new Dictionary<Direction, WallMesh>() { { side, mesh } });
-                }
+                foreach (WallColumn column in columns) DrawWallColumn(chunk.World, meshBuilder, column, activeVisionActor);
             }
 
-            return meshes;
+            if (chunk.World.DisplaySettings.IsVisionCutoffEnabled) DrawCutFaces(chunk, meshBuilder, activeVisionActor);
+        }
+
+        private static void DrawWallColumn(World world, MeshBuilder meshBuilder, WallColumn column, Actor activeVisionActor)
+        {
+            List<Wall> walls = column.Walls;
+            int index = 0;
+            while (index < walls.Count)
+            {
+                Wall bottomWall = walls[index];
+                VisibilityType vis = bottomWall.GetVisibility(activeVisionActor);
+
+                // Get how many walls can be drawn together with this one
+                int numWalls = 1;
+                while (index + numWalls < walls.Count && CanBeDrawnTogether(bottomWall, walls[index + numWalls]) && walls[index + numWalls].GetVisibility(activeVisionActor) == vis) numWalls++;
+                index += numWalls;
+
+                if (vis == VisibilityType.Unrevealed) continue;
+
+                // Draw
+                int height = walls[index - 1].MaxAltitude - bottomWall.MinAltitude + 1;
+                int firstVertex = meshBuilder.Vertices.Count;
+                if (bottomWall.IsBlockWall) DrawBlockWall(meshBuilder, bottomWall, height);
+                else DrawWall(world, meshBuilder, bottomWall.GlobalCellCoordinates, bottomWall.LocalCellCoordinates, bottomWall.Side, bottomWall.Shape, bottomWall.Material, bottomWall.IsMirrored, height);
+                SetVertexVisibility(meshBuilder, firstVertex, vis);
+            }
+        }
+
+        /// <summary>
+        /// Returns if two walls of the same column can be drawn as one higher piece. Only possible for shapes that look the same when stretched.
+        /// </summary>
+        private static bool CanBeDrawnTogether(Wall wall, Wall otherWall)
+        {
+            if (wall.Shape != WallShapeDefOf.Solid && wall.Shape != WallShapeDefOf.Corner) return false;
+            return wall.Shape == otherWall.Shape && wall.Material == otherWall.Material;
+        }
+
+        /// <summary>
+        /// Draws the flat faces that close all solid bodies where the vision cutoff cuts through them, so that you can't look inside.
+        /// </summary>
+        private static void DrawCutFaces(Chunk chunk, MeshBuilder meshBuilder, Actor activeVisionActor)
+        {
+            float worldHeight = (chunk.World.DisplaySettings.VisionCutoffAltitude + 1) * World.NodeHeight;
+
+            foreach (List<DynamicNode> nodes in chunk.DynamicNodes)
+            {
+                foreach (DynamicNode node in nodes)
+                {
+                    VisibilityType vis = node.GetCutFaceVisibility(activeVisionActor);
+                    if (vis == VisibilityType.Unrevealed) continue;
+
+                    int submesh = meshBuilder.GetSubmesh(chunk.World.CliffMaterial.Material);
+                    int firstVertex = meshBuilder.Vertices.Count;
+                    float x = node.LocalCoordinates.x;
+                    float z = node.LocalCoordinates.y;
+                    meshBuilder.BuildPlane(submesh, new Vector3(x, worldHeight, z), new Vector3(x + 1f, worldHeight, z), new Vector3(x + 1f, worldHeight, z + 1f), new Vector3(x, worldHeight, z + 1f), Vector2.zero, Vector2.one);
+                    SetVertexVisibility(meshBuilder, firstVertex, vis);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Stores the visibility in all vertices that have been added since the given index.
+        /// </summary>
+        private static void SetVertexVisibility(MeshBuilder meshBuilder, int firstVertex, VisibilityType vis)
+        {
+            Vector2 value = new Vector2(vis == VisibilityType.FogOfWar ? VERTEX_FOG_OF_WAR : VERTEX_VISIBLE, 0f);
+            for (int i = firstVertex; i < meshBuilder.Vertices.Count; i++) meshBuilder.Vertices[i].UV2 = value;
         }
 
         #endregion
 
-
-        private const float WallWidth = 0.1f;
-
         #region Single wall pieces
 
         /// <summary>
-        /// Adds the mesh of a single wall piece to a MeshBuilder.
+        /// Adds the mesh of a single wall piece to a MeshBuilder. The height is in altitude steps.
         /// </summary>
-        public static void DrawWall(World world, MeshBuilder meshBuilder, Vector3Int globalCellPosition, Vector3Int localCellPosition, Direction side, WallShapeDef shape, WallMaterialDef material, bool isMirrored, bool isPreview = false)
+        public static void DrawWall(World world, MeshBuilder meshBuilder, Vector3Int globalCellPosition, Vector3Int localCellPosition, Direction side, WallShapeDef shape, WallMaterialDef material, bool isMirrored, int height = 1, bool isPreview = false)
         {
-            shape.RenderFunction(world, meshBuilder, globalCellPosition, localCellPosition, side, isPreview ? MaterialManager.BuildPreviewMaterial : material.Material, isMirrored);
+            shape.RenderFunction(world, meshBuilder, globalCellPosition, localCellPosition, side, isPreview ? MaterialManager.BuildPreviewMaterial : material.Material, isMirrored, height);
         }
 
-        public static void DrawSolidWall(MeshBuilder meshBuilder, Vector3Int localCellPosition, Direction side, Material material)
+        /// <summary>
+        /// Adds a stack of identical block walls with the given one at the bottom to a MeshBuilder. Only the outside face is drawn.
+        /// </summary>
+        private static void DrawBlockWall(MeshBuilder meshBuilder, Wall wall, int height)
+        {
+            int submesh = meshBuilder.GetSubmesh(wall.Material.Material);
+            float endY = height * World.NodeHeight;
+
+            if (wall.Shape == WallShapeDefOf.Solid)
+            {
+                bool standsOnGround = wall == wall.Column.Walls[0] && wall.MinAltitude > wall.BlockNode.BottomAltitude;
+                float startY = standsOnGround ? -BLOCK_WALL_BOTTOM_EXTENSION : 0f;
+
+                Vector3 p1 = new Vector3(0f, startY, BLOCK_WALL_INSET);
+                Vector3 p2 = new Vector3(1f, startY, BLOCK_WALL_INSET);
+                Vector3 p3 = new Vector3(1f, endY, BLOCK_WALL_INSET);
+                Vector3 p4 = new Vector3(0f, endY, BLOCK_WALL_INSET);
+                meshBuilder.BuildPlane(wall.LocalCellCoordinates, wall.Side, submesh, p1, p2, p3, p4);
+            }
+            else if (wall.Shape == WallShapeDefOf.Slope)
+            {
+                float startX = wall.IsMirrored ? 1f : 0f;
+                float endX = wall.IsMirrored ? 0f : 1f;
+
+                Vector3 p1 = new Vector3(startX, 0f, BLOCK_WALL_INSET);
+                Vector3 p2 = new Vector3(endX, endY, BLOCK_WALL_INSET);
+                Vector3 p3 = new Vector3(endX, 0f, BLOCK_WALL_INSET);
+                meshBuilder.BuildTriangle(wall.LocalCellCoordinates, wall.Side, submesh, p1, p2, p3, !wall.IsMirrored);
+            }
+            else throw new System.Exception($"Wall shape {wall.Shape.DefName} is not supported for block walls.");
+        }
+
+        public static void DrawSolidWall(MeshBuilder meshBuilder, Vector3Int localCellPosition, Direction side, Material material, int height)
         {
             int submesh = meshBuilder.GetSubmesh(material);
 
             float startX = 0;
             float dimX = 1f;
             float startY = 0f;
-            float dimY = World.NodeHeight;
+            float dimY = height * World.NodeHeight;
             float startZ = 0f;
             float dimZ = WallWidth;
             Vector3 pos = new Vector3(startX, startY, startZ);
@@ -76,14 +167,14 @@ namespace BlockmapFramework
             meshBuilder.BuildCube(localCellPosition, side, submesh, pos, dim);
         }
 
-        public static void DrawCornerWall(MeshBuilder meshBuilder, Vector3Int localCellPosition, Direction side, Material material)
+        public static void DrawCornerWall(MeshBuilder meshBuilder, Vector3Int localCellPosition, Direction side, Material material, int height)
         {
             int submesh = meshBuilder.GetSubmesh(material);
 
             float startX = 0;
             float dimX = WallWidth;
             float startY = 0f;
-            float dimY = World.NodeHeight;
+            float dimY = height * World.NodeHeight;
             float startZ = 0f;
             float dimZ = WallWidth;
             Vector3 pos = new Vector3(startX, startY, startZ);

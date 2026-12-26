@@ -96,9 +96,6 @@ namespace BlockmapFramework
         /// </summary>
         public float Width => IsBlockWall ? 0f : Shape.Width;
 
-        // GameObject
-        public WallMesh Mesh { get; private set; }
-
         // IClimbable
         public ClimbingCategory ClimbSkillRequirement => Material.ClimbSkillRequirement;
         public float ClimbCostUp => Material.ClimbCostUp;
@@ -142,11 +139,6 @@ namespace BlockmapFramework
         #endregion
 
         #region Actions
-
-        public void SetMesh(WallMesh mesh)
-        {
-            Mesh = mesh;
-        }
 
         public void AddZone(Zone z)
         {

@@ -67,6 +67,7 @@ namespace BlockmapFramework
 
             // Create mesh
             Mesh mesh = new Mesh();
+            if (Vertices.Count > ushort.MaxValue) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(Vertices.Select(x => x.Position).ToArray()); // Set the vertices
             mesh.SetUVs(0, Vertices.Select(x => x.UV).ToArray()); // Set the UV's
             mesh.SetUVs(1, Vertices.Select(x => x.UV2).ToArray()); // Set the UV's
@@ -96,7 +97,7 @@ namespace BlockmapFramework
             MeshRenderer meshRenderer = MeshObject.GetComponent<MeshRenderer>();
             if (meshRenderer == null) meshRenderer = MeshObject.AddComponent<MeshRenderer>();
 
-            meshFilter.mesh.Clear();
+            GameObject.Destroy(meshFilter.mesh);
             meshFilter.mesh = BuildMesh();
 
             if (applyMaterials) meshRenderer.materials = Materials.ToArray(); // Set the material for each submesh

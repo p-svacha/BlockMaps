@@ -111,7 +111,7 @@ namespace BlockmapFramework
             colliderObject.transform.localScale = new Vector3(1f, height * World.NodeHeight, 1f);
 
             MeshCollider collider = colliderObject.AddComponent<MeshCollider>();
-            collider.sharedMesh = GPUInstancingMeshDatabase.GetBlockWallMesh(bottomWall);
+            collider.sharedMesh = BlockWallColliderMeshes.GetMesh(bottomWall);
         }
 
         private GameObject CreateVisionColliderObject()

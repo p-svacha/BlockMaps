@@ -1,2 +1,2 @@
-Simple materials used for wall meshes that get rendered through GPU instancing.
-These materials should use the GPUInstancedMeshShader shader.
+Simple materials used for wall meshes.
+These materials should use the WallShader shader.

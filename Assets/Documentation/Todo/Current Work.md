@@ -1,17 +1,6 @@
 ## Solid blocks
 - [[Vision Cutoff]] can leave holes where a slope touches a body that is cut
 
-## Wall instancing
-- change wall instancing to be global for whole world instead of per chunk (compare performace)
-- if performance is still bad (below 80 FPS on fy_pool_parcel), combine visible and fog of war buckets into one and set fog of war flag per instance (?)
-- if still bad, combine materials into same bucket and change texture to array that can the be set
-- fix color mode on walls
-- port walltool preview to gpu instancing
-- remove WallMeshGenerator
-- remove Chunk.WallMeshes
-- remove WallMaterialDef.RenderFunction
-- adjust readme
-
 ## Next
 - find better solution for z fighting (instead of offset)
 - node material shader performance

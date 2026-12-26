@@ -51,14 +51,14 @@ Shader "Custom/NodeMaterialShaderTransparent"
 
         CGPROGRAM
         // Physically based Standard lighting model, and enable shadows on all light types
-        #pragma surface surf Standard fullforwardshadows addshadow alpha:fade
+        #pragma surface surf Standard fullforwardshadows addshadow alpha:fade vertex:vert
 
         #pragma target 3.5
         
             struct Input
         {
             float2 uv_MainTex;
-            float2 uv2_TileOverlayTex;
+            float fogOfWar; // Fog of war value stored in the vertices of the wall mesh (UV2.x), 2 = fog of war
             float2 uv2_GridTex;
             float3 worldPos;
             float3 worldNormal;
@@ -74,10 +74,19 @@ Shader "Custom/NodeMaterialShaderTransparent"
         // From Transparency property
         float _Transparency;
 
+        void vert(inout appdata_full v, out Input o)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, o);
+            o.fogOfWar = v.texcoord1.x;
+        }
+
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
             // Base node material shader
             NodeMaterialSurf(IN, o);
+
+            // Fog of war
+            if (IN.fogOfWar > 1.5) o.Albedo = (_FogOfWarColor.a * _FogOfWarColor.rgb) + ((1 - _FogOfWarColor.a) * o.Albedo);
 
             // Transparency
             o.Alpha = _Transparency;

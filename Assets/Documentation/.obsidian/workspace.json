@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/Block Editor/Block Editor Backlog.md",
+                "file": "Todo/Current Work.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Block Editor Backlog"
+              "title": "Current Work"
             }
           }
         ]
@@ -66,7 +66,7 @@
                 "sortOrder": "byRelevance"
               },
               "icon": "lucide-search",
-              "title": "Suchen"
+              "title": "Search"
             }
           },
           {
@@ -191,19 +191,22 @@
       "bases:Create new base": false
     }
   },
-  "active": "e049ee24572866a1",
+  "active": "8753371560fa95ad",
   "lastOpenFiles": [
+    "Todo/sedzbue31",
+    "Projects/Capture The Flag/CTF Backlog.md",
+    "Projects/Capture The Flag/Capture The Flag.md",
     "Todo/Framework Backlog.md",
+    "Framework/Wall/Wall.md",
+    "Projects/Block Editor/Block Editor Backlog.md",
     "Framework/Node/sedmC5PAy",
     "Framework/Node/Node Tag.md.meta",
-    "Projects/Capture The Flag/CTF Backlog.md",
     "Framework/Node/Node Tag.md",
     "Framework/Entity/Entity.md",
     "Todo/Current Work.md",
     "Projects/Capture The Flag/CTF Ideas.md",
     "Projects/Capture The Flag/sed56pvFi",
     "sedaTHrhu",
-    "Projects/Block Editor/Block Editor Backlog.md",
     "Framework/Node.meta",
     "Framework/Wall.meta",
     "Projects/The Thorium Challenge.meta",
@@ -215,7 +218,6 @@
     "Framework/Wall/Fence.md",
     "Framework/Wall/Block Wall.md",
     "Framework/Wall/Wall Column.md",
-    "Framework/Wall/Wall.md",
     "Framework/Node/Water.md",
     "Framework/Node/Surface.md",
     "Framework/Node/Solid Body.md",
@@ -227,7 +229,6 @@
     "Framework/Pathfinding/Transition.md",
     "Framework/Pathfinding/Pathfinding.md",
     "Framework/Pathfinding/Navmesh.md",
-    "Framework/Pathfinding/Climbing.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

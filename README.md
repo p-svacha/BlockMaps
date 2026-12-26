@@ -79,7 +79,7 @@ The conventional per-frame update loop should only be used for handling inputs a
 ## Chunks, Performance and Limits
 Each world is split up into chunks, made up out of 16x16 nodes each horizontally and the full world height vertically.
 
-All rendering is handled on a chunk-to-chunk basis. Nodes, fences, walls and entities (if so configured) are combined into a single GameObject and mesh per altitude layer per chunk.
+All rendering is handled on a chunk-to-chunk basis. Nodes, fences, walls and entities (if so configured) are combined into few meshes per chunk.
 Recalculating of world systems (rerendering chunks, recalculating navmesh, recalculating vision) can and should always be done locally for only the affected area and performance of that is therefore not affected by world size.
 
 The main performance bottleneck for big worlds is mainly the duration it takes for the initial calculations when loading a world the first time (especially navmesh generation).

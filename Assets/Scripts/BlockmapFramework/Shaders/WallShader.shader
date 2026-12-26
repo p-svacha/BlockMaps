@@ -1,5 +1,5 @@
 // Simple shader that supports triplanar and fog of war.
-Shader "Custom/GPUInstancedMeshShader"
+Shader "Custom/WallShader"
 {
     Properties
     {
@@ -17,7 +17,6 @@ Shader "Custom/GPUInstancedMeshShader"
         _TriplanarBlendSharpness("Blend Sharpness", Range(0.1, 8)) = 1
 
         // Fog Of War
-        [Toggle] _FogOfWar("Fog Of War", Float) = 0
         _FogOfWarColor("Fog of war Color", Color) = (0,0,0,0.5)
 
         // Base
@@ -34,35 +33,23 @@ Shader "Custom/GPUInstancedMeshShader"
         #pragma surface surf Standard fullforwardshadows addshadow vertex:vert
         #pragma target 3.5
 
-        // Enable GPU instancing
-        #pragma multi_compile_instancing
-        #pragma instancing_options assumeuniformscaling
-
         #include "UnityCG.cginc"
-
-        // ---- Per-instance buffer (exists in all generated passes) ----
-        UNITY_INSTANCING_BUFFER_START(PerInst)
-            UNITY_DEFINE_INSTANCED_PROP(float, _InstanceTag)
-        UNITY_INSTANCING_BUFFER_END(PerInst)
-
-        // Dummy vertex modifier to force instanced variant usage in all passes (GPU instancing fix)
-        void vert(inout appdata_full v)
-        {
-            UNITY_SETUP_INSTANCE_ID(v);
-            float tag = UNITY_ACCESS_INSTANCED_PROP(PerInst, _InstanceTag);
-            v.vertex.xyz += tag * 0.0; // no-op but counts as a read in ALL passes
-        }
 
         struct Input {
             float2 uv_MainTex;
-            float2 uv2_TileOverlayTex;
-            float2 uv2_MultiOverlayTex;
-            float2 uv2_GridTex;
+            float fogOfWar; // Fog of war value stored in the vertices of the wall mesh (UV2.x), 2 = fog of war
             float3 worldPos;
             float3 worldNormal;
             float3 viewDir;
             INTERNAL_DATA
         };
+
+        // Passes on the fog of war value of the vertex
+        void vert(inout appdata_full v, out Input o)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, o);
+            o.fogOfWar = v.texcoord1.x;
+        }
 
         // Texture
         sampler2D _MainTex;
@@ -78,7 +65,6 @@ Shader "Custom/GPUInstancedMeshShader"
         float _TriplanarBlendSharpness;
 
         // Fog Of War
-        float _FogOfWar;
         fixed4 _FogOfWarColor;
 
         // Helpers
@@ -138,7 +124,7 @@ Shader "Custom/GPUInstancedMeshShader"
 
             // ######################################################################### FOG OF WAR TINT ###############################################################
 
-            if (_FogOfWar == 1)
+            if (IN.fogOfWar > 1.5)
             {
                 c = (_FogOfWarColor.a * _FogOfWarColor) + ((1 - _FogOfWarColor.a) * c);
             }

@@ -31,8 +31,8 @@ namespace BlockmapFramework
         public bool IsCornerShape { get; init; } = false;
 
         /// <summary>
-        /// The function that is used to draw a wall piece with this shape.
+        /// The function that is used to draw a wall piece with this shape. The last parameter is the height in altitude steps, which is always 1 for shapes that can't be stretched.
         /// </summary>
-        public Action<World, MeshBuilder, Vector3Int, Vector3Int, Direction, Material, bool> RenderFunction { get; init; } = null;
+        public Action<World, MeshBuilder, Vector3Int, Vector3Int, Direction, Material, bool, int> RenderFunction { get; init; } = null;
     }
 }

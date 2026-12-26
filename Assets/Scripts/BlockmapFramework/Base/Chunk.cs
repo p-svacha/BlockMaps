@@ -60,7 +60,7 @@ namespace BlockmapFramework
         public NodeMesh GroundMesh => NodeMeshes[0];
         public WaterMesh WaterMesh;
         public Dictionary<int, FenceMesh> FenceMeshes;
-        public Dictionary<int, Dictionary<Direction, WallMesh>> WallMeshes; // 8 wall meshes per altitude level (1 per direction)
+        public WallMesh WallMesh;
         public Dictionary<int, BatchEntityMesh> ProceduralEntityMeshes;
 
         // Performance Profilers
@@ -69,9 +69,6 @@ namespace BlockmapFramework
         static readonly ProfilerMarker pm_GenerateFenceMeshes = new ProfilerMarker("GenerateFenceMeshes");
         static readonly ProfilerMarker pm_GenerateWallMeshes = new ProfilerMarker("GenerateWallMeshes");
         static readonly ProfilerMarker pm_GenerateProcEntityMeshes = new ProfilerMarker("GenerateProcEntityMeshes");
-
-        // GPU instancing
-        private ChunkWallInstancedRenderer InstancedWalls;
 
         public Chunk(World world, Vector2Int coordinates)
         {
@@ -106,13 +103,12 @@ namespace BlockmapFramework
             WaterMesh = waterMeshObject.AddComponent<WaterMesh>();
             WaterMesh.Init(this);
 
-            FenceMeshes = new Dictionary<int, FenceMesh>();
-            WallMeshes = new Dictionary<int, Dictionary<Direction, WallMesh>>();
-            ProceduralEntityMeshes = new Dictionary<int, BatchEntityMesh>();
+            GameObject wallMeshObject = new GameObject("WallMesh");
+            WallMesh = wallMeshObject.AddComponent<WallMesh>();
+            WallMesh.Init(this);
 
-            ChunkWallInstancedRenderer instanced = ChunkObject.AddComponent<ChunkWallInstancedRenderer>();
-            instanced.Init(this);
-            InstancedWalls = instanced; // keep a ref in Chunk (add a field)
+            FenceMeshes = new Dictionary<int, FenceMesh>();
+            ProceduralEntityMeshes = new Dictionary<int, BatchEntityMesh>();
         }
 
         #region Actions
@@ -228,7 +224,7 @@ namespace BlockmapFramework
         #region Draw
 
         /// <summary>
-        /// Draws everything in this chunk, either through mesh generation or through GPU instancing.
+        /// Draws everything in this chunk, except for the walls, which are drawn in SetVisibility because their mesh depends on it.
         /// </summary>
         public void DrawMeshes()
         {
@@ -247,20 +243,6 @@ namespace BlockmapFramework
             foreach (FenceMesh mesh in FenceMeshes.Values) GameObject.Destroy(mesh.gameObject);
             FenceMeshes = FenceMeshGenerator.GenerateMeshes(this);
             pm_GenerateFenceMeshes.End();
-
-            pm_GenerateWallMeshes.Begin();
-            /*
-            foreach (var altitudeLevel in WallMeshes.Values)
-            {
-                foreach (WallMesh mesh in altitudeLevel.Values)
-                {
-                    GameObject.Destroy(mesh.gameObject);
-                }
-            }
-            WallMeshes = WallMeshGenerator.GenerateMeshes(this);
-            */
-            InstancedWalls?.RebuildBuckets(World.ActiveVisionActor);
-            pm_GenerateWallMeshes.End();
 
             pm_GenerateProcEntityMeshes.Begin();
             foreach (BatchEntityMesh mesh in ProceduralEntityMeshes.Values) GameObject.Destroy(mesh.gameObject);
@@ -313,12 +295,11 @@ namespace BlockmapFramework
             foreach (NodeMesh mesh in NodeMeshes) mesh.SetVisibility(actor);
             foreach (FenceMesh mesh in FenceMeshes.Values) mesh.SetVisibility(actor);
             foreach (BatchEntityMesh mesh in ProceduralEntityMeshes.Values) mesh.SetVisibility(actor);
-            /*
-            foreach (var altitudeLevel in WallMeshes.Values)
-                foreach (WallMesh mesh in altitudeLevel.Values)
-                    mesh.SetVisibility(actor);
-            */
-            InstancedWalls?.RebuildBuckets(World.ActiveVisionActor);
+
+            // Walls
+            pm_GenerateWallMeshes.Begin();
+            WallMesh.SetVisibility(actor);
+            pm_GenerateWallMeshes.End();
 
             // Entity visibility
             foreach (Entity e in Entities) e.SetVisibility(actor);
@@ -336,10 +317,7 @@ namespace BlockmapFramework
             foreach (BatchEntityMesh mesh in ProceduralEntityMeshes.Values) mesh.ShowTextures(show);
             foreach (Entity entity in Entities.Where(x => x.IsStandaloneEntity)) entity.ShowTextures(show);
             WaterMesh.ShowTextures(show);
-            InstancedWalls.ShowTextures(show);
-            foreach (var altitudeLevel in WallMeshes.Values)
-                foreach (WallMesh mesh in altitudeLevel.Values)
-                    mesh.ShowTextures(show);
+            WallMesh.ShowTextures(show);
         }
         public void ShowTileBlending(bool show)
         {

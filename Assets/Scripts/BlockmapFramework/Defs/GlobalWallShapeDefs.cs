@@ -19,7 +19,7 @@ namespace BlockmapFramework.Defs
                 Label = "solid",
                 Description = "A solid wall side piece",
                 UiSprite = Resources.Load<Sprite>(PreviewSpriteBasePath + "solid"),
-                RenderFunction = (world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored) => WallMeshGenerator.DrawSolidWall(meshBuilder, localCellPosition, side, material),
+                RenderFunction = (world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored, height) => WallMeshGenerator.DrawSolidWall(meshBuilder, localCellPosition, side, material, height),
             },
 
             new WallShapeDef()
@@ -30,7 +30,7 @@ namespace BlockmapFramework.Defs
                 UiSprite = Resources.Load<Sprite>(PreviewSpriteBasePath + "corner"),
                 IsClimbable = false,
                 IsCornerShape = true,
-                RenderFunction = (world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored) => WallMeshGenerator.DrawCornerWall(meshBuilder, localCellPosition, side, material),
+                RenderFunction = (world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored, height) => WallMeshGenerator.DrawCornerWall(meshBuilder, localCellPosition, side, material, height),
             },
 
             new WallShapeDef()
@@ -40,7 +40,7 @@ namespace BlockmapFramework.Defs
                 Description = "A solid wall side piece with a sloped top",
                 UiSprite = Resources.Load<Sprite>(PreviewSpriteBasePath + "slope"),
                 IsClimbable = false,
-                RenderFunction = (world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored) => WallMeshGenerator.DrawSlopeWall(meshBuilder, localCellPosition, side, material, isMirrored),
+                RenderFunction = (world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored, height) => WallMeshGenerator.DrawSlopeWall(meshBuilder, localCellPosition, side, material, isMirrored),
             },
 
             new WallShapeDef()
@@ -50,7 +50,7 @@ namespace BlockmapFramework.Defs
                 Description = "A wall side piece with a see-through glass window",
                 UiSprite = Resources.Load<Sprite>(PreviewSpriteBasePath + "window"),
                 BlocksVision = false,
-                RenderFunction = (world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored) => WallMeshGenerator.DrawWindowWall(world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored),
+                RenderFunction = (world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored, height) => WallMeshGenerator.DrawWindowWall(world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored),
             },
         };
     }
