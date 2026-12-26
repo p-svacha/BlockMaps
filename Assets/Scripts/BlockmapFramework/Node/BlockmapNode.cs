@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using TheThoriumChallenge;
-using Unity.Profiling;
 using UnityEngine;
 
 namespace BlockmapFramework
@@ -945,8 +943,6 @@ namespace BlockmapFramework
         public virtual int GetUndersideAltitude(Direction corner) => Altitude[corner];
 
         public Vector3Int BaseCellCoordinates => new Vector3Int(WorldCoordinates.x, BaseAltitude, WorldCoordinates.y);
-
-        public Creature FirstOrDefault { get; internal set; }
 
         /// <summary>
         /// Checks and returns if a node with the same surface exists in the given direction with a matching height to this node.

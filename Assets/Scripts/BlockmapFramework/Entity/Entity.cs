@@ -1172,7 +1172,8 @@ namespace BlockmapFramework
                     (1 << World.Layer_FenceMesh) | (1 << World.Layer_WallVisionCollider);
             RaycastHit[] hits = Physics.RaycastAll(ray, VisionRange, layerMask);
 
-            HelperFunctions.OrderRaycastHitsByDistance(hits);
+            // Things standing on a node start at the exact same height as the underside of an air node, so make sure that the node always comes first
+            System.Array.Sort(hits, (a, b) => GetVisionHitDistance(a).CompareTo(GetVisionHitDistance(b)));
 
             foreach (RaycastHit hit in hits)
             {
@@ -1185,8 +1186,8 @@ namespace BlockmapFramework
 
                     if (hitNode == null) return vision; // Somehow we couldn't detect what node we hit => just stop search
 
-                    // Seeing a node from below only marks it as explored
-                    if (hit.normal.y < 0f)
+                    // Seeing a node from below (its underside or its side from a lower position) only marks it as explored
+                    if (hit.normal.y < -0.01f || (hit.normal.y < 0.01f && sourcePosition.y < hitNode.BaseWorldAltitude))
                     {
                         vision.AddExploredNode(hitNode);
 
@@ -1297,6 +1298,11 @@ namespace BlockmapFramework
             if (debugVisionRay) ShowDebugUnblockedVisionRay(sourcePosition, targetPosition, vision.ExploredNodes.Count > 0 || vision.ExploredWallColumns.Count > 0 ? Color.green : Color.blue);
             return vision;
         }
+
+        /// <summary>
+        /// Returns the distance used to order the hits of a vision ray. Nodes count as slightly closer, so they come before everything that starts at the same position.
+        /// </summary>
+        private float GetVisionHitDistance(RaycastHit hit) => hit.transform.gameObject.layer == World.Layer_NodeMesh ? hit.distance - 0.001f : hit.distance;
 
         private void ShowDebugBlockedVisionRay(Vector3 source, Vector3 rayTarget, Vector3 blockedHitPoint)
         {

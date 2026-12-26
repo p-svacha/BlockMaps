@@ -37,9 +37,6 @@ namespace CaptureTheFlag
         private const float MIN_ITEM_DENSITY = 0.5f; // per chunk
         private const float MAX_ITEM_DENSITY = 2f; // per chunk
 
-        // Tags
-        public const string NO_SPAWN_TAG = "NO_SPAWN";
-
         /// <summary>
         /// List containing all EntityDefs of the characters that each player gets.
         /// </summary>
@@ -108,7 +105,7 @@ namespace CaptureTheFlag
         /// </summary>
         private static void CreatePlayerSpawn(Actor player, bool isPlayer1)
         {
-            List<string> forbiddenTags = new List<string>() { NO_SPAWN_TAG };
+            List<string> forbiddenTags = new List<string>() { NodeTags.NO_SPAWN };
 
             int flagSpawnOffset = GetRandomFlagDistanceFromMapEdge();
             int spawnX = isPlayer1 ? flagSpawnOffset : World.NumNodesPerSide - flagSpawnOffset - 1;

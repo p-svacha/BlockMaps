@@ -1,4 +1,3 @@
-using CaptureTheFlag;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -418,7 +417,7 @@ namespace BlockmapFramework.WorldGeneration
                     {
                         DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         ApplyHeightmap(world, mountainHeightMap, groundNode);
-                        groundNode.AddTag(CtfMapGenerator.NO_SPAWN_TAG);
+                        groundNode.AddTag(NodeTags.NO_SPAWN);
 
                         affectedCoordinates.Add(groundNode.WorldCoordinates);
                     }
@@ -432,7 +431,7 @@ namespace BlockmapFramework.WorldGeneration
                     {
                         DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         ApplyHeightmap(world, mountainHeightMap, groundNode);
-                        groundNode.AddTag(CtfMapGenerator.NO_SPAWN_TAG);
+                        groundNode.AddTag(NodeTags.NO_SPAWN);
 
                         affectedCoordinates.Add(groundNode.WorldCoordinates);
                     }
@@ -446,7 +445,7 @@ namespace BlockmapFramework.WorldGeneration
                     {
                         DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         ApplyHeightmap(world, mountainHeightMap, groundNode);
-                        groundNode.AddTag(CtfMapGenerator.NO_SPAWN_TAG);
+                        groundNode.AddTag(NodeTags.NO_SPAWN);
 
                         affectedCoordinates.Add(groundNode.WorldCoordinates);
                     }
@@ -460,7 +459,7 @@ namespace BlockmapFramework.WorldGeneration
                     {
                         DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         ApplyHeightmap(world, mountainHeightMap, groundNode);
-                        groundNode.AddTag(CtfMapGenerator.NO_SPAWN_TAG);
+                        groundNode.AddTag(NodeTags.NO_SPAWN);
 
                         affectedCoordinates.Add(groundNode.WorldCoordinates);
                     }
@@ -529,7 +528,7 @@ namespace BlockmapFramework.WorldGeneration
                         }
 
                         // Smooth edge
-                        List<string> ignoredTags = new List<string>() { CtfMapGenerator.NO_SPAWN_TAG };
+                        List<string> ignoredTags = new List<string>() { NodeTags.NO_SPAWN };
                         if (isOasisEdge && !groundNode.GetAdjacentGroundNodes8().Any(n => n.HasAnyOfTags(ignoredTags))) TerrainFunctions.SmoothOutside(groundNode, smoothStep: 5, ignoredTags: ignoredTags);
 
                         // Spawn plants if on an edge

@@ -220,5 +220,8 @@ Todo's for [[Capture The Flag]].
 		- 3 = can move on all kind of nodes with altitude difference of max 2, stairs up to 3
 - Then characters can additionally have passives with any effect
 
+## Bot AI
+When trying to tag an enemy inside the own territory, currently the characters just chase the tag target, which makes it kind of easy to get away by just running away. It would make sense to have a job/rule, that defenders that are currently closer the own flag than the tag target, (may) try to instead go in between the flag and the tag target. Alternatively, or additionally, there could also be a job/rule, that if multiple characters are assigned to tag someone, only 1 is a chaser, and the other ones try to block path / surround somehow, instead of all blindly chasing.
+
 ## Remove Game Setup "Character Spawns"
 Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.

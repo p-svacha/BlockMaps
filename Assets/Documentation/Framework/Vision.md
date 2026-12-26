@@ -9,7 +9,7 @@ An [[Entity]] sends one ray to each [[Node]], entity and [[Wall Column]] in its 
 Some things get explored without being visible, because a ray hit something attached to them:
 - nodes below a visible entity or [[Fence]]
 - nodes on top of and in front of a visible [[Block Wall]]
-- nodes seen from below, like a ceiling
+- nodes seen from below, like a ceiling. Nothing standing on them is revealed.
 
 For entities, each actor remembers where it last saw them. If a known entity disappears unseen, a **ghost marker** stays until the actor looks there again.
 

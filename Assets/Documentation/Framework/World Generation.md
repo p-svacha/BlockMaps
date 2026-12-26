@@ -1,6 +1,7 @@
 A **world generator** is a list of steps that are run one after another, for example heightmap, surfaces, mesas, shrubs. The [[World Update]] for the full world runs once at the end.
 
 - Same seed = same world. Multiplayer relies on this, so only use `UnityEngine.Random`.
+- Generators can mark nodes with a [[Node Tag]], which projects can then react to.
 - A **feature** is something that can be placed anywhere, like the shack.
 - A **world modifier** is a single step that can be applied to an existing world in the [[Block Editor]].
 

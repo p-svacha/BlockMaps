@@ -1,5 +1,4 @@
 ## Bugs
-- Should not  be able to see/explore entities that are on top of air nodes that you are below (else you see stuff a floor higher than you)
 - In RoomPerspective cutoff mode, sometimes the edge of walls that should be invisible because of perspective still get rendered because adjacent wall does too (fog of war overlap)
 - fix: water fill algorithm should stop after a while (like 1000 tiles?)
 - fix arc for hop transitions - arc always has a height of 1 and going further down/up is just straight
@@ -17,6 +16,10 @@
 - Make vision system optional
 	- i.e. Ecosystem sim won't need it / can't afford its performance cost
 - Make vision radius of entities based on their dimensions
+- Currently, vision rays ALWAYS use Raycast.All. Check if that is really needed.
+	- When thinking about it, checking vision on a vision-blocking object, Raycast should be enough. Either you hit the desired object and it is visible, or you don't and it is not.
+		- This would go hand in hand with changing the vision system, so that vision is really checked for individual objects, and Look could no longer give vision to a random other thing when actually checking for a different thing. Because currently you might get vision to something, just because another thing is where it is and the ray to there hits the first thing. Or that was the case, not sure if it still is.
+	- RaycastAll is still needed for see-through things ofc.
 
 ## Performance
 - Increase performance of detecting climb transitions on empty perlin map
