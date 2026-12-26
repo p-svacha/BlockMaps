@@ -90,6 +90,7 @@ Shader "Custom/SurfaceShader"
         half _Metallic;
         
         float _FullVisibility;
+        float _ExactTileVisibility; // If 1, the visibility of a tile never affects pixels of adjacent tiles. Set per mesh.
         float _TileVisibility[324];
 
         float _TileSurfaces[256];
@@ -284,6 +285,7 @@ Shader "Custom/SurfaceShader"
                 (relativePos.y < visEpsilon&& _TileVisibility[GetVisibilityArrayIndex(localCoords.x, localCoords.y - 1)] > 0) || // extension north
                 (relativePos.y > 1 - visEpsilon && _TileVisibility[GetVisibilityArrayIndex(localCoords.x, localCoords.y + 1)] > 0)); // extension south
 
+            if (_ExactTileVisibility == 1) drawPixel = (_FullVisibility == 1 || tileVisibility > 0);
 
             if (drawPixel == 0) {
                 discard;
@@ -303,6 +305,8 @@ Shader "Custom/SurfaceShader"
                 (relativePos.x > 1 - fowEpsilon && _TileVisibility[GetVisibilityArrayIndex(localCoords.x + 1, localCoords.y)] > 1) || // extension west
                 (relativePos.y < fowEpsilon&& _TileVisibility[GetVisibilityArrayIndex(localCoords.x, localCoords.y - 1)] > 1) || // extension north
                 (relativePos.y > 1 - fowEpsilon && _TileVisibility[GetVisibilityArrayIndex(localCoords.x, localCoords.y + 1)] > 1)); // extension south
+
+            if (_ExactTileVisibility == 1) fullVisible = (_FullVisibility == 1 || tileVisibility > 1);
 
             // ######################################################################### BASE #########################################################################
             

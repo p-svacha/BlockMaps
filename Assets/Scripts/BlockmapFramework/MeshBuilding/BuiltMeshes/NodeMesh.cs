@@ -14,6 +14,11 @@ namespace BlockmapFramework
     {
         public int Layer { get; private set; }
 
+        /// <summary>
+        /// Adjacent nodes within a layer can be on completely different altitudes, so they must not affect each other. Ground is excluded because cliffs belong to the nodes on both sides.
+        /// </summary>
+        protected override bool UseExactTileVisibility => Layer > 0;
+
         private Dictionary<SurfaceDef, int> SurfaceArrayIndices = new Dictionary<SurfaceDef, int>();
 
         // Performance Profilers

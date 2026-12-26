@@ -511,7 +511,7 @@ namespace BlockmapFramework
                 // Hit wall
                 else if (objectHit.gameObject.layer == Layer_WallVisionCollider)
                 {
-                    Wall hitWall = (Wall)objectHit.GetComponent<WorldObjectCollider>().Object;
+                    Wall hitWall = GetWallFromRaycastHit(hit);
                     
                     if (hitWall != null && hitWall.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
                     {
@@ -737,6 +737,20 @@ namespace BlockmapFramework
             Debug.LogWarning($"GetFenceFromRaycastHit failed to find a fence at world position: {hit.point}. Initial hit coordinates were {hitCoordinates} and offset coordinates were {offsetCoordinates}.");
             return null;
         }
+        public WallColumn GetWallColumnFromRaycastHit(RaycastHit hit)
+        {
+            Wall bottomWall = (Wall)hit.transform.GetComponent<WorldObjectCollider>().Object;
+            return bottomWall.Column;
+        }
+        /// <summary>
+        /// Returns the exact wall within a wall column that was hit, or null if it has been removed since the columns were last updated.
+        /// </summary>
+        private Wall GetWallFromRaycastHit(RaycastHit hit)
+        {
+            WallColumn hitColumn = GetWallColumnFromRaycastHit(hit);
+            int hitAltitude = Mathf.Clamp(Mathf.FloorToInt(hit.point.y / NodeHeight), hitColumn.MinAltitude, hitColumn.MaxAltitude);
+            return GetWall(new Vector3Int(hitColumn.WorldCoordinates.x, hitAltitude, hitColumn.WorldCoordinates.y), hitColumn.Side);
+        }
         private Entity GetBatchEntityFromRaycastHit(RaycastHit hit)
         {
             BatchEntityMesh hitMesh = hit.transform.GetComponent<BatchEntityMesh>();
@@ -891,6 +905,10 @@ namespace BlockmapFramework
             // Step 1: Draw meshes
             if (WorldUpdateFrame == 1)
             {
+                Profiler.Begin("Rebuild Wall Columns");
+                RebuildWallColumns(CurrentWorldSystemUpdate.Area);
+                Profiler.End("Rebuild Wall Columns");
+
                 Profiler.Begin("Draw Meshes");
                 if (CurrentWorldSystemUpdate.Area == null) RedrawFullWorld();
                 else RedrawNodes(CurrentWorldSystemUpdate.Area);
@@ -1302,10 +1320,10 @@ namespace BlockmapFramework
                 e.RemoveVisionBy(entityToRemove);
                 foreach (BlockmapNode eNode in e.OccupiedNodes) chunksAffectedByVision.Add(eNode.Chunk);
             }
-            foreach (Wall w in entityToRemove.CurrentVision.VisibleWalls)
+            foreach (WallColumn c in entityToRemove.CurrentVision.VisibleWallColumns)
             {
-                w.RemoveVisionBy(entityToRemove);
-                chunksAffectedByVision.Add(w.Chunk);
+                c.RemoveVisionBy(entityToRemove);
+                chunksAffectedByVision.Add(c.Chunk);
             }
 
             // Remove node & chunk occupation
@@ -1712,9 +1730,6 @@ namespace BlockmapFramework
         }
         public void RemoveWall(Wall wall, bool updateWorld)
         {
-            // Destroy vision collider
-            GameObject.Destroy(wall.VisionColliderObject);
-
             // Deregister
             DeregisterWall(wall);
 
@@ -1877,6 +1892,33 @@ namespace BlockmapFramework
         #endregion
 
         #region Draw
+
+        /// <summary>
+        /// Recalculates how the walls in the given area are combined into columns. If area is null, the full world will be updated.
+        /// </summary>
+        private void RebuildWallColumns(Parcel area)
+        {
+            if (area == null)
+            {
+                foreach (Chunk chunk in Chunks.Values)
+                    for (int x = 0; x < ChunkSize; x++)
+                        for (int y = 0; y < ChunkSize; y++)
+                            chunk.RebuildWallColumns(new Vector2Int(x, y));
+            }
+            else
+            {
+                for (int x = area.Position.x; x < area.Position.x + area.Dimensions.x; x++)
+                {
+                    for (int y = area.Position.y; y < area.Position.y + area.Dimensions.y; y++)
+                    {
+                        Vector2Int worldCoordinates = new Vector2Int(x, y);
+                        if (!IsInWorld(worldCoordinates)) continue;
+                        Chunk chunk = GetChunk(worldCoordinates);
+                        chunk.RebuildWallColumns(chunk.GetLocalCoordinates(worldCoordinates));
+                    }
+                }
+            }
+        }
 
         /// <summary>
         /// Generates all meshes of the world.
@@ -2393,6 +2435,12 @@ namespace BlockmapFramework
         public Wall GetWall(Vector3Int globalCellCoordinates, Direction side)
         {
             return GetWalls(globalCellCoordinates).FirstOrDefault(x => x.Side == side);
+        }
+        public List<WallColumn> GetWallColumns(Vector2Int worldCoordinates)
+        {
+            Chunk chunk = GetChunk(worldCoordinates);
+            if (chunk == null) return new List<WallColumn>();
+            return chunk.GetWallColumns(chunk.GetLocalCoordinates(worldCoordinates));
         }
 
         /// <summary>

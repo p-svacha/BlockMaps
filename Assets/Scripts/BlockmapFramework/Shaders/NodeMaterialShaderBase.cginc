@@ -77,6 +77,7 @@ float _ZoneBorders[256];
 float _ZoneBorderColors[256]; // Contains player id for each tile, colors are taken from _PlayerColors
 
 float _FullVisibility;
+float _ExactTileVisibility; // If 1, the visibility of a tile never affects pixels of adjacent tiles. Set per mesh.
 float _TileVisibility[324];
 
 int GetVisibilityArrayIndex(float x, float y)
@@ -138,6 +139,16 @@ void NodeMaterialSurf(Input IN, inout SurfaceOutputStandard o) {
         (relativePos.y < visEpsilon&& _TileVisibility[GetVisibilityArrayIndex(localCoords.x, localCoords.y - 1)] > 0) || // extension north
         (relativePos.y > 1 - visEpsilon && _TileVisibility[GetVisibilityArrayIndex(localCoords.x, localCoords.y + 1)] > 0)); // extension south
 
+    if (_ExactTileVisibility == 1)
+    {
+        // Vertical faces can lie exactly on the border between two tiles, so move slightly into the face to find the tile they belong to
+        float3 faceNormal = WorldNormalVector(IN, o.Normal);
+        float2 insidePos = IN.worldPos.xz - (abs(faceNormal.y) < 0.1 ? faceNormal.xz * 0.01 : 0);
+        float2 insideCoords = clamp(floor(insidePos - float2(_ChunkCoordinatesX, _ChunkCoordinatesY) * _ChunkSize), 0, _ChunkSize - 1);
+
+        tileVisibility = _TileVisibility[GetVisibilityArrayIndex(insideCoords.x, insideCoords.y)];
+        drawPixel = (_FullVisibility == 1 || tileVisibility > 0);
+    }
 
     if (drawPixel == 0) {
         discard;
@@ -157,6 +168,8 @@ void NodeMaterialSurf(Input IN, inout SurfaceOutputStandard o) {
         (relativePos.x > 1 - fowEpsilon && _TileVisibility[GetVisibilityArrayIndex(localCoords.x + 1, localCoords.y)] > 1) || // extension west
         (relativePos.y < fowEpsilon&& _TileVisibility[GetVisibilityArrayIndex(localCoords.x, localCoords.y - 1)] > 1) || // extension north
         (relativePos.y > 1 - fowEpsilon && _TileVisibility[GetVisibilityArrayIndex(localCoords.x, localCoords.y + 1)] > 1)); // extension south
+
+    if (_ExactTileVisibility == 1) fullVisible = (_FullVisibility == 1 || tileVisibility > 1);
 
     // ######################################################################### BASE #########################################################################
 

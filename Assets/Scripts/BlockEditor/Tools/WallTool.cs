@@ -158,9 +158,10 @@ namespace WorldEditor
         {
             Wall targetWall = World.HoveredWall;
             if (targetWall == null) return;
+            if (SelectedWallShape.IsCornerShape != targetWall.Shape.IsCornerShape) return; // Shape can't be built on the side of the target wall
 
-            World.RemoveWall(targetWall, updateWorld: true);
-            World.BuildWall(targetWall.GlobalCellCoordinates, targetWall.Side, SelectedWallShape, SelectedWallMaterial, MirrorToggle.isOn);
+            World.RemoveWall(targetWall, updateWorld: false);
+            World.BuildWall(targetWall.GlobalCellCoordinates, targetWall.Side, SelectedWallShape, SelectedWallMaterial, updateWorld: true, MirrorToggle.isOn);
         }
 
 

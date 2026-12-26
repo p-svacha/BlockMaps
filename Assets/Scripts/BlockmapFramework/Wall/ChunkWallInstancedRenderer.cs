@@ -8,6 +8,7 @@ namespace BlockmapFramework
     /// <summary>
     /// The renderer that draws all walls in a chunk using GPU instancing.
     /// <br/>Rendered instances are bucketed by (mesh + material + visibility state). Each bucket is drawn in batches of up to 1023 instances. 
+    /// <br/>Walls of the same shape and material directly above each other within a wall column are drawn as one vertically stretched instance.
     /// <br/>A single wall piece (i.e. windows) can contain multiple instances, which are just additional entries in the relevant bucket.
     /// </summary>
     public class ChunkWallInstancedRenderer : MonoBehaviour
@@ -68,41 +69,66 @@ namespace BlockmapFramework
             InstancedMeshes_Visible.Clear();
             InstancedMeshes_FogOfWar.Clear();
 
-            List<Wall> wallsInChunk = Chunk.Walls.Values.SelectMany(w => w).ToList();
-
-            foreach (var w in wallsInChunk)
+            foreach (WallColumn column in Chunk.WallColumns.Values.SelectMany(c => c))
             {
-                VisibilityType vis = w.GetVisibility(activeVisionActor);
-                if (vis == VisibilityType.Unrevealed) continue;
-
-                List<(Mesh mesh, Material mat, Matrix4x4 mtx)> instances = GetMeshInstancesForWall(w);
-
-                foreach(var (mesh, mat, mtx) in instances)
+                List<Wall> walls = column.Walls;
+                int index = 0;
+                while (index < walls.Count)
                 {
-                    var target = (vis == VisibilityType.Visible) ? InstancedMeshes_Visible : InstancedMeshes_FogOfWar;
-                    if (!target.TryGetValue((mesh, mat), out var list))
-                        target[(mesh, mat)] = list = new List<Matrix4x4>();
-                    list.Add(mtx);
+                    Wall bottomWall = walls[index];
+                    VisibilityType vis = bottomWall.GetVisibility(activeVisionActor);
 
-                    // Ensure MPB exists for this material
-                    if (vis == VisibilityType.Visible && !MaterialPropertyBlocks_Visible.ContainsKey((mesh, mat)))
-                    {
-                        MaterialPropertyBlocks_Visible[(mesh, mat)] = new MaterialPropertyBlock();
-                    }
-                    if (vis == VisibilityType.FogOfWar && !MaterialPropertyBlocks_FogOfWar.ContainsKey((mesh, mat)))
-                    {
-                        MaterialPropertyBlock mpb = new MaterialPropertyBlock();
-                        mpb.SetFloat("_FogOfWar", 1f);
-                        MaterialPropertyBlocks_FogOfWar[(mesh, mat)] = mpb;
-                    }
+                    // Get how many walls can be drawn together with this one
+                    int height = 1;
+                    while (index + height < walls.Count && CanBeDrawnTogether(bottomWall, walls[index + height]) && walls[index + height].GetVisibility(activeVisionActor) == vis) height++;
+                    index += height;
+
+                    if (vis != VisibilityType.Unrevealed) AddToBuckets(bottomWall, height, vis);
                 }
             }
         }
 
         /// <summary>
-        /// Returns a list of all meshes that need to be instanced to display this wall, including their materials and transformation matrices.
+        /// Adds all mesh instances for a stack of identical walls to the relevant buckets.
         /// </summary>
-        private List<(Mesh, Material, Matrix4x4)> GetMeshInstancesForWall(Wall wall)
+        private void AddToBuckets(Wall bottomWall, int height, VisibilityType vis)
+        {
+            List<(Mesh mesh, Material mat, Matrix4x4 mtx)> instances = GetMeshInstancesForWalls(bottomWall, height);
+
+            foreach (var (mesh, mat, mtx) in instances)
+            {
+                var target = (vis == VisibilityType.Visible) ? InstancedMeshes_Visible : InstancedMeshes_FogOfWar;
+                if (!target.TryGetValue((mesh, mat), out var list))
+                    target[(mesh, mat)] = list = new List<Matrix4x4>();
+                list.Add(mtx);
+
+                // Ensure MPB exists for this material
+                if (vis == VisibilityType.Visible && !MaterialPropertyBlocks_Visible.ContainsKey((mesh, mat)))
+                {
+                    MaterialPropertyBlocks_Visible[(mesh, mat)] = new MaterialPropertyBlock();
+                }
+                if (vis == VisibilityType.FogOfWar && !MaterialPropertyBlocks_FogOfWar.ContainsKey((mesh, mat)))
+                {
+                    MaterialPropertyBlock mpb = new MaterialPropertyBlock();
+                    mpb.SetFloat("_FogOfWar", 1f);
+                    MaterialPropertyBlocks_FogOfWar[(mesh, mat)] = mpb;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Returns if two walls of the same column can be drawn as one stretched instance. Only possible for shapes that look the same when stretched.
+        /// </summary>
+        private static bool CanBeDrawnTogether(Wall wall, Wall otherWall)
+        {
+            if (wall.Shape != WallShapeDefOf.Solid && wall.Shape != WallShapeDefOf.Corner) return false;
+            return wall.Shape == otherWall.Shape && wall.Material == otherWall.Material;
+        }
+
+        /// <summary>
+        /// Returns a list of all meshes that need to be instanced to display a stack of identical walls, including their materials and transformation matrices.
+        /// </summary>
+        private List<(Mesh, Material, Matrix4x4)> GetMeshInstancesForWalls(Wall wall, int height)
         {
             List<(Mesh, Material, Matrix4x4)> result = new List<(Mesh, Material, Matrix4x4)>();
 
@@ -110,21 +136,21 @@ namespace BlockmapFramework
             {
                 Mesh mesh = GPUInstancingMeshDatabase.CubeMesh;
                 Material mat = wall.Material.Material;
-                Matrix4x4 mtx = BuildWallMatrix(wall);
+                Matrix4x4 mtx = BuildWallMatrix(wall, height);
                 result.Add((mesh, mat, mtx));
             }
             if (wall.Shape == WallShapeDefOf.Corner)
             {
                 Mesh mesh = GPUInstancingMeshDatabase.CubeMesh;
                 Material mat = wall.Material.Material;
-                Matrix4x4 mtx = BuildWallMatrix(wall);
+                Matrix4x4 mtx = BuildWallMatrix(wall, height);
                 result.Add((mesh, mat, mtx));
             }
             if (wall.Shape == WallShapeDefOf.Slope)
             {
                 Mesh mesh = wall.IsMirrored ? GPUInstancingMeshDatabase.SlopeWallMeshMirrored : GPUInstancingMeshDatabase.SlopeWallMesh;
                 Material mat = wall.Material.Material;
-                Matrix4x4 mtx = BuildWallMatrix(wall);
+                Matrix4x4 mtx = BuildWallMatrix(wall, height);
                 result.Add((mesh, mat, mtx));
             }
             if(wall.Shape == WallShapeDefOf.Window)
@@ -149,9 +175,9 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns the transformation matrix for a single wall piece, defining where it should be rendered through GPU instancing.
+        /// Returns the transformation matrix for a stack of identical walls with the given one at the bottom, defining where it should be rendered through GPU instancing.
         /// </summary>
-        private static Matrix4x4 BuildWallMatrix(Wall w)
+        private static Matrix4x4 BuildWallMatrix(Wall w, int height)
         {
             float wallWidth = w.Shape.Width;
 
@@ -167,9 +193,9 @@ namespace BlockmapFramework
             if (w.Shape == WallShapeDefOf.Corner)
             {
                 rot = Quaternion.identity; // Corner pieces stay axis-aligned, the offset alone places them in the correct corner
-                scale = new Vector3(wallWidth, World.NodeHeight, wallWidth); // X=wall width, Y=node height, Z=wall width
+                scale = new Vector3(wallWidth, height * World.NodeHeight, wallWidth); // X=wall width, Y=stack height, Z=wall width
             }
-            else scale = new Vector3(1f, World.NodeHeight, wallWidth); // X=1, Y=node height, Z=wall width
+            else scale = new Vector3(1f, height * World.NodeHeight, wallWidth); // X=1, Y=stack height, Z=wall width
 
             return Matrix4x4.TRS(pos, rot, scale);
         }

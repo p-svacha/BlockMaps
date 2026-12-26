@@ -39,6 +39,11 @@ namespace BlockmapFramework
         public Dictionary<Vector3Int, List<Wall>> Walls = new Dictionary<Vector3Int, List<Wall>>();
 
         /// <summary>
+        /// All walls present in this chunk combined into columns, grouped by local coordinates
+        /// </summary>
+        public Dictionary<Vector2Int, List<WallColumn>> WallColumns = new Dictionary<Vector2Int, List<WallColumn>>();
+
+        /// <summary>
         /// All batch-rendered entities present in this chunk, grouped by local coordinates
         /// </summary>
         public Dictionary<Vector2Int, List<Entity>> BatchEntities = new Dictionary<Vector2Int, List<Entity>>();
@@ -186,6 +191,25 @@ namespace BlockmapFramework
         {
             Walls[w.LocalCellCoordinates].Remove(w);
         }
+
+        /// <summary>
+        /// Replaces all wall columns on the given coordinate according to the walls and nodes that are currently there.
+        /// </summary>
+        public void RebuildWallColumns(Vector2Int localCoordinates)
+        {
+            // Remove old columns
+            if (WallColumns.TryGetValue(localCoordinates, out List<WallColumn> oldColumns))
+            {
+                foreach (WallColumn column in oldColumns) column.DestroyVisionCollider();
+                WallColumns.Remove(localCoordinates);
+            }
+
+            // Create new columns
+            List<Wall> walls = World.GetWalls(GetWorldCoordinates(localCoordinates));
+            if (walls.Count == 0) return;
+            WallColumns.Add(localCoordinates, WallColumn.CreateColumns(this, walls, DynamicNodes[localCoordinates.x, localCoordinates.y]));
+        }
+
         public void RegisterBatchEntity(Entity e)
         {
             if (BatchEntities.ContainsKey(e.OriginNode.LocalCoordinates)) BatchEntities[e.OriginNode.LocalCoordinates].Add(e);
@@ -485,6 +509,12 @@ namespace BlockmapFramework
         public List<Wall> GetWalls(int altitude, Direction side)
         {
             return Walls.Where(x => x.Key.y == altitude).Select(x => x.Value.Where(w => w.Side == side)).SelectMany(x => x).ToList();
+        }
+
+        public List<WallColumn> GetWallColumns(Vector2Int localCoordinates)
+        {
+            if (WallColumns.TryGetValue(localCoordinates, out List<WallColumn> columns)) return columns;
+            return new List<WallColumn>();
         }
 
         public List<Fence> GetFences(int altitude)

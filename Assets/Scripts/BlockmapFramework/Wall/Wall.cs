@@ -55,6 +55,11 @@ namespace BlockmapFramework
         public Wall OppositeWall { get; private set; }
 
         /// <summary>
+        /// The wall column this wall is currently part of. Null until the world systems have been updated after building the wall.
+        /// </summary>
+        public WallColumn Column { get; private set; }
+
+        /// <summary>
         /// The room on the inside (node the wall is part of) of this wall piece.
         /// </summary>
         public Room InteriorRoom { get; private set; }
@@ -73,8 +78,6 @@ namespace BlockmapFramework
 
         // GameObject
         public WallMesh Mesh { get; private set; }
-        public GameObject VisionColliderObject;
-
 
         // IClimbable
         public ClimbingCategory ClimbSkillRequirement => Material.ClimbSkillRequirement;
@@ -99,67 +102,12 @@ namespace BlockmapFramework
             IsMirrored = mirrored;
 
             if ((Shape.IsCornerShape && HelperFunctions.IsSide(Side)) || !Shape.IsCornerShape && HelperFunctions.IsCorner(Side)) throw new System.Exception("Invalid wall side error. " + Shape.Label + " is not allowed to build in the direction " + Side.ToString());
-
-            Init();
         }
 
         public override void PostLoad()
         {
             WorldCoordinates = new Vector2Int(GlobalCellCoordinates.x, GlobalCellCoordinates.z);
             World.RegisterWall(this, registerInWorld: false);
-
-            Init();
-        }
-
-        /// <summary>
-        /// Gets called after this Wall got instantiated, either through being spawned or when being loaded.
-        /// </summary>
-        private void Init()
-        {
-            CreateVisionCollider();
-        }
-
-        /// <summary>
-        /// Performance note: I tested multiple times and even with 30k walls this does not affect performance in any significant way.
-        /// </summary>
-        private void CreateVisionCollider()
-        {
-            VisionColliderObject = new GameObject("wallVisionCollider_" + Shape.Label + "_" + Id);
-            VisionColliderObject.isStatic = true;
-            VisionColliderObject.layer = World.Layer_WallVisionCollider;
-            VisionColliderObject.transform.SetParent(Chunk.ChunkObject.transform);
-
-            BoxCollider collider = VisionColliderObject.AddComponent<BoxCollider>();
-            collider.size = GetVisionColliderSize();
-            collider.center = GetVisionColliderCenter();
-
-            WorldObjectCollider evc = VisionColliderObject.AddComponent<WorldObjectCollider>();
-            evc.Object = this;
-        }
-
-        private Vector3 GetVisionColliderSize()
-        {
-            if(Side == Direction.E || Side == Direction.W) return new Vector3(Shape.Width, World.NodeHeight, 1f);
-            else if(Side == Direction.S || Side == Direction.N) return new Vector3(1f, World.NodeHeight, Shape.Width);
-            else return new Vector3(Shape.Width, World.NodeHeight, Shape.Width);
-        }
-
-        private Vector3 GetVisionColliderCenter()
-        {
-            Vector3 centerPos = new Vector3(LocalCellCoordinates.x + 0.5f, (LocalCellCoordinates.y * World.NodeHeight) + (World.NodeHeight * 0.5f), LocalCellCoordinates.z + 0.5f);
-            centerPos += Chunk.ChunkObject.transform.position;
-
-            if (Side == Direction.W) return centerPos + new Vector3(-0.5f + (Shape.Width * 0.5f), 0f, 0f);
-            if (Side == Direction.E) return centerPos + new Vector3(0.5f - (Shape.Width * 0.5f), 0f, 0f);
-            if (Side == Direction.S) return centerPos + new Vector3(0f, 0f, -0.5f + (Shape.Width * 0.5f));
-            if (Side == Direction.N) return centerPos + new Vector3(0f, 0f, 0.5f - (Shape.Width * 0.5f));
-
-            if (Side == Direction.SE) return centerPos + new Vector3(0.5f - (Shape.Width * 0.5f), 0f, -0.5f + (Shape.Width * 0.5f));
-            if (Side == Direction.SW) return centerPos + new Vector3(-0.5f + (Shape.Width * 0.5f), 0f, -0.5f + (Shape.Width * 0.5f));
-            if (Side == Direction.NE) return centerPos + new Vector3(0.5f - (Shape.Width * 0.5f), 0f, 0.5f - (Shape.Width * 0.5f));
-            if (Side == Direction.NW) return centerPos + new Vector3(-0.5f + (Shape.Width * 0.5f), 0f, 0.5f - (Shape.Width * 0.5f));
-
-            return centerPos;
         }
 
         #endregion
@@ -184,6 +132,7 @@ namespace BlockmapFramework
         }
 
         public void SetOppositeWall(Wall wall) => OppositeWall = wall;
+        public void SetColumn(WallColumn column) => Column = column;
         public void SetInteriorRoom(Room room) => InteriorRoom = room;
 
 
@@ -324,6 +273,7 @@ namespace BlockmapFramework
             text += $"\nSide: {Side}";
             text += $"\nShape: {Shape.LabelCap}";
             text += $"\nMaterial: {Material.LabelCap}";
+            if (Column != null) text += $"\nColumn: {Column.MinAltitude} - {Column.MaxAltitude}";
             if(InteriorRoom != null) text += $"\nRoom (Int): {InteriorRoom.LabelCap}";
             if (OppositeWall != null) text += $"\nOpposite Wall: {OppositeWall}";
 

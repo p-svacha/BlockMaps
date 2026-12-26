@@ -12,13 +12,13 @@ namespace BlockmapFramework
     {
         public Dictionary<BlockmapNode, VisibilityType> NodeVision;
         public Dictionary<Entity, VisibilityType> EntityVision;
-        public Dictionary<Wall, VisibilityType> WallVision;
+        public Dictionary<WallColumn, VisibilityType> WallColumnVision;
 
         public VisionData()
         {
             NodeVision = new Dictionary<BlockmapNode, VisibilityType>();
             EntityVision = new Dictionary<Entity, VisibilityType>();
-            WallVision = new Dictionary<Wall, VisibilityType>();
+            WallColumnVision = new Dictionary<WallColumn, VisibilityType>();
         }
 
         public void AddVisionData(VisionData data)
@@ -32,10 +32,10 @@ namespace BlockmapFramework
             {
                 if (vis.Value == VisibilityType.Visible) AddVisibleEntity(vis.Key);
             }
-            foreach (var vis in data.WallVision)
+            foreach (var vis in data.WallColumnVision)
             {
-                if (vis.Value == VisibilityType.Visible) AddVisibleWall(vis.Key);
-                else if (vis.Value == VisibilityType.FogOfWar) AddExploredWall(vis.Key);
+                if (vis.Value == VisibilityType.Visible) AddVisibleWallColumn(vis.Key);
+                else if (vis.Value == VisibilityType.FogOfWar) AddExploredWallColumn(vis.Key);
             }
         }
 
@@ -47,9 +47,9 @@ namespace BlockmapFramework
         {
             EntityVision[e] = VisibilityType.Visible;
         }
-        public void AddVisibleWall(Wall w)
+        public void AddVisibleWallColumn(WallColumn c)
         {
-            WallVision[w] = VisibilityType.Visible;
+            WallColumnVision[c] = VisibilityType.Visible;
         }
 
         public void AddExploredNode(BlockmapNode n)
@@ -57,23 +57,23 @@ namespace BlockmapFramework
             if (n == null) return;
             if (!NodeVision.ContainsKey(n)) NodeVision[n] = VisibilityType.FogOfWar;
         }
-        public void AddExploredWall(Wall w)
+        public void AddExploredWallColumn(WallColumn c)
         {
-            if (!WallVision.ContainsKey(w)) WallVision[w] = VisibilityType.FogOfWar;
+            if (!WallColumnVision.ContainsKey(c)) WallColumnVision[c] = VisibilityType.FogOfWar;
         }
 
         public HashSet<BlockmapNode> VisibleNodes => GetVisibleObjects(NodeVision);
         public HashSet<Entity> VisibleEntities => GetVisibleObjects(EntityVision);
-        public HashSet<Wall> VisibleWalls => GetVisibleObjects(WallVision);
+        public HashSet<WallColumn> VisibleWallColumns => GetVisibleObjects(WallColumnVision);
         private HashSet<T> GetVisibleObjects<T>(Dictionary<T, VisibilityType> dictionary) => dictionary.Where(x => x.Value == VisibilityType.Visible).Select(x => x.Key).ToHashSet();
 
         public HashSet<BlockmapNode> ExploredNodes => GetExploredObjects(NodeVision);
-        public HashSet<Wall> ExploredWalls => GetExploredObjects(WallVision);
+        public HashSet<WallColumn> ExploredWallColumns => GetExploredObjects(WallColumnVision);
         private HashSet<T> GetExploredObjects<T>(Dictionary<T, VisibilityType> dictionary) => dictionary.Where(x => x.Value == VisibilityType.FogOfWar).Select(x => x.Key).ToHashSet();
 
         public override string ToString()
         {
-            return $"{NodeVision.Where(x => x.Value == VisibilityType.Visible).Count()} nodes are visible. \n{NodeVision.Where(x => x.Value == VisibilityType.FogOfWar).Count()} nodes are explored.\n{EntityVision.Where(x => x.Value == VisibilityType.Visible).Count()} entities are visible. \n{EntityVision.Where(x => x.Value == VisibilityType.FogOfWar).Count()} entities are explored.\n{WallVision.Where(x => x.Value == VisibilityType.Visible).Count()} walls are visible. \n{WallVision.Where(x => x.Value == VisibilityType.FogOfWar).Count()} walls are explored.";
+            return $"{NodeVision.Where(x => x.Value == VisibilityType.Visible).Count()} nodes are visible. \n{NodeVision.Where(x => x.Value == VisibilityType.FogOfWar).Count()} nodes are explored.\n{EntityVision.Where(x => x.Value == VisibilityType.Visible).Count()} entities are visible. \n{EntityVision.Where(x => x.Value == VisibilityType.FogOfWar).Count()} entities are explored.\n{WallColumnVision.Where(x => x.Value == VisibilityType.Visible).Count()} wall columns are visible. \n{WallColumnVision.Where(x => x.Value == VisibilityType.FogOfWar).Count()} wall columns are explored.";
         }
     }
 }

@@ -983,12 +983,12 @@ namespace BlockmapFramework
             VisionData previousVision = CurrentVision;
             foreach (BlockmapNode n in previousVision.VisibleNodes) n.RemoveVisionBy(this);
             foreach (Entity e in previousVision.VisibleEntities) e.RemoveVisionBy(this);
-            foreach (Wall w in previousVision.VisibleWalls) w.RemoveVisionBy(this);
+            foreach (WallColumn c in previousVision.VisibleWallColumns) c.RemoveVisionBy(this);
 
             // Add chunks from old vision to changedVisibilityChunks
             foreach (BlockmapNode n in previousVision.VisibleNodes) changedVisibilityChunks.Add(n.Chunk);
             foreach (Entity e in previousVision.VisibleEntities.Where(e => !e.IsInInventory)) changedVisibilityChunks.Add(e.Chunk);
-            foreach (Wall w in previousVision.VisibleWalls) changedVisibilityChunks.Add(w.Chunk);
+            foreach (WallColumn c in previousVision.VisibleWallColumns) changedVisibilityChunks.Add(c.Chunk);
 
             // Get list of everything that this entity currently sees
             pm_GetCurrentVision.Begin();
@@ -1009,10 +1009,10 @@ namespace BlockmapFramework
             foreach (Entity e in CurrentVision.VisibleEntities) e.AddVisionBy(this);
 
             // Add entity vision to visible walls
-            foreach (Wall w in CurrentVision.VisibleWalls) w.AddVisionBy(this);
+            foreach (WallColumn c in CurrentVision.VisibleWallColumns) c.AddVisionBy(this);
 
             // Set walls as explored
-            foreach (Wall w in CurrentVision.ExploredWalls) w.AddExploredBy(Actor);
+            foreach (WallColumn c in CurrentVision.ExploredWallColumns) c.AddExploredBy(Actor);
 
             // If we see a node that had "ExploredUntilNotSeenOnLastKnownPosition" entities on it that we have last seen there, remove their last known position
             pm_ResetExploredUntilNotSeenOnLastKnownPositionEntities.Begin();
@@ -1043,7 +1043,7 @@ namespace BlockmapFramework
             // Add chunks from new vision to changedVisibilityChunks
             foreach (BlockmapNode n in CurrentVision.VisibleNodes) changedVisibilityChunks.Add(n.Chunk);
             foreach (Entity e in CurrentVision.VisibleEntities) changedVisibilityChunks.Add(e.Chunk);
-            foreach (Wall w in CurrentVision.VisibleWalls) changedVisibilityChunks.Add(w.Chunk);
+            foreach (WallColumn c in CurrentVision.VisibleWallColumns) changedVisibilityChunks.Add(c.Chunk);
 
             foreach (Chunk c in changedVisibilityChunks) World.OnVisibilityChanged(c, Actor);
 
@@ -1115,24 +1115,29 @@ namespace BlockmapFramework
                         }
                     }
 
-                    // Shoot a ray at all walls on coordinate
+                    // Shoot rays at all wall columns on coordinate, one wall after the other until the column is seen
                     pm_GetTargetWalls.Begin();
-                    List<Wall> targetWalls = World.GetWalls(targetWorldCoordinates);
+                    List<WallColumn> targetWallColumns = World.GetWallColumns(targetWorldCoordinates);
                     pm_GetTargetWalls.End();
-                    foreach (Wall wall in targetWalls)
+                    foreach (WallColumn wallColumn in targetWallColumns)
                     {
-                        pm_GetWorldCenters.Begin();
-                        Vector3 wallCenter = wall.GetCenterWorldPosition();
-                        pm_GetWorldCenters.End();
-                        if ((wallCenter - visionRaySource).sqrMagnitude > visionRangeSquared) continue;
+                        foreach (Wall wall in wallColumn.Walls)
+                        {
+                            if (finalVision.WallColumnVision.ContainsKey(wallColumn)) break; // Column is already seen
 
-                        pm_Look.Begin();
-                        VisionData wallRayVision = Look(visionRaySource, wallCenter, debugVisionRays);
-                        pm_Look.End();
+                            pm_GetWorldCenters.Begin();
+                            Vector3 wallCenter = wall.GetCenterWorldPosition();
+                            pm_GetWorldCenters.End();
+                            if ((wallCenter - visionRaySource).sqrMagnitude > visionRangeSquared) continue;
 
-                        pm_AggregateVisionData.Begin();
-                        finalVision.AddVisionData(wallRayVision);
-                        pm_AggregateVisionData.End();
+                            pm_Look.Begin();
+                            VisionData wallRayVision = Look(visionRaySource, wallCenter, debugVisionRays);
+                            pm_Look.End();
+
+                            pm_AggregateVisionData.Begin();
+                            finalVision.AddVisionData(wallRayVision);
+                            pm_AggregateVisionData.End();
+                        }
                     }
                 }
             }
@@ -1285,12 +1290,12 @@ namespace BlockmapFramework
                 // Hit wall
                 if (objectHit.layer == World.Layer_WallVisionCollider)
                 {
-                    Wall hitWall = (Wall)objectHit.GetComponent<WorldObjectCollider>().Object;
+                    WallColumn hitWallColumn = World.GetWallColumnFromRaycastHit(hit);
 
-                    // Mark wall as visible
-                    vision.AddVisibleWall(hitWall);
+                    // Mark full wall column as visible
+                    vision.AddVisibleWallColumn(hitWallColumn);
 
-                    if (!hitWall.BlocksVision) continue; // Continue search if wall doesn't block vision
+                    if (!hitWallColumn.BlocksVision) continue; // Continue search if wall doesn't block vision
                     else
                     {
                         if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
@@ -1300,7 +1305,7 @@ namespace BlockmapFramework
             }
 
             // Nothing more to see
-            if (debugVisionRay) ShowDebugUnblockedVisionRay(sourcePosition, targetPosition, vision.ExploredNodes.Count > 0 || vision.ExploredWalls.Count > 0 ? Color.green : Color.blue);
+            if (debugVisionRay) ShowDebugUnblockedVisionRay(sourcePosition, targetPosition, vision.ExploredNodes.Count > 0 || vision.ExploredWallColumns.Count > 0 ? Color.green : Color.blue);
             return vision;
         }
 
