@@ -7,4 +7,4 @@ Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 o
 - **AI**: each character has a role and one current job (search flag, defend, flee...). The job decides the next action.
 - **Multiplayer**: only actions are sent, not the state. Both sides simulate the same, so everything has to be deterministic.
 
-Todo: [[CTF Backlog]], [[CTF Ideas]]
+Todo: [[CTF Backlog]]

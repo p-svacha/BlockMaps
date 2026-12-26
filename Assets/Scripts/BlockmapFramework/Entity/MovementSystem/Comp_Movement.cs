@@ -37,7 +37,6 @@ namespace BlockmapFramework
         public ClimbPhase ClimbPhase { get; set; }
         public int ClimbIndex { get; set; }
         public int TransitionPathIndex { get; set; }
-        public float TransitionSpeed { get; set; }
 
         // Pathfinding
         public NavigationPath TargetPath { get; private set; }

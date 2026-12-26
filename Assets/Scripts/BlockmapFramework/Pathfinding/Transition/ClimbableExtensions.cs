@@ -19,10 +19,22 @@ namespace BlockmapFramework
             return cost;
         }
 
+        /// <summary>
+        /// Returns the distance the entity climbs up this climbable per tick.
+        /// </summary>
         public static float GetClimbSpeedUp(this IClimbable climbable, MovingEntity e)
-            => 1f / climbable.GetClimbCostUp(e);
+            => GetClimbSpeed(climbable.GetClimbCostUp(e), e);
 
+        /// <summary>
+        /// Returns the distance the entity climbs down this climbable per tick.
+        /// </summary>
         public static float GetClimbSpeedDown(this IClimbable climbable, MovingEntity e)
-            => 1f / climbable.GetClimbCostDown(e);
+            => GetClimbSpeed(climbable.GetClimbCostDown(e), e);
+
+        /// <summary>
+        /// Climb costs are per altitude step, so climbing takes the same time as walking a path with the same cost.
+        /// </summary>
+        private static float GetClimbSpeed(float climbCost, MovingEntity e)
+            => e.MovementSpeed * GameLoop.TickDeltaTime * World.NodeHeight / climbCost;
     }
 }

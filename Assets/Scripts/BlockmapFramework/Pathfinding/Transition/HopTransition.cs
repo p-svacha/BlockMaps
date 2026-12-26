@@ -20,7 +20,7 @@ namespace BlockmapFramework
 
         // Hop path
         private List<Vector3> HopArc;
-        private const float TransitionSpeed = 0.5f;
+        private const float HopSpeedModifier = 1.5f; // Hopping speed along the arc, relative to the movement speed of the entity
 
         /// <summary>
         /// The required distance an entity must be able to hop up to use this transition.
@@ -69,7 +69,6 @@ namespace BlockmapFramework
 
             entity.SetRotation(Direction);
             moveComp.TransitionPathIndex = 0;
-            moveComp.TransitionSpeed = TransitionSpeed;
         }
 
         public override void EntityMovementTick(MovingEntity entity, out bool finishedTransition, out BlockmapNode currentNode)
@@ -81,7 +80,7 @@ namespace BlockmapFramework
             Vector3 segmentEnd = HopArc[moveComp.TransitionPathIndex + 1];
 
             // Move the entity based on the current speed
-            Vector3 newPosition = Vector3.MoveTowards(entity.WorldPosition, segmentEnd, moveComp.TransitionSpeed);
+            Vector3 newPosition = Vector3.MoveTowards(entity.WorldPosition, segmentEnd, entity.MovementSpeed * HopSpeedModifier * GameLoop.TickDeltaTime);
 
             if (Vector3.Distance(segmentEnd, newPosition) < 0.01f) // reached segment end point
             {

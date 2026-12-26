@@ -20,7 +20,7 @@ Mini-wiki for the BlockMaps framework and the projects using it. One page per te
 
 ## Projects
 - [[Block Editor]]: [[Block Editor Backlog]]
-- [[Capture The Flag]]: [[CTF Backlog]] · [[CTF Ideas]]
+- [[Capture The Flag]]: [[CTF Backlog]]
 - [[The Thorium Challenge]]
 
 ## Framework todo

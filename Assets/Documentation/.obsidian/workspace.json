@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/Capture The Flag/CTF Ideas.md",
+                "file": "Todo/Framework Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CTF Ideas"
+              "title": "Framework Backlog"
             }
           }
         ]
@@ -193,8 +193,11 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Todo/Current Work.md",
     "Projects/Capture The Flag/CTF Backlog.md",
     "Projects/Capture The Flag/CTF Ideas.md",
+    "Projects/Capture The Flag/sed56pvFi",
+    "sedaTHrhu",
     "Projects/Block Editor/Block Editor Backlog.md",
     "Framework/Node.meta",
     "Framework/Wall.meta",
@@ -207,9 +210,7 @@
     "Guides/Extracting Retro Textures.md",
     "Framework/Wall/Fence.md.meta",
     "Framework/Wall/Fence.md",
-    "Framework/Wall/Block Wall.md.meta",
     "Framework/Wall/Block Wall.md",
-    "Framework/Wall/Wall Column.md.meta",
     "Framework/Wall/Wall Column.md",
     "Framework/Wall/Wall.md",
     "Framework/Node/Water.md",

@@ -97,7 +97,7 @@ namespace CaptureTheFlag
             EntityDef alberto = new EntityDef(HumanBase)
             {
                 DefName = "Human1",
-                Label = "alberto",
+                Label = "Climber",
                 Description = "Very good and fast climber."
             };
             alberto.GetCompProperties<CompProperties_Skills>().InitialSkillLevels[CLIMBING] = 20;
@@ -105,7 +105,7 @@ namespace CaptureTheFlag
             EntityDef usain = new EntityDef(HumanBase)
             {
                 DefName = "Human2",
-                Label = "usain",
+                Label = "Sprinter",
                 Description = "Tall guy who is extremely fast but low stamina, meaning he needs to rest often.",
                 Dimensions = new Vector3Int(1, 4, 1),
             };
@@ -116,7 +116,7 @@ namespace CaptureTheFlag
             EntityDef eluid = new EntityDef(HumanBase)
             {
                 DefName = "Human3",
-                Label = "eluid",
+                Label = "Jogger",
                 Description = "Quite fast and very high stamina and regeneration, meaning he will almost never need rest."
             };
             eluid.GetCompProperties<CompProperties_Skills>().InitialSkillLevels[RUNNING] = 12;
@@ -126,7 +126,7 @@ namespace CaptureTheFlag
             EntityDef veronica = new EntityDef(HumanBase)
             {
                 DefName = "Human4",
-                Label = "veronica",
+                Label = "Scout",
                 Description = "Extremely good vision, making her a great scout."
             };
             veronica.GetCompProperties<CompProperties_Skills>().InitialSkillLevels[VISION] = 14;
@@ -134,7 +134,7 @@ namespace CaptureTheFlag
             EntityDef katie = new EntityDef(HumanBase)
             {
                 DefName = "Human5",
-                Label = "katie",
+                Label = "Swimmer",
                 Description = "Very fast swimmer with above-average stamina."
             };
             katie.GetCompProperties<CompProperties_Skills>().InitialSkillLevels[ENDURANCE] = 16;
@@ -143,7 +143,7 @@ namespace CaptureTheFlag
             EntityDef yaroslava = new EntityDef(HumanBase)
             {
                 DefName = "Human6",
-                Label = "yaroslava",
+                Label = "Jumper",
                 Description = "Very skilled at jumping over high obstacles and onto high platforms. She can also absorb higher drops."
             };
             yaroslava.GetCompProperties<CompProperties_Skills>().InitialSkillLevels[VAULTING] = 20;
@@ -151,7 +151,7 @@ namespace CaptureTheFlag
             EntityDef blotto = new EntityDef(DogBase)
             {
                 DefName = "Dog1",
-                Label = "chevap",
+                Label = "Chevap",
                 Description = "Bigger dog that can run fast, but low vision and needs to rest for longer periods of time.",
                 Dimensions = new Vector3Int(1, 2, 1),
             };
@@ -162,7 +162,7 @@ namespace CaptureTheFlag
             EntityDef pierette = new EntityDef(DogBase)
             {
                 DefName = "Dog2",
-                Label = "cici",
+                Label = "Cici",
                 Description = "Smaller dog with high stamina, but once that's gone she will need to rest long."
             };
             pierette.GetCompProperties<CompProperties_Skills>().InitialSkillLevels[ENDURANCE] = 18;
