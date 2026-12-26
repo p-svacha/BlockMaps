@@ -45,7 +45,7 @@ namespace BlockmapFramework.WorldGeneration
                 List<Vector2Int> coords = Gateways[i].GetGatewayCoordinates();
                 for (int k = 0; k < coords.Count; k++)
                 {
-                    AirNode nodeToMark = World.GetAirNodes(coords[k]).First();
+                    DynamicNode nodeToMark = World.GetAirNodes(coords[k]).First();
                     SurfaceDef surface = Gateways[i].IsFullyOpenGateway ? SurfaceDefOf.Grass : SurfaceDefOf.Sidewalk;
 
                     nodeToMark.SetSurface(surface);

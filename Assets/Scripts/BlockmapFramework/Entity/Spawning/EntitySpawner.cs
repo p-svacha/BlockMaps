@@ -58,7 +58,7 @@ namespace BlockmapFramework
                 if (inWorldGen) occupiedNode.RecalculatePassability();
 
                 // Check if the place position is under water
-                if (occupiedNode is GroundNode groundNode && groundNode.IsCenterUnderWater)
+                if (occupiedNode is DynamicNode groundNode && groundNode.IsCenterUnderWater)
                 {
                     failReason = $"A node that would be occupied ({occupiedNode}) is under water.";
                     return false;

@@ -15,7 +15,7 @@ namespace WorldEditor
 
         private GameObject CoordinatesPreview;
         private Vector2Int HoveredCoordinates;
-        private GroundNode HoveredCoordinatesGroundNode;
+        private DynamicNode HoveredCoordinatesGroundNode;
         private int UnvoidAltitude => int.Parse(AltitudeInput.text);
         private bool IsDragSetVoid;
 

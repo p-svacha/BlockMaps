@@ -17,7 +17,7 @@ namespace WorldEditor
 
         private WaterBody CurrentWaterBody;
         private GameObject WaterPreview;
-        private Dictionary<GroundNode, Dictionary<int, WaterBody>> Cache;
+        private Dictionary<DynamicNode, Dictionary<int, WaterBody>> Cache;
 
         [Header("Elements")]
         public TMP_InputField DepthInput;
@@ -27,7 +27,7 @@ namespace WorldEditor
         {
             base.Init(editor);
 
-            Cache = new Dictionary<GroundNode, Dictionary<int, WaterBody>>();
+            Cache = new Dictionary<DynamicNode, Dictionary<int, WaterBody>>();
 
             WaterPreview = new GameObject("Water preview");
             WaterPreview.gameObject.SetActive(false);
@@ -58,7 +58,7 @@ namespace WorldEditor
                 //Debug.Log("Water on " + coveredNodes.Count + " nodes: " + s);
 
                 // Update Cache
-                foreach (GroundNode coveredNode in CurrentWaterBody.CoveredGroundNodes)
+                foreach (DynamicNode coveredNode in CurrentWaterBody.CoveredGroundNodes)
                 {
                     if (coveredNode.BaseAltitude != World.HoveredGroundNode.BaseAltitude) continue; // only add nodes to cache with same base height
                     if (!Cache.ContainsKey(coveredNode)) Cache.Add(coveredNode, new Dictionary<int, WaterBody>());

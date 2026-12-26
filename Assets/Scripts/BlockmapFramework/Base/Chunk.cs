@@ -20,8 +20,12 @@ namespace BlockmapFramework
 
         public List<BlockmapNode>[,] Nodes { get; private set; } // all nodes per local coordinate
 
-        public GroundNode[,] GroundNodes { get; private set; }
-        public List<AirNode>[,] AirNodes { get; private set; }
+        public DynamicNode[,] GroundNodes { get; private set; }
+
+        /// <summary>
+        /// All dynamic nodes (ground and above) per local coordinate, ordered from bottom to top. The index of a node within its list is its layer, so layer 0 are always the ground nodes.
+        /// </summary>
+        public List<DynamicNode>[,] DynamicNodes { get; private set; }
         public WaterNode[,] WaterNodes { get; private set; }
 
         /// <summary>
@@ -49,17 +53,16 @@ namespace BlockmapFramework
         private List<Zone> Zones = new List<Zone>();
 
         // Meshes (many types of things like nodes and fences are combined into one mesh per chunk to increase performance)
-        public GroundMesh GroundMesh;
-        public Dictionary<int, AirNodeMesh> AirNodeMeshes;
+        public List<NodeMesh> NodeMeshes; // 1 mesh per layer (see DynamicNodes)
+        public NodeMesh GroundMesh => NodeMeshes[0];
         public WaterMesh WaterMesh;
         public Dictionary<int, FenceMesh> FenceMeshes;
         public Dictionary<int, Dictionary<Direction, WallMesh>> WallMeshes; // 8 wall meshes per altitude level (1 per direction)
         public Dictionary<int, BatchEntityMesh> ProceduralEntityMeshes;
 
         // Performance Profilers
-        static readonly ProfilerMarker pm_GenerateGroundNodeMesh = new ProfilerMarker("GenerateGroundNodeMesh");
+        static readonly ProfilerMarker pm_GenerateNodeMeshes = new ProfilerMarker("GenerateNodeMeshes");
         static readonly ProfilerMarker pm_GenerateWaterMesh = new ProfilerMarker("GenerateWaterMesh");
-        static readonly ProfilerMarker pm_GenerateAirNodeMeshes = new ProfilerMarker("GenerateAirNodeMeshes");
         static readonly ProfilerMarker pm_GenerateFenceMeshes = new ProfilerMarker("GenerateFenceMeshes");
         static readonly ProfilerMarker pm_GenerateWallMeshes = new ProfilerMarker("GenerateWallMeshes");
         static readonly ProfilerMarker pm_GenerateProcEntityMeshes = new ProfilerMarker("GenerateProcEntityMeshes");
@@ -75,8 +78,8 @@ namespace BlockmapFramework
 
             // Init  nodes
             Nodes = new List<BlockmapNode>[Size, Size];
-            AirNodes = new List<AirNode>[Size, Size];
-            GroundNodes = new GroundNode[Size, Size];
+            DynamicNodes = new List<DynamicNode>[Size, Size];
+            GroundNodes = new DynamicNode[Size, Size];
             WaterNodes = new WaterNode[Size, Size];
 
             for (int x = 0; x < Size; x++)
@@ -84,7 +87,7 @@ namespace BlockmapFramework
                 for (int y = 0; y < Size; y++)
                 {
                     Nodes[x, y] = new List<BlockmapNode>();
-                    AirNodes[x, y] = new List<AirNode>();
+                    DynamicNodes[x, y] = new List<DynamicNode>();
                 }
             }
         }
@@ -94,15 +97,13 @@ namespace BlockmapFramework
             ChunkObject = new GameObject("Chunk " + Coordinates.x + "/" + Coordinates.y);
             ChunkObject.transform.SetParent(World.WorldObject.transform);
 
-            GameObject groundMeshObject = new GameObject("GroundMesh");
-            GroundMesh = groundMeshObject.AddComponent<GroundMesh>();
-            GroundMesh.Init(this);
+            NodeMeshes = new List<NodeMesh>();
+            AddNodeMesh(); // The ground layer always exists
 
             GameObject waterMeshObject = new GameObject("WaterMesh");
             WaterMesh = waterMeshObject.AddComponent<WaterMesh>();
             WaterMesh.Init(this);
 
-            AirNodeMeshes = new Dictionary<int, AirNodeMesh>();
             FenceMeshes = new Dictionary<int, FenceMesh>();
             WallMeshes = new Dictionary<int, Dictionary<Direction, WallMesh>>();
             ProceduralEntityMeshes = new Dictionary<int, BatchEntityMesh>();
@@ -117,9 +118,35 @@ namespace BlockmapFramework
         public void RegisterNode(BlockmapNode node)
         {
             Nodes[node.LocalCoordinates.x, node.LocalCoordinates.y].Add(node);
-            if (node is GroundNode groundNode) GroundNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = groundNode;
-            else if (node is WaterNode waterNode) WaterNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = waterNode;
-            else if (node is AirNode airNode) AirNodes[node.LocalCoordinates.x, node.LocalCoordinates.y].Add(airNode);
+            if (node is WaterNode waterNode) WaterNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = waterNode;
+            else if (node is DynamicNode dynamicNode)
+            {
+                if (dynamicNode.IsGround) GroundNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = dynamicNode;
+                DynamicNodes[node.LocalCoordinates.x, node.LocalCoordinates.y].Add(dynamicNode);
+                SortDynamicNodes(node.LocalCoordinates);
+            }
+        }
+        public void DeregisterNode(BlockmapNode node)
+        {
+            Nodes[node.LocalCoordinates.x, node.LocalCoordinates.y].Remove(node);
+            if (node is WaterNode) WaterNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = null;
+            else if (node is DynamicNode dynamicNode)
+            {
+                if (dynamicNode.IsGround) GroundNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = null;
+                DynamicNodes[node.LocalCoordinates.x, node.LocalCoordinates.y].Remove(dynamicNode);
+            }
+        }
+
+        /// <summary>
+        /// Orders all dynamic nodes on the given coordinate from bottom to top. Needs to be called whenever the shape of one of them changes.
+        /// </summary>
+        public void SortDynamicNodes(Vector2Int localCoordinates)
+        {
+            List<DynamicNode> nodes = DynamicNodes[localCoordinates.x, localCoordinates.y];
+            if (nodes.Count < 2) return;
+
+            // The altitude sum of a node that is above another one is always higher, even if they share some corners
+            DynamicNodes[localCoordinates.x, localCoordinates.y] = nodes.OrderByDescending(x => x.IsGround).ThenBy(x => x.Altitude.Values.Sum()).ToList();
         }
 
         public void AddEntity(Entity e)
@@ -178,10 +205,10 @@ namespace BlockmapFramework
         /// </summary>
         public void DrawMeshes()
         {
-            // Ground mesh
-            pm_GenerateGroundNodeMesh.Begin();
-            GroundMesh.Draw();
-            pm_GenerateGroundNodeMesh.End();
+            // Node meshes
+            pm_GenerateNodeMeshes.Begin();
+            DrawNodeMeshes();
+            pm_GenerateNodeMeshes.End();
 
             // Water mesh
             pm_GenerateWaterMesh.Begin();
@@ -189,11 +216,6 @@ namespace BlockmapFramework
             pm_GenerateWaterMesh.End();
 
             // Meshes per height level
-            pm_GenerateAirNodeMeshes.Begin();
-            foreach (AirNodeMesh mesh in AirNodeMeshes.Values) GameObject.Destroy(mesh.gameObject);
-            AirNodeMeshes = AirNodeMesh.GenerateAirNodeMeshes(this);
-            pm_GenerateAirNodeMeshes.End();
-
             pm_GenerateFenceMeshes.Begin();
             foreach (FenceMesh mesh in FenceMeshes.Values) GameObject.Destroy(mesh.gameObject);
             FenceMeshes = FenceMeshGenerator.GenerateMeshes(this);
@@ -223,6 +245,36 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Draws one mesh per node layer and adds/removes meshes if the amount of layers changed.
+        /// </summary>
+        private void DrawNodeMeshes()
+        {
+            // Get amount of layers
+            int numLayers = 1;
+            foreach (List<DynamicNode> nodes in DynamicNodes) numLayers = Mathf.Max(numLayers, nodes.Count);
+
+            // Adjust amount of meshes
+            while (NodeMeshes.Count < numLayers) AddNodeMesh();
+            while (NodeMeshes.Count > numLayers)
+            {
+                GameObject.Destroy(NodeMeshes[NodeMeshes.Count - 1].gameObject);
+                NodeMeshes.RemoveAt(NodeMeshes.Count - 1);
+            }
+
+            // Draw
+            foreach (NodeMesh mesh in NodeMeshes) mesh.Draw();
+        }
+
+        private void AddNodeMesh()
+        {
+            int layer = NodeMeshes.Count;
+            GameObject meshObject = new GameObject("NodeMesh_" + layer);
+            NodeMesh mesh = meshObject.AddComponent<NodeMesh>();
+            mesh.Init(this, layer);
+            NodeMeshes.Add(mesh);
+        }
+
+        /// <summary>
         /// Shows or hides all nodes, walls, fences and entities according to the vision of the specified actor.
         /// <br/> Also moves or tints entities according to their last known position of the specified actor.
         /// <br/> Does not change the vision values (SeenBy, ExploredBy) of the nodes, only accesses them.
@@ -230,9 +282,8 @@ namespace BlockmapFramework
         public void SetVisibility(Actor actor)
         {
             // Node visibility
-            GroundMesh.SetVisibility(actor);
             WaterMesh.SetVisibility(actor);
-            foreach (AirNodeMesh mesh in AirNodeMeshes.Values) mesh.SetVisibility(actor);
+            foreach (NodeMesh mesh in NodeMeshes) mesh.SetVisibility(actor);
             foreach (FenceMesh mesh in FenceMeshes.Values) mesh.SetVisibility(actor);
             foreach (BatchEntityMesh mesh in ProceduralEntityMeshes.Values) mesh.SetVisibility(actor);
             /*
@@ -248,14 +299,12 @@ namespace BlockmapFramework
 
         public void ShowGrid(bool show)
         {
-            GroundMesh.ShowGrid(show);
-            foreach (AirNodeMesh mesh in AirNodeMeshes.Values) mesh.ShowGrid(show);
+            foreach (NodeMesh mesh in NodeMeshes) mesh.ShowGrid(show);
             WaterMesh.ShowGrid(show);
         }
         public void ShowTextures(bool show)
         {
-            GroundMesh.ShowTextures(show);
-            foreach (AirNodeMesh mesh in AirNodeMeshes.Values) mesh.ShowTextures(show);
+            foreach (NodeMesh mesh in NodeMeshes) mesh.ShowTextures(show);
             foreach (FenceMesh mesh in FenceMeshes.Values) mesh.ShowTextures(show);
             foreach (BatchEntityMesh mesh in ProceduralEntityMeshes.Values) mesh.ShowTextures(show);
             foreach (Entity entity in Entities.Where(x => x.IsStandaloneEntity)) entity.ShowTextures(show);
@@ -266,8 +315,7 @@ namespace BlockmapFramework
         }
         public void ShowTileBlending(bool show)
         {
-            GroundMesh.ShowTileBlending(show);
-            foreach (AirNodeMesh mesh in AirNodeMeshes.Values) mesh.ShowTileBlending(show);
+            foreach (NodeMesh mesh in NodeMeshes) mesh.ShowTileBlending(show);
         }
 
         public void DrawZoneBorders(Actor actor)
@@ -315,8 +363,7 @@ namespace BlockmapFramework
             float[] zoneBorderColors = combinedBorderColors.Select(x => (float)x).ToArray();
 
             // Pass array to all meshes
-            GroundMesh.ShowZoneBorders(zoneBorderArray, zoneBorderColors);
-            foreach (AirNodeMesh mesh in AirNodeMeshes.Values) mesh.ShowZoneBorders(zoneBorderArray, zoneBorderColors);
+            foreach (NodeMesh mesh in NodeMeshes) mesh.ShowZoneBorders(zoneBorderArray, zoneBorderColors);
             WaterMesh.ShowZoneBorders(zoneBorderArray, zoneBorderColors);
         }
 
@@ -359,19 +406,19 @@ namespace BlockmapFramework
             return GetNodes(localCoordinates.x, localCoordinates.y);
         }
 
-        public List<GroundNode> GetAllGroundNodes()
+        public List<DynamicNode> GetAllGroundNodes()
         {
-            List<GroundNode> nodes = new List<GroundNode>();
+            List<DynamicNode> nodes = new List<DynamicNode>();
             for (int x = 0; x < Size; x++)
                 for (int y = 0; y < Size; y++)
                     nodes.Add(GroundNodes[x, y]);
             return nodes;
         }
-        public GroundNode GetGroundNode(int x, int y)
+        public DynamicNode GetGroundNode(int x, int y)
         {
             return GroundNodes[x, y];
         }
-        public GroundNode GetGroundNode(Vector2Int localCoordinates)
+        public DynamicNode GetGroundNode(Vector2Int localCoordinates)
         {
             return GetGroundNode(localCoordinates.x, localCoordinates.y);
         }
@@ -394,34 +441,31 @@ namespace BlockmapFramework
             return GetWaterNode(localCoordinates.x, localCoordinates.y);
         }
 
-        public List<AirNode> GetAllAirNodes()
+        /// <summary>
+        /// Returns the dynamic node on the given coordinate and layer, or null if there is none.
+        /// </summary>
+        public DynamicNode GetDynamicNode(Vector2Int localCoordinates, int layer)
         {
-            List<AirNode> nodes = new List<AirNode>();
+            List<DynamicNode> nodes = DynamicNodes[localCoordinates.x, localCoordinates.y];
+            return layer < nodes.Count ? nodes[layer] : null;
+        }
+
+        public List<DynamicNode> GetAllAirNodes()
+        {
+            List<DynamicNode> nodes = new List<DynamicNode>();
             for (int x = 0; x < Size; x++)
                 for (int y = 0; y < Size; y++)
-                    foreach (AirNode node in GetAirNodes(x, y))
-                        nodes.Add(node);
+                    nodes.AddRange(GetAirNodes(x, y));
             return nodes;
         }
-        public List<AirNode> GetAirNodes(int heightLevel)
+        public List<DynamicNode> GetAirNodes(int x, int y)
         {
-            List<AirNode> nodes = new List<AirNode>();
-            for (int x = 0; x < Size; x++)
-                for (int y = 0; y < Size; y++)
-                    foreach (AirNode node in GetAirNodes(x, y))
-                        if (node.BaseAltitude == heightLevel)
-                            nodes.Add(node);
-            return nodes;
+            return DynamicNodes[x, y].Where(n => !n.HasBody).ToList();
         }
-        public List<AirNode> GetAirNodes(int x, int y)
-        {
-            return AirNodes[x, y];
-        }
-        public List<AirNode> GetAirNodes(Vector2Int localCoordinates)
+        public List<DynamicNode> GetAirNodes(Vector2Int localCoordinates)
         {
             return GetAirNodes(localCoordinates.x, localCoordinates.y);
         }
-
 
         public Wall GetWall(Vector3Int localCellCoordinates, Direction side)
         {

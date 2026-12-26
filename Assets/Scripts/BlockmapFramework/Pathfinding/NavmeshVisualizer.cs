@@ -116,8 +116,7 @@ namespace BlockmapFramework
             if (!node.IsPassable()) return ImpassableNodeMat;
             return node.Type switch
             {
-                NodeType.Ground => SurfaceNodeMat,
-                NodeType.Air => AirNodeMat,
+                NodeType.Dynamic => ((DynamicNode)node).HasBody ? SurfaceNodeMat : AirNodeMat,
                 NodeType.Water => WaterNodeMat,
                 _ => throw new System.Exception("node type " + node.Type.ToString() + " not handled.")
             };

@@ -19,7 +19,7 @@ Paths are relative to `Assets/Scripts/BlockmapFramework`.
 ## World elements
 
 - `World` (`Base/World.cs`): owns id-keyed dictionaries of everything, hover state (`HoveredNode`, `HoveredEntity`, `NodeHoverMode8`...), actions, getters. Regions: Init, Update, Systems Update, Navmesh, Actions, Draw, Getters, Save / Load.
-- Nodes: `BlockmapNode` > `DynamicNode` (shape can change) > `GroundNode` (exactly one per coordinate), `AirNode` (any number above). `WaterNode` belongs to a `WaterBody`.
+- Nodes: `BlockmapNode` > `DynamicNode` (shape can change), `WaterNode` (belongs to a `WaterBody`). A `DynamicNode` with `HasBody` is the top of a solid column reaching down to a flat `BottomAltitude`; without a body it is a thin floating "air node". The "ground node" (`IsGround`) is the one whose body reaches the map bottom, exactly one per coordinate (`GetGroundNode`).
 - `Wall` = `WallShapeDef` + `WallMaterialDef` on a side or corner of a 3D cell, independent of nodes. `Fence` is bound to a node and follows its shape.
 - `Entity` > `MovingEntity` (needs `Comp_Movement`, must be 1x1, max height 5). `Door` and `Ladder` are entities. `OriginNode` is the SW corner.
 - `Actor`: owner of entities and of a vision state. Id 0 is Gaia (neutral), 1 and 2 are the players.
@@ -72,7 +72,7 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 
 ## Rendering
 
-- Nodes, fences and batch entities: combined meshes per chunk (air nodes, fences and batch entities also per altitude), built with `MeshBuilder` in `MeshBuilding/Generators`. Per-node values (visibility, overlays, zones) are arrays in material property blocks, read by the node shaders in `Shaders/`.
+- Nodes, fences and batch entities: combined meshes per chunk (nodes per layer, fences and batch entities per altitude), built with `MeshBuilder` in `MeshBuilding/Generators`. Per-node values (visibility, overlays, zones) are arrays in material property blocks, read by the node shaders in `Shaders/`. Node layer = index from bottom to top on its coordinate (`Chunk.DynamicNodes`), layer 0 is ground. Each `NodeMesh` has max 1 node per coordinate.
 - Walls: GPU instanced by `ChunkWallInstancedRenderer`, using meshes from `GPUInstancingMeshDatabase` (created in `GameLoop.Awake`). **This port is unfinished** (see `todo.txt`): `WallMeshGenerator`, `Chunk.WallMeshes` and `WallShapeDef.RenderFunction` are the old path, now only used for the editor's wall preview and due for removal. Don't build on them.
 - Material folder conventions are in `_readme.txt` files in `Assets/Resources/Materials/*`, the Blender model workflow in `Assets/Resources/Models/EntityModels`.
 

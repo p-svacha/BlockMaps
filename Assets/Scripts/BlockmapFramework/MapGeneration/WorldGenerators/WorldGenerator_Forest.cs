@@ -63,7 +63,7 @@ namespace BlockmapFramework.WorldGeneration
         private void ApplyHeightmap()
         {
 
-            foreach (GroundNode n in World.GetAllGroundNodes())
+            foreach (DynamicNode n in World.GetAllGroundNodes())
             {
                 Dictionary<Direction, int> nodeHeights = new Dictionary<Direction, int>()
                     {
@@ -90,7 +90,7 @@ namespace BlockmapFramework.WorldGeneration
             while (attempts < targetAttempts)
             {
                 attempts++;
-                GroundNode n = World.GetRandomGroundNode();
+                DynamicNode n = World.GetRandomGroundNode();
                 WaterBody b = World.CanAddWater(n, 3);
                 if (b != null)
                 {
@@ -129,7 +129,7 @@ namespace BlockmapFramework.WorldGeneration
                     previousPositions.Add(position);
                     if (!World.IsInWorld(position)) break;
 
-                    GroundNode node = World.GetGroundNode(position);
+                    DynamicNode node = World.GetGroundNode(position);
                     EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
                     {
                         Def = EntityDefOf.ProcHedge,
@@ -200,20 +200,20 @@ namespace BlockmapFramework.WorldGeneration
 
                 // Create a path going to both directions
                 int thickness = Random.Range(MIN_PATH_THICKNESS, MAX_PATH_THICKNESS + 1);
-                List<GroundNode> path = DrawPath(startPosition, startAngle, thickness);
+                List<DynamicNode> path = DrawPath(startPosition, startAngle, thickness);
                 DrawPath(startPosition, startAngle + 180, thickness, existingPath: path);
             }
         }
         /// <summary>
         /// Draws a path until reaching another path or the map edge
         /// </summary>
-        private List<GroundNode> DrawPath(Vector2 startPosition, float startAngle, int thickness, List<GroundNode> existingPath = null, List<SurfaceDef> ignoreSurfaces = null)
+        private List<DynamicNode> DrawPath(Vector2 startPosition, float startAngle, int thickness, List<DynamicNode> existingPath = null, List<SurfaceDef> ignoreSurfaces = null)
         {
             // Log($"Drawing path from {startPosition} with angle {startAngle}");
             Vector2 currentPosition = startPosition;
             float currentAngle = startAngle;
 
-            List<GroundNode> allPathNodes = new List<GroundNode>();
+            List<DynamicNode> allPathNodes = new List<DynamicNode>();
             if (existingPath != null) allPathNodes.AddRange(existingPath);
 
             bool continuePath = true;
@@ -236,7 +236,7 @@ namespace BlockmapFramework.WorldGeneration
 
                 foreach (Vector2Int pc in pathCoordinates)
                 {
-                    GroundNode node = World.GetGroundNode(pc);
+                    DynamicNode node = World.GetGroundNode(pc);
                     if (node == null) continue;
                     if (!allPathNodes.Contains(node))
                     {
@@ -273,7 +273,7 @@ namespace BlockmapFramework.WorldGeneration
                 for (int y = 0; y < WorldSize; y++)
                 {
                     Vector2Int worldCoordinates = new Vector2Int(x, y);
-                    GroundNode node = World.GetGroundNode(worldCoordinates);
+                    DynamicNode node = World.GetGroundNode(worldCoordinates);
 
                     // Check surface
                     if (node.SurfaceDef != SurfaceDefOf.DirtPath) continue;
@@ -287,22 +287,22 @@ namespace BlockmapFramework.WorldGeneration
                     foreach(Direction side in HelperFunctions.GetSides())
                     {
                         // Don't build if any adjacent node is path too
-                        GroundNode adjNode = World.GetAdjacentGroundNode(worldCoordinates, side);
+                        DynamicNode adjNode = World.GetAdjacentGroundNode(worldCoordinates, side);
                         if (adjNode == null || adjNode.SurfaceDef == SurfaceDefOf.DirtPath) continue;
 
                         
 
-                        GroundNode cornerNodePre = World.GetAdjacentGroundNode(worldCoordinates, HelperFunctions.GetPreviousDirection8(side));
+                        DynamicNode cornerNodePre = World.GetAdjacentGroundNode(worldCoordinates, HelperFunctions.GetPreviousDirection8(side));
                         if (cornerNodePre == null || cornerNodePre.SurfaceDef == SurfaceDefOf.DirtPath)
                         {
-                            GroundNode adjNodePre = World.GetAdjacentGroundNode(worldCoordinates, HelperFunctions.GetPreviousSideDirection(side));
+                            DynamicNode adjNodePre = World.GetAdjacentGroundNode(worldCoordinates, HelperFunctions.GetPreviousSideDirection(side));
                             if (adjNodePre == null || adjNodePre.SurfaceDef != SurfaceDefOf.DirtPath) continue;
                         }
 
-                        GroundNode cornerNodePost = World.GetAdjacentGroundNode(worldCoordinates, HelperFunctions.GetNextDirection8(side));
+                        DynamicNode cornerNodePost = World.GetAdjacentGroundNode(worldCoordinates, HelperFunctions.GetNextDirection8(side));
                         if (cornerNodePost == null || cornerNodePost.SurfaceDef == SurfaceDefOf.DirtPath)
                         {
-                            GroundNode adjNodePost = World.GetAdjacentGroundNode(worldCoordinates, HelperFunctions.GetNextSideDirection(side));
+                            DynamicNode adjNodePost = World.GetAdjacentGroundNode(worldCoordinates, HelperFunctions.GetNextSideDirection(side));
                             if (adjNodePost == null || adjNodePost.SurfaceDef != SurfaceDefOf.DirtPath) continue;
                         } 
                         
@@ -359,7 +359,7 @@ namespace BlockmapFramework.WorldGeneration
                 foreach(Door door in ShackGenerator.GeneratedShackInfo.Doors)
                 {
                     int doorAltitude = door.MinAltitude;
-                    GroundNode outsideGroundNode = World.GetAdjacentGroundNode(door.OriginNode, door.Rotation);
+                    DynamicNode outsideGroundNode = World.GetAdjacentGroundNode(door.OriginNode, door.Rotation);
 
                     if (outsideGroundNode != null)
                     {

@@ -247,7 +247,7 @@ namespace WorldEditor
             TileInfoText.text = text;
         }
 
-        private void OnHoveredSurfaceNodeChanged(GroundNode oldNode, GroundNode newNode)
+        private void OnHoveredSurfaceNodeChanged(DynamicNode oldNode, DynamicNode newNode)
         {
             CurrentTool.OnHoveredGroundNodeChanged(oldNode, newNode);
         }

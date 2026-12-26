@@ -755,7 +755,7 @@ namespace BlockmapFramework
         {
             if (!World.DisplaySettings.IsVisionCutoffEnabled) return false;
             if (MinAltitude <= World.DisplaySettings.VisionCutoffAltitude) return false;
-            if (LastSeenInfo[activeVisionActor].OriginNode.Type == NodeType.Ground) return false; // we always render entities attached to ground nodes
+            if (GetLastSeenInfo(activeVisionActor).OriginNode is DynamicNode dynamicNode && dynamicNode.IsGround) return false; // we always render entities attached to ground nodes
 
             return true;
         }
@@ -1160,7 +1160,7 @@ namespace BlockmapFramework
             Vector3 direction = targetPosition - sourcePosition;
 
             Ray ray = new Ray(sourcePosition, direction);
-            int layerMask = (1 << World.Layer_GroundNodeMesh) | (1 << World.Layer_AirNodeMesh) |
+            int layerMask = (1 << World.Layer_NodeMesh) |
                     (1 << World.Layer_WaterMesh) | (1 << World.Layer_EntityVisionCollider) |
                     (1 << World.Layer_FenceMesh) | (1 << World.Layer_WallVisionCollider);
             RaycastHit[] hits = Physics.RaycastAll(ray, VisionRange, layerMask);
@@ -1171,38 +1171,25 @@ namespace BlockmapFramework
             {
                 GameObject objectHit = hit.transform.gameObject;
 
-                // Hit ground node
-                if(objectHit.layer == World.Layer_GroundNodeMesh)
+                // Hit node
+                if (objectHit.layer == World.Layer_NodeMesh)
                 {
-                    // Get position of where we hit
-                    Vector3 hitPosition = hit.point;
-                    Vector2Int hitWorldCoordinates = World.GetWorldCoordinates(hitPosition);
-                    GroundNode hitGroundNode = World.GetGroundNode(hitWorldCoordinates);
+                    DynamicNode hitNode = World.GetDynamicNodeFromRaycastHit(hit);
 
-                    // Check if we hit close to a node edge (necessary because it is likely that we hit a cliff)
+                    if (hitNode == null) return vision; // Somehow we couldn't detect what node we hit => just stop search
+
+                    // Check if we hit close to the edge of a node with a body (necessary because it is likely that we hit a cliff)
+                    Vector3 hitPosition = hit.point;
+                    Vector2Int hitWorldCoordinates = hitNode.WorldCoordinates;
                     float epsilon = 0.01f;
-                    float xFrac = hitPosition.x % 1f;
-                    float yFrac = hitPosition.z % 1f;
+                    float xFrac = hitPosition.x - hitWorldCoordinates.x;
+                    float yFrac = hitPosition.z - hitWorldCoordinates.y;
                     bool isCloseToEdge = (xFrac < epsilon || xFrac > 1f - epsilon || yFrac < epsilon || yFrac > 1f - epsilon);
 
-                    // If we are clearly on a node (as in not close to an edge), mark this node as visible and stop the search
-                    if (!isCloseToEdge)
+                    // If we could have hit a cliff, mark all ground nodes close to the edge as explored
+                    if (hitNode.HasBody && isCloseToEdge)
                     {
-                        // Mark ground node as visible
-                        vision.AddVisibleNode(hitGroundNode);
-
-                        // If the node has an entity with node-based visibility on it, add it to the vision too
-                        foreach (Entity e in hitGroundNode.Entities.Where(e => e.Def.VisionColliderType == VisionColliderType.NodeBased))
-                            vision.AddVisibleEntity(e);
-
-                        if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
-                        return vision;
-                    }
-
-                    // If we are close to an edge, mark all nodes close to the edge as explored and stop the search
-                    else
-                    {
-                        vision.AddExploredNode(hitGroundNode);
+                        vision.AddExploredNode(hitNode);
                         if (xFrac < epsilon && yFrac < epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.SW));
                         if (xFrac < epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.W));
                         if (xFrac < epsilon && yFrac > 1f - epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.NW));
@@ -1211,27 +1198,19 @@ namespace BlockmapFramework
                         if (xFrac > 1f - epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.E));
                         if (xFrac > 1f - epsilon && yFrac < epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.SE));
                         if (yFrac < epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.S));
-
-                        if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
-                        return vision;
                     }
-                }
 
-                // Hit air node
-                if (objectHit.layer == World.Layer_AirNodeMesh)
-                {
-                    AirNode hitAirNode = World.GetAirNodeFromRaycastHit(hit);
+                    // Else mark this node as visible
+                    else
+                    {
+                        vision.AddVisibleNode(hitNode);
 
-                    if (hitAirNode == null) return vision; // Somehow we couldn't detect what air node we hit => just stop search
+                        // If the node has an entity with node-based visibility on it, add it to the vision too
+                        foreach (Entity e in hitNode.Entities.Where(e => e.Def.VisionColliderType == VisionColliderType.NodeBased))
+                            vision.AddVisibleEntity(e);
+                    }
 
-                    // Mark air node as visible
-                    vision.AddVisibleNode(hitAirNode);
-
-                    // If the node has an entity with node-based visibility on it, add it to the vision too
-                    foreach(Entity e in hitAirNode.Entities.Where(e => e.Def.VisionColliderType == VisionColliderType.NodeBased))
-                        vision.AddVisibleEntity(e);
-
-                    // Stop search as air nodes always block vision
+                    // Stop search as nodes always block vision
                     if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
                     return vision;
                 }

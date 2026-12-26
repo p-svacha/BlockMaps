@@ -94,9 +94,9 @@ namespace WorldEditor
                 if (World.HoveredGroundNode != null)
                 {
                     Vector2Int coordinates = World.HoveredGroundNode.WorldCoordinates;
-                    List<GroundNode> nodesInArea = World.GetGroundNodes(coordinates, AreaSize, AreaSize);
+                    List<DynamicNode> nodesInArea = World.GetGroundNodes(coordinates, AreaSize, AreaSize);
 
-                    List<GroundNode> affectedNodes = new List<GroundNode>();
+                    List<DynamicNode> affectedNodes = new List<DynamicNode>();
 
                     if(isIncrease)
                     {
@@ -109,7 +109,7 @@ namespace WorldEditor
                         affectedNodes = nodesInArea.Where(x => x.MaxAltitude == maxHeight && x.CanChangeShape(Direction.None, isIncrease: false)).ToList();
                     }
 
-                    foreach (GroundNode node in affectedNodes)
+                    foreach (DynamicNode node in affectedNodes)
                     {
                         node.ChangeShape(Direction.None, isIncrease);
                     }
@@ -129,7 +129,7 @@ namespace WorldEditor
             }
         }
 
-        public override void OnHoveredGroundNodeChanged(GroundNode oldNode, GroundNode newNode)
+        public override void OnHoveredGroundNodeChanged(DynamicNode oldNode, DynamicNode newNode)
         {
             // Hide overlay from all chunks around previously hovered node
             if(oldNode != null)

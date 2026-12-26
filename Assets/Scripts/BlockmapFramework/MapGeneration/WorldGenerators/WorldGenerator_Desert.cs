@@ -179,7 +179,7 @@ namespace BlockmapFramework.WorldGeneration
 
             var sandstoneNoise = new ModularGradientNoise(new GradientNoise[] { new PerlinNoise(0.05f) }, new LayerOperation(4, 2f, 0.5f));
 
-            foreach (GroundNode node in world.GetAllGroundNodes())
+            foreach (DynamicNode node in world.GetAllGroundNodes())
             {
                 float surfaceNoiseValue = layeredPerlin.GetValue(node.WorldCoordinates.x, node.WorldCoordinates.y);
                 float sandstoneNoiseValue = sandstoneNoise.GetValue(node.WorldCoordinates.x, node.WorldCoordinates.y);
@@ -240,7 +240,7 @@ namespace BlockmapFramework.WorldGeneration
             }
 
             // Add height map
-            foreach (GroundNode n in world.GetAllGroundNodes())
+            foreach (DynamicNode n in world.GetAllGroundNodes())
             {
                 int x = n.WorldCoordinates.x - world.MinX;
                 int y = n.WorldCoordinates.y - world.MinY;
@@ -337,7 +337,7 @@ namespace BlockmapFramework.WorldGeneration
                     bool isMesaEdge = (isMesa && (mesaMaskNoise.GetValue(x + 1, y) < 1 || mesaMaskNoise.GetValue(x - 1, y) < 1 || mesaMaskNoise.GetValue(x, y + 1) < 1 || mesaMaskNoise.GetValue(x, y - 1) < 1));
                     if (isMesa)
                     {
-                        GroundNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
+                        DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         int oldBaseAltitude = groundNode.BaseAltitude;
                         bool changeMade = ApplyHeightmap(world, mesaHeightMap, groundNode, raiseOnly: true);
 
@@ -416,7 +416,7 @@ namespace BlockmapFramework.WorldGeneration
                 {
                     for (int y = world.NumNodesPerSide - 1; y > world.NumNodesPerSide - mountainWidths[x] - 1; y--)
                     {
-                        GroundNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
+                        DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         ApplyHeightmap(world, mountainHeightMap, groundNode);
                         groundNode.AddTag(CtfMapGenerator.NO_SPAWN_TAG);
 
@@ -430,7 +430,7 @@ namespace BlockmapFramework.WorldGeneration
                 {
                     for (int y = 0; y < mountainWidths[x]; y++)
                     {
-                        GroundNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
+                        DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         ApplyHeightmap(world, mountainHeightMap, groundNode);
                         groundNode.AddTag(CtfMapGenerator.NO_SPAWN_TAG);
 
@@ -444,7 +444,7 @@ namespace BlockmapFramework.WorldGeneration
                 {
                     for (int x = world.NumNodesPerSide - 1; x > world.NumNodesPerSide - mountainWidths[y] - 1; x--)
                     {
-                        GroundNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
+                        DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         ApplyHeightmap(world, mountainHeightMap, groundNode);
                         groundNode.AddTag(CtfMapGenerator.NO_SPAWN_TAG);
 
@@ -458,7 +458,7 @@ namespace BlockmapFramework.WorldGeneration
                 {
                     for (int x = 0; x < mountainWidths[y]; x++)
                     {
-                        GroundNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
+                        DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         ApplyHeightmap(world, mountainHeightMap, groundNode);
                         groundNode.AddTag(CtfMapGenerator.NO_SPAWN_TAG);
 
@@ -471,7 +471,7 @@ namespace BlockmapFramework.WorldGeneration
         public static void ScatterIndividualObjects(World world)
         {
             float CHANCE = 0.002f;
-            foreach(GroundNode groundNode in world.GetAllGroundNodes())
+            foreach(DynamicNode groundNode in world.GetAllGroundNodes())
             {
                 if(Random.value < CHANCE)
                 {
@@ -516,7 +516,7 @@ namespace BlockmapFramework.WorldGeneration
                     if (isOasis)
                     {
                         // Lower ground
-                        GroundNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
+                        DynamicNode groundNode = world.GetGroundNode(new Vector2Int(x, y));
                         groundNode.SetAltitude(1);
                         oasisCoordinates.Add(groundNode.WorldCoordinates);
 
@@ -579,7 +579,7 @@ namespace BlockmapFramework.WorldGeneration
                         Vector2Int adjCoords = HelperFunctions.GetCoordinatesInDirection(coordinate, side);
                         if (oasisMaskNoise.GetValue(adjCoords) < 1)
                         {
-                            GroundNode shoreNode = world.GetGroundNode(adjCoords);
+                            DynamicNode shoreNode = world.GetGroundNode(adjCoords);
                             if (shoreNode != null && shoreNode.MaxAltitude > 1 && shoreNode.MaxAltitude < minShoreAltitude) minShoreAltitude = shoreNode.MaxAltitude;
                         }
                     }

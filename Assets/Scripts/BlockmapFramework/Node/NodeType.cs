@@ -6,8 +6,7 @@ namespace BlockmapFramework
 {
     public enum NodeType
     {
-        Ground,
-        Air,
+        Dynamic,
         Water,
     }
 }

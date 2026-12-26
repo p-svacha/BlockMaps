@@ -143,7 +143,7 @@ namespace BlockmapFramework
         /// </summary>
         protected static void ApplyHeightmap(World world, int[,] heightMap)
         {
-            foreach (GroundNode n in world.GetAllGroundNodes())
+            foreach (DynamicNode n in world.GetAllGroundNodes())
             {
                 ApplyHeightmap(world, heightMap, n);
             }
@@ -153,7 +153,7 @@ namespace BlockmapFramework
         /// Sets the corner altitudes of a ground nodes according to the given height map.
         /// <br/>Returns if anything has been changed on the node.
         /// </summary>
-        protected static bool ApplyHeightmap(World world, int[,] heightMap, GroundNode node, bool raiseOnly = false)
+        protected static bool ApplyHeightmap(World world, int[,] heightMap, DynamicNode node, bool raiseOnly = false)
         {
             // Height map indices are relative to the world bounds
             int x = node.WorldCoordinates.x - world.MinX;
@@ -195,7 +195,7 @@ namespace BlockmapFramework
         /// </summary>
         protected static void AddHeightmap(World world, int[,] heightMap)
         {
-            foreach (GroundNode n in world.GetAllGroundNodes())
+            foreach (DynamicNode n in world.GetAllGroundNodes())
             {
                 AddHeightmap(world, heightMap, n);
             }
@@ -204,7 +204,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Adds the altitudes on all corners of a ground node according to the given height map.
         /// </summary>
-        protected static void AddHeightmap(World world, int[,] heightMap, GroundNode node)
+        protected static void AddHeightmap(World world, int[,] heightMap, DynamicNode node)
         {
             // Height map indices are relative to the world bounds
             int x = node.WorldCoordinates.x - world.MinX;

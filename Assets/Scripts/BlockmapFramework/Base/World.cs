@@ -142,10 +142,9 @@ namespace BlockmapFramework
         public Actor ActiveVisionActor { get; private set; }
 
         // Layers
-        public int Layer_GroundNodeMesh;
+        public int Layer_NodeMesh;
         public int Layer_EntityMesh;
         public int Layer_EntityVisionCollider;
-        public int Layer_AirNodeMesh;
         public int Layer_WaterMesh;
         public int Layer_FenceMesh;
         public int Layer_ProceduralEntityMesh;
@@ -159,8 +158,8 @@ namespace BlockmapFramework
         public Vector3 HoveredWorldPosition { get; private set; }
         public Vector2Int HoveredWorldCoordinates { get; private set; }
         public BlockmapNode HoveredNode { get; private set; }
-        public AirNode HoveredAirNode { get; private set; }
-        public GroundNode HoveredGroundNode { get; private set; }
+        public DynamicNode HoveredAirNode { get; private set; }
+        public DynamicNode HoveredGroundNode { get; private set; }
         public DynamicNode HoveredDynamicNode { get; private set; }
         public Entity HoveredEntity { get; private set; }
         public Chunk HoveredChunk { get; private set; }
@@ -180,7 +179,7 @@ namespace BlockmapFramework
 
         // Events
         public event System.Action<BlockmapNode, BlockmapNode> OnHoveredNodeChanged;
-        public event System.Action<GroundNode, GroundNode> OnHoveredGroundNodeChanged;
+        public event System.Action<DynamicNode, DynamicNode> OnHoveredGroundNodeChanged;
         public event System.Action<Chunk, Chunk> OnHoveredChunkChanged;
         public event System.Action<Entity, Entity> OnHoveredEntityChanged;
 
@@ -229,9 +228,9 @@ namespace BlockmapFramework
             {
                 for (int localY = 0; localY < ChunkSize; localY++)
                 {
-                    GroundNode node;
-                    if(isVoid) node = new GroundNode(this, chunk, NodeIdCounter++, new Vector2Int(localX, localY), HelperFunctions.GetFlatHeights(0), SurfaceDefOf.Void);
-                    else node = new GroundNode(this, chunk, NodeIdCounter++, new Vector2Int(localX, localY), HelperFunctions.GetFlatHeights(FLAT_GROUND_ALTITUDE), SurfaceDefOf.Grass);
+                    DynamicNode node;
+                    if(isVoid) node = new DynamicNode(this, chunk, NodeIdCounter++, new Vector2Int(localX, localY), HelperFunctions.GetFlatHeights(0), SurfaceDefOf.Void, hasBody: true, bottomAltitude: MAP_EDGE_ALTITUDE);
+                    else node = new DynamicNode(this, chunk, NodeIdCounter++, new Vector2Int(localX, localY), HelperFunctions.GetFlatHeights(FLAT_GROUND_ALTITUDE), SurfaceDefOf.Grass, hasBody: true, bottomAltitude: MAP_EDGE_ALTITUDE);
                     RegisterNode(node);
                 }
             }
@@ -263,17 +262,16 @@ namespace BlockmapFramework
             DisplaySettings = new WorldDisplaySettings();
 
             // Set layers
-            Layer_GroundNodeMesh = LayerMask.NameToLayer("Terrain");
+            Layer_NodeMesh = LayerMask.NameToLayer("Terrain");
             Layer_EntityMesh = LayerMask.NameToLayer("EntityMesh");
             Layer_EntityVisionCollider = LayerMask.NameToLayer("EntityVisionCollider");
-            Layer_AirNodeMesh = LayerMask.NameToLayer("Path");
             Layer_WaterMesh = LayerMask.NameToLayer("Water");
             Layer_FenceMesh = LayerMask.NameToLayer("Fence");
             Layer_ProceduralEntityMesh = LayerMask.NameToLayer("ProceduralEntityMesh");
             Layer_WallMesh = LayerMask.NameToLayer("WallMesh");
             Layer_WallVisionCollider = LayerMask.NameToLayer("WallVisionCollider");
 
-            Layer_AllMouseHoverLayers = (1 << Layer_GroundNodeMesh | 1 << Layer_AirNodeMesh | 1 << Layer_WaterMesh | 1 << Layer_FenceMesh | 1 << Layer_WallVisionCollider | 1 << Layer_EntityMesh | 1 << Layer_ProceduralEntityMesh);
+            Layer_AllMouseHoverLayers = (1 << Layer_NodeMesh | 1 << Layer_WaterMesh | 1 << Layer_FenceMesh | 1 << Layer_WallVisionCollider | 1 << Layer_EntityMesh | 1 << Layer_ProceduralEntityMesh);
 
             // Create chunks
             if (Nodes.Count > 0) // World is being loaded. Chunks are not part of the save file, so create all that contain a loaded node
@@ -420,11 +418,11 @@ namespace BlockmapFramework
             BlockmapNode oldHoveredNode = HoveredNode;
             BlockmapNode newHoveredNode = null;
 
-            GroundNode oldHoveredGroundNode = HoveredGroundNode;
-            GroundNode newHoveredGroundNode = null;
+            DynamicNode oldHoveredGroundNode = HoveredGroundNode;
+            DynamicNode newHoveredGroundNode = null;
 
-            AirNode oldHoveredAirNode = HoveredAirNode;
-            AirNode newHoveredAirNode = null;
+            DynamicNode oldHoveredAirNode = HoveredAirNode;
+            DynamicNode newHoveredAirNode = null;
 
             DynamicNode oldHoveredDynamicNode = HoveredDynamicNode;
             DynamicNode newHoveredDynamicNode = null;
@@ -458,29 +456,15 @@ namespace BlockmapFramework
                 NodeHoverModeSides = GetNodeHoverModeSides(hitPosition);
                 HoveredWorldCoordinates = GetWorldCoordinates(hitPosition);
 
-                // Hit ground node
-                if (objectHit.gameObject.layer == Layer_GroundNodeMesh)
+                // Hit node
+                if (objectHit.gameObject.layer == Layer_NodeMesh)
                 {
-                    GroundNode hitNode = GetGroundNode(HoveredWorldCoordinates);
-
-                    if (hitNode != null && hitNode.IsExploredBy(ActiveVisionActor) && hitNode.Mesh.Renderer.enabled)
-                    {
-                        newHoveredGroundNode = hitNode;
-                        newHoveredNode = hitNode;
-                        newHoveredDynamicNode = hitNode;
-                        newHoveredChunk = hitNode.Chunk;
-                        break;
-                    }
-                }
-
-                // Hit air node
-                else if (objectHit.gameObject.layer == Layer_AirNodeMesh)
-                {
-                    AirNode hitNode = GetAirNodeFromRaycastHit(hit);
+                    DynamicNode hitNode = GetDynamicNodeFromRaycastHit(hit);
 
                     if (hitNode != null && hitNode.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
                     {
-                        newHoveredAirNode = hitNode;
+                        if (hitNode.IsGround) newHoveredGroundNode = hitNode;
+                        if (!hitNode.HasBody) newHoveredAirNode = hitNode;
                         newHoveredNode = hitNode;
                         newHoveredDynamicNode = hitNode;
                         HoveredWorldCoordinates = hitNode.WorldCoordinates;
@@ -668,57 +652,37 @@ namespace BlockmapFramework
         }
 
 
-        public AirNode GetAirNodeFromRaycastHit(RaycastHit hit)
+        /// <summary>
+        /// Returns the node that was hit by a raycast hitting a NodeMesh.
+        /// </summary>
+        public DynamicNode GetDynamicNodeFromRaycastHit(RaycastHit hit)
         {
-            Vector3 adjustedHitPosition = hit.point + new Vector3(0.001f, 0f, 0.001f); // This fixes the bug where hitting a mesh on a coordinate border sometimes returns 12.9999 instead of 13.
-            Vector2Int hitCoordinates = GetWorldCoordinates(adjustedHitPosition);
-            int altitude = hit.transform.GetComponent<AirNodeMesh>().Altitude;
+            NodeMesh hitMesh = hit.transform.GetComponent<NodeMesh>();
 
-            List<AirNode> hitAirNodes = GetAirNodes(hitCoordinates).Where(x => x.BaseAltitude == altitude).ToList();
-            if (hitAirNodes.Count == 1) return hitAirNodes[0];
-            if (hitAirNodes.Count > 1) // Get node that closest matches the hit height if multiple are on that base base height
+            // The ground layer has a node everywhere
+            if (hitMesh.Layer == 0) return GetGroundNode(GetWorldCoordinates(hit.point));
+
+            // If we are exactly on a coordinate border, the hit could belong to the node on either side of it, so check both and take the one that matches the hit height best
+            DynamicNode closestNode = null;
+            float closestDistance = float.MaxValue;
+            foreach (float offset in new float[] { 0.001f, -0.001f })
             {
-                Vector2 relativePos = new Vector2(adjustedHitPosition.x % 1f, adjustedHitPosition.z % 1f);
-                AirNode closestNode = null;
-                float closestDistance = float.MaxValue;
-                foreach (AirNode node in hitAirNodes)
+                Vector3 offsetHitPosition = hit.point + new Vector3(offset, 0f, offset);
+                Vector2Int hitCoordinates = GetWorldCoordinates(offsetHitPosition);
+                DynamicNode node = GetDynamicNode(hitCoordinates, hitMesh.Layer);
+                if (node == null) continue;
+
+                Vector2 relativePos = new Vector2(offsetHitPosition.x - hitCoordinates.x, offsetHitPosition.z - hitCoordinates.y);
+                float distance = Mathf.Abs(hit.point.y - node.GetWorldShapeAltitude(relativePos));
+                if (distance < closestDistance)
                 {
-                    float distance = Mathf.Abs((adjustedHitPosition.y % 1f) - node.GetWorldMeshAltitude(relativePos));
-                    if (distance < closestDistance)
-                    {
-                        closestNode = node;
-                        closestDistance = distance;
-                    }
+                    closestNode = node;
+                    closestDistance = distance;
                 }
-                return closestNode;
             }
 
-            // If we are exactly on a north or east edge we have to adjust the hit position slightly, else we are 1 coordinate off and don't find anything
-            Vector3 offsetHitPosition = hit.point + new Vector3(-0.001f, 0f, -0.001f);
-            Vector2Int offsetCoordinates = GetWorldCoordinates(offsetHitPosition);
-
-            List<AirNode> hitOffsetAirNodes = GetAirNodes(offsetCoordinates).Where(x => x.BaseAltitude == altitude).ToList();
-            if (hitOffsetAirNodes.Count == 1) return hitOffsetAirNodes[0];
-            if (hitOffsetAirNodes.Count > 1) // Get node that closest matches the hit height if multiple are on that base base height
-            {
-                Vector2 relativePos = new Vector2(offsetHitPosition.x % 1f, offsetHitPosition.z % 1f);
-                AirNode closestNode = null;
-                float closestDistance = float.MaxValue;
-                foreach (AirNode node in hitOffsetAirNodes)
-                {
-                    float distance = Mathf.Abs((offsetHitPosition.y % 1f) - node.GetWorldMeshAltitude(relativePos));
-                    if (distance < closestDistance)
-                    {
-                        closestNode = node;
-                        closestDistance = distance;
-                    }
-                }
-                return closestNode;
-            }
-
-            // Didnt' find anything
-            Debug.LogWarning("GetAirNodeFromRaycastHit failed to find an air node at world position: " + hit.point.ToString());
-            return null;
+            if (closestNode == null) Debug.LogWarning("GetDynamicNodeFromRaycastHit failed to find a node at world position: " + hit.point.ToString());
+            return closestNode;
         }
         public Fence GetFenceFromRaycastHit(RaycastHit hit)
         {
@@ -845,7 +809,7 @@ namespace BlockmapFramework
             {
                 foreach (Direction corner in HelperFunctions.GetCorners())
                 {
-                    int diff = node.Altitude[corner] - altitude;
+                    int diff = Mathf.Max(0, node.GetUndersideAltitude(corner) - altitude); // 0 if the cell is inside the body of the node
                     headspace[corner] = diff;
                     headspace[HelperFunctions.GetPreviousDirection8(corner)] = diff;
                     headspace[HelperFunctions.GetNextDirection8(corner)] = diff;
@@ -1093,10 +1057,7 @@ namespace BlockmapFramework
             Nodes.Remove(node.Id); // Global registry
 
             // Chunk registry
-            node.Chunk.Nodes[node.LocalCoordinates.x, node.LocalCoordinates.y].Remove(node);
-            if (node is GroundNode groundNode) node.Chunk.GroundNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = null;
-            else if (node is WaterNode waterNode) node.Chunk.WaterNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = null;
-            else if (node is AirNode airNode) node.Chunk.AirNodes[node.LocalCoordinates.x, node.LocalCoordinates.y].Remove(airNode);
+            node.Chunk.DeregisterNode(node);
         }
         public void RegisterChunk(Chunk chunk)
         {
@@ -1194,14 +1155,14 @@ namespace BlockmapFramework
             // Update world around coordinates
             if (updateWorld) UpdateWorldSystems(node.WorldCoordinates);
         }
-        public void SetGroundNodeAsVoid(GroundNode node, bool updateWorld)
+        public void SetGroundNodeAsVoid(DynamicNode node, bool updateWorld)
         {
             node.SetAsVoid();
 
             // Update world around coordinates
             if (updateWorld) UpdateWorldSystems(node.WorldCoordinates);
         }
-        public void UnsetGroundNodeAsVoid(GroundNode node, int altitude, bool updateWorld)
+        public void UnsetGroundNodeAsVoid(DynamicNode node, int altitude, bool updateWorld)
         {
             node.UnsetAsVoid(null, altitude);
 
@@ -1215,7 +1176,7 @@ namespace BlockmapFramework
 
             Chunk chunk = GetChunk(worldCoordinates);
             Vector2Int localCoordinates = chunk.GetLocalCoordinates(worldCoordinates);
-            GroundNode groundNode = chunk.GetGroundNode(localCoordinates);
+            DynamicNode groundNode = chunk.GetGroundNode(localCoordinates);
             Dictionary<Direction, int> newNodeAltitude = HelperFunctions.GetFlatHeights(altitude);
 
             // Check if an entity or fence below is blocking this space
@@ -1247,14 +1208,14 @@ namespace BlockmapFramework
 
             return true;
         }
-        public AirNode BuildAirNode(Vector2Int worldCoordinates, int altitude, SurfaceDef surfaceDef, bool updateWorld)
+        public DynamicNode BuildAirNode(Vector2Int worldCoordinates, int altitude, SurfaceDef surfaceDef, bool updateWorld)
         {
             if (!CanBuildAirNode(worldCoordinates, altitude)) return null;
 
             Chunk chunk = GetChunk(worldCoordinates);
             Vector2Int localCoordinates = chunk.GetLocalCoordinates(worldCoordinates);
 
-            AirNode newNode = new AirNode(this, chunk, NodeIdCounter++, localCoordinates, HelperFunctions.GetFlatHeights(altitude), surfaceDef);
+            DynamicNode newNode = new DynamicNode(this, chunk, NodeIdCounter++, localCoordinates, HelperFunctions.GetFlatHeights(altitude), surfaceDef, hasBody: false);
             RegisterNode(newNode);
 
             // Update world around coordinates
@@ -1264,13 +1225,13 @@ namespace BlockmapFramework
 
             return newNode;
         }
-        public bool CanRemoveAirNode(AirNode node)
+        public bool CanRemoveAirNode(DynamicNode node)
         {
             if (node.Entities.Count > 0) return false;
 
             return true;
         }
-        public void RemoveAirNode(AirNode node, bool updateWorld)
+        public void RemoveAirNode(DynamicNode node, bool updateWorld)
         {
             DeregisterNode(node);
 
@@ -1430,16 +1391,16 @@ namespace BlockmapFramework
             }
         }
 
-        public WaterBody CanAddWater(GroundNode node, int maxDepth) // returns null when cannot
+        public WaterBody CanAddWater(DynamicNode node, int maxDepth) // returns null when cannot
         {
             int shoreHeight = node.BaseAltitude + 1;
             WaterBody waterBody = new WaterBody(); // dummy water body to store data that can later be used to create a real water body
             waterBody.ShoreHeight = shoreHeight;
-            waterBody.CoveredGroundNodes = new List<GroundNode>();
+            waterBody.CoveredGroundNodes = new List<DynamicNode>();
 
-            List<System.Tuple<GroundNode, Direction>> checkedNodes = new List<System.Tuple<GroundNode, Direction>>(); // nodes that were already checked for water expansion in one direction
-            List<System.Tuple<GroundNode, Direction>> expansionNodes = new List<System.Tuple<GroundNode, Direction>>(); // nodes that need to be checked for water expansion and in what direction
-            expansionNodes.Add(new System.Tuple<GroundNode, Direction>(node, Direction.None));
+            List<System.Tuple<DynamicNode, Direction>> checkedNodes = new List<System.Tuple<DynamicNode, Direction>>(); // nodes that were already checked for water expansion in one direction
+            List<System.Tuple<DynamicNode, Direction>> expansionNodes = new List<System.Tuple<DynamicNode, Direction>>(); // nodes that need to be checked for water expansion and in what direction
+            expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(node, Direction.None));
 
             // Check the following:
             // > If the node goes deeper than maxDepth, return false
@@ -1447,8 +1408,8 @@ namespace BlockmapFramework
             // > If the node is above shoreDepth, do nothing
             while (expansionNodes.Count > 0)
             {
-                System.Tuple<GroundNode, Direction> check = expansionNodes[0];
-                GroundNode checkNode = check.Item1;
+                System.Tuple<DynamicNode, Direction> check = expansionNodes[0];
+                DynamicNode checkNode = check.Item1;
                 Direction checkDir = check.Item2;
                 expansionNodes.RemoveAt(0);
 
@@ -1478,10 +1439,10 @@ namespace BlockmapFramework
 
                     waterBody.CoveredGroundNodes.Add(checkNode);
 
-                    if (checkNode.Altitude[Direction.NW] < shoreHeight || checkNode.Altitude[Direction.NE] < shoreHeight) expansionNodes.Add(new System.Tuple<GroundNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.N), Direction.S));
-                    if (checkNode.Altitude[Direction.NE] < shoreHeight || checkNode.Altitude[Direction.SE] < shoreHeight) expansionNodes.Add(new System.Tuple<GroundNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.E), Direction.W));
-                    if (checkNode.Altitude[Direction.SW] < shoreHeight || checkNode.Altitude[Direction.SE] < shoreHeight) expansionNodes.Add(new System.Tuple<GroundNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.S), Direction.N));
-                    if (checkNode.Altitude[Direction.NW] < shoreHeight || checkNode.Altitude[Direction.SW] < shoreHeight) expansionNodes.Add(new System.Tuple<GroundNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.W), Direction.E));
+                    if (checkNode.Altitude[Direction.NW] < shoreHeight || checkNode.Altitude[Direction.NE] < shoreHeight) expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.N), Direction.S));
+                    if (checkNode.Altitude[Direction.NE] < shoreHeight || checkNode.Altitude[Direction.SE] < shoreHeight) expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.E), Direction.W));
+                    if (checkNode.Altitude[Direction.SW] < shoreHeight || checkNode.Altitude[Direction.SE] < shoreHeight) expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.S), Direction.N));
+                    if (checkNode.Altitude[Direction.NW] < shoreHeight || checkNode.Altitude[Direction.SW] < shoreHeight) expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.W), Direction.E));
                 }
                 else { } // above water
             }
@@ -1492,7 +1453,7 @@ namespace BlockmapFramework
         {
             // Create a new water nodes for each covered surface node
             List<WaterNode> waterNodes = new List<WaterNode>();
-            foreach (GroundNode node in data.CoveredGroundNodes)
+            foreach (DynamicNode node in data.CoveredGroundNodes)
             {
                 WaterNode waterNode = new WaterNode(this, node.Chunk, NodeIdCounter++, node.LocalCoordinates, data.ShoreHeight);
                 waterNodes.Add(waterNode);
@@ -1511,17 +1472,17 @@ namespace BlockmapFramework
             // Update world around water body
             if (updateWorld) UpdateWorldSystems(new Parcel(new Vector2Int(newWaterBody.MinX, newWaterBody.MinY), new Vector2Int(newWaterBody.MaxX - newWaterBody.MinX + 1, newWaterBody.MaxY - newWaterBody.MinY + 1)));
         }
-        public void AddWaterBody(GroundNode sourceNode, int shoreHeight, bool updateWorld)
+        public void AddWaterBody(DynamicNode sourceNode, int shoreHeight, bool updateWorld)
         {
             if (shoreHeight >= World.MAX_ALTITUDE) return;
 
             WaterBody waterBody = new WaterBody(); // dummy water body to store data that can later be used to create a real water body
             waterBody.ShoreHeight = shoreHeight;
-            waterBody.CoveredGroundNodes = new List<GroundNode>();
+            waterBody.CoveredGroundNodes = new List<DynamicNode>();
 
-            List<System.Tuple<GroundNode, Direction>> checkedNodes = new List<System.Tuple<GroundNode, Direction>>(); // nodes that were already checked for water expansion in one direction
-            List<System.Tuple<GroundNode, Direction>> expansionNodes = new List<System.Tuple<GroundNode, Direction>>(); // nodes that need to be checked for water expansion and in what direction
-            expansionNodes.Add(new System.Tuple<GroundNode, Direction>(sourceNode, Direction.None));
+            List<System.Tuple<DynamicNode, Direction>> checkedNodes = new List<System.Tuple<DynamicNode, Direction>>(); // nodes that were already checked for water expansion in one direction
+            List<System.Tuple<DynamicNode, Direction>> expansionNodes = new List<System.Tuple<DynamicNode, Direction>>(); // nodes that need to be checked for water expansion and in what direction
+            expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(sourceNode, Direction.None));
 
             // Check the following:
             // > If the node goes deeper than maxDepth, return false
@@ -1529,8 +1490,8 @@ namespace BlockmapFramework
             // > If the node is above shoreDepth, do nothing
             while (expansionNodes.Count > 0)
             {
-                System.Tuple<GroundNode, Direction> check = expansionNodes[0];
-                GroundNode checkNode = check.Item1;
+                System.Tuple<DynamicNode, Direction> check = expansionNodes[0];
+                DynamicNode checkNode = check.Item1;
                 Direction checkDir = check.Item2;
                 expansionNodes.RemoveAt(0);
 
@@ -1555,15 +1516,15 @@ namespace BlockmapFramework
                     foreach (Entity drownedEntity in drownedEntities) RemoveEntity(drownedEntity, updateWorld: false);
 
                     // Remove drowned air nodes
-                    List<AirNode> drownedAirNodes = GetAirNodes(checkNode.WorldCoordinates, 0, shoreHeight - 1);
-                    foreach (AirNode drownedAirNode in drownedAirNodes) RemoveAirNode(drownedAirNode, updateWorld: false);
+                    List<DynamicNode> drownedAirNodes = GetAirNodes(checkNode.WorldCoordinates, 0, shoreHeight - 1);
+                    foreach (DynamicNode drownedAirNode in drownedAirNodes) RemoveAirNode(drownedAirNode, updateWorld: false);
 
                     waterBody.CoveredGroundNodes.Add(checkNode);
 
-                    if (checkNode.Altitude[Direction.NW] < shoreHeight || checkNode.Altitude[Direction.NE] < shoreHeight) expansionNodes.Add(new System.Tuple<GroundNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.N), Direction.S));
-                    if (checkNode.Altitude[Direction.NE] < shoreHeight || checkNode.Altitude[Direction.SE] < shoreHeight) expansionNodes.Add(new System.Tuple<GroundNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.E), Direction.W));
-                    if (checkNode.Altitude[Direction.SW] < shoreHeight || checkNode.Altitude[Direction.SE] < shoreHeight) expansionNodes.Add(new System.Tuple<GroundNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.S), Direction.N));
-                    if (checkNode.Altitude[Direction.NW] < shoreHeight || checkNode.Altitude[Direction.SW] < shoreHeight) expansionNodes.Add(new System.Tuple<GroundNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.W), Direction.E));
+                    if (checkNode.Altitude[Direction.NW] < shoreHeight || checkNode.Altitude[Direction.NE] < shoreHeight) expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.N), Direction.S));
+                    if (checkNode.Altitude[Direction.NE] < shoreHeight || checkNode.Altitude[Direction.SE] < shoreHeight) expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.E), Direction.W));
+                    if (checkNode.Altitude[Direction.SW] < shoreHeight || checkNode.Altitude[Direction.SE] < shoreHeight) expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.S), Direction.N));
+                    if (checkNode.Altitude[Direction.NW] < shoreHeight || checkNode.Altitude[Direction.SW] < shoreHeight) expansionNodes.Add(new System.Tuple<DynamicNode, Direction>(GetAdjacentGroundNode(checkNode, Direction.W), Direction.E));
                 }
                 else { } // above water
             }
@@ -1577,7 +1538,7 @@ namespace BlockmapFramework
             WaterBodies.Remove(water.Id);
 
             // Remove water node reference from all covered surface nodes
-            foreach (GroundNode node in water.CoveredGroundNodes) node.SetWaterNode(null);
+            foreach (DynamicNode node in water.CoveredGroundNodes) node.SetWaterNode(null);
 
             // Deregister deleted water nodes
             foreach (WaterNode node in water.WaterNodes) DeregisterNode(node);
@@ -2247,29 +2208,29 @@ namespace BlockmapFramework
             return new Vector2Int(localX, localY);
         }
 
-        public List<GroundNode> GetAllGroundNodes()
+        public List<DynamicNode> GetAllGroundNodes()
         {
-            List<GroundNode> nodes = new List<GroundNode>();
+            List<DynamicNode> nodes = new List<DynamicNode>();
             foreach (Chunk c in Chunks.Values) nodes.AddRange(c.GetAllGroundNodes());
             return nodes;
         }
-        public GroundNode GetGroundNode(int x, int y) => GetGroundNode(new Vector2Int(x, y));
-        public GroundNode GetGroundNode(Vector2Int worldCoordinates)
+        public DynamicNode GetGroundNode(int x, int y) => GetGroundNode(new Vector2Int(x, y));
+        public DynamicNode GetGroundNode(Vector2Int worldCoordinates)
         {
             if (!IsInWorld(worldCoordinates)) return null;
 
             Chunk chunk = GetChunk(worldCoordinates);
             return chunk.GetGroundNode(chunk.GetLocalCoordinates(worldCoordinates));
         }
-        public List<GroundNode> GetGroundNodes(Vector2Int worldCoordinates, int rangeEast, int rangeNorth)
+        public List<DynamicNode> GetGroundNodes(Vector2Int worldCoordinates, int rangeEast, int rangeNorth)
         {
-            List<GroundNode> nodes = new List<GroundNode>();
+            List<DynamicNode> nodes = new List<DynamicNode>();
             for (int x = 0; x < rangeEast; x++)
             {
                 for (int y = 0; y < rangeNorth; y++)
                 {
                     Vector2Int coordinates = worldCoordinates + new Vector2Int(x, y);
-                    GroundNode node = GetGroundNode(coordinates);
+                    DynamicNode node = GetGroundNode(coordinates);
                     if (node != null) nodes.Add(node);
                 }
             }
@@ -2284,24 +2245,35 @@ namespace BlockmapFramework
             return chunk.GetWaterNode(chunk.GetLocalCoordinates(worldCoordinates));
         }
 
-        public List<AirNode> GetAllAirNodes()
+        /// <summary>
+        /// Returns the dynamic node on the given coordinate and layer (0 = ground), or null if there is none.
+        /// </summary>
+        public DynamicNode GetDynamicNode(Vector2Int worldCoordinates, int layer)
         {
-            List<AirNode> nodes = new List<AirNode>();
+            Chunk chunk = GetChunk(worldCoordinates);
+            if (chunk == null) return null; // not in world
+
+            return chunk.GetDynamicNode(chunk.GetLocalCoordinates(worldCoordinates), layer);
+        }
+
+        public List<DynamicNode> GetAllAirNodes()
+        {
+            List<DynamicNode> nodes = new List<DynamicNode>();
             foreach (Chunk c in Chunks.Values) nodes.AddRange(c.GetAllAirNodes());
             return nodes;
         }
-        public List<AirNode> GetAirNodes(Vector2Int worldCoordinates)
+        public List<DynamicNode> GetAirNodes(Vector2Int worldCoordinates)
         {
-            if (!IsInWorld(worldCoordinates)) return new List<AirNode>();
+            if (!IsInWorld(worldCoordinates)) return new List<DynamicNode>();
 
             Chunk chunk = GetChunk(worldCoordinates);
             return chunk.GetAirNodes(chunk.GetLocalCoordinates(worldCoordinates));
         }
-        public List<AirNode> GetAirNodes(Vector2Int worldCoordinates, int height)
+        public List<DynamicNode> GetAirNodes(Vector2Int worldCoordinates, int height)
         {
             return GetAirNodes(worldCoordinates, height, height);
         }
-        public List<AirNode> GetAirNodes(Vector2Int worldCoordinates, int minHeight, int maxHeight)
+        public List<DynamicNode> GetAirNodes(Vector2Int worldCoordinates, int minHeight, int maxHeight)
         {
             return GetAirNodes(worldCoordinates).Where(x => x.BaseAltitude >= minHeight && x.BaseAltitude <= maxHeight).ToList();
         }
@@ -2320,11 +2292,11 @@ namespace BlockmapFramework
             Vector2Int targetCoordinates = HelperFunctions.GetCoordinatesInDirection(worldCoordinates, dir);
             return GetNodes(targetCoordinates);
         }
-        public GroundNode GetAdjacentGroundNode(Vector2Int worldCoordinates, Direction dir)
+        public DynamicNode GetAdjacentGroundNode(Vector2Int worldCoordinates, Direction dir)
         {
             return GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoordinates, dir));
         }
-        public GroundNode GetAdjacentGroundNode(BlockmapNode node, Direction dir)
+        public DynamicNode GetAdjacentGroundNode(BlockmapNode node, Direction dir)
         {
             return GetAdjacentGroundNode(node.WorldCoordinates, dir);
         }
@@ -2487,7 +2459,7 @@ namespace BlockmapFramework
             if (oppositeWall != null) return oppositeWall;
 
             // Look for cliif on opposite side
-            GroundNode adjGroundNode = GetGroundNode(adjacentCoordinates);
+            DynamicNode adjGroundNode = GetGroundNode(adjacentCoordinates);
             if (adjGroundNode.GetMinAltitude(oppositeSide) > altitude) return Cliff.Instance;
 
             // No climbable found
@@ -2520,18 +2492,11 @@ namespace BlockmapFramework
             {
                 Transform objectHit = hit.transform;
 
-                // We hit the ground mesh we are looking for
-                if (node.Type == NodeType.Ground && objectHit.gameObject.layer == Layer_GroundNodeMesh)
+                // We hit the node mesh we are looking for
+                if (node.Type == NodeType.Dynamic && node.Mesh != null && objectHit == node.Mesh.transform)
                 {
                     Vector3 hitPosition = hit.point;
                     return Mathf.Max(hitPosition.y, node.BaseWorldAltitude);
-                }
-
-                // We hit the air node mesh of the level we are looking for
-                if (node.Type == NodeType.Air && objectHit.gameObject.layer == Layer_AirNodeMesh && objectHit.GetComponent<AirNodeMesh>().Altitude == node.BaseAltitude)
-                {
-                    Vector3 hitPosition = hit.point;
-                    return hitPosition.y;
                 }
 
                 // We hit the water mesh we are looking for
@@ -2553,7 +2518,7 @@ namespace BlockmapFramework
             return GetWorldCoordinates(worldPosition2d) == node.WorldCoordinates;
         }
 
-        public GroundNode GetRandomGroundNode()
+        public DynamicNode GetRandomGroundNode()
         {
             List<Chunk> candidateChunks = Chunks.Values.ToList();
             Chunk chosenChunk = candidateChunks[Random.Range(0, candidateChunks.Count)];

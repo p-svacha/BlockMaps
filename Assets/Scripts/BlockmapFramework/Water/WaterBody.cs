@@ -16,7 +16,7 @@ namespace BlockmapFramework
         /// </summary>
         public int ShoreHeight;
         public List<WaterNode> WaterNodes;
-        public List<GroundNode> CoveredGroundNodes;
+        public List<DynamicNode> CoveredGroundNodes;
 
         public int MinX { get; private set; }
         public int MaxX { get; private set; }
@@ -24,12 +24,12 @@ namespace BlockmapFramework
         public int MaxY { get; private set; }
 
         public WaterBody() { }
-        public WaterBody(int id, int shoreHeight, List<WaterNode> waterNodes, List<GroundNode> coveredNodes)
+        public WaterBody(int id, int shoreHeight, List<WaterNode> waterNodes, List<DynamicNode> coveredNodes)
         {
             this.id = id;
             ShoreHeight = shoreHeight;
             WaterNodes = new List<WaterNode>(waterNodes);
-            CoveredGroundNodes = new List<GroundNode>(coveredNodes);
+            CoveredGroundNodes = new List<DynamicNode>(coveredNodes);
 
             Init();
         }

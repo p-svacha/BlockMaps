@@ -73,7 +73,7 @@ namespace TheThoriumChallenge.WorldGeneration
                     Vector2Int coords = new Vector2Int(x, y);
 
                     // Floor
-                    GroundNode node = World.GetGroundNode(coords);
+                    DynamicNode node = World.GetGroundNode(coords);
                     World.SetSurface(node, SurfaceDefOf.DiamondPlate, updateWorld: false);
                     floorNodes.Add(node);
 

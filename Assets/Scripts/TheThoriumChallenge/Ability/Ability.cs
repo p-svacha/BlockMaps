@@ -40,7 +40,7 @@ namespace TheThoriumChallenge
             OnDoneCallback.Invoke();
         }
 
-        protected GroundNode OriginNode => (GroundNode)Creature.OriginNode;
+        protected DynamicNode OriginNode => (DynamicNode)Creature.OriginNode;
 
         protected HashSet<BlockmapNode> AdjacentNodes
         {
@@ -49,7 +49,7 @@ namespace TheThoriumChallenge
                 HashSet<BlockmapNode> nodes = new HashSet<BlockmapNode>();
                 foreach (Direction dir in HelperFunctions.GetSides())
                 {
-                    GroundNode adjNode = Creature.World.GetAdjacentGroundNode(Creature.OriginNode, dir);
+                    DynamicNode adjNode = Creature.World.GetAdjacentGroundNode(Creature.OriginNode, dir);
                     if (adjNode != null) nodes.Add(adjNode);
                 }
                 return nodes;

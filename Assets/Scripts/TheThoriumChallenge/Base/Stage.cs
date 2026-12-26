@@ -297,7 +297,7 @@ namespace TheThoriumChallenge
             {
                 addedNodes.Add(node);
                 node.ShowMultiOverlay(Game.TileOverlay, color);
-                if (node is GroundNode surfaceNode && surfaceNode.WaterNode != null) // Also highlight waternodes on top of surface nodes
+                if (node is DynamicNode surfaceNode && surfaceNode.WaterNode != null) // Also highlight waternodes on top of surface nodes
                 {
                     surfaceNode.WaterNode.ShowMultiOverlay(Game.TileOverlay, color);
                     addedNodes.Add(surfaceNode.WaterNode);

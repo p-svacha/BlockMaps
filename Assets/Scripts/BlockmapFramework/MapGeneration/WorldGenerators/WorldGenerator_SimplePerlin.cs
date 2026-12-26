@@ -39,7 +39,7 @@ namespace BlockmapFramework.WorldGeneration
 
         private void ApplyHeightmap()
         {
-            foreach (GroundNode n in World.GetAllGroundNodes())
+            foreach (DynamicNode n in World.GetAllGroundNodes())
             {
                 Dictionary<Direction, int> nodeHeights = new Dictionary<Direction, int>()
                     {
@@ -54,7 +54,7 @@ namespace BlockmapFramework.WorldGeneration
 
         private void SetTerrainSurface()
         {
-            foreach (GroundNode n in World.GetAllGroundNodes())
+            foreach (DynamicNode n in World.GetAllGroundNodes())
             {
                 if (n.WorldCoordinates.x * 10 * Random.value < 5f) n.SetSurface(SurfaceDefOf.Sand);
             }

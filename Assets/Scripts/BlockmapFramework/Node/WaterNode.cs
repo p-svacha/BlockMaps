@@ -13,12 +13,12 @@ namespace BlockmapFramework
         public override bool SupportsEntities => false;
 
         public WaterBody WaterBody { get; private set; }
-        public GroundNode GroundNode { get; private set; }
+        public DynamicNode GroundNode { get; private set; }
 
         public WaterNode() { }
         public WaterNode(World world, Chunk chunk, int id, Vector2Int localCoordinates, int altitude) : base(world, chunk, id, localCoordinates, HelperFunctions.GetFlatHeights(altitude), SurfaceDefOf.Water) { }
 
-        public void Init(WaterBody waterBody, GroundNode surfaceNode)
+        public void Init(WaterBody waterBody, DynamicNode surfaceNode)
         {
             WaterBody = waterBody;
             GroundNode = surfaceNode;
@@ -28,7 +28,7 @@ namespace BlockmapFramework
         protected override bool ShouldConnectToNodeDirectly(BlockmapNode adjNode, Direction dir)
         {
             // Always connect to diagonal shore
-            if(adjNode is GroundNode surfaceNode)
+            if(adjNode is DynamicNode surfaceNode)
             {
                 if(surfaceNode.WaterNode != null && !surfaceNode.IsCenterUnderWater) return true;
             }

@@ -194,7 +194,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Calculates the base height, relative heights and shape according th this nodes heights.
         /// </summary>
-        public void RecalculateShape()
+        public virtual void RecalculateShape()
         {
             BaseAltitude = Altitude.Values.Min();
             MaxAltitude = Altitude.Values.Max();
@@ -360,7 +360,7 @@ namespace BlockmapFramework
 
                 foreach (Direction corner in HelperFunctions.GetCorners())
                 {
-                    int diff = node.Altitude[corner] - Altitude[corner];
+                    int diff = node.GetUndersideAltitude(corner) - Altitude[corner];
                     if (diff < FreeHeadSpace[corner]) FreeHeadSpace[corner] = diff;
 
                     Direction prevDir = HelperFunctions.GetPreviousDirection8(corner);
@@ -938,6 +938,11 @@ namespace BlockmapFramework
         /// </summary>
         public int GetMaxAltitude(Direction side) => Altitude.Where(x => HelperFunctions.GetAffectedCorners(side).Contains(x.Key)).Max(x => x.Value);
 
+        /// <summary>
+        /// Returns the altitude at which this node starts to block the space below it on the given corner.
+        /// </summary>
+        public virtual int GetUndersideAltitude(Direction corner) => Altitude[corner];
+
         public Vector3Int BaseCellCoordinates => new Vector3Int(WorldCoordinates.x, BaseAltitude, WorldCoordinates.y);
 
         public Creature FirstOrDefault { get; internal set; }
@@ -1298,7 +1303,7 @@ namespace BlockmapFramework
 
         #region Save / Load
 
-        public void ExposeDataForSaveAndLoad()
+        public virtual void ExposeDataForSaveAndLoad()
         {
             if (SaveLoadManager.IsLoading) World = SaveLoadManager.LoadingWorld;
 

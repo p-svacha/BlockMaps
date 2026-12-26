@@ -631,7 +631,7 @@ namespace CaptureTheFlag
             foreach (BlockmapNode node in HighlightedNodes)
             {
                 node.ShowMultiOverlay(ReachableTileOverlay, MultiOverlayColor.Green);
-                if (node is GroundNode surfaceNode && surfaceNode.WaterNode != null) // Also highlight waternodes on top of surface nodes
+                if (node is DynamicNode surfaceNode && surfaceNode.WaterNode != null) // Also highlight waternodes on top of surface nodes
                 {
                     surfaceNode.WaterNode.ShowMultiOverlay(ReachableTileOverlay, MultiOverlayColor.Green);
                     addedNodes.Add(surfaceNode.WaterNode);

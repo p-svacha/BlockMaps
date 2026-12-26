@@ -80,7 +80,7 @@ namespace BlockmapFramework.WorldGeneration
 
                     Vector2Int worldCoord = parcel.Position + buildingPosInParcel + localCoord;
 
-                    GroundNode ground = world.GetGroundNode(worldCoord);
+                    DynamicNode ground = world.GetGroundNode(worldCoord);
                     if (ground == null) continue;
 
                     List<Entity> entitiesToRemove = ground.Entities.ToList();
@@ -95,7 +95,7 @@ namespace BlockmapFramework.WorldGeneration
                 {
                     Vector2Int localCoord = new Vector2Int(x, z);
                     Vector2Int worldCoord = parcel.Position + buildingPosInParcel + localCoord;
-                    GroundNode ground = world.GetGroundNode(worldCoord);
+                    DynamicNode ground = world.GetGroundNode(worldCoord);
 
                     // Inside floor
                     int localHeight = buildingHeight[localCoord];
@@ -110,7 +110,7 @@ namespace BlockmapFramework.WorldGeneration
                         else // Create air node
                         {
                             if (ground.MaxAltitude == floorAltitude) ground.SetAltitude(floorAltitude - 1); // lower ground 1 if it would intersect new air node
-                            AirNode newNode = world.BuildAirNode(worldCoord, floorAltitude, floor, updateWorld: false);
+                            DynamicNode newNode = world.BuildAirNode(worldCoord, floorAltitude, floor, updateWorld: false);
                             buildingFloorNodes.Add(localCoord, newNode);
                         }
                     }
@@ -134,9 +134,9 @@ namespace BlockmapFramework.WorldGeneration
                     Vector2Int worldCoord = parcel.Position + buildingPosInParcel + localCoord;
                     int localHeight = buildingHeight[localCoord];
                     int ceilingAltidude = floorAltitude + localHeight;
-                    GroundNode groundNode = world.GetGroundNode(worldCoord);
+                    DynamicNode groundNode = world.GetGroundNode(worldCoord);
 
-                    AirNode ceilingNode = null;
+                    DynamicNode ceilingNode = null;
 
                     // Roof
                     if (roofAltitude[localCoord] > 0) ceilingNode = world.BuildAirNode(worldCoord, floorAltitude + roofAltitude[localCoord], SurfaceDefOf.CorrugatedSteel, updateWorld: false);
@@ -154,7 +154,7 @@ namespace BlockmapFramework.WorldGeneration
 
                             if (isWallToOutsideBuilding)
                             {
-                                GroundNode outsideGroundNode = world.GetAdjacentGroundNode(worldCoord, side);
+                                DynamicNode outsideGroundNode = world.GetAdjacentGroundNode(worldCoord, side);
 
                                 // Check if we want a door here
                                 bool placeDoor = Random.value < 0.04f;

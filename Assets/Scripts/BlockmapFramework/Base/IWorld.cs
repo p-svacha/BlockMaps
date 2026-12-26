@@ -103,7 +103,7 @@ namespace BlockmapFramework
         /// </summary>
         /// <param name="node">Ground node.</param>
         /// <param name="updateWorld">If true, updates world systems around the node.</param>
-        void SetGroundNodeAsVoid(GroundNode node, bool updateWorld);
+        void SetGroundNodeAsVoid(DynamicNode node, bool updateWorld);
 
         /// <summary>
         /// Reverts a ground node from void at a given altitude and optionally updates nearby systems.
@@ -111,7 +111,7 @@ namespace BlockmapFramework
         /// <param name="node">Ground node.</param>
         /// <param name="altitude">Base altitude for the restored ground.</param>
         /// <param name="updateWorld">If true, updates world systems around the node.</param>
-        void UnsetGroundNodeAsVoid(GroundNode node, int altitude, bool updateWorld);
+        void UnsetGroundNodeAsVoid(DynamicNode node, int altitude, bool updateWorld);
 
         // --- Air nodes ---
 
@@ -131,21 +131,21 @@ namespace BlockmapFramework
         /// <param name="surfaceDef">Surface definition for the node.</param>
         /// <param name="updateWorld">If true, updates world systems around the node.</param>
         /// <returns>The created air node, or null if invalid.</returns>
-        AirNode BuildAirNode(Vector2Int worldCoordinates, int altitude, SurfaceDef surfaceDef, bool updateWorld);
+        DynamicNode BuildAirNode(Vector2Int worldCoordinates, int altitude, SurfaceDef surfaceDef, bool updateWorld);
 
         /// <summary>
         /// Checks whether an air node can be removed (e.g., not occupied).
         /// </summary>
         /// <param name="node">Air node.</param>
         /// <returns>True if removal is allowed.</returns>
-        bool CanRemoveAirNode(AirNode node);
+        bool CanRemoveAirNode(DynamicNode node);
 
         /// <summary>
         /// Removes an air node and optionally updates nearby systems.
         /// </summary>
         /// <param name="node">Air node to remove.</param>
         /// <param name="updateWorld">If true, updates world systems around the node.</param>
-        void RemoveAirNode(AirNode node, bool updateWorld);
+        void RemoveAirNode(DynamicNode node, bool updateWorld);
 
         // --- Entities (spawn/register/remove/ghosts) ---
 
@@ -228,7 +228,7 @@ namespace BlockmapFramework
         /// <param name="node">Seed ground node.</param>
         /// <param name="maxDepth">Maximum allowed depth below shore.</param>
         /// <returns>A candidate water body (data only) or null if invalid.</returns>
-        WaterBody CanAddWater(GroundNode node, int maxDepth);
+        WaterBody CanAddWater(DynamicNode node, int maxDepth);
 
         /// <summary>
         /// Converts a computed water-body dataset into actual water nodes and optionally updates nearby systems.
@@ -243,7 +243,7 @@ namespace BlockmapFramework
         /// <param name="sourceNode">Seed ground node.</param>
         /// <param name="shoreHeight">Shore altitude.</param>
         /// <param name="updateWorld">If true, updates world systems around the water area.</param>
-        void AddWaterBody(GroundNode sourceNode, int shoreHeight, bool updateWorld);
+        void AddWaterBody(DynamicNode sourceNode, int shoreHeight, bool updateWorld);
 
         /// <summary>
         /// Removes a water body, deregistering water nodes and clearing references. Optionally updates nearby systems.

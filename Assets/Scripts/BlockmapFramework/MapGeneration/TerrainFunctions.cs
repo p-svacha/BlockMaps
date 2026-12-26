@@ -8,7 +8,7 @@ namespace BlockmapFramework.WorldGeneration
     public static class TerrainFunctions
     {
 
-        public static void SmoothOutside(GroundNode node, int smoothStep, List<SurfaceDef> ignoredSurfaces = null, List<string> ignoredTags = null)
+        public static void SmoothOutside(DynamicNode node, int smoothStep, List<SurfaceDef> ignoredSurfaces = null, List<string> ignoredTags = null)
         {
             if (ignoredSurfaces != null && ignoredSurfaces.Contains(node.SurfaceDef)) return;
             if (ignoredTags != null && node.HasAnyOfTags(ignoredTags)) return; // Skip if node has an ignored tag
@@ -51,14 +51,14 @@ namespace BlockmapFramework.WorldGeneration
                         bool isNorthEdge = y == endY + 1;
 
                         Vector2Int worldCoords = new Vector2Int(x, y);
-                        GroundNode groundNode = world.GetGroundNode(worldCoords);
+                        DynamicNode groundNode = world.GetGroundNode(worldCoords);
 
                         if (ShouldSkip(groundNode, ignoredSurfaces, ignoredTags)) continue;
 
                         // East
                         if (isEastEdge && !isSouthEdge && !isNorthEdge)
                         {
-                            GroundNode westGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.W));
+                            DynamicNode westGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.W));
 
                             // Match west side to western adjacent nodes east side
                             groundNode.Altitude[Direction.NW] = westGroundNode.Altitude[Direction.NE];
@@ -91,7 +91,7 @@ namespace BlockmapFramework.WorldGeneration
                         // West
                         if (isWestEdge && !isSouthEdge && !isNorthEdge)
                         {
-                            GroundNode eastGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.E));
+                            DynamicNode eastGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.E));
 
                             // Match east side to eastern adjacent nodes west side
                             groundNode.Altitude[Direction.NE] = eastGroundNode.Altitude[Direction.NW];
@@ -124,7 +124,7 @@ namespace BlockmapFramework.WorldGeneration
                         // North
                         if (isNorthEdge && !isEastEdge && !isWestEdge)
                         {
-                            GroundNode southGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.S));
+                            DynamicNode southGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.S));
 
                             // Match south side to southern adjacent nodes north side
                             groundNode.Altitude[Direction.SE] = southGroundNode.Altitude[Direction.NE];
@@ -157,7 +157,7 @@ namespace BlockmapFramework.WorldGeneration
                         // South
                         if (isSouthEdge && !isEastEdge && !isWestEdge)
                         {
-                            GroundNode northGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.N));
+                            DynamicNode northGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.N));
 
                             // Match north side to northern adjacent nodes south side
                             groundNode.Altitude[Direction.NE] = northGroundNode.Altitude[Direction.SE];
@@ -203,20 +203,20 @@ namespace BlockmapFramework.WorldGeneration
                         bool isNorthEdge = y == endY + 1;
 
                         Vector2Int worldCoords = new Vector2Int(x, y);
-                        GroundNode groundNode = world.GetGroundNode(worldCoords);
+                        DynamicNode groundNode = world.GetGroundNode(worldCoords);
 
                         if (ShouldSkip(groundNode, ignoredSurfaces, ignoredTags)) continue;
 
                         // SW
                         if (isWestEdge && isSouthEdge)
                         {
-                            GroundNode neGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.NE));
+                            DynamicNode neGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.NE));
                             groundNode.Altitude[Direction.NE] = neGroundNode.Altitude[Direction.SW];
 
-                            GroundNode nGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.N));
+                            DynamicNode nGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.N));
                             groundNode.Altitude[Direction.NW] = nGroundNode.Altitude[Direction.SW];
 
-                            GroundNode eGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.E));
+                            DynamicNode eGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.E));
                             groundNode.Altitude[Direction.SE] = eGroundNode.Altitude[Direction.SW];
 
                             if (groundNode.Altitude[Direction.SW] - groundNode.Altitude[Direction.SE] > smoothStep)
@@ -234,13 +234,13 @@ namespace BlockmapFramework.WorldGeneration
                         // SE
                         if (isEastEdge && isSouthEdge)
                         {
-                            GroundNode nwGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.NW));
+                            DynamicNode nwGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.NW));
                             groundNode.Altitude[Direction.NW] = nwGroundNode.Altitude[Direction.SE];
 
-                            GroundNode nGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.N));
+                            DynamicNode nGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.N));
                             groundNode.Altitude[Direction.NE] = nGroundNode.Altitude[Direction.SE];
 
-                            GroundNode wGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.W));
+                            DynamicNode wGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.W));
                             groundNode.Altitude[Direction.SW] = wGroundNode.Altitude[Direction.SE];
 
                             if (groundNode.Altitude[Direction.SE] - groundNode.Altitude[Direction.SW] > smoothStep)
@@ -258,13 +258,13 @@ namespace BlockmapFramework.WorldGeneration
                         // NE
                         if (isEastEdge && isNorthEdge)
                         {
-                            GroundNode swGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.SW));
+                            DynamicNode swGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.SW));
                             groundNode.Altitude[Direction.SW] = swGroundNode.Altitude[Direction.NE];
 
-                            GroundNode sGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.S));
+                            DynamicNode sGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.S));
                             groundNode.Altitude[Direction.SE] = sGroundNode.Altitude[Direction.NE];
 
-                            GroundNode wGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.W));
+                            DynamicNode wGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.W));
                             groundNode.Altitude[Direction.NW] = wGroundNode.Altitude[Direction.NE];
 
                             if (groundNode.Altitude[Direction.NE] - groundNode.Altitude[Direction.NW] > smoothStep)
@@ -282,13 +282,13 @@ namespace BlockmapFramework.WorldGeneration
                         // NW
                         if (isWestEdge && isNorthEdge)
                         {
-                            GroundNode seGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.SE));
+                            DynamicNode seGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.SE));
                             groundNode.Altitude[Direction.SE] = seGroundNode.Altitude[Direction.NW];
 
-                            GroundNode sGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.S));
+                            DynamicNode sGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.S));
                             groundNode.Altitude[Direction.SW] = sGroundNode.Altitude[Direction.NW];
 
-                            GroundNode eGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.E));
+                            DynamicNode eGroundNode = world.GetGroundNode(HelperFunctions.GetCoordinatesInDirection(worldCoords, Direction.E));
                             groundNode.Altitude[Direction.NE] = eGroundNode.Altitude[Direction.NW];
 
                             if (groundNode.Altitude[Direction.NW] - groundNode.Altitude[Direction.NE] > smoothStep)
@@ -314,7 +314,7 @@ namespace BlockmapFramework.WorldGeneration
                         if (x >= startX && x <= endX && y >= startY && y <= endY) continue;
 
                         Vector2Int worldCoords = new Vector2Int(x, y);
-                        GroundNode groundNode = world.GetGroundNode(worldCoords);
+                        DynamicNode groundNode = world.GetGroundNode(worldCoords);
                         if (groundNode == null) continue;
 
                         groundNode.RecalculateShape();
@@ -334,7 +334,7 @@ namespace BlockmapFramework.WorldGeneration
             return new Parcel(new Vector2Int(startX - 1, startY - 1), new Vector2Int((endX - startX) + 2, (endY - startY) + 2));
         }
 
-        private static bool ShouldSkip(GroundNode node, List<SurfaceDef> ignoredSurfaces, List<string> ignoredTags)
+        private static bool ShouldSkip(DynamicNode node, List<SurfaceDef> ignoredSurfaces, List<string> ignoredTags)
         {
             if (node == null) return true;
             if (ignoredSurfaces != null && ignoredSurfaces.Contains(node.SurfaceDef)) return true; // Skip if nose has an ignored surface

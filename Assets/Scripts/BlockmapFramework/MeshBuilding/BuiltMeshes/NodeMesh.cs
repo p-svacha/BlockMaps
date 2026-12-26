@@ -7,16 +7,55 @@ using UnityEngine;
 namespace BlockmapFramework
 {
     /// <summary>
-    /// Represents the mesh of a node layer of a single chunk. Can be the mesh of GroundNodes or any mesh of AirNodes.
+    /// Represents the mesh of a node layer of a single chunk. Layer 0 contains all ground nodes, layer 1 the first node above ground on each coordinate, and so on.
+    /// <br/> Contains a maximum of 1 node per coordinate.
     /// </summary>
-    public abstract class NodeMesh : ChunkMesh
+    public class NodeMesh : ChunkMesh
     {
+        public int Layer { get; private set; }
+
         private Dictionary<SurfaceDef, int> SurfaceArrayIndices = new Dictionary<SurfaceDef, int>();
 
         // Performance Profilers
+        static readonly ProfilerMarker pm_DrawNodes = new ProfilerMarker("DrawNodesMeshes");
+        static readonly ProfilerMarker pm_ApplyMesh = new ProfilerMarker("ApplyMesh");
         static readonly ProfilerMarker pm_NodeIteration = new ProfilerMarker("NodeIteration");
         static readonly ProfilerMarker pm_GetBlendNode = new ProfilerMarker("GetBlendNode");
         static readonly ProfilerMarker pm_PassSurfaceDataArraysToShader = new ProfilerMarker("PassSurfaceDataArraysToShader");
+
+        public void Init(Chunk chunk, int layer)
+        {
+            OnInit(chunk);
+
+            Layer = layer;
+            gameObject.layer = chunk.World.Layer_NodeMesh;
+        }
+
+        public void Draw()
+        {
+            MeshBuilder meshBuilder = new MeshBuilder(gameObject);
+
+            // Draw each node on the mesh builder
+            pm_DrawNodes.Begin();
+            for (int x = 0; x < Chunk.Size; x++)
+            {
+                for (int y = 0; y < Chunk.Size; y++)
+                {
+                    DynamicNode node = GetNode(new Vector2Int(x, y));
+                    if (node == null) continue;
+
+                    node.DrawSurface(meshBuilder);
+                    if (node.IsGround) node.DrawSides(meshBuilder);
+                    node.SetMesh(this);
+                }
+            }
+            pm_DrawNodes.End();
+
+            pm_ApplyMesh.Begin();
+            meshBuilder.ApplyMesh();
+            OnMeshApplied();
+            pm_ApplyMesh.End();
+        }
 
         public override void OnMeshApplied()
         {
@@ -100,6 +139,32 @@ namespace BlockmapFramework
             return sourceNode.SurfaceDef;
         }
 
-        protected abstract BlockmapNode GetNode(Vector2Int localCoordinates);
+        public override void SetVisibility(Actor activeVisionActor)
+        {
+            // Define visibility array, for each world coordinate (including all world coordinates of chunk):
+            // 0 = not rendered
+            // 1 = fog of war (tinted / sometimes transparent)
+            // 2 = visible
+            List<float> visibilityArray = new List<float>();
+            for (int x = -1; x <= Chunk.Size; x++)
+            {
+                for (int y = -1; y <= Chunk.Size; y++)
+                {
+                    DynamicNode node = World.GetDynamicNode(Chunk.GetWorldCoordinates(new Vector2Int(x, y)), Layer);
+                    VisibilityType nodeVisibility = node == null ? VisibilityType.Unrevealed : node.GetVisibility(activeVisionActor);
+
+                    int visibility = 0;
+                    if (nodeVisibility == VisibilityType.Visible) visibility = 2;
+                    else if (nodeVisibility == VisibilityType.FogOfWar) visibility = 1;
+
+                    visibilityArray.Add(visibility);
+                }
+            }
+
+            // Pass to shader
+            SetShaderVisibilityData(visibilityArray);
+        }
+
+        private DynamicNode GetNode(Vector2Int localCoordinates) => Chunk.GetDynamicNode(localCoordinates, Layer);
     }
 }

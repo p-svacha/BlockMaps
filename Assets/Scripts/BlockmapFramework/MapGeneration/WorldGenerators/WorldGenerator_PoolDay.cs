@@ -130,7 +130,7 @@ namespace BlockmapFramework.WorldGeneration
                     int worldZ = z + WORLD_EDGE_MARGIN;
 
                     TileType type = Layout[x, z];
-                    GroundNode groundNode = World.GetGroundNode(worldX, worldZ);
+                    DynamicNode groundNode = World.GetGroundNode(worldX, worldZ);
 
                     if (type == TileType.OutOfBounds) continue;
                     else if (type == TileType.ShowerAreaBlue) groundNode.UnsetAsVoid(RetroSurfaceDefOf.fy_pool_day_TileMiniBlue, BASE_ALTITUDE);

@@ -131,7 +131,7 @@ namespace BlockmapFramework
             }
 
             // Move position halfway below water surface if required
-            bool isInWater = occupiedNodes.Any(n => n is WaterNode || (n is GroundNode ground && ground.WaterNode != null && ground.IsCenterUnderWater));
+            bool isInWater = occupiedNodes.Any(n => n is WaterNode || (n is DynamicNode ground && ground.WaterNode != null && ground.IsCenterUnderWater));
             if (isInWater && def.WaterBehaviour == WaterBehaviour.HalfBelowWaterSurface)
             {
                 y -= (entityHeight * World.NodeHeight) / 2;

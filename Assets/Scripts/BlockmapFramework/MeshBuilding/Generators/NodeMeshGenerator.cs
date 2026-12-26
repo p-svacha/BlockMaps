@@ -17,7 +17,7 @@ namespace BlockmapFramework
         /// </summary>
         public static void DrawDefaultNodeSurface(BlockmapNode node, MeshBuilder meshBuilder, Material material, float height)
         {
-            if (node is AirNode airNode && airNode.SurfaceDef.RenderProperties.DrawSlopeAsStairs && airNode.IsStairs)
+            if (node.SurfaceDef.RenderProperties.DrawSlopeAsStairs && node.IsSlope())
             {
                 BuildStairs(meshBuilder, node, 0f, material);
                 return;
@@ -47,7 +47,7 @@ namespace BlockmapFramework
                     meshBuilder.AddTriangle(surfaceSubmesh, v1b, v4b, v3b);
 
                     // Also draw bottom side for air nodes
-                    if (node is AirNode)
+                    if (node is DynamicNode dynamicNode && !dynamicNode.HasBody)
                     {
                         int bottomSideSubmesh = meshBuilder.GetSubmesh("Materials/NodeMaterials/Cliff");
                         meshBuilder.BuildTriangle(bottomSideSubmesh, v1a.Position, v3a.Position, v2a.Position);
@@ -60,7 +60,7 @@ namespace BlockmapFramework
                     meshBuilder.AddTriangle(surfaceSubmesh, v2b, v4b, v3b);
 
                     // Also draw bottom side for air nodes
-                    if (node is AirNode)
+                    if (node is DynamicNode dynamicNode && !dynamicNode.HasBody)
                     {
                         int bottomSideSubmesh = meshBuilder.GetSubmesh("Materials/NodeMaterials/Cliff");
                         meshBuilder.BuildTriangle(bottomSideSubmesh, v1a.Position, v4a.Position, v2a.Position);
@@ -76,7 +76,7 @@ namespace BlockmapFramework
         /// </summary>
         public static void BuildBorderedNodeSurface(BlockmapNode node, MeshBuilder meshBuilder, string mainMaterialPath, string curbMaterialPath, float mainHeight, float curbHeight, float curbWidth)
         {
-            if(node is AirNode airNode && airNode.IsStairs)
+            if (node.IsSlope())
             {
                 BuildStairs(meshBuilder, node, mainHeight, MaterialManager.LoadMaterial(mainMaterialPath));
                 return;

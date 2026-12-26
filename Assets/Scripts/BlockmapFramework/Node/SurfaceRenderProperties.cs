@@ -63,7 +63,7 @@ namespace BlockmapFramework
         public bool UseLongEdges { get; init; } = false;
 
         /// <summary>
-        /// If true, all sloped air nodes (IsSlope = true) with this surface are drawn as stairs.
+        /// If true, all sloped nodes (IsSlope = true) with this surface are drawn as stairs.
         /// </summary>
         public bool DrawSlopeAsStairs { get; init; } = false;
     }

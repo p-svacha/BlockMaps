@@ -39,7 +39,7 @@ namespace BlockmapFramework
             {
                 for (int y = -1; y <= Chunk.Size; y++)
                 {
-                    GroundNode targetNode = Chunk.World.GetGroundNode(Chunk.GetWorldCoordinates(new Vector2Int(x, y)));
+                    DynamicNode targetNode = Chunk.World.GetGroundNode(Chunk.GetWorldCoordinates(new Vector2Int(x, y)));
 
                     int visibility;
                     if (targetNode != null && targetNode.IsVisibleBy(player)) visibility = 2; // 2 = visible
