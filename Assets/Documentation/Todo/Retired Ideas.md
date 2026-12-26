@@ -1,5 +1,0 @@
-- Shoot multiple rays at a node to check vision (if performance allows)
-	- also at entities on node
-- Allow movingentities bigger than 1x1
-- Add a dissolve cutout feature to NodeMaterialShader that can dissolve an area around a specific screen space coordinate:
-	- https://glowfishinteractive.com/dissolving-the-world-part-1/

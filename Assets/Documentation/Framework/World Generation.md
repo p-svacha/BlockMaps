@@ -4,6 +4,6 @@ A **world generator** is a list of steps that are run one after another, for exa
 - A **feature** is something that can be placed anywhere, like the shack.
 - A **world modifier** is a single step that can be applied to an existing world in the [[Block Editor]].
 
-Existing generators: Flat, Void, Simple Perlin, Forest, Desert, Pool Day ([[Parcel Generation]]).
+Existing generators: Flat, Void, Simple Perlin, Forest, Desert, Pool Day.
 
 Code: `MapGeneration`

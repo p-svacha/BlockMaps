@@ -1,13 +1,13 @@
 Todo's for [[Capture The Flag]].
 
 ## v0.0.7: Items
-- [ ] add item actions
+- add item actions
 	- drop always available (except when on other item)
 	- swap item available when on other item
 	- item-specific actions (i.e. "consume")
-- [ ] hovering item shows more info
-- [ ] show item actions on float menu when clicking item
-- [ ] Add Items to CTF:
+- hovering item shows more info
+- show item actions on float menu when clicking item
+- Add Items to CTF:
 	- new Comp_CtfItem & CompProperties_CtfItem
 	- Active or Passive
 	- Characters can hold 1 item at a time
@@ -16,8 +16,8 @@ Todo's for [[Capture The Flag]].
 	- new action: drop item
 	- new actions are added to special actions
 	- new actions can also be done by clicking on item in character info
-- [ ] Walking on an item adds it to the characters inventory if they don't hold another item yet
-- [ ] REQUIRES HEDIFF SYSTEM that some items can give
+- Walking on an item adds it to the characters inventory if they don't hold another item yet
+- REQUIRES HEDIFF SYSTEM that some items can give
 	- Hediff: "Motivated"
 	- Hediff: "Visible"
 
@@ -52,11 +52,11 @@ Todo's for [[Capture The Flag]].
 		- Little Robot: Low stat character with 100 BL
 
 ## v0.0.7: Other
-- [ ] Alberto should be able to climb cliffs and more walls
-- [ ] "Scenting" Skill to detect things and flag outside of vision range:
+- Alberto should be able to climb cliffs and more walls
+- "Scenting" Skill to detect things and flag outside of vision range:
 	- 0 for humans, high for dogs
 	- Scented things get drawn as kind of a blob near the item (not revealing where and what EXACTLY it is)
-- [ ] Notifications:
+- Notifications:
 	- Rimworld like messages that appear for a player on certain triggers
 	- Messages can have related entities, that the camera jumps to when clicked on (cycles through them with each click)
 	- also shows arrows towards related entities when hovering over it
@@ -67,34 +67,34 @@ Todo's for [[Capture The Flag]].
 		- you stood on enemy trap
 
 ## v0.0.8
-- [ ] try hosting a dedicated server that handles connections
-- [ ] if that works, create lobby browser
-- [ ] if that works, try hosting the game on a website
+- try hosting a dedicated server that handles connections
+- if that works, create lobby browser
+- if that works, try hosting the game on a website
 
 ## From playtest
-- [ ] dropping an item makes color weird on nodes you can go on
-- [ ] moving characters should have indicator on top rowd
-- [ ] enemies disappear for a second when moving through own character
-- [ ] items should have tooltip what they do
-- [ ] make flag pole be in center of tile
-- [ ] game crashes on winning
-- [ ] give preview of where climbing is possible without needing ability to move there right now
-- [ ] AI flees from ally towards its own territory, even though own character is closer to the center than it. It should go further into enemy territory
-- [ ] mark nodes in neutral territory with enemies on them not as passable/green
+- dropping an item makes color weird on nodes you can go on
+- moving characters should have indicator on top rowd
+- enemies disappear for a second when moving through own character
+- items should have tooltip what they do
+- make flag pole be in center of tile
+- game crashes on winning
+- give preview of where climbing is possible without needing ability to move there right now
+- AI flees from ally towards its own territory, even though own character is closer to the center than it. It should go further into enemy territory
+- mark nodes in neutral territory with enemies on them not as passable/green
 
 ## Unsorted
-- [ ] give everyone names
-- [ ] turn counter and display
-- [ ] Improve performance for far away pathfinding or disable, just find a solution for the lag spikes
-- [ ] Lobby: Back to Menu Button
+- give everyone names
+- turn counter and display
+- Improve performance for far away pathfinding or disable, just find a solution for the lag spikes
+- Lobby: Back to Menu Button
 	- with proper server stop as host
 	- and server disconnect as client
 	- send message to others in lobby that player left
-- [ ] more general modifier system
+- more general modifier system
 	- modifiers have a duration and effect, name, description, icon
 	- move jail time to modifier
 	- add ui for modifiers
-- [ ] Rework hover pathfinding
+- Rework hover pathfinding
 	- Hover on unreachable node = no path preview
 	- Hover on node with !canStandOn = red path preview
 	- Hover on node within possible moves = green path preview
