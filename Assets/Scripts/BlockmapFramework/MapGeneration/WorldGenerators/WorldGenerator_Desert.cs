@@ -85,7 +85,7 @@ namespace BlockmapFramework.WorldGeneration
 
         protected override void OnGenerationStart()
         {
-            World.CliffMaterialPath = "Materials/NodeMaterials/Cliff_Desert";
+            World.CliffMaterial = WallMaterialDefOf.Cliff_Desert;
 
             DuneNodes = new HashSet<Vector2Int>();
             MesaNodes = new HashSet<Vector2Int>();

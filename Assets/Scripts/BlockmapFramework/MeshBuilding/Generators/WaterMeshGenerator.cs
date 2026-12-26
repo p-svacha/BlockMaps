@@ -7,6 +7,11 @@ namespace BlockmapFramework
 {
     public static class WaterMeshGenerator
     {
+        /// <summary>
+        /// The water planes on the map edge are drawn this much inside of the node. Must be bigger than the inset of block walls, so that the water is always behind them.
+        /// </summary>
+        private const float MAP_EDGE_INSET = 0.01f;
+
         public static void BuildFullWaterMesh(MeshBuilder meshBuilder, WaterBody water)
         {
             int waterSubmesh = meshBuilder.GetSubmesh(MaterialManager.BuildPreviewMaterial);
@@ -37,15 +42,27 @@ namespace BlockmapFramework
             meshBuilder.AddTriangle(waterSubmesh, sw, ne, se);
             meshBuilder.AddTriangle(waterSubmesh, sw, nw, ne);
 
-            // Map edge plane
-            if (node.World.GetAdjacentGroundNode(node, Direction.N) == null)
-                meshBuilder.BuildPlane(waterSubmesh, nw.Position, ne.Position, new Vector3(ne.Position.x, 0f, ne.Position.z), new Vector3(nw.Position.x, 0f, nw.Position.z), Vector2.zero, Vector2.one);
-            if (node.World.GetAdjacentGroundNode(node, Direction.E) == null)
-                meshBuilder.BuildPlane(waterSubmesh, ne.Position, se.Position, new Vector3(se.Position.x, 0f, se.Position.z), new Vector3(ne.Position.x, 0f, ne.Position.z), Vector2.zero, Vector2.one);
-            if (node.World.GetAdjacentGroundNode(node, Direction.S) == null)
-                meshBuilder.BuildPlane(waterSubmesh, se.Position, sw.Position, new Vector3(sw.Position.x, 0f, sw.Position.z), new Vector3(se.Position.x, 0f, se.Position.z), Vector2.zero, Vector2.one);
-            if (node.World.GetAdjacentGroundNode(node, Direction.W) == null)
-                meshBuilder.BuildPlane(waterSubmesh, sw.Position, nw.Position, new Vector3(nw.Position.x, 0f, nw.Position.z), new Vector3(sw.Position.x, 0f, sw.Position.z), Vector2.zero, Vector2.one);
+            // Map edge planes
+            BuildMapEdgePlane(meshBuilder, waterSubmesh, node, Direction.N, nw.Position, ne.Position);
+            BuildMapEdgePlane(meshBuilder, waterSubmesh, node, Direction.E, ne.Position, se.Position);
+            BuildMapEdgePlane(meshBuilder, waterSubmesh, node, Direction.S, se.Position, sw.Position);
+            BuildMapEdgePlane(meshBuilder, waterSubmesh, node, Direction.W, sw.Position, nw.Position);
+        }
+
+        /// <summary>
+        /// Builds the vertical plane that closes off the water on the given side if that side is at the map edge.
+        /// </summary>
+        private static void BuildMapEdgePlane(MeshBuilder meshBuilder, int submesh, WaterNode node, Direction side, Vector3 start, Vector3 end)
+        {
+            if (node.World.GetAdjacentGroundNode(node, side) != null) return;
+
+            // Move plane inside
+            Vector2Int inwards = HelperFunctions.GetDirectionVectorInt(HelperFunctions.GetOppositeDirection(side));
+            Vector3 offset = new Vector3(inwards.x, 0f, inwards.y) * MAP_EDGE_INSET;
+            start += offset;
+            end += offset;
+
+            meshBuilder.BuildPlane(submesh, start, end, new Vector3(end.x, 0f, end.z), new Vector3(start.x, 0f, start.z), Vector2.zero, Vector2.one);
         }
     }
 }

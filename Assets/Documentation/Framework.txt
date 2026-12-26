@@ -1,7 +1,12 @@
 Walls adjacent to vision blocking entities should be visible if node is visible
 	maybe make walls on explored nodes also explored by default
 
-Bug: Doors are still bugged, vision colliders are at wrong rotations
+Vision blind spots: single nodes or wall columns sometimes stay hidden although they should be visible, because only their center is checked
+	> shoot more rays at other points of the node / wall column, but only if the first one missed (idea was retired before because of performance, see below)
+
+Bug: Doors are still bugged, vision colliders are at wrong rotations (sometimes possible to see through doors)
+Bug: Climbing is extremely fast
+	> GetClimbSpeedUp/Down (1 / climb cost) is used as distance per tick, without TickDeltaTime and movement speed like in GetCurrentWalkingSpeed
 Bug: Seeing an airnode from below should only mark it as explored, not visible
 Bug: Should not  be able to see/explore entities that are on top of air nodes that you are below (else you see stuff a floor higher than you)
 Bug: In RoomPerspective cutoff mode, sometimes the edge of walls that should be invisible because of perspective still get rendered because adjacent wall does too (fog of war overlap)
@@ -48,6 +53,13 @@ same with invisible EntityWalls for climbability
 
 ---
 
+Entity Data
+	Entities should more cleanly definer per cell what they block
+	Per cell, the following things can be blocked (some may include others): full cell, any wall, any corner, center
+	center means that the cell cant be moved on, but walls and corners still count as "free" so for example the it would still be allowed to move from the s node to the e node from the entity diagonally
+	these "blocked" attributes are then tranlated into nodes in the pathfinding system
+	if an entity is on a decimal-height (so not exactly on an altitude, i.e. on a slope), the blocked attributes of each altitude always count for 2 altitudes. so i.e. if an entity is 1x1 with height 2, and the lower cell blocks s wall and the higher cell blocks n wall, and then this entity is placed on a slope, then 3 cells are affected by it: (from bottom) cell 0 and 1 block s wall, and cell 1 and 2 block n wall
+
 give everyone names
 turn counter and display
 
@@ -82,6 +94,8 @@ nodes can have different layers stacked on top of each other
 examples are AutumnLeaves, Snow, Moss
 
 ---
+
+stairs should have more steps when steeper (narrower therefore), step height should be constantq
 
 Framework: Make vision system optional
 	i.e. Ecosystem sim won't need it / can't afford its performance cost
@@ -126,8 +140,9 @@ Make a list of material indexes colorable in editor
 - Water flowing in one direction
 - Waterfall
 - water tool rework:
+	> water should recognize walls as a wall for water bodies too (not just terrain)
 	> make max depth a const 3
-	> make shoreheight based on mouse pointer y coordinate
+	> make shoreheight based on mouse pointer y coordinate (so you can click on walls too and it adds the water up until that height)
 
 Animation system for walking / climbing entities
 	> silly with just hopping from one side to the other with slight rotation

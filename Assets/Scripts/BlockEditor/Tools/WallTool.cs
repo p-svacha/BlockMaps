@@ -150,6 +150,7 @@ namespace WorldEditor
         public override void HandleRightClick()
         {
             if (World.HoveredWall == null) return;
+            if (World.HoveredWall.IsBlockWall) return; // Can't be removed because they are part of a solid block
 
             World.RemoveWall(World.HoveredWall, updateWorld: true);
         }
@@ -158,6 +159,14 @@ namespace WorldEditor
         {
             Wall targetWall = World.HoveredWall;
             if (targetWall == null) return;
+
+            // Only the material can be changed for block walls
+            if (targetWall.IsBlockWall)
+            {
+                World.SetBlockWallMaterial(targetWall, SelectedWallMaterial, updateWorld: true);
+                return;
+            }
+
             if (SelectedWallShape.IsCornerShape != targetWall.Shape.IsCornerShape) return; // Shape can't be built on the side of the target wall
 
             World.RemoveWall(targetWall, updateWorld: false);

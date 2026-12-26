@@ -9,6 +9,7 @@ namespace BlockmapFramework
     /// A stack of directly adjacent walls above each other on the same side of the same coordinate, that all either block vision or don't.
     /// <br/>The vision system works with wall columns instead of single walls, meaning that as soon as one wall of a column is seen, the whole column is.
     /// <br/>Columns are split at floors, so seeing the walls of one storey doesn't reveal the ones above or below.
+    /// <br/>Block walls are never in the same column as other walls.
     /// <br/>Wall columns are derived from the walls and nodes in the world and never change. They get replaced by new ones when something on their coordinate changes (see Chunk.RebuildWallColumns). The vision state itself is stored in the walls.
     /// </summary>
     public class WallColumn
@@ -25,7 +26,12 @@ namespace BlockmapFramework
         public int MaxAltitude => Walls[Walls.Count - 1].MaxAltitude;
         public bool BlocksVision => Walls[0].BlocksVision;
 
-        private GameObject VisionColliderObject;
+        /// <summary>
+        /// All nodes next to this column if it consists of block walls. They get explored when the column is seen.
+        /// </summary>
+        public List<BlockmapNode> RevealingNodes { get; private set; }
+
+        private List<GameObject> VisionColliderObjects = new List<GameObject>();
 
         #region Init
 
@@ -33,9 +39,11 @@ namespace BlockmapFramework
         {
             Chunk = chunk;
             Walls = walls;
+            RevealingNodes = walls.SelectMany(x => x.RevealingNodes).Distinct().ToList();
 
             foreach (Wall wall in Walls) wall.SetColumn(this);
-            CreateVisionCollider();
+            if (Walls[0].IsBlockWall) CreateBlockVisionColliders();
+            else CreateVisionCollider();
         }
 
         /// <summary>
@@ -45,9 +53,10 @@ namespace BlockmapFramework
         {
             List<WallColumn> columns = new List<WallColumn>();
 
-            foreach (IGrouping<Direction, Wall> wallsOnSide in walls.GroupBy(x => x.Side))
+            foreach (IGrouping<(Direction Side, DynamicNode BlockNode), Wall> wallsOnSide in walls.GroupBy(x => (x.Side, x.BlockNode)))
             {
-                HashSet<int> floorAltitudes = nodes.Select(x => x.GetMinAltitude(wallsOnSide.Key)).ToHashSet();
+                HashSet<int> floorAltitudes = new HashSet<int>();
+                if (wallsOnSide.Key.BlockNode == null) floorAltitudes = nodes.Select(x => x.GetMinAltitude(wallsOnSide.Key.Side)).ToHashSet();
 
                 List<Wall> currentStack = new List<Wall>();
                 foreach (Wall wall in wallsOnSide.OrderBy(x => x.MinAltitude))
@@ -74,17 +83,48 @@ namespace BlockmapFramework
 
         private void CreateVisionCollider()
         {
-            VisionColliderObject = new GameObject("wallVisionCollider_" + WorldCoordinates + "_" + Side + "_" + MinAltitude);
-            VisionColliderObject.isStatic = true;
-            VisionColliderObject.layer = Chunk.World.Layer_WallVisionCollider;
-            VisionColliderObject.transform.SetParent(Chunk.ChunkObject.transform, worldPositionStays: false);
+            GameObject colliderObject = CreateVisionColliderObject();
 
-            BoxCollider collider = VisionColliderObject.AddComponent<BoxCollider>();
+            BoxCollider collider = colliderObject.AddComponent<BoxCollider>();
             collider.size = GetVisionColliderSize();
             collider.center = ((Walls[0].GetCenterWorldPosition() + Walls[Walls.Count - 1].GetCenterWorldPosition()) / 2) - Chunk.WorldPosition;
+        }
 
-            WorldObjectCollider evc = VisionColliderObject.AddComponent<WorldObjectCollider>();
+        /// <summary>
+        /// Creates the colliders for block walls, which exactly match the visible faces and can only be hit from outside.
+        /// </summary>
+        private void CreateBlockVisionColliders()
+        {
+            List<Wall> solidWalls = Walls.Where(x => x.Shape == WallShapeDefOf.Solid).ToList();
+            if (solidWalls.Count > 0) CreateBlockVisionCollider(solidWalls[0], solidWalls.Count);
+
+            foreach (Wall slopeWall in Walls.Where(x => x.Shape == WallShapeDefOf.Slope)) CreateBlockVisionCollider(slopeWall, slopeWall.Height);
+        }
+        private void CreateBlockVisionCollider(Wall bottomWall, int height)
+        {
+            Vector2Int outwards = HelperFunctions.GetDirectionVectorInt(Side);
+            Vector3 position = new Vector3(WorldCoordinates.x + 0.5f + (outwards.x * 0.5f), bottomWall.MinAltitude * World.NodeHeight, WorldCoordinates.y + 0.5f + (outwards.y * 0.5f));
+
+            GameObject colliderObject = CreateVisionColliderObject();
+            colliderObject.transform.localPosition = position - Chunk.WorldPosition;
+            colliderObject.transform.localRotation = Quaternion.Euler(0f, HelperFunctions.GetDirectionAngle(Side) - 180f, 0f);
+            colliderObject.transform.localScale = new Vector3(1f, height * World.NodeHeight, 1f);
+
+            MeshCollider collider = colliderObject.AddComponent<MeshCollider>();
+            collider.sharedMesh = GPUInstancingMeshDatabase.GetBlockWallMesh(bottomWall);
+        }
+
+        private GameObject CreateVisionColliderObject()
+        {
+            GameObject colliderObject = new GameObject("wallVisionCollider_" + WorldCoordinates + "_" + Side + "_" + MinAltitude);
+            colliderObject.layer = Chunk.World.Layer_WallVisionCollider;
+            colliderObject.transform.SetParent(Chunk.ChunkObject.transform, worldPositionStays: false);
+
+            WorldObjectCollider evc = colliderObject.AddComponent<WorldObjectCollider>();
             evc.Object = Walls[0];
+
+            VisionColliderObjects.Add(colliderObject);
+            return colliderObject;
         }
 
         private Vector3 GetVisionColliderSize()
@@ -104,10 +144,13 @@ namespace BlockmapFramework
         /// <summary>
         /// Gets called when this column is replaced.
         /// </summary>
-        public void DestroyVisionCollider()
+        public void DestroyVisionColliders()
         {
-            VisionColliderObject.SetActive(false); // Destroy only takes effect at the end of the frame, but the collider must not be hit anymore from now on
-            GameObject.Destroy(VisionColliderObject);
+            foreach (GameObject colliderObject in VisionColliderObjects)
+            {
+                colliderObject.SetActive(false); // Destroy only takes effect at the end of the frame, but the collider must not be hit anymore from now on
+                GameObject.Destroy(colliderObject);
+            }
         }
 
         public void AddVisionBy(Entity e)
@@ -121,6 +164,22 @@ namespace BlockmapFramework
         public void AddExploredBy(Actor actor)
         {
             foreach (Wall wall in Walls) wall.AddExploredBy(actor);
+        }
+
+        #endregion
+
+        #region Getters
+
+        /// <summary>
+        /// Returns if this column is facing the given position. Always true for everything except block walls, since those can only be seen from outside.
+        /// </summary>
+        public bool IsFacing(Vector3 worldPosition)
+        {
+            if (!Walls[0].IsBlockWall) return true;
+
+            Vector2Int outwards = HelperFunctions.GetDirectionVectorInt(Side);
+            Vector3 toPosition = worldPosition - Walls[0].GetCenterWorldPosition();
+            return (toPosition.x * outwards.x) + (toPosition.z * outwards.y) > 0f;
         }
 
         #endregion

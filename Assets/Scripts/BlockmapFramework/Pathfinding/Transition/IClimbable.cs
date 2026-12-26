@@ -6,7 +6,7 @@ namespace BlockmapFramework
 {
     /// <summary>
     /// All vertical things that can be climbed by entites need to implement this.
-    /// <br/> This includes ladders, cliffs and fences.
+    /// <br/> This includes ladders, walls (including block walls) and fences.
     /// </summary>
     public interface IClimbable
     {

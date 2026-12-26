@@ -15,7 +15,18 @@ namespace BlockmapFramework
     {
         const int BATCH = 1023;
 
+        /// <summary>
+        /// Block walls are drawn this much inside of the block, so that everything else lying on the border between two nodes (stairs, curbs, walls) is always drawn in front of them without z-fighting.
+        /// </summary>
+        private const float BLOCK_WALL_INSET = 0.002f;
+
+        /// <summary>
+        /// Block walls reach this much into the ground, so that there is no visible gap at the bottom because of the inset.
+        /// </summary>
+        private const float BLOCK_WALL_BOTTOM_EXTENSION = 0.02f;
+
         private Chunk Chunk;
+        private bool IsShowingTextures = true;
 
         // Per material, per state -> matrices
         private readonly Dictionary<(Mesh mesh, Material mat), List<Matrix4x4>> InstancedMeshes_Visible = new();
@@ -61,6 +72,13 @@ namespace BlockmapFramework
             }
         }
 
+        public void ShowTextures(bool show)
+        {
+            IsShowingTextures = show;
+            foreach (MaterialPropertyBlock mpb in MaterialPropertyBlocks_Visible.Values) mpb.SetFloat("_UseTextures", show ? 1 : 0);
+            foreach (MaterialPropertyBlock mpb in MaterialPropertyBlocks_FogOfWar.Values) mpb.SetFloat("_UseTextures", show ? 1 : 0);
+        }
+
         /// <summary>
         /// Rebuilds all buckets based on the current walls in the chunk and their current visibility.
         /// </summary>
@@ -79,9 +97,11 @@ namespace BlockmapFramework
                     VisibilityType vis = bottomWall.GetVisibility(activeVisionActor);
 
                     // Get how many walls can be drawn together with this one
-                    int height = 1;
-                    while (index + height < walls.Count && CanBeDrawnTogether(bottomWall, walls[index + height]) && walls[index + height].GetVisibility(activeVisionActor) == vis) height++;
-                    index += height;
+                    int numWalls = 1;
+                    while (index + numWalls < walls.Count && CanBeDrawnTogether(bottomWall, walls[index + numWalls]) && walls[index + numWalls].GetVisibility(activeVisionActor) == vis) numWalls++;
+                    index += numWalls;
+
+                    int height = walls[index - 1].MaxAltitude - bottomWall.MinAltitude + 1;
 
                     if (vis != VisibilityType.Unrevealed) AddToBuckets(bottomWall, height, vis);
                 }
@@ -105,12 +125,15 @@ namespace BlockmapFramework
                 // Ensure MPB exists for this material
                 if (vis == VisibilityType.Visible && !MaterialPropertyBlocks_Visible.ContainsKey((mesh, mat)))
                 {
-                    MaterialPropertyBlocks_Visible[(mesh, mat)] = new MaterialPropertyBlock();
+                    MaterialPropertyBlock mpb = new MaterialPropertyBlock();
+                    mpb.SetFloat("_UseTextures", IsShowingTextures ? 1 : 0);
+                    MaterialPropertyBlocks_Visible[(mesh, mat)] = mpb;
                 }
                 if (vis == VisibilityType.FogOfWar && !MaterialPropertyBlocks_FogOfWar.ContainsKey((mesh, mat)))
                 {
                     MaterialPropertyBlock mpb = new MaterialPropertyBlock();
                     mpb.SetFloat("_FogOfWar", 1f);
+                    mpb.SetFloat("_UseTextures", IsShowingTextures ? 1 : 0);
                     MaterialPropertyBlocks_FogOfWar[(mesh, mat)] = mpb;
                 }
             }
@@ -131,6 +154,12 @@ namespace BlockmapFramework
         private List<(Mesh, Material, Matrix4x4)> GetMeshInstancesForWalls(Wall wall, int height)
         {
             List<(Mesh, Material, Matrix4x4)> result = new List<(Mesh, Material, Matrix4x4)>();
+
+            if (wall.IsBlockWall)
+            {
+                result.Add((GPUInstancingMeshDatabase.GetBlockWallMesh(wall), wall.Material.Material, BuildBlockWallMatrix(wall, height)));
+                return result;
+            }
 
             if (wall.Shape == WallShapeDefOf.Solid)
             {
@@ -196,6 +225,23 @@ namespace BlockmapFramework
                 scale = new Vector3(wallWidth, height * World.NodeHeight, wallWidth); // X=wall width, Y=stack height, Z=wall width
             }
             else scale = new Vector3(1f, height * World.NodeHeight, wallWidth); // X=1, Y=stack height, Z=wall width
+
+            return Matrix4x4.TRS(pos, rot, scale);
+        }
+
+        /// <summary>
+        /// Returns the transformation matrix for a stack of identical block walls with the given one at the bottom.
+        /// </summary>
+        private static Matrix4x4 BuildBlockWallMatrix(Wall w, int height)
+        {
+            bool standsOnGround = w == w.Column.Walls[0] && w.Shape == WallShapeDefOf.Solid && w.MinAltitude > w.BlockNode.BottomAltitude;
+            float bottomExtension = standsOnGround ? BLOCK_WALL_BOTTOM_EXTENSION : 0f;
+            Vector2Int outwards = HelperFunctions.GetDirectionVectorInt(w.Side);
+            float centerDistance = 0.5f - BLOCK_WALL_INSET;
+
+            Vector3 pos = new Vector3(w.GlobalCellCoordinates.x + 0.5f + (outwards.x * centerDistance), (w.GlobalCellCoordinates.y * World.NodeHeight) - bottomExtension, w.GlobalCellCoordinates.z + 0.5f + (outwards.y * centerDistance));
+            Quaternion rot = Quaternion.Euler(0f, HelperFunctions.GetDirectionAngle(w.Side) - 180f, 0f);
+            Vector3 scale = new Vector3(1f, (height * World.NodeHeight) + bottomExtension, 1f);
 
             return Matrix4x4.TRS(pos, rot, scale);
         }

@@ -1121,6 +1121,8 @@ namespace BlockmapFramework
                     pm_GetTargetWalls.End();
                     foreach (WallColumn wallColumn in targetWallColumns)
                     {
+                        if (!wallColumn.IsFacing(visionRaySource)) continue; // Column can't be seen from here
+
                         foreach (Wall wall in wallColumn.Walls)
                         {
                             if (finalVision.WallColumnVision.ContainsKey(wallColumn)) break; // Column is already seen
@@ -1183,37 +1185,12 @@ namespace BlockmapFramework
 
                     if (hitNode == null) return vision; // Somehow we couldn't detect what node we hit => just stop search
 
-                    // Check if we hit close to the edge of a node with a body (necessary because it is likely that we hit a cliff)
-                    Vector3 hitPosition = hit.point;
-                    Vector2Int hitWorldCoordinates = hitNode.WorldCoordinates;
-                    float epsilon = 0.01f;
-                    float xFrac = hitPosition.x - hitWorldCoordinates.x;
-                    float yFrac = hitPosition.z - hitWorldCoordinates.y;
-                    bool isCloseToEdge = (xFrac < epsilon || xFrac > 1f - epsilon || yFrac < epsilon || yFrac > 1f - epsilon);
+                    // Mark this node as visible
+                    vision.AddVisibleNode(hitNode);
 
-                    // If we could have hit a cliff, mark all ground nodes close to the edge as explored
-                    if (hitNode.HasBody && isCloseToEdge)
-                    {
-                        vision.AddExploredNode(hitNode);
-                        if (xFrac < epsilon && yFrac < epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.SW));
-                        if (xFrac < epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.W));
-                        if (xFrac < epsilon && yFrac > 1f - epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.NW));
-                        if (yFrac > 1f - epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.N));
-                        if (xFrac > 1f - epsilon && yFrac > 1f - epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.NE));
-                        if (xFrac > 1f - epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.E));
-                        if (xFrac > 1f - epsilon && yFrac < epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.SE));
-                        if (yFrac < epsilon) vision.AddExploredNode(World.GetAdjacentGroundNode(hitWorldCoordinates, Direction.S));
-                    }
-
-                    // Else mark this node as visible
-                    else
-                    {
-                        vision.AddVisibleNode(hitNode);
-
-                        // If the node has an entity with node-based visibility on it, add it to the vision too
-                        foreach (Entity e in hitNode.Entities.Where(e => e.Def.VisionColliderType == VisionColliderType.NodeBased))
-                            vision.AddVisibleEntity(e);
-                    }
+                    // If the node has an entity with node-based visibility on it, add it to the vision too
+                    foreach (Entity e in hitNode.Entities.Where(e => e.Def.VisionColliderType == VisionColliderType.NodeBased))
+                        vision.AddVisibleEntity(e);
 
                     // Stop search as nodes always block vision
                     if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
@@ -1294,6 +1271,9 @@ namespace BlockmapFramework
 
                     // Mark full wall column as visible
                     vision.AddVisibleWallColumn(hitWallColumn);
+
+                    // Mark all nodes next to block walls as explored
+                    foreach (BlockmapNode n in hitWallColumn.RevealingNodes) vision.AddExploredNode(n);
 
                     if (!hitWallColumn.BlocksVision) continue; // Continue search if wall doesn't block vision
                     else

@@ -74,8 +74,10 @@ namespace BlockmapFramework
 
         public string Name;
 
-        public string CliffMaterialPath;
-        public Material CliffMaterial => MaterialManager.LoadMaterial(CliffMaterialPath);
+        /// <summary>
+        /// The default material of all block walls.
+        /// </summary>
+        public WallMaterialDef CliffMaterial;
 
         public bool IsInitialized { get; private set; }
         public int CurrentTick { get; private set; }
@@ -241,7 +243,7 @@ namespace BlockmapFramework
         /// </summary>
         private void OnCreate()
         {
-            CliffMaterialPath = "Materials/NodeMaterials/Cliff";
+            CliffMaterial = WallMaterialDefOf.Cliff;
         }
 
         /// <summary>
@@ -450,11 +452,12 @@ namespace BlockmapFramework
                 Vector3 hitPosition = hit.point;
                 IsHoveringWorld = true;
 
+                Vector3 insideHitPosition = hitPosition - (hit.normal * 0.001f); // Vertical faces can lie exactly on the border between two nodes, so move slightly into the object we hit
                 HoveredWorldPosition = hitPosition;
-                NodeHoverMode9 = GetNodeHoverMode9(hitPosition);
-                NodeHoverMode8 = GetNodeHoverMode8(hitPosition);
-                NodeHoverModeSides = GetNodeHoverModeSides(hitPosition);
-                HoveredWorldCoordinates = GetWorldCoordinates(hitPosition);
+                NodeHoverMode9 = GetNodeHoverMode9(insideHitPosition);
+                NodeHoverMode8 = GetNodeHoverMode8(insideHitPosition);
+                NodeHoverModeSides = GetNodeHoverModeSides(insideHitPosition);
+                HoveredWorldCoordinates = GetWorldCoordinates(insideHitPosition);
 
                 // Hit node
                 if (objectHit.gameObject.layer == Layer_NodeMesh)
@@ -518,6 +521,14 @@ namespace BlockmapFramework
                         newHoveredWall = hitWall;
                         HoveredWorldCoordinates = hitWall.WorldCoordinates;
                         newHoveredChunk = hitWall.Chunk;
+
+                        // Hovering a block also counts as hovering the node on top of it
+                        if (hitWall.IsBlockWall && hitWall.BlockNode.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
+                        {
+                            if (hitWall.BlockNode.IsGround) newHoveredGroundNode = hitWall.BlockNode;
+                            newHoveredNode = hitWall.BlockNode;
+                            newHoveredDynamicNode = hitWall.BlockNode;
+                        }
                         break;
                     }
                 }
@@ -659,9 +670,6 @@ namespace BlockmapFramework
         {
             NodeMesh hitMesh = hit.transform.GetComponent<NodeMesh>();
 
-            // The ground layer has a node everywhere
-            if (hitMesh.Layer == 0) return GetGroundNode(GetWorldCoordinates(hit.point));
-
             // If we are exactly on a coordinate border, the hit could belong to the node on either side of it, so check both and take the one that matches the hit height best
             DynamicNode closestNode = null;
             float closestDistance = float.MaxValue;
@@ -749,6 +757,7 @@ namespace BlockmapFramework
         {
             WallColumn hitColumn = GetWallColumnFromRaycastHit(hit);
             int hitAltitude = Mathf.Clamp(Mathf.FloorToInt(hit.point.y / NodeHeight), hitColumn.MinAltitude, hitColumn.MaxAltitude);
+            if (hitColumn.Walls[0].IsBlockWall) return hitColumn.Walls.First(x => x.MinAltitude <= hitAltitude && x.MaxAltitude >= hitAltitude);
             return GetWall(new Vector3Int(hitColumn.WorldCoordinates.x, hitAltitude, hitColumn.WorldCoordinates.y), hitColumn.Side);
         }
         private Entity GetBatchEntityFromRaycastHit(RaycastHit hit)
@@ -905,6 +914,8 @@ namespace BlockmapFramework
             // Step 1: Draw meshes
             if (WorldUpdateFrame == 1)
             {
+                RemoveEntitiesOnDisconnectedTerrain(CurrentWorldSystemUpdate.Area);
+
                 Profiler.Begin("Rebuild Wall Columns");
                 RebuildWallColumns(CurrentWorldSystemUpdate.Area);
                 Profiler.End("Rebuild Wall Columns");
@@ -944,25 +955,7 @@ namespace BlockmapFramework
 
                 // Step 4: Reposition standalone entities
                 Profiler.Begin("Reposition Entities");
-                HashSet<Entity> entitiesToUpdate = new HashSet<Entity>();
-
-                if (CurrentWorldSystemUpdate.Area == null) entitiesToUpdate = Entities.Values.ToHashSet();
-                else
-                {
-                    for (int x = CurrentWorldSystemUpdate.Area.Position.x - 1; x < CurrentWorldSystemUpdate.Area.Position.x + CurrentWorldSystemUpdate.Area.Dimensions.x + 1; x++)
-                    {
-                        for (int y = CurrentWorldSystemUpdate.Area.Position.y - 1; y < CurrentWorldSystemUpdate.Area.Position.y + CurrentWorldSystemUpdate.Area.Dimensions.y + 1; y++)
-                        {
-                            if (!IsInWorld(new Vector2Int(x, y))) continue;
-                            foreach (BlockmapNode n in GetNodes(new Vector2Int(x, y)))
-                            {
-                                foreach (Entity e in n.Entities) entitiesToUpdate.Add(e);
-                            }
-                        }
-                    }
-                }
-
-                foreach (Entity e in entitiesToUpdate)
+                foreach (Entity e in GetEntitiesInUpdateArea(CurrentWorldSystemUpdate.Area))
                 {
                     e.ResetWorldPositonAndRotation();
                     e.UpdateVisionColliderPosition();
@@ -982,6 +975,41 @@ namespace BlockmapFramework
                 // Step 6: Done and callback
                 CurrentWorldSystemUpdate.Callback?.Invoke();
                 CurrentWorldSystemUpdate = null;
+            }
+        }
+
+        /// <summary>
+        /// Returns all entities on or directly next to the given area. If area is null, all entities are returned.
+        /// </summary>
+        private HashSet<Entity> GetEntitiesInUpdateArea(Parcel area)
+        {
+            if (area == null) return Entities.Values.ToHashSet();
+
+            HashSet<Entity> entities = new HashSet<Entity>();
+            for (int x = area.Position.x - 1; x < area.Position.x + area.Dimensions.x + 1; x++)
+            {
+                for (int y = area.Position.y - 1; y < area.Position.y + area.Dimensions.y + 1; y++)
+                {
+                    if (!IsInWorld(new Vector2Int(x, y))) continue;
+                    foreach (BlockmapNode n in GetNodes(new Vector2Int(x, y)))
+                    {
+                        foreach (Entity e in n.Entities) entities.Add(e);
+                    }
+                }
+            }
+            return entities;
+        }
+
+        /// <summary>
+        /// Removes all entities whose footprint is no longer fully connected because the terrain below them has changed.
+        /// <br/>They could not be placed like this, and a world containing them could not be loaded again.
+        /// </summary>
+        private void RemoveEntitiesOnDisconnectedTerrain(Parcel area)
+        {
+            foreach (Entity e in GetEntitiesInUpdateArea(area))
+            {
+                if (e.PlacementType != EntityPlacementType.AttachedToNode) continue;
+                if (e.GetOccupiedNodes() == null) RemoveEntity(e, updateWorld: false);
             }
         }
 
@@ -1137,6 +1165,7 @@ namespace BlockmapFramework
             foreach (BlockmapNode node in Nodes.Values) node.RemoveExploredBy(actor);
             foreach (Entity entity in Entities.Values) entity.RemoveLastSeenInformationFor(actor);
             foreach (Wall wall in Walls.Values) wall.RemoveExploredBy(actor);
+            foreach (Wall wall in GetAllBlockWalls()) wall.RemoveExploredBy(actor);
 
             foreach (Entity entity in Entities.Values.Where(x => x.Actor == actor)) entity.UpdateVision();
 
@@ -1147,6 +1176,7 @@ namespace BlockmapFramework
             foreach (BlockmapNode node in Nodes.Values) node.AddExploredBy(actor);
             foreach (Entity entity in Entities.Values) entity.UpdateLastSeenInformationFor(actor);
             foreach (Wall wall in Walls.Values) wall.AddExploredBy(actor);
+            foreach (Wall wall in GetAllBlockWalls()) wall.AddExploredBy(actor);
 
             foreach (Entity entity in Entities.Values.Where(x => x.Actor == actor)) entity.UpdateVision();
 
@@ -1730,8 +1760,22 @@ namespace BlockmapFramework
         }
         public void RemoveWall(Wall wall, bool updateWorld)
         {
+            if (wall.IsBlockWall) throw new System.Exception($"Block wall {wall} can't be removed because it is part of a solid block.");
+
             // Deregister
             DeregisterWall(wall);
+
+            // Fire content change event
+            OnWorldContentChanged?.Invoke();
+
+            // Update world around cell
+            if (updateWorld) UpdateWorldSystems(wall.WorldCoordinates);
+        }
+        public void SetBlockWallMaterial(Wall wall, WallMaterialDef material, bool updateWorld)
+        {
+            if (!wall.IsBlockWall) throw new System.Exception($"Wall {wall} is not a block wall.");
+
+            wall.BlockNode.SetBlockWallMaterial(wall.Side, wall.MinAltitude, material);
 
             // Fire content change event
             OnWorldContentChanged?.Invoke();
@@ -1894,7 +1938,7 @@ namespace BlockmapFramework
         #region Draw
 
         /// <summary>
-        /// Recalculates how the walls in the given area are combined into columns. If area is null, the full world will be updated.
+        /// Regenerates the block walls in and around the given area and how all walls are combined into columns. If area is null, the full world will be updated.
         /// </summary>
         private void RebuildWallColumns(Parcel area)
         {
@@ -1907,9 +1951,9 @@ namespace BlockmapFramework
             }
             else
             {
-                for (int x = area.Position.x; x < area.Position.x + area.Dimensions.x; x++)
+                for (int x = area.Position.x - 1; x < area.Position.x + area.Dimensions.x + 1; x++)
                 {
-                    for (int y = area.Position.y; y < area.Position.y + area.Dimensions.y; y++)
+                    for (int y = area.Position.y - 1; y < area.Position.y + area.Dimensions.y + 1; y++)
                     {
                         Vector2Int worldCoordinates = new Vector2Int(x, y);
                         if (!IsInWorld(worldCoordinates)) continue;
@@ -2163,6 +2207,7 @@ namespace BlockmapFramework
         public List<Fence> GetAllFences() => Fences.Values.ToList();
         public List<Zone> GetAllZones() => Zones.Values.ToList();
         public List<Wall> GetAllWalls() => Walls.Values.ToList();
+        private List<Wall> GetAllBlockWalls() => Nodes.Values.OfType<DynamicNode>().SelectMany(x => x.BlockWalls).ToList();
 
         public BlockmapNode GetNode(int id) => Nodes.ContainsKey(id) ? Nodes[id] : null;
         public Actor GetActor(int id) => Actors[id];
@@ -2296,6 +2341,18 @@ namespace BlockmapFramework
             if (chunk == null) return null; // not in world
 
             return chunk.GetDynamicNode(chunk.GetLocalCoordinates(worldCoordinates), layer);
+        }
+
+        /// <summary>
+        /// Returns all dynamic nodes on the given coordinate from bottom to top. Empty if the coordinate is outside the world.
+        /// </summary>
+        public List<DynamicNode> GetDynamicNodes(Vector2Int worldCoordinates)
+        {
+            Chunk chunk = GetChunk(worldCoordinates);
+            if (chunk == null) return new List<DynamicNode>(); // not in world
+
+            Vector2Int localCoordinates = chunk.GetLocalCoordinates(worldCoordinates);
+            return chunk.DynamicNodes[localCoordinates.x, localCoordinates.y];
         }
 
         public List<DynamicNode> GetAllAirNodes()
@@ -2465,7 +2522,7 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// If present, returns the climbable (cliff, ladder, fence, wall) on the given side of a specific cell.
+        /// If present, returns the climbable (ladder, fence, wall, block wall) on the given side of a specific cell.
         /// </summary>
         public IClimbable GetClimbable(Vector3Int globalCellCoordinates, Direction side)
         {
@@ -2506,9 +2563,12 @@ namespace BlockmapFramework
             Wall oppositeWall = GetWall(adjacentCellCoordinates, oppositeSide);
             if (oppositeWall != null) return oppositeWall;
 
-            // Look for cliif on opposite side
-            DynamicNode adjGroundNode = GetGroundNode(adjacentCoordinates);
-            if (adjGroundNode.GetMinAltitude(oppositeSide) > altitude) return Cliff.Instance;
+            // Look for block wall on adjacent opposite side
+            foreach (DynamicNode adjNode in GetDynamicNodes(adjacentCoordinates))
+            {
+                Wall blockWall = adjNode.GetSolidBlockWall(oppositeSide, altitude);
+                if (blockWall != null) return blockWall;
+            }
 
             // No climbable found
             return null;
@@ -2659,7 +2719,7 @@ namespace BlockmapFramework
         {
             SaveLoadManager.SaveOrLoadPrimitive(ref Name, "name");
             SaveLoadManager.SaveOrLoadPrimitive(ref numChunksPerSide, "numChunksPerSide");
-            SaveLoadManager.SaveOrLoadPrimitive(ref CliffMaterialPath, "cliffMaterial");
+            SaveLoadManager.SaveOrLoadDef(ref CliffMaterial, "cliffMaterial");
 
             SaveLoadManager.SaveOrLoadDeepDictionary(ref Actors, "actors");
             SaveLoadManager.SaveOrLoadDeepDictionary(ref Nodes, "nodes");

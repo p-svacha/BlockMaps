@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using BlockmapFramework.MeshBuilding;
 
 namespace BlockmapFramework
 {
@@ -64,156 +63,104 @@ namespace BlockmapFramework
             return base.ShouldConnectToNodeDirectly(adjNode, dir);
         }
 
-        #region Draw
+        #region Block walls
 
         /// <summary>
-        /// Draws the cliffs that lead from this ground node up to higher adjacent ground nodes.
+        /// All walls that make up the visible outside faces of the solid body below this node.
         /// </summary>
-        public void DrawSides(MeshBuilder meshBuilder)
+        public List<Wall> BlockWalls { get; private set; } = new List<Wall>();
+
+        /// <summary>
+        /// All materials of block walls that have been changed from the default one, identified by the side and altitude of the wall.
+        /// </summary>
+        private Dictionary<(Direction Side, int Altitude), WallMaterialDef> blockWallMaterials = new Dictionary<(Direction, int), WallMaterialDef>();
+
+        /// <summary>
+        /// Regenerates all block walls according to the current shape of this node and what is on the adjacent coordinates. Sides that are covered by the solid body of an adjacent node don't get a wall.
+        /// <br/>Walls that didn't change are kept, so they don't lose their vision state.
+        /// </summary>
+        public void RebuildBlockWalls()
         {
-            int cliffSubmesh = meshBuilder.GetSubmesh(World.CliffMaterial);
-            DrawEastSide(meshBuilder, cliffSubmesh);
-            DrawWestSide(meshBuilder, cliffSubmesh);
-            DrawSouthSide(meshBuilder, cliffSubmesh);
-            DrawNorthSide(meshBuilder, cliffSubmesh);
-        }
-        private void DrawEastSide(MeshBuilder meshBuilder, int cliffSubmesh)
-        {
-            DynamicNode eastNode = World.GetAdjacentGroundNode(this, Direction.E);
-            if (IsVoid && eastNode != null && eastNode.IsVoid) return; // No side neede between two void nodes
+            List<Wall> oldWalls = BlockWalls;
+            BlockWalls = new List<Wall>();
 
-            float xStart = LocalCoordinates.x;
-            float xEnd = LocalCoordinates.x + 1f;
-            float yStart = LocalCoordinates.y;
-            float yEnd = LocalCoordinates.y + 1f;
-            MeshVertex v1 = meshBuilder.AddVertex(new Vector3(xEnd, Altitude[Direction.NE] * World.NodeHeight, yEnd), new Vector2(0, 0));
-            MeshVertex v2 = meshBuilder.AddVertex(new Vector3(xEnd, eastNode == null ? World.MAP_EDGE_WORLD_ALTITUDE : eastNode.Altitude[Direction.NW] * World.NodeHeight, yEnd), new Vector2(1, 0));
-            MeshVertex v3 = meshBuilder.AddVertex(new Vector3(xEnd, eastNode == null ? World.MAP_EDGE_WORLD_ALTITUDE : eastNode.Altitude[Direction.SW] * World.NodeHeight, yStart), new Vector2(0, 1));
-            MeshVertex v4 = meshBuilder.AddVertex(new Vector3(xEnd, Altitude[Direction.SE] * World.NodeHeight, yStart), new Vector2(1, 1));
+            if (!HasBody || IsVoid) return;
 
-            if (eastNode == null) // Map edge
+            foreach (Direction side in HelperFunctions.GetSides())
             {
-                if(!IsVoid) meshBuilder.AddPlane(cliffSubmesh, v4, v3, v2, v1);
-                return;
-            }
+                List<DynamicNode> adjacentNodes = World.GetDynamicNodes(HelperFunctions.GetCoordinatesInDirection(WorldCoordinates, side));
+                Direction oppositeSide = HelperFunctions.GetOppositeDirection(side);
+                int minAltitude = GetMinAltitude(side);
+                int maxAltitude = GetMaxAltitude(side);
+                bool isConnectedToTop = true; // Flag if there are only uncovered walls between the current altitude and the node
 
-            else if (Altitude[Direction.NE] < eastNode.Altitude[Direction.NW] && Altitude[Direction.SE] < eastNode.Altitude[Direction.SW]) // Both corners are lower than next tile
-                meshBuilder.AddPlane(cliffSubmesh, v4, v3, v2, v1);
+                // Sloped part at the top
+                if (maxAltitude > minAltitude)
+                {
+                    bool isMirrored = Altitude[HelperFunctions.GetNextDirection8(side)] > Altitude[HelperFunctions.GetPreviousDirection8(side)];
+                    if (adjacentNodes.Any(x => x.IsCoveringSlopeOf(this, side))) isConnectedToTop = false;
+                    else AddBlockWall(oldWalls, adjacentNodes, side, minAltitude, WallShapeDefOf.Slope, isMirrored, height: maxAltitude - minAltitude, isConnectedToTop);
+                }
 
-            else if (Altitude[Direction.NE] < eastNode.Altitude[Direction.NW]) // Only NE corner is lower
-            {
-                meshBuilder.AddTriangle(cliffSubmesh, v1, v2, v3);
-            }
-
-            else if (Altitude[Direction.SE] < eastNode.Altitude[Direction.SW]) // Only SE corner is lower
-            {
-                meshBuilder.AddTriangle(cliffSubmesh, v3, v4, v2);
-            }
-        }
-        private void DrawSouthSide(MeshBuilder meshBuilder, int cliffSubmesh)
-        {
-            DynamicNode southNode = World.GetAdjacentGroundNode(this, Direction.S);
-            if (IsVoid && southNode != null && southNode.IsVoid) return; // No side neede between two void nodes
-
-            float xStart = LocalCoordinates.x;
-            float xEnd = LocalCoordinates.x + 1f;
-            float yStart = LocalCoordinates.y;
-            float yEnd = LocalCoordinates.y + 1f;
-            MeshVertex v1 = meshBuilder.AddVertex(new Vector3(xEnd, Altitude[Direction.SE] * World.NodeHeight, yStart), new Vector2(0, 0));
-            MeshVertex v2 = meshBuilder.AddVertex(new Vector3(xEnd, southNode == null ? World.MAP_EDGE_WORLD_ALTITUDE : southNode.Altitude[Direction.NE]* World.NodeHeight, yStart), new Vector2(1, 0));
-            MeshVertex v3 = meshBuilder.AddVertex(new Vector3(xStart, southNode == null ? World.MAP_EDGE_WORLD_ALTITUDE : southNode.Altitude[Direction.NW] * World.NodeHeight, yStart), new Vector2(0, 1));
-            MeshVertex v4 = meshBuilder.AddVertex(new Vector3(xStart, Altitude[Direction.SW] * World.NodeHeight, yStart), new Vector2(1, 1));
-
-            if (southNode == null) // Map edge
-            {
-                if(!IsVoid) meshBuilder.AddPlane(cliffSubmesh, v4, v3, v2, v1);
-                return;
-            }
-
-            else if (Altitude[Direction.SE] < southNode.Altitude[Direction.NE] && Altitude[Direction.SW] < southNode.Altitude[Direction.NW]) // Both corners are lower than next tile
-                meshBuilder.AddPlane(cliffSubmesh, v4, v3, v2, v1);
-
-            else if (Altitude[Direction.SE] < southNode.Altitude[Direction.NE]) // Only SE corner is lower
-            {
-                meshBuilder.AddTriangle(cliffSubmesh, v1, v2, v3);
-            }
-
-            else if (Altitude[Direction.SW] < southNode.Altitude[Direction.NW]) // Only SW corner is lower
-            {
-                meshBuilder.AddTriangle(cliffSubmesh, v3, v4, v2);
+                // Solid part below, from top to bottom
+                int altitude = minAltitude - 1;
+                while (altitude >= BottomAltitude)
+                {
+                    DynamicNode coveringNode = adjacentNodes.FirstOrDefault(x => x.HasBody && x.BottomAltitude <= altitude && x.GetMinAltitude(oppositeSide) > altitude);
+                    if (coveringNode != null)
+                    {
+                        isConnectedToTop = false;
+                        altitude = coveringNode.BottomAltitude - 1; // Continue below the adjacent body
+                    }
+                    else
+                    {
+                        AddBlockWall(oldWalls, adjacentNodes, side, altitude, WallShapeDefOf.Solid, isMirrored: false, height: 1, isConnectedToTop);
+                        altitude--;
+                    }
+                }
             }
         }
-        private void DrawWestSide(MeshBuilder meshBuilder, int cliffSubmesh)
+
+        /// <summary>
+        /// Returns if the solid body of this node fully covers the sloped part of the adjacent node on the given side.
+        /// </summary>
+        private bool IsCoveringSlopeOf(DynamicNode adjacentNode, Direction side)
         {
-            DynamicNode westNode = World.GetAdjacentGroundNode(this, Direction.W);
-            if (IsVoid && westNode != null && westNode.IsVoid) return; // No side neede between two void nodes
-
-            float xStart = LocalCoordinates.x;
-            float xEnd = LocalCoordinates.x + 1f;
-            float yStart = LocalCoordinates.y;
-            float yEnd = LocalCoordinates.y + 1f;
-            MeshVertex v1 = meshBuilder.AddVertex(new Vector3(xStart, Altitude[Direction.NW] * World.NodeHeight, yEnd), new Vector2(0, 0));
-            MeshVertex v2 = meshBuilder.AddVertex(new Vector3(xStart, westNode == null ? World.MAP_EDGE_WORLD_ALTITUDE : westNode.Altitude[Direction.NE] * World.NodeHeight, yEnd), new Vector2(1, 0));
-            MeshVertex v3 = meshBuilder.AddVertex(new Vector3(xStart, westNode == null ? World.MAP_EDGE_WORLD_ALTITUDE : westNode.Altitude[Direction.SE] * World.NodeHeight, yStart), new Vector2(0, 1));
-            MeshVertex v4 = meshBuilder.AddVertex(new Vector3(xStart, Altitude[Direction.SW] * World.NodeHeight, yStart), new Vector2(1, 1));
-
-            if (westNode == null) // Map edge
-            {
-                if(!IsVoid) meshBuilder.AddPlane(cliffSubmesh, v1, v2, v3, v4);
-                return;
-            }
-
-            else if (Altitude[Direction.NW] < westNode.Altitude[Direction.NE] && Altitude[Direction.SW] < westNode.Altitude[Direction.SE]) // Both corners are lower than next tile
-                meshBuilder.AddPlane(cliffSubmesh, v1, v2, v3, v4);
-
-            else if (Altitude[Direction.NW] < westNode.Altitude[Direction.NE]) // Only NE corner is lower
-            {
-                meshBuilder.AddTriangle(cliffSubmesh, v1, v3, v2);
-            }
-
-            else if (Altitude[Direction.SW] < westNode.Altitude[Direction.SE]) // Only SE corner is lower
-            {
-                meshBuilder.AddTriangle(cliffSubmesh, v4, v3, v2);
-            }
+            if (!HasBody || BottomAltitude > adjacentNode.GetMinAltitude(side)) return false;
+            return HelperFunctions.GetAffectedCorners(side).All(x => Altitude[HelperFunctions.GetMirroredCorner(x, side)] >= adjacentNode.Altitude[x]);
         }
-        private void DrawNorthSide(MeshBuilder meshBuilder, int cliffSubmesh)
+
+        private void AddBlockWall(List<Wall> oldWalls, List<DynamicNode> adjacentNodes, Direction side, int altitude, WallShapeDef shape, bool isMirrored, int height, bool isConnectedToTop)
         {
-            DynamicNode northNode = World.GetAdjacentGroundNode(this, Direction.N);
-            if (IsVoid && northNode != null && northNode.IsVoid) return; // No side neede between two void nodes
+            // Keep the existing wall if nothing changed, else create a new one
+            WallMaterialDef material = blockWallMaterials.TryGetValue((side, altitude), out WallMaterialDef changedMaterial) ? changedMaterial : World.CliffMaterial;
+            Wall wall = oldWalls.FirstOrDefault(x => x.Side == side && x.MinAltitude == altitude && x.Shape == shape && x.IsMirrored == isMirrored && x.Height == height);
+            if (wall == null) wall = new Wall(World, this, new Vector3Int(WorldCoordinates.x, altitude, WorldCoordinates.y), side, shape, material, isMirrored, height);
+            wall.SetMaterial(material);
 
-            float xStart = LocalCoordinates.x;
-            float xEnd = LocalCoordinates.x + 1f;
-            float yStart = LocalCoordinates.y;
-            float yEnd = LocalCoordinates.y + 1f;
-            MeshVertex v1 = meshBuilder.AddVertex(new Vector3(xEnd, Altitude[Direction.NE] * World.NodeHeight, yEnd), new Vector2(0, 0));
-            MeshVertex v2 = meshBuilder.AddVertex(new Vector3(xEnd, northNode == null ? World.MAP_EDGE_WORLD_ALTITUDE : northNode.Altitude[Direction.SE] * World.NodeHeight, yEnd), new Vector2(1, 0));
-            MeshVertex v3 = meshBuilder.AddVertex(new Vector3(xStart, northNode == null ? World.MAP_EDGE_WORLD_ALTITUDE : northNode.Altitude[Direction.SW] * World.NodeHeight, yEnd), new Vector2(0, 1));
-            MeshVertex v4 = meshBuilder.AddVertex(new Vector3(xStart, Altitude[Direction.NW] * World.NodeHeight, yEnd), new Vector2(1, 1));
+            // The wall gets revealed by this node and by the node in front of it
+            List<BlockmapNode> revealingNodes = new List<BlockmapNode>();
+            if (isConnectedToTop) revealingNodes.Add(this);
+            DynamicNode nodeInFront = adjacentNodes.LastOrDefault(x => !x.IsVoid && x.GetMinAltitude(HelperFunctions.GetOppositeDirection(side)) <= wall.MaxAltitude);
+            if (nodeInFront != null) revealingNodes.Add(nodeInFront);
+            wall.SetRevealingNodes(revealingNodes);
 
-            if (northNode == null) // Map edge
-            {
-                if(!IsVoid) meshBuilder.AddPlane(cliffSubmesh, v1, v2, v3, v4);
-                return;
-            }
+            BlockWalls.Add(wall);
+        }
 
-            else if (Altitude[Direction.NE] < northNode.Altitude[Direction.SE] && Altitude[Direction.NW] < northNode.Altitude[Direction.SW]) // Both corners are lower than next tile
-                meshBuilder.AddPlane(cliffSubmesh, v1, v2, v3, v4);
+        /// <summary>
+        /// Returns the solid (not sloped) block wall on the given side and altitude, or null if there is none.
+        /// </summary>
+        public Wall GetSolidBlockWall(Direction side, int altitude) => BlockWalls.FirstOrDefault(x => x.Side == side && x.MinAltitude == altitude && x.Shape == WallShapeDefOf.Solid);
 
-            else if (Altitude[Direction.NE] < northNode.Altitude[Direction.SE]) // Only SE corner is lower
-            {
-                meshBuilder.AddTriangle(cliffSubmesh, v2, v1, v3);
-            }
-
-            else if (Altitude[Direction.NW] < northNode.Altitude[Direction.SW]) // Only SW corner is lower
-            {
-                meshBuilder.AddTriangle(cliffSubmesh, v4, v3, v2);
-            }
+        public void SetBlockWallMaterial(Direction side, int altitude, WallMaterialDef material)
+        {
+            blockWallMaterials[(side, altitude)] = material;
         }
 
         #endregion
 
-
-        #region Actions
+                #region Actions
 
         public bool CanChangeShape(Direction mode)
         {
@@ -510,6 +457,7 @@ namespace BlockmapFramework
 
             SaveLoadManager.SaveOrLoadPrimitive(ref hasBody, "hasBody");
             SaveLoadManager.SaveOrLoadPrimitive(ref bottomAltitude, "bottomAltitude");
+            SaveLoadManager.SaveOrLoadBlockWallMaterials(ref blockWallMaterials, "blockWallMaterials");
         }
 
         #endregion

@@ -430,6 +430,29 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Save and load the materials of block walls, identified by the side and altitude of the wall.
+        /// </summary>
+        public static void SaveOrLoadBlockWallMaterials(ref Dictionary<(Direction Side, int Altitude), WallMaterialDef> dictionary, string label)
+        {
+            if (IsSaving)
+            {
+                writer.WriteElementString(label, string.Join(";", dictionary.Select(x => x.Key.Side + "," + x.Key.Altitude + "," + x.Value.DefName)));
+            }
+            else if (IsLoading)
+            {
+                if (reader.ReadToFollowing(label))
+                {
+                    dictionary = new Dictionary<(Direction Side, int Altitude), WallMaterialDef>();
+                    foreach (string entry in reader.ReadElementContentAsString().Split(';', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        string[] values = entry.Split(',');
+                        dictionary.Add((Enum.Parse<Direction>(values[0]), int.Parse(values[1])), DefDatabase<WallMaterialDef>.GetNamed(values[2]));
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// Save and load a Vector2Int.
         /// </summary>
         public static void SaveOrLoadVector2Int(ref Vector2Int vector, string label)

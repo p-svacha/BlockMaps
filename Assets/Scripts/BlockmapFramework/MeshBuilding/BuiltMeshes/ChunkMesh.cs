@@ -21,11 +21,6 @@ namespace BlockmapFramework
         public MeshRenderer Renderer { get; private set; }
         private float[] MultiOverlayColorIndices;
 
-        /// <summary>
-        /// If true, the visibility of a tile never affects how adjacent tiles are drawn. If false, things on visible tiles are allowed to reach slightly into adjacent tiles.
-        /// </summary>
-        protected virtual bool UseExactTileVisibility => false;
-
         protected void OnInit(Chunk chunk)
         {
             Chunk = chunk;
@@ -133,7 +128,6 @@ namespace BlockmapFramework
             MaterialPropertyBlock.SetFloat("_ChunkSize", Chunk.Size);
             MaterialPropertyBlock.SetFloat("_ChunkCoordinatesX", Chunk.Coordinates.x);
             MaterialPropertyBlock.SetFloat("_ChunkCoordinatesY", Chunk.Coordinates.y);
-            MaterialPropertyBlock.SetFloat("_ExactTileVisibility", UseExactTileVisibility ? 1 : 0);
             MaterialPropertyBlock.SetVectorArray("_MultiOverlayColors", multiOverlayColors.Select(x => HelperFunctions.ColorToVec4(x)).ToArray()); 
 
             // Initial values

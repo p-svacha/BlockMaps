@@ -56,6 +56,24 @@ namespace BlockmapFramework.Defs
                 Label = "dark metal",
                 MaterialName = "MetalDark",
             },
+
+            new WallMaterialDef()
+            {
+                DefName = "Cliff",
+                Label = "cliff",
+                Description = "Natural rock",
+                MaterialName = "Cliff",
+                ClimbSkillRequirement = ClimbingCategory.Advanced,
+            },
+
+            new WallMaterialDef()
+            {
+                DefName = "Cliff_Desert",
+                Label = "desert cliff",
+                Description = "Natural desert rock",
+                MaterialName = "Cliff_Desert",
+                ClimbSkillRequirement = ClimbingCategory.Advanced,
+            },
         };
     }
 }

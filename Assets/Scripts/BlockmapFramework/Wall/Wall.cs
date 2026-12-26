@@ -9,6 +9,7 @@ namespace BlockmapFramework
     /// <br/>An instance represents one wall on a single world cell covering a specific direction (side, corner or full cell).
     /// <br/>Each wall consist of a combination of a WallShape and a WallMaterial, which together define how the wall looks and acts.
     /// <br/>Walls exist on their own seperate 3d grid and are not bound to nodes.
+    /// <br/>The exception are block walls, which are the outside faces of the solid body below a DynamicNode. They are generated automatically and not saved (see DynamicNode.RebuildBlockWalls).
     /// </summary>
     public class Wall : WorldDatabaseObject, IClimbable, IVisionTarget, ISaveAndLoadable
     {
@@ -22,11 +23,11 @@ namespace BlockmapFramework
         /// </summary>
         public Vector3Int GlobalCellCoordinates;
         public int MinAltitude => GlobalCellCoordinates.y;
-        public int MaxAltitude => MinAltitude;
+        public int MaxAltitude => MinAltitude + Height - 1;
         public Vector3Int LocalCellCoordinates => World.GetLocalCellCoordinates(GlobalCellCoordinates);
         public Vector2Int WorldCoordinates { get; private set; }
         public Chunk Chunk => World.GetChunk(WorldCoordinates);
-        public Vector3 CellCenterWorldPosition => new Vector3(GlobalCellCoordinates.x + 0.5f, (GlobalCellCoordinates.y * World.NodeHeight) + (World.NodeHeight / 2), GlobalCellCoordinates.z + 0.5f);
+        public Vector3 CellCenterWorldPosition => new Vector3(GlobalCellCoordinates.x + 0.5f, (GlobalCellCoordinates.y + (Height * 0.5f)) * World.NodeHeight, GlobalCellCoordinates.z + 0.5f);
 
         /// <summary>
         /// The side within the cell this wall covers.
@@ -48,6 +49,22 @@ namespace BlockmapFramework
         /// Flag if this is the mirrored version of the wall piece.
         /// </summary>
         public bool IsMirrored;
+
+        /// <summary>
+        /// How many cells high this wall is. Always 1, except for sloped block walls.
+        /// </summary>
+        public int Height { get; private set; } = 1;
+
+        /// <summary>
+        /// The node whose solid body this wall is an outside face of. Null for all walls that are not block walls.
+        /// </summary>
+        public DynamicNode BlockNode { get; private set; }
+        public bool IsBlockWall => BlockNode != null;
+
+        /// <summary>
+        /// All nodes that automatically reveal this wall when they are visible or explored. Only used for block walls.
+        /// </summary>
+        public List<BlockmapNode> RevealingNodes { get; private set; } = new List<BlockmapNode>();
 
         /// <summary>
         /// The wall piece that is right on the other side of this wall.
@@ -74,7 +91,10 @@ namespace BlockmapFramework
         /// </summary>
         public List<Zone> Zones = new List<Zone>();
 
-        public float Width => Shape.Width;
+        /// <summary>
+        /// Block walls have no width because they are only the outside face of something solid.
+        /// </summary>
+        public float Width => IsBlockWall ? 0f : Shape.Width;
 
         // GameObject
         public WallMesh Mesh { get; private set; }
@@ -83,7 +103,7 @@ namespace BlockmapFramework
         public ClimbingCategory ClimbSkillRequirement => Material.ClimbSkillRequirement;
         public float ClimbCostUp => Material.ClimbCostUp;
         public float ClimbCostDown => Material.ClimbCostDown;
-        public float ClimbTransformOffset => Shape.Width;
+        public float ClimbTransformOffset => Width;
         public Direction ClimbSide => Side;
         public bool IsClimbable => Shape.IsClimbable && ClimbSkillRequirement != ClimbingCategory.Unclimbable;
 
@@ -102,6 +122,15 @@ namespace BlockmapFramework
             IsMirrored = mirrored;
 
             if ((Shape.IsCornerShape && HelperFunctions.IsSide(Side)) || !Shape.IsCornerShape && HelperFunctions.IsCorner(Side)) throw new System.Exception("Invalid wall side error. " + Shape.Label + " is not allowed to build in the direction " + Side.ToString());
+        }
+
+        /// <summary>
+        /// Constructor for block walls.
+        /// </summary>
+        public Wall(World world, DynamicNode blockNode, Vector3Int globalCellCoordinates, Direction side, WallShapeDef shape, WallMaterialDef material, bool mirrored, int height) : this(world, id: -1, globalCellCoordinates, side, shape, material, mirrored)
+        {
+            BlockNode = blockNode;
+            Height = height;
         }
 
         public override void PostLoad()
@@ -133,6 +162,8 @@ namespace BlockmapFramework
 
         public void SetOppositeWall(Wall wall) => OppositeWall = wall;
         public void SetColumn(WallColumn column) => Column = column;
+        public void SetMaterial(WallMaterialDef material) => Material = material;
+        public void SetRevealingNodes(List<BlockmapNode> nodes) => RevealingNodes = nodes;
         public void SetInteriorRoom(Room room) => InteriorRoom = room;
 
 
@@ -166,13 +197,17 @@ namespace BlockmapFramework
             if (actor == null) return true; // Everything is visible
             if (Zones.Any(x => x.ProvidesVision && x.Actor == actor)) return true; // Node is in a zone of actor that provides vision
             if (SeenBy.FirstOrDefault(x => x.Actor == actor) != null) return true; // Wall is seen by an entity of given actor
+            if (RevealingNodes.Any(x => x.IsVisibleBy(actor))) return true; // A node next to this block wall is visible
 
             return false;
         }
         public bool IsExploredBy(Actor actor)
         {
             if (actor == null) return true; // Everything is visible
-            return ExploredBy.Contains(actor);
+            if (ExploredBy.Contains(actor)) return true;
+            if (RevealingNodes.Any(x => x.IsExploredBy(actor))) return true; // A node next to this block wall is explored
+
+            return false;
         }
 
         #endregion
@@ -185,6 +220,7 @@ namespace BlockmapFramework
         public Vector3 GetCenterWorldPosition()
         {
             Vector3 cellCenter = CellCenterWorldPosition;
+            if (IsBlockWall && Shape == WallShapeDefOf.Slope) cellCenter.y -= Height * World.NodeHeight * 0.25f; // Center would be exactly on the sloped edge
 
             Vector3 directionOffset = Side switch
             {
@@ -209,15 +245,15 @@ namespace BlockmapFramework
         /// </summary>
         public VisibilityType GetVisibility(Actor activeVisionActor)
         {
-            // Check if we need to hide because of vision cutoff
+            // Check if we need to hide because of vision cutoff (block walls are never hidden, just like the node they belong to)
             WorldDisplaySettings displaySettings = Chunk.World.DisplaySettings;
-            if (displaySettings.VisionCutoffMode == VisionCutoffMode.AbsoluteCutoff)
+            if (!IsBlockWall && displaySettings.VisionCutoffMode == VisionCutoffMode.AbsoluteCutoff)
             {
                 if (MinAltitude > displaySettings.VisionCutoffAltitude) return VisibilityType.Unrevealed;
             }
 
 
-            if (displaySettings.VisionCutoffMode == VisionCutoffMode.RoomPerspectiveCutoff && displaySettings.PerspectiveVisionCutoffTarget != null && MinAltitude > displaySettings.VisionCutoffAltitude)
+            if (!IsBlockWall && displaySettings.VisionCutoffMode == VisionCutoffMode.RoomPerspectiveCutoff && displaySettings.PerspectiveVisionCutoffTarget != null && MinAltitude > displaySettings.VisionCutoffAltitude)
             {
                 if (MinAltitude > displaySettings.VisionCutoffAltitude + displaySettings.VisionCutoffPerpectiveHeight) return VisibilityType.Unrevealed;
 
@@ -273,6 +309,7 @@ namespace BlockmapFramework
             text += $"\nSide: {Side}";
             text += $"\nShape: {Shape.LabelCap}";
             text += $"\nMaterial: {Material.LabelCap}";
+            if (IsBlockWall) text += $"\nBlock of node: {BlockNode}";
             if (Column != null) text += $"\nColumn: {Column.MinAltitude} - {Column.MaxAltitude}";
             if(InteriorRoom != null) text += $"\nRoom (Int): {InteriorRoom.LabelCap}";
             if (OppositeWall != null) text += $"\nOpposite Wall: {OppositeWall}";

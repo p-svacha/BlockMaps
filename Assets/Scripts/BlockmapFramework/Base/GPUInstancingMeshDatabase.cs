@@ -16,12 +16,26 @@ namespace BlockmapFramework
         public static Mesh SlopeWallMesh { get; private set; }
         public static Mesh SlopeWallMeshMirrored { get; private set; }
         public static Mesh WindowGlassMesh { get; private set; }
+        public static Mesh BlockWallMesh { get; private set; }
+        public static Mesh BlockWallSlopeMesh { get; private set; }
+        public static Mesh BlockWallSlopeMeshMirrored { get; private set; }
 
         public static void CreateAllMeshes()
         {
             CreateCubeMesh();
             CreateSlopeMeshes();
             CreateWindowGlassMesh();
+            CreateBlockWallMeshes();
+        }
+
+        /// <summary>
+        /// Returns the mesh that matches the shape of the given block wall.
+        /// </summary>
+        public static Mesh GetBlockWallMesh(Wall wall)
+        {
+            if (wall.Shape == WallShapeDefOf.Solid) return BlockWallMesh;
+            if (wall.Shape == WallShapeDefOf.Slope) return wall.IsMirrored ? BlockWallSlopeMeshMirrored : BlockWallSlopeMesh;
+            throw new System.Exception($"Wall shape {wall.Shape.DefName} is not supported for block walls.");
         }
 
         /// <summary>
@@ -135,6 +149,33 @@ namespace BlockmapFramework
             meshBuilder.BuildPlane(submesh, backPane1, backPane2, backPane3, backPane4, Vector2.zero, Vector2.one, mirror: true);
 
             WindowGlassMesh = meshBuilder.BuildMesh();
+        }
+
+        /// <summary>
+        /// Creates the meshes used for block walls, which are only the outside faces of the solid and slope wall meshes.
+        /// </summary>
+        private static void CreateBlockWallMeshes()
+        {
+            float start = -0.5f;
+            float end = 0.5f;
+
+            // Solid
+            MeshBuilder meshBuilder = new MeshBuilder();
+            int submesh = meshBuilder.AddDummySubmesh();
+            meshBuilder.BuildPlane(submesh, new Vector3(start, 0f, 0f), new Vector3(end, 0f, 0f), new Vector3(end, 1f, 0f), new Vector3(start, 1f, 0f), Vector2.zero, Vector2.one, mirror: true);
+            BlockWallMesh = meshBuilder.BuildMesh();
+
+            // Slope
+            MeshBuilder meshBuilderSlope = new MeshBuilder();
+            int submeshSlope = meshBuilderSlope.AddDummySubmesh();
+            meshBuilderSlope.BuildTriangle(submeshSlope, new Vector3(end, 0f, 0f), new Vector3(start, 1f, 0f), new Vector3(start, 0f, 0f), mirror: true);
+            BlockWallSlopeMesh = meshBuilderSlope.BuildMesh();
+
+            // Slope mirrored
+            MeshBuilder meshBuilderMirrored = new MeshBuilder();
+            int submeshMirrored = meshBuilderMirrored.AddDummySubmesh();
+            meshBuilderMirrored.BuildTriangle(submeshMirrored, new Vector3(start, 0f, 0f), new Vector3(end, 1f, 0f), new Vector3(end, 0f, 0f));
+            BlockWallSlopeMeshMirrored = meshBuilderMirrored.BuildMesh();
         }
     }
 }

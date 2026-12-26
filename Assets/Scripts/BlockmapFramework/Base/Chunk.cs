@@ -193,21 +193,29 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Replaces all wall columns on the given coordinate according to the walls and nodes that are currently there.
+        /// Replaces all block walls and wall columns on the given coordinate according to the walls and nodes that are currently there.
         /// </summary>
         public void RebuildWallColumns(Vector2Int localCoordinates)
         {
             // Remove old columns
             if (WallColumns.TryGetValue(localCoordinates, out List<WallColumn> oldColumns))
             {
-                foreach (WallColumn column in oldColumns) column.DestroyVisionCollider();
+                foreach (WallColumn column in oldColumns) column.DestroyVisionColliders();
                 WallColumns.Remove(localCoordinates);
             }
 
+            // Get all walls, including the ones around solid blocks
+            List<DynamicNode> nodes = DynamicNodes[localCoordinates.x, localCoordinates.y];
+            List<Wall> walls = new List<Wall>(World.GetWalls(GetWorldCoordinates(localCoordinates)));
+            foreach (DynamicNode node in nodes)
+            {
+                node.RebuildBlockWalls();
+                walls.AddRange(node.BlockWalls);
+            }
+
             // Create new columns
-            List<Wall> walls = World.GetWalls(GetWorldCoordinates(localCoordinates));
             if (walls.Count == 0) return;
-            WallColumns.Add(localCoordinates, WallColumn.CreateColumns(this, walls, DynamicNodes[localCoordinates.x, localCoordinates.y]));
+            WallColumns.Add(localCoordinates, WallColumn.CreateColumns(this, walls, nodes));
         }
 
         public void RegisterBatchEntity(Entity e)
@@ -333,6 +341,7 @@ namespace BlockmapFramework
             foreach (BatchEntityMesh mesh in ProceduralEntityMeshes.Values) mesh.ShowTextures(show);
             foreach (Entity entity in Entities.Where(x => x.IsStandaloneEntity)) entity.ShowTextures(show);
             WaterMesh.ShowTextures(show);
+            InstancedWalls.ShowTextures(show);
             foreach (var altitudeLevel in WallMeshes.Values)
                 foreach (WallMesh mesh in altitudeLevel.Values)
                     mesh.ShowTextures(show);

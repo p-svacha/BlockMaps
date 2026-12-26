@@ -344,6 +344,14 @@ namespace BlockmapFramework
         void RemoveWall(Wall wall, bool updateWorld);
 
         /// <summary>
+        /// Changes the material of a block wall and optionally updates nearby systems.
+        /// </summary>
+        /// <param name="wall">Block wall to change.</param>
+        /// <param name="material">New wall material definition.</param>
+        /// <param name="updateWorld">If true, updates world systems around the cell.</param>
+        void SetBlockWallMaterial(Wall wall, WallMaterialDef material, bool updateWorld);
+
+        /// <summary>
         /// Deregisters a wall from world/chunk registries and clears opposite links.
         /// </summary>
         /// <param name="wall">Wall to deregister.</param>
