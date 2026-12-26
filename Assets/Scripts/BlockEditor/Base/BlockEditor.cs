@@ -36,6 +36,7 @@ namespace WorldEditor
         public SurfacePaintTool SurfacePaintTool;
         public VoidTool VoidTool;
         public AirNodeTool AirNodeTool;
+        public BlockTool BlockTool;
         public SpawnCharacterTool SpawnCharacterTool;
         public SelectAndMoveTool SelectAndMoveTool;
         public SpawnObjectTool SpawnObjectTool;
@@ -103,6 +104,7 @@ namespace WorldEditor
                 { EditorToolId.SurfacePaint, SurfacePaintTool },
                 { EditorToolId.Void, VoidTool },
                 { EditorToolId.AirNode, AirNodeTool },
+                { EditorToolId.Block, BlockTool },
                 { EditorToolId.SpawnObject, SpawnObjectTool },
                 { EditorToolId.ProceduralEntity, ProceduralEntityTool },
                 { EditorToolId.Fence, FenceTool },

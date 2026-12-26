@@ -19,7 +19,7 @@ Paths are relative to `Assets/Scripts/BlockmapFramework`.
 ## World elements
 
 - `World` (`Base/World.cs`): owns id-keyed dictionaries of everything, hover state (`HoveredNode`, `HoveredEntity`, `NodeHoverMode8`...), actions, getters. Regions: Init, Update, Systems Update, Navmesh, Actions, Draw, Getters, Save / Load.
-- Nodes: `BlockmapNode` > `DynamicNode` (shape can change), `WaterNode` (belongs to a `WaterBody`). A `DynamicNode` with `HasBody` is the top of a solid column reaching down to a flat `BottomAltitude`; without a body it is a thin floating "air node". The "ground node" (`IsGround`) is the one whose body reaches the map bottom, exactly one per coordinate (`GetGroundNode`).
+- Nodes: `BlockmapNode` > `DynamicNode` (shape can change), `WaterNode` (belongs to a `WaterBody`). A `DynamicNode` with `HasBody` is the top of a solid column reaching down to a flat `BottomAltitude`; without a body it is a thin floating "air node". The "ground node" (`IsGround`) is the one whose body reaches the map bottom, exactly one per coordinate (`GetGroundNode`). Bodies are changed in blocks of one altitude step with `World.BuildBlock` / `RemoveBlock`, which merge and split them. Two bodies never touch flatly, they are merged instead.
 - `Wall` = `WallShapeDef` + `WallMaterialDef` on a side or corner of a 3D cell, independent of nodes. Walls stacked on the same side are grouped into a `WallColumn` (split at floors, gaps and see-through changes), which is derived state and not saved.
 - Block walls: the outside faces of a `DynamicNode`'s solid body are also `Wall`s (`IsBlockWall`, `DynamicNode.BlockWalls`). They are generated automatically (`RebuildBlockWalls`), not saved, not in `World.Walls` and not found by `GetWall(s)`. Default material is `World.CliffMaterial`, single walls can be changed with `World.SetBlockWallMaterial` (saved in the node).
 - `Fence` is bound to a node and follows its shape.
@@ -69,7 +69,8 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 ## Vision
 
 - Ray-based against dedicated vision collider layers. Per actor: `Visible`, `FogOfWar` (explored), `Unrevealed`. Targets implement `IVisionTarget`.
-- Walls are seen per `WallColumn`: seeing one wall reveals the whole column, which also has the vision collider. The vision state itself is stored in the walls, so it survives rebuilding the columns. Block walls are also revealed by the node on top and the node in front of them, and seeing one explores these nodes. Vision cutoff never hides them.
+- Walls are seen per `WallColumn`: seeing one wall reveals the whole column, which also has the vision collider. The vision state itself is stored in the walls, so it survives rebuilding the columns. Block walls are also revealed by the node on top and the node in front of them, and seeing one explores these nodes. Nodes hit from below are only explored.
+- Vision cutoff also cuts solid bodies (`DynamicNode.IsHiddenByVisionCutoff`), `ChunkWallInstancedRenderer` closes them with a flat face.
 - `World.ActiveVisionActor` is whose view is rendered; null means everything is shown.
 - Removed entities leave ghost markers for actors that had explored them.
 

@@ -19,6 +19,7 @@ namespace BlockmapFramework
         public static Mesh BlockWallMesh { get; private set; }
         public static Mesh BlockWallSlopeMesh { get; private set; }
         public static Mesh BlockWallSlopeMeshMirrored { get; private set; }
+        public static Mesh CutFaceMesh { get; private set; }
 
         public static void CreateAllMeshes()
         {
@@ -26,6 +27,7 @@ namespace BlockmapFramework
             CreateSlopeMeshes();
             CreateWindowGlassMesh();
             CreateBlockWallMeshes();
+            CreateCutFaceMesh();
         }
 
         /// <summary>
@@ -176,6 +178,20 @@ namespace BlockmapFramework
             int submeshMirrored = meshBuilderMirrored.AddDummySubmesh();
             meshBuilderMirrored.BuildTriangle(submeshMirrored, new Vector3(start, 0f, 0f), new Vector3(end, 1f, 0f), new Vector3(end, 0f, 0f));
             BlockWallSlopeMeshMirrored = meshBuilderMirrored.BuildMesh();
+        }
+
+        /// <summary>
+        /// Creates the mesh used to close solid bodies where the vision cutoff cuts through them, which is a flat 1x1 plane facing up.
+        /// </summary>
+        private static void CreateCutFaceMesh()
+        {
+            float start = -0.5f;
+            float end = 0.5f;
+
+            MeshBuilder meshBuilder = new MeshBuilder();
+            int submesh = meshBuilder.AddDummySubmesh();
+            meshBuilder.BuildPlane(submesh, new Vector3(start, 0f, start), new Vector3(end, 0f, start), new Vector3(end, 0f, end), new Vector3(start, 0f, end), Vector2.zero, Vector2.one);
+            CutFaceMesh = meshBuilder.BuildMesh();
         }
     }
 }

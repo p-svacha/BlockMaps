@@ -564,13 +564,29 @@ namespace CaptureTheFlag
                 else if (IsVisionCutoffEnabled)
                 {
                     int currentCutoffAltitude = World.DisplaySettings.VisionCutoffAltitude;
-                    int targetCutoffAltitude = SelectedCharacter.OriginNode.MaxAltitude + 3;
+                    int targetCutoffAltitude = GetVisionCutoffAltitude(SelectedCharacter);
                     if (currentCutoffAltitude != targetCutoffAltitude || !World.DisplaySettings.IsVisionCutoffEnabled)
                     {
                         World.EnableAbsoluteVisionCutoffAt(targetCutoffAltitude);
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Returns the altitude at which the world gets cut off to be able to see the given character when it is below a roof.
+        /// </summary>
+        private int GetVisionCutoffAltitude(CtfCharacter character)
+        {
+            BlockmapNode characterNode = character.OriginNode;
+            int cutoffAltitude = characterNode.MaxAltitude + 3;
+
+            // Cut lower if there is a low ceiling
+            foreach (DynamicNode node in World.GetDynamicNodes(characterNode.WorldCoordinates))
+                if (node.BaseAltitude > characterNode.MaxAltitude)
+                    cutoffAltitude = Mathf.Min(cutoffAltitude, node.MinUndersideAltitude - 1);
+
+            return cutoffAltitude;
         }
 
         #endregion

@@ -17,3 +17,4 @@ Editor improvements:
 - [ ] proc entity drag
 - [ ] fence drag (same side along direction, i.e. if placed east you can drag along x axis and always place east)
 - [ ] tunnel (convert ground node with all walls, entites etc to air node and create new grass ground node 1 below)
+- [ ] camera height (target y) should be pannable with y and x (y to lower, x to go higher), swiss keyboard so keys next to each other

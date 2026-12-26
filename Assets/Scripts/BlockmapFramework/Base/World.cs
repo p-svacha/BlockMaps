@@ -833,9 +833,12 @@ namespace BlockmapFramework
                 foreach (Direction corner in HelperFunctions.GetCorners())
                 {
                     int diff = Mathf.Max(0, node.GetUndersideAltitude(corner) - altitude); // 0 if the cell is inside the body of the node
-                    headspace[corner] = diff;
-                    headspace[HelperFunctions.GetPreviousDirection8(corner)] = diff;
-                    headspace[HelperFunctions.GetNextDirection8(corner)] = diff;
+                    if (diff < headspace[corner]) headspace[corner] = diff;
+
+                    Direction prevDir = HelperFunctions.GetPreviousDirection8(corner);
+                    Direction nextDir = HelperFunctions.GetNextDirection8(corner);
+                    if (diff < headspace[prevDir]) headspace[prevDir] = diff;
+                    if (diff < headspace[nextDir]) headspace[nextDir] = diff;
                 }
             }
 
@@ -1222,9 +1225,6 @@ namespace BlockmapFramework
         {
             if (!IsInWorld(worldCoordinates)) return false;
 
-            Chunk chunk = GetChunk(worldCoordinates);
-            Vector2Int localCoordinates = chunk.GetLocalCoordinates(worldCoordinates);
-            DynamicNode groundNode = chunk.GetGroundNode(localCoordinates);
             Dictionary<Direction, int> newNodeAltitude = HelperFunctions.GetFlatHeights(altitude);
 
             // Check if an entity or fence below is blocking this space
@@ -1251,8 +1251,11 @@ namespace BlockmapFramework
                 if (GetNumOverlappingCorners(newNodeAltitude, otherNode.Altitude) > 2) return false;
             }
 
-            // Check if overlap with ground
-            if (!IsAbove(newNodeAltitude, groundNode.Altitude)) return false;
+            // Check if inside or directly below a solid body
+            foreach (DynamicNode otherNode in GetDynamicNodes(worldCoordinates))
+            {
+                if (otherNode.HasBody && altitude >= otherNode.BottomAltitude && !IsAbove(newNodeAltitude, otherNode.Altitude)) return false;
+            }
 
             return true;
         }
@@ -1287,6 +1290,195 @@ namespace BlockmapFramework
 
             // Update world around coordinates
             if (updateWorld) UpdateWorldSystems(node.WorldCoordinates);
+        }
+
+        public bool CanBuildBlock(Vector2Int worldCoordinates, int altitude)
+        {
+            if (!IsInWorld(worldCoordinates)) return false;
+
+            DynamicNode nodeBelow = GetNodeBelowBlock(worldCoordinates, altitude);
+            int topAltitude = GetBlockTopAltitude(nodeBelow, altitude);
+            int bottomAltitude = nodeBelow != null ? nodeBelow.MinUndersideAltitude : altitude;
+            DynamicNode nodeAbove = GetNodeAboveBlock(worldCoordinates, topAltitude);
+
+            // Check if within allowed altitude
+            if (altitude < 0 || topAltitude > World.MAX_ALTITUDE) return false;
+
+            // Check if something is on the node that the block would be placed on
+            if (nodeBelow != null)
+            {
+                if (nodeBelow.Entities.Count > 0) return false;
+                if (nodeBelow.TargetLadders.Count > 0) return false;
+                if (nodeBelow.WaterNode != null) return false;
+            }
+
+            // Check if underwater
+            WaterNode water = GetWaterNode(worldCoordinates);
+            if (water != null && water.WaterBody.ShoreHeight > altitude) return false;
+
+            // Check if we would intersect another node, meaning that each one needs to be fully above or fully below the new solid body
+            foreach (DynamicNode otherNode in GetDynamicNodes(worldCoordinates))
+            {
+                if (otherNode == nodeBelow || otherNode == nodeAbove) continue;
+                if (otherNode.MinUndersideAltitude < topAltitude && otherNode.MaxAltitude > bottomAltitude) return false;
+                if (HelperFunctions.GetCorners().Count(x => otherNode.GetUndersideAltitude(x) == topAltitude) > 2) return false;
+            }
+
+            // Check if an entity, fence or wall is blocking this space
+            int minAltitude = nodeBelow != null ? nodeBelow.BaseAltitude : altitude;
+            int maxAltitude = topAltitude - 1;
+            if (GetEntities(worldCoordinates, minAltitude, maxAltitude).Count > 0) return false;
+            foreach (BlockmapNode node in GetNodes(worldCoordinates))
+            {
+                foreach (Fence fence in node.Fences.Values)
+                    if (fence.MinAltitude <= maxAltitude && fence.MaxAltitude >= minAltitude)
+                        return false;
+            }
+            if (GetWalls(worldCoordinates).Any(x => x.MinAltitude <= maxAltitude && x.MaxAltitude >= minAltitude)) return false;
+
+            return true;
+        }
+        public DynamicNode BuildBlock(Vector2Int worldCoordinates, int altitude, SurfaceDef surfaceDef, WallMaterialDef wallMaterial, bool updateWorld)
+        {
+            if (!CanBuildBlock(worldCoordinates, altitude)) return null;
+
+            DynamicNode nodeBelow = GetNodeBelowBlock(worldCoordinates, altitude);
+            int topAltitude = GetBlockTopAltitude(nodeBelow, altitude);
+            int bottomAltitude = nodeBelow != null ? nodeBelow.MinUndersideAltitude : altitude;
+            DynamicNode nodeAbove = GetNodeAboveBlock(worldCoordinates, topAltitude);
+
+            // Get the altitude on each side from where on the walls are new
+            Dictionary<Direction, int> minWallAltitudes = new Dictionary<Direction, int>();
+            foreach (Direction side in HelperFunctions.GetSides())
+            {
+                if (nodeBelow == null) minWallAltitudes[side] = altitude;
+                else minWallAltitudes[side] = nodeBelow.HasBody ? nodeBelow.GetMinAltitude(side) : nodeBelow.BaseAltitude;
+            }
+
+            // Get the node that is on top of the new solid body
+            DynamicNode topNode;
+            if (nodeAbove != null) // Block closes the gap to the node above, so that one takes over everything below
+            {
+                topNode = nodeAbove;
+                if (nodeBelow != null)
+                {
+                    nodeBelow.TransferBlockWallMaterials(topNode, maxAltitude: topAltitude);
+                    DeregisterNode(nodeBelow);
+                }
+            }
+            else if (nodeBelow != null) // Block raises the node below
+            {
+                topNode = nodeBelow;
+                topNode.SetAltitude(topAltitude);
+                topNode.SetSurface(surfaceDef);
+            }
+            else // Block is floating
+            {
+                Chunk chunk = GetChunk(worldCoordinates);
+                topNode = new DynamicNode(this, chunk, NodeIdCounter++, chunk.GetLocalCoordinates(worldCoordinates), HelperFunctions.GetFlatHeights(topAltitude), surfaceDef, hasBody: true, bottomAltitude);
+                RegisterNode(topNode);
+            }
+            topNode.SetBody(bottomAltitude);
+
+            // Set wall materials
+            foreach (Direction side in HelperFunctions.GetSides())
+                for (int i = minWallAltitudes[side]; i < topAltitude; i++)
+                    topNode.SetBlockWallMaterial(side, i, wallMaterial);
+
+            // Update world around coordinates
+            if (updateWorld) UpdateWorldSystems(worldCoordinates);
+
+            OnWorldContentChanged?.Invoke();
+
+            return topNode;
+        }
+        public bool CanRemoveBlock(Vector2Int worldCoordinates, int altitude)
+        {
+            if (altitude < 0) return false;
+
+            DynamicNode node = GetNodeOfBlock(worldCoordinates, altitude);
+            if (node == null) return false;
+
+            // Check if water would flow into the empty space
+            if (node.WaterNode != null) return false;
+            foreach (Direction side in HelperFunctions.GetSides())
+            {
+                WaterNode adjWater = GetAdjacentWaterNode(worldCoordinates, side);
+                if (adjWater != null && adjWater.WaterBody.ShoreHeight > altitude) return false;
+            }
+
+            // Check if something is on the node when removing the block directly below it
+            if (altitude >= node.MaxAltitude - 1 || altitude >= node.BaseAltitude)
+            {
+                if (node.Entities.Count > 0) return false;
+                if (node.TargetLadders.Count > 0) return false;
+            }
+
+            return true;
+        }
+        public void RemoveBlock(Vector2Int worldCoordinates, int altitude, SurfaceDef newSurface, bool updateWorld)
+        {
+            if (!CanRemoveBlock(worldCoordinates, altitude)) return;
+
+            DynamicNode node = GetNodeOfBlock(worldCoordinates, altitude);
+            int bottomAltitude = node.BottomAltitude;
+            bool isTopBlock = altitude >= node.MaxAltitude - 1 || altitude >= node.BaseAltitude; // For slopes, everything above the lowest corner counts as one block
+
+            if (isTopBlock) // Lower the node, or remove it if nothing is left
+            {
+                int newAltitude = Mathf.Min(altitude, node.BaseAltitude);
+                if (newAltitude == bottomAltitude) DeregisterNode(node);
+                else
+                {
+                    node.SetAltitude(newAltitude);
+                    node.SetSurface(newSurface);
+                }
+            }
+            else // Split the solid body, the node keeps the upper part and a new node is created for the lower part
+            {
+                node.SetBody(altitude + 1);
+
+                if (altitude > bottomAltitude)
+                {
+                    DynamicNode lowerNode = new DynamicNode(this, node.Chunk, NodeIdCounter++, node.LocalCoordinates, HelperFunctions.GetFlatHeights(altitude), newSurface, hasBody: true, bottomAltitude);
+                    RegisterNode(lowerNode);
+                    node.TransferBlockWallMaterials(lowerNode, maxAltitude: altitude);
+                }
+            }
+
+            // Update world around coordinates
+            if (updateWorld) UpdateWorldSystems(worldCoordinates);
+
+            OnWorldContentChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Returns the node that a block at the given altitude would stand on and merge with. Null if the block would be floating.
+        /// </summary>
+        private DynamicNode GetNodeBelowBlock(Vector2Int worldCoordinates, int altitude)
+        {
+            return GetDynamicNodes(worldCoordinates).FirstOrDefault(x => x.BaseAltitude <= altitude && x.MaxAltitude >= altitude);
+        }
+
+        /// <summary>
+        /// Returns the node whose flat underside a block with the given top altitude would touch and merge with. Null if there is none.
+        /// </summary>
+        private DynamicNode GetNodeAboveBlock(Vector2Int worldCoordinates, int topAltitude)
+        {
+            return GetDynamicNodes(worldCoordinates).FirstOrDefault(x => HelperFunctions.GetCorners().All(c => x.GetUndersideAltitude(c) == topAltitude));
+        }
+
+        /// <summary>
+        /// Returns the altitude of the top of a block placed on the given node. Blocks on slopes fill them up to the highest corner.
+        /// </summary>
+        private int GetBlockTopAltitude(DynamicNode nodeBelow, int altitude) => nodeBelow == null ? altitude + 1 : Mathf.Max(altitude + 1, nodeBelow.MaxAltitude);
+
+        /// <summary>
+        /// Returns the node whose solid body includes the block at the given altitude. Null if there is nothing solid.
+        /// </summary>
+        private DynamicNode GetNodeOfBlock(Vector2Int worldCoordinates, int altitude)
+        {
+            return GetDynamicNodes(worldCoordinates).FirstOrDefault(x => x.HasBody && x.BottomAltitude <= altitude && x.MaxAltitude > altitude);
         }
 
         public Entity SpawnEntity(EntitySpawnProperties spawnProps) => SpawnEntity(spawnProps.ResolvedDef, spawnProps.ResolvedTargetNode, spawnProps.ResolvedRotation, spawnProps.ResolvedMirrored, spawnProps.ResolvedActor, updateWorld: false, height: spawnProps.CustomHeight, variantIndex: spawnProps.ResolvedVariantIndex);
@@ -1482,8 +1674,8 @@ namespace BlockmapFramework
                     // Check if we're drowing entities
                     if (GetEntities(checkNode.WorldCoordinates, shoreHeight - maxDepth, shoreHeight - 1).Count > 0) return null;
 
-                    // Check if we're drowing air nodes
-                    if (GetAirNodes(checkNode.WorldCoordinates, shoreHeight - maxDepth, shoreHeight - 1).Count > 0) return null;
+                    // Check if we're drowing air nodes or floating solid bodies
+                    if (GetDynamicNodes(checkNode.WorldCoordinates).Any(x => !x.IsGround && x.MinUndersideAltitude < shoreHeight)) return null;
 
                     waterBody.CoveredGroundNodes.Add(checkNode);
 

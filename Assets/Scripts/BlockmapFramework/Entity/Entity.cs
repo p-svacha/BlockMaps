@@ -755,7 +755,7 @@ namespace BlockmapFramework
         {
             if (!World.DisplaySettings.IsVisionCutoffEnabled) return false;
             if (MinAltitude <= World.DisplaySettings.VisionCutoffAltitude) return false;
-            if (GetLastSeenInfo(activeVisionActor).OriginNode is DynamicNode dynamicNode && dynamicNode.IsGround) return false; // we always render entities attached to ground nodes
+            if (GetLastSeenInfo(activeVisionActor).OriginNode is DynamicNode dynamicNode && dynamicNode.HasBody && !dynamicNode.IsHiddenByVisionCutoff) return false; // we always render entities attached to solid bodies that are drawn
 
             return true;
         }
@@ -1184,6 +1184,15 @@ namespace BlockmapFramework
                     DynamicNode hitNode = World.GetDynamicNodeFromRaycastHit(hit);
 
                     if (hitNode == null) return vision; // Somehow we couldn't detect what node we hit => just stop search
+
+                    // Seeing a node from below only marks it as explored
+                    if (hit.normal.y < 0f)
+                    {
+                        vision.AddExploredNode(hitNode);
+
+                        if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
+                        return vision;
+                    }
 
                     // Mark this node as visible
                     vision.AddVisibleNode(hitNode);

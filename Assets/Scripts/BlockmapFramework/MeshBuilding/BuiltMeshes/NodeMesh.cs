@@ -45,6 +45,7 @@ namespace BlockmapFramework
                     if (node == null) continue;
 
                     node.DrawSurface(meshBuilder);
+                    if (node.HasBody && !node.IsGround) NodeMeshGenerator.DrawUnderside(node, meshBuilder);
                     node.SetMesh(this);
                 }
             }

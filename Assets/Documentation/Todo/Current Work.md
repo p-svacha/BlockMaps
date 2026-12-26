@@ -1,8 +1,9 @@
 ## Solid blocks
 - [x] Merge ground and air nodes into one concept
 - [x] [[Wall Column|Wall columns]]
-- [ ] [[Block Wall|Block walls]] replace cliffs (done, to be tested)
-- [ ] Block tool: solid blocks anywhere, splitting and merging bodies, undersides, [[Vision Cutoff]] for ground
+- [x] [[Block Wall|Block walls]] replace cliffs
+- [ ] Block tool: solid blocks anywhere, splitting and merging bodies, undersides, [[Vision Cutoff]] for ground (done, to be tested)
+- [ ] [[Vision Cutoff]] can leave holes where a slope touches a body that is cut
 
 ## Wall instancing
 - [ ] change wall instancing to be global for whole world instead of per chunk (compare performace)

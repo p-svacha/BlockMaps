@@ -103,17 +103,38 @@ namespace BlockmapFramework
 
                     int height = walls[index - 1].MaxAltitude - bottomWall.MinAltitude + 1;
 
-                    if (vis != VisibilityType.Unrevealed) AddToBuckets(bottomWall, height, vis);
+                    if (vis != VisibilityType.Unrevealed) AddToBuckets(GetMeshInstancesForWalls(bottomWall, height), vis);
+                }
+            }
+
+            if (Chunk.World.DisplaySettings.IsVisionCutoffEnabled) AddCutFacesToBuckets(activeVisionActor);
+        }
+
+        /// <summary>
+        /// Adds the flat faces that close all solid bodies where the vision cutoff cuts through them, so that you can't look inside.
+        /// </summary>
+        private void AddCutFacesToBuckets(Actor activeVisionActor)
+        {
+            float worldHeight = (Chunk.World.DisplaySettings.VisionCutoffAltitude + 1) * World.NodeHeight;
+
+            foreach (List<DynamicNode> nodes in Chunk.DynamicNodes)
+            {
+                foreach (DynamicNode node in nodes)
+                {
+                    VisibilityType vis = node.GetCutFaceVisibility(activeVisionActor);
+                    if (vis == VisibilityType.Unrevealed) continue;
+
+                    Matrix4x4 mtx = Matrix4x4.Translate(new Vector3(node.WorldCoordinates.x + 0.5f, worldHeight, node.WorldCoordinates.y + 0.5f));
+                    AddToBuckets(new List<(Mesh, Material, Matrix4x4)>() { (GPUInstancingMeshDatabase.CutFaceMesh, Chunk.World.CliffMaterial.Material, mtx) }, vis);
                 }
             }
         }
 
         /// <summary>
-        /// Adds all mesh instances for a stack of identical walls to the relevant buckets.
+        /// Adds all given mesh instances to the relevant buckets.
         /// </summary>
-        private void AddToBuckets(Wall bottomWall, int height, VisibilityType vis)
+        private void AddToBuckets(List<(Mesh mesh, Material mat, Matrix4x4 mtx)> instances, VisibilityType vis)
         {
-            List<(Mesh mesh, Material mat, Matrix4x4 mtx)> instances = GetMeshInstancesForWalls(bottomWall, height);
 
             foreach (var (mesh, mat, mtx) in instances)
             {

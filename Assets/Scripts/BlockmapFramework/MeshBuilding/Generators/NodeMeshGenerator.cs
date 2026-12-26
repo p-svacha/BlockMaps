@@ -72,6 +72,26 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Draws the flat underside of the solid body of a node.
+        /// </summary>
+        public static void DrawUnderside(DynamicNode node, MeshBuilder meshBuilder)
+        {
+            int submesh = meshBuilder.GetSubmesh($"Materials/NodeMaterials/{node.World.CliffMaterial.MaterialName}");
+            float xStart = node.LocalCoordinates.x;
+            float xEnd = node.LocalCoordinates.x + 1;
+            float yStart = node.LocalCoordinates.y;
+            float yEnd = node.LocalCoordinates.y + 1;
+            float height = node.BottomAltitude * World.NodeHeight;
+
+            Vector3 sw = new Vector3(xStart, height, yStart);
+            Vector3 se = new Vector3(xEnd, height, yStart);
+            Vector3 ne = new Vector3(xEnd, height, yEnd);
+            Vector3 nw = new Vector3(xStart, height, yEnd);
+            meshBuilder.BuildTriangle(submesh, sw, ne, se);
+            meshBuilder.BuildTriangle(submesh, sw, nw, ne);
+        }
+
+        /// <summary>
         /// Builds a surface that connects to adjacent nodes with the same surface and draws a curb to other surfaces.
         /// </summary>
         public static void BuildBorderedNodeSurface(BlockmapNode node, MeshBuilder meshBuilder, string mainMaterialPath, string curbMaterialPath, float mainHeight, float curbHeight, float curbWidth)

@@ -20,8 +20,6 @@ namespace BlockmapFramework
 
         public List<BlockmapNode>[,] Nodes { get; private set; } // all nodes per local coordinate
 
-        public DynamicNode[,] GroundNodes { get; private set; }
-
         /// <summary>
         /// All dynamic nodes (ground and above) per local coordinate, ordered from bottom to top. The index of a node within its list is its layer, so layer 0 are always the ground nodes.
         /// </summary>
@@ -84,7 +82,6 @@ namespace BlockmapFramework
             // Init  nodes
             Nodes = new List<BlockmapNode>[Size, Size];
             DynamicNodes = new List<DynamicNode>[Size, Size];
-            GroundNodes = new DynamicNode[Size, Size];
             WaterNodes = new WaterNode[Size, Size];
 
             for (int x = 0; x < Size; x++)
@@ -126,7 +123,6 @@ namespace BlockmapFramework
             if (node is WaterNode waterNode) WaterNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = waterNode;
             else if (node is DynamicNode dynamicNode)
             {
-                if (dynamicNode.IsGround) GroundNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = dynamicNode;
                 DynamicNodes[node.LocalCoordinates.x, node.LocalCoordinates.y].Add(dynamicNode);
                 SortDynamicNodes(node.LocalCoordinates);
             }
@@ -137,7 +133,6 @@ namespace BlockmapFramework
             if (node is WaterNode) WaterNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = null;
             else if (node is DynamicNode dynamicNode)
             {
-                if (dynamicNode.IsGround) GroundNodes[node.LocalCoordinates.x, node.LocalCoordinates.y] = null;
                 DynamicNodes[node.LocalCoordinates.x, node.LocalCoordinates.y].Remove(dynamicNode);
             }
         }
@@ -444,12 +439,12 @@ namespace BlockmapFramework
             List<DynamicNode> nodes = new List<DynamicNode>();
             for (int x = 0; x < Size; x++)
                 for (int y = 0; y < Size; y++)
-                    nodes.Add(GroundNodes[x, y]);
+                    nodes.Add(GetGroundNode(x, y));
             return nodes;
         }
         public DynamicNode GetGroundNode(int x, int y)
         {
-            return GroundNodes[x, y];
+            return DynamicNodes[x, y].FirstOrDefault(n => n.IsGround);
         }
         public DynamicNode GetGroundNode(Vector2Int localCoordinates)
         {

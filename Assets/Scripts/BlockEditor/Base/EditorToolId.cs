@@ -24,5 +24,6 @@ namespace WorldEditor
         Void,
         MapGenFeature,
         WorldModifier,
+        Block,
     }
 }

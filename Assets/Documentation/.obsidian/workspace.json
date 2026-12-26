@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Framework/Entity.md",
+                "file": "Todo/Block Editor Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Entity"
+              "title": "Block Editor Backlog"
             }
           }
         ]
@@ -209,8 +209,32 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
-    "Framework/Parcel Generation.md",
+    "Framework/Node.md",
+    "Framework/Block Wall.md",
     "Framework/Solid Body.md",
+    "Framework/Chunk.md.meta",
+    "Guides.meta",
+    "Framework/World Update.md.meta",
+    "Framework/Inventory.md.meta",
+    "Framework/Stats and Skills.md.meta",
+    "Framework/Save and Load.md.meta",
+    "Framework/World Generation.md.meta",
+    "Framework/Ground Node.md.meta",
+    "Framework/Actor.md.meta",
+    "Framework/Door.md.meta",
+    "Home.md",
+    "Projects/Capture The Flag.md",
+    "Projects/The Thorium Challenge.md",
+    "Framework/Climbing.md",
+    "Attachments/bug01.png",
+    "Framework/Stats and Skills.md",
+    "Framework/Surface.md",
+    "Framework/Zone.md",
+    "Projects/Block Editor.md",
+    "Framework/Fence.md",
+    "Framework/Game Loop.md",
+    "Framework/Entity.md",
+    "Framework/Parcel Generation.md",
     "Framework/Save and Load.md",
     "Framework/Room.md",
     "Framework/Navmesh.md",
@@ -218,31 +242,10 @@
     "Framework/Def.md",
     "Framework/Air Node.md",
     "Framework/Actor.md",
-    "Framework/Block Wall.md",
     "Framework/Chunk.md",
-    "Attachments/bug01.png.meta",
-    "Attachments/bug01.png",
-    "Attachments",
     "Guides/Making Entity Models.md",
     "Guides/Extracting Retro Textures.md",
     "Todo/Framework Backlog.md",
-    "Todo/Current Work.md",
-    "Todo/CTF Ideas.md",
-    "Todo/CTF Backlog.md",
-    "Todo/Block Editor Backlog.md",
-    "bug01.png",
-    "Todo/Retired Ideas.md",
-    "Todo",
-    "Guides",
-    "Projects/The Thorium Challenge.md",
-    "Projects/Capture The Flag.md",
-    "Projects/Block Editor.md",
-    "Projects",
-    "Framework/Zone.md",
-    "Framework/World.md",
-    "Framework/World Update.md",
-    "Framework/World Generation.md",
-    "Framework",
-    "Willkommen.md.meta"
+    "bug01.png"
   ]
 }

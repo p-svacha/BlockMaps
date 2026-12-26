@@ -7,4 +7,11 @@ The solid mass below a [[Node]], reaching from the node down to a flat bottom al
 - The outside faces are [[Block Wall|block walls]], created automatically.
 - If the bottom is the map bottom, the node is a [[Ground Node]].
 
-Solid bodies floating above the ground are not possible yet. That comes with the block tool (see [[Current Work]]).
+- Several bodies can be stacked on one [[Coordinates|coordinate]] with space between them. A tunnel is just such a space.
+
+Bodies are built and removed in blocks of one altitude step:
+- A block merges with the body below and above it. On a slope it fills the slope up flat.
+- Removing a block in the middle splits the body in two. The upper part keeps everything standing on it.
+- Entities, fences, walls or water in the way prevent building. Entities on top or water next to it prevent removing.
+
+Code: `World.BuildBlock()`, `World.RemoveBlock()`

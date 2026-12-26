@@ -147,6 +147,44 @@ namespace BlockmapFramework
         /// <param name="updateWorld">If true, updates world systems around the node.</param>
         void RemoveAirNode(DynamicNode node, bool updateWorld);
 
+        // --- Blocks ---
+
+        /// <summary>
+        /// Checks if a solid block can be built in the cell at coordinates/altitude considering other nodes, water, entities, fences and walls.
+        /// </summary>
+        /// <param name="worldCoordinates">World XZ coordinates.</param>
+        /// <param name="altitude">Altitude (Y) of the bottom of the block.</param>
+        /// <returns>True if placement is valid.</returns>
+        bool CanBuildBlock(Vector2Int worldCoordinates, int altitude);
+
+        /// <summary>
+        /// Builds a solid block and optionally updates nearby systems. The block merges with the nodes directly below and above it, slopes below get filled up flat.
+        /// </summary>
+        /// <param name="worldCoordinates">World XZ coordinates.</param>
+        /// <param name="altitude">Altitude (Y) of the bottom of the block.</param>
+        /// <param name="surfaceDef">Surface definition for the top of the block. Not used if the block merges with a node above.</param>
+        /// <param name="wallMaterial">Material of all block walls of the new block.</param>
+        /// <param name="updateWorld">If true, updates world systems around the block.</param>
+        /// <returns>The node on top of the solid body that the block is now part of, or null if invalid.</returns>
+        DynamicNode BuildBlock(Vector2Int worldCoordinates, int altitude, SurfaceDef surfaceDef, WallMaterialDef wallMaterial, bool updateWorld);
+
+        /// <summary>
+        /// Checks whether there is a solid block in the cell at coordinates/altitude that can be removed (e.g., not occupied, no water next to it).
+        /// </summary>
+        /// <param name="worldCoordinates">World XZ coordinates.</param>
+        /// <param name="altitude">Altitude (Y) of the bottom of the block.</param>
+        /// <returns>True if removal is allowed.</returns>
+        bool CanRemoveBlock(Vector2Int worldCoordinates, int altitude);
+
+        /// <summary>
+        /// Removes a solid block and optionally updates nearby systems. Removing a block in the middle of a solid body splits it into two.
+        /// </summary>
+        /// <param name="worldCoordinates">World XZ coordinates.</param>
+        /// <param name="altitude">Altitude (Y) of the bottom of the block.</param>
+        /// <param name="newSurface">Surface definition for the node that gets exposed by removing the block.</param>
+        /// <param name="updateWorld">If true, updates world systems around the block.</param>
+        void RemoveBlock(Vector2Int worldCoordinates, int altitude, SurfaceDef newSurface, bool updateWorld);
+
         // --- Entities (spawn/register/remove/ghosts) ---
 
         /// <summary>

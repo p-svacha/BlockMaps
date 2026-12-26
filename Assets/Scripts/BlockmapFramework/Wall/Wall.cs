@@ -245,8 +245,10 @@ namespace BlockmapFramework
         /// </summary>
         public VisibilityType GetVisibility(Actor activeVisionActor)
         {
-            // Check if we need to hide because of vision cutoff (block walls are never hidden, just like the node they belong to)
+            // Check if we need to hide because of vision cutoff (block walls are cut together with the node they belong to)
             WorldDisplaySettings displaySettings = Chunk.World.DisplaySettings;
+            if (IsBlockWall && BlockNode.IsHiddenByVisionCutoff && MinAltitude > displaySettings.VisionCutoffAltitude) return VisibilityType.Unrevealed;
+
             if (!IsBlockWall && displaySettings.VisionCutoffMode == VisionCutoffMode.AbsoluteCutoff)
             {
                 if (MinAltitude > displaySettings.VisionCutoffAltitude) return VisibilityType.Unrevealed;

@@ -2,7 +2,7 @@
 - [ ] Doors are still bugged, vision colliders are at wrong rotations (sometimes possible to see through doors)
 - [ ] Climbing is extremely fast
 	- GetClimbSpeedUp/Down (1 / climb cost) is used as distance per tick, without TickDeltaTime and movement speed like in GetCurrentWalkingSpeed
-- [ ] Seeing an airnode from below should only mark it as explored, not visible
+- [x] Seeing an airnode from below should only mark it as explored, not visible
 - [ ] Should not  be able to see/explore entities that are on top of air nodes that you are below (else you see stuff a floor higher than you)
 - [ ] In RoomPerspective cutoff mode, sometimes the edge of walls that should be invisible because of perspective still get rendered because adjacent wall does too (fog of war overlap)
 - [ ] fix: water fill algorithm should stop after a while (like 1000 tiles?)

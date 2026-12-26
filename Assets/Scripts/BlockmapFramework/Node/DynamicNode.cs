@@ -28,6 +28,11 @@ namespace BlockmapFramework
         public int BottomAltitude => bottomAltitude;
 
         /// <summary>
+        /// The altitude of the lowest point of this node, including its solid body.
+        /// </summary>
+        public int MinUndersideAltitude => HasBody ? BottomAltitude : BaseAltitude;
+
+        /// <summary>
         /// Returns true if the solid body of this node reaches down to the bottom of the map.
         /// </summary>
         public bool IsGround => HasBody && BottomAltitude == World.MAP_EDGE_ALTITUDE;
@@ -133,7 +138,7 @@ namespace BlockmapFramework
         private void AddBlockWall(List<Wall> oldWalls, List<DynamicNode> adjacentNodes, Direction side, int altitude, WallShapeDef shape, bool isMirrored, int height, bool isConnectedToTop)
         {
             // Keep the existing wall if nothing changed, else create a new one
-            WallMaterialDef material = blockWallMaterials.TryGetValue((side, altitude), out WallMaterialDef changedMaterial) ? changedMaterial : World.CliffMaterial;
+            WallMaterialDef material = GetBlockWallMaterial(side, altitude);
             Wall wall = oldWalls.FirstOrDefault(x => x.Side == side && x.MinAltitude == altitude && x.Shape == shape && x.IsMirrored == isMirrored && x.Height == height);
             if (wall == null) wall = new Wall(World, this, new Vector3Int(WorldCoordinates.x, altitude, WorldCoordinates.y), side, shape, material, isMirrored, height);
             wall.SetMaterial(material);
@@ -153,14 +158,59 @@ namespace BlockmapFramework
         /// </summary>
         public Wall GetSolidBlockWall(Direction side, int altitude) => BlockWalls.FirstOrDefault(x => x.Side == side && x.MinAltitude == altitude && x.Shape == WallShapeDefOf.Solid);
 
+        private WallMaterialDef GetBlockWallMaterial(Direction side, int altitude) => blockWallMaterials.TryGetValue((side, altitude), out WallMaterialDef changedMaterial) ? changedMaterial : World.CliffMaterial;
+
+        /// <summary>
+        /// Gives all block walls that are new after raising this node the material of the wall that was previously at the top of the same side.
+        /// </summary>
+        private void ExtendBlockWallMaterials(Dictionary<Direction, int> previousAltitude)
+        {
+            if (blockWallMaterials.Count == 0) return; // Everything has the default material
+
+            foreach (Direction side in HelperFunctions.GetSides())
+            {
+                int previousTopAltitude = GetTopBlockWallAltitude(previousAltitude, side);
+                int newTopAltitude = GetTopBlockWallAltitude(Altitude, side);
+                WallMaterialDef material = previousTopAltitude >= BottomAltitude ? GetBlockWallMaterial(side, previousTopAltitude) : World.CliffMaterial;
+
+                for (int i = previousTopAltitude + 1; i <= newTopAltitude; i++) SetBlockWallMaterial(side, i, material);
+            }
+        }
+
+        /// <summary>
+        /// Returns the altitude of the topmost block wall on the given side for a node with the given corner altitudes. A sloped wall counts as one wall starting at the lower corner.
+        /// </summary>
+        private int GetTopBlockWallAltitude(Dictionary<Direction, int> altitude, Direction side)
+        {
+            List<int> cornerAltitudes = HelperFunctions.GetAffectedCorners(side).Select(x => altitude[x]).ToList();
+            int minAltitude = cornerAltitudes.Min();
+            return cornerAltitudes.Max() > minAltitude ? minAltitude : minAltitude - 1;
+        }
+
         public void SetBlockWallMaterial(Direction side, int altitude, WallMaterialDef material)
         {
-            blockWallMaterials[(side, altitude)] = material;
+            if (material == World.CliffMaterial) blockWallMaterials.Remove((side, altitude)); // Default material
+            else blockWallMaterials[(side, altitude)] = material;
+        }
+
+        /// <summary>
+        /// Hands over the changed materials of all block walls below the given altitude to another node on the same coordinate.
+        /// </summary>
+        public void TransferBlockWallMaterials(DynamicNode targetNode, int maxAltitude)
+        {
+            // Clear leftovers of blocks that the target node had there before
+            foreach ((Direction Side, int Altitude) key in targetNode.blockWallMaterials.Keys.Where(x => x.Altitude < maxAltitude).ToList()) targetNode.blockWallMaterials.Remove(key);
+
+            foreach ((Direction Side, int Altitude) key in blockWallMaterials.Keys.Where(x => x.Altitude < maxAltitude).ToList())
+            {
+                targetNode.blockWallMaterials[key] = blockWallMaterials[key];
+                blockWallMaterials.Remove(key);
+            }
         }
 
         #endregion
 
-                #region Actions
+        #region Actions
 
         public bool CanChangeShape(Direction mode)
         {
@@ -203,6 +253,18 @@ namespace BlockmapFramework
                 if (World.GetNumOverlappingCorners(newAltitude, node.Altitude) > 2) return false;
             }
 
+            // Check that we stay below the solid bodies above and don't touch their flat underside with more than 2 corners
+            foreach (DynamicNode node in World.GetDynamicNodes(WorldCoordinates))
+            {
+                if (node == this) continue;
+                if (!node.HasBody || !node.IsAbove(this)) continue;
+                if (newMaxHeight > node.BottomAltitude) return false;
+                if (newAltitude.Values.Count(x => x == node.BottomAltitude) > 2) return false;
+            }
+
+            // Check that the own solid body doesn't get inverted or vanish
+            if (HasBody && (newBaseHeight < BottomAltitude || newMaxHeight == BottomAltitude)) return false;
+
             // Check if increasing height would lead to a fence intersecting with a node above
             if (isIncrease)
             {
@@ -216,7 +278,7 @@ namespace BlockmapFramework
                         {
                             foreach(Direction corner in newFenceHeights.Keys)
                             {
-                                if (nodeAbove.Altitude[corner] < newFenceHeights[corner]) return false;
+                                if (nodeAbove.GetUndersideAltitude(corner) < newFenceHeights[corner]) return false;
                             }
                         }
                     }
@@ -278,6 +340,7 @@ namespace BlockmapFramework
             }
             else LastHeightChangeWasIncrease = isIncrease;
 
+            ExtendBlockWallMaterials(preChange);
             RecalculateShape();
         }
 
@@ -296,7 +359,9 @@ namespace BlockmapFramework
             if(IsValidShape(newHeights))
             {
                 if (Altitude[corner] < newHeights[corner]) LastHeightChangeWasIncrease = true;
+                Dictionary<Direction, int> previousAltitude = Altitude;
                 Altitude = newHeights;
+                ExtendBlockWallMaterials(previousAltitude);
                 RecalculateShape();
             }
         }
@@ -332,9 +397,11 @@ namespace BlockmapFramework
         {
             if (IsValidShape(newAltitude))
             {
+                Dictionary<Direction, int> previousAltitude = new Dictionary<Direction, int>(Altitude);
                 foreach (Direction dir in HelperFunctions.GetCorners())
                     Altitude[dir] = newAltitude[dir];
 
+                ExtendBlockWallMaterials(previousAltitude);
                 RecalculateShape();
             }
         }
@@ -360,6 +427,16 @@ namespace BlockmapFramework
         public void SetAltitude(int altitude)
         {
             SetAltitude(HelperFunctions.GetFlatHeights(altitude));
+        }
+
+        /// <summary>
+        /// Fills everything between this node and the given altitude with solid matter.
+        /// </summary>
+        public void SetBody(int bottomAltitude)
+        {
+            hasBody = true;
+            this.bottomAltitude = bottomAltitude;
+            Chunk.SortDynamicNodes(LocalCoordinates); // This node may have become the ground node or stopped being it
         }
 
         public void SetWaterNode(WaterNode waterNode)
@@ -401,10 +478,27 @@ namespace BlockmapFramework
 
         public override int GetUndersideAltitude(Direction corner) => HasBody ? BottomAltitude : base.GetUndersideAltitude(corner);
 
+        /// <summary>
+        /// Returns if this node is not drawn because it is above the current vision cutoff.
+        /// <br/>Solid bodies are drawn up to the top of the cells on the cutoff altitude, so a node lying exactly there is still drawn.
+        /// </summary>
+        public bool IsHiddenByVisionCutoff => World.DisplaySettings.IsVisionCutoffEnabled && BaseAltitude > World.DisplaySettings.VisionCutoffAltitude + (HasBody ? 1 : 0);
+
         public override VisibilityType GetVisibility(Actor activeVisionActor)
         {
             // Check if we need to hide because of vision cutoff
-            if (!HasBody && World.DisplaySettings.IsVisionCutoffEnabled && BaseAltitude > World.DisplaySettings.VisionCutoffAltitude) return VisibilityType.Unrevealed;
+            if (IsHiddenByVisionCutoff) return VisibilityType.Unrevealed;
+
+            return base.GetVisibility(activeVisionActor);
+        }
+
+        /// <summary>
+        /// Returns the visibility of the flat face that closes the solid body of this node where the vision cutoff cuts through it. Unrevealed if it doesn't get cut.
+        /// </summary>
+        public VisibilityType GetCutFaceVisibility(Actor activeVisionActor)
+        {
+            if (!HasBody || !IsHiddenByVisionCutoff) return VisibilityType.Unrevealed;
+            if (BottomAltitude > World.DisplaySettings.VisionCutoffAltitude) return VisibilityType.Unrevealed; // Full body is hidden
 
             return base.GetVisibility(activeVisionActor);
         }
