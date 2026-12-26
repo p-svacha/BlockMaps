@@ -164,7 +164,11 @@ namespace BlockmapFramework
             Vector3 offset = GetWallMeshOffset(w);
             pos += offset;
 
-            if (w.Shape == WallShapeDefOf.Corner) scale = new Vector3(wallWidth, World.NodeHeight, wallWidth); // X=wall width, Y=node height, Z=wall width
+            if (w.Shape == WallShapeDefOf.Corner)
+            {
+                rot = Quaternion.identity; // Corner pieces stay axis-aligned, the offset alone places them in the correct corner
+                scale = new Vector3(wallWidth, World.NodeHeight, wallWidth); // X=wall width, Y=node height, Z=wall width
+            }
             else scale = new Vector3(1f, World.NodeHeight, wallWidth); // X=1, Y=node height, Z=wall width
 
             return Matrix4x4.TRS(pos, rot, scale);
