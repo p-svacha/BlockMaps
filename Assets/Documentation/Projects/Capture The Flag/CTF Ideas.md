@@ -75,3 +75,41 @@ Ideas for [[Capture The Flag]].
 - MegaRandom:
 	- just repeats different world modifiers from other generators
 	- some restrctions (i.e. in first step just terrain modifiers, then entity modifiers, then buildings, etc.)
+
+## Skills
+- Simply skills to a simple 3-star system. Each character can have 0 - 3 stars on a skill. 0 means unable
+- List of suggested skills:
+	- Speed
+		- 0 = unable to move
+		- 1-3 = different base speed
+	- Climbing
+		- 0 = cant climb anything
+		- 1 = can climb only up to basic climbability
+		- 2 = can climb only up to intermediate climbability + small cost discount
+		- 3 = can climb everything + cost discount
+	- Swimming
+		- 0 = cannot enter water nodes
+		- 1 = default swim
+		- 2 = cost discount on swim
+		- 3 = big cost discount on swim
+	- Jumping
+		- 0 = cannot hop/jump anything
+		- 1 = can drop/hop up to 1
+		- 2 = can drop/hop up to 2
+		- 3 = can drop/hop up to 3
+	- Vision
+		- 0 = no own vision/blind
+		- 1 = small vision range
+		- 2 = medium vision range
+		- 3 = big vision range
+	- Interaction
+		- 0 = cannot hold items, cannot use items, cannot interact with doors
+		- 1 = can hold+drop items
+		- 2 = +can use items
+		- 3 = +can use doors
+	- Some skill that defines movement on slopes (disabled/hidden when speed = 0)
+		- 0 = can not move on slopes 
+		- 1 = can only move on stairs with slope 1
+		- 2 = can move on all kind of nodes with altitude difference of max 1, stairs up to 2
+		- 3 = can move on all kind of nodes with altitude difference of max 2, stairs up to 3
+- Then characters can additionally have passives with any effect

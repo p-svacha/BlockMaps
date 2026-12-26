@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/Block Editor/Block Editor Backlog.md",
+                "file": "Projects/Capture The Flag/CTF Ideas.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Block Editor Backlog"
+              "title": "CTF Ideas"
             }
           }
         ]
@@ -193,6 +193,16 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Projects/Capture The Flag/CTF Backlog.md",
+    "Projects/Capture The Flag/CTF Ideas.md",
+    "Projects/Block Editor/Block Editor Backlog.md",
+    "Framework/Node.meta",
+    "Framework/Wall.meta",
+    "Projects/The Thorium Challenge.meta",
+    "Framework/Entity.meta",
+    "Projects/Block Editor.meta",
+    "Projects/Capture The Flag.meta",
+    "Framework/Pathfinding.meta",
     "Guides/Making Entity Models.md",
     "Guides/Extracting Retro Textures.md",
     "Framework/Wall/Fence.md.meta",
@@ -201,22 +211,14 @@
     "Framework/Wall/Block Wall.md",
     "Framework/Wall/Wall Column.md.meta",
     "Framework/Wall/Wall Column.md",
-    "Framework/Wall/Wall.md.meta",
     "Framework/Wall/Wall.md",
-    "Framework/Wall",
-    "Framework/Node/Water.md.meta",
     "Framework/Node/Water.md",
-    "Framework/Node/Surface.md.meta",
     "Framework/Node/Surface.md",
-    "Framework/Node/Solid Body.md.meta",
     "Framework/Node/Solid Body.md",
-    "Framework/Node/Air Node.md.meta",
     "Framework/Node/Air Node.md",
-    "Framework/Node/Ground Node.md.meta",
     "Framework/Node/Ground Node.md",
     "Framework/Node/Node.md",
     "Projects/Block Editor/Block Editor.md",
-    "Projects/Block Editor/Block Editor Backlog.md",
     "Framework/Air Node.md",
     "Framework/Pathfinding/Transition.md",
     "Framework/Pathfinding/Pathfinding.md",
@@ -225,10 +227,7 @@
     "Todo/Framework Backlog.md",
     "Framework/Fence.md",
     "Projects/The Thorium Challenge/The Thorium Challenge.md",
-    "Projects/Capture The Flag/CTF Ideas.md",
-    "Projects/Capture The Flag/CTF Backlog.md",
     "Projects/Capture The Flag/Capture The Flag.md",
-    "Framework/Entity/Stats and Skills.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]
