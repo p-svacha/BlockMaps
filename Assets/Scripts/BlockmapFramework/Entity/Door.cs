@@ -9,21 +9,6 @@ namespace BlockmapFramework
         public const string DOOR_ENTITY_NAME = "door";
 
         /// <summary>
-        /// How high the door is.
-        /// </summary>
-        public int DoorHeight { get; private set; }
-
-        /// <summary>
-        /// Lowest y coordinate of the door.
-        /// </summary>
-        public int DoorMinAltitude { get; private set; }
-
-        /// <summary>
-        /// Highest y coordinate of the door.
-        /// </summary>
-        public int DoorMaxAltitude { get; private set; }
-
-        /// <summary>
         /// Flag if the door is open or closed.
         /// </summary>
         public bool IsOpen;
@@ -71,24 +56,30 @@ namespace BlockmapFramework
 
             MeshCollider closedCollider = closedVisionColliderObj.AddComponent<MeshCollider>();
             closedCollider.sharedMesh = MeshCollider.sharedMesh;
-            closedCollider.transform.rotation = Quaternion.Euler(0, 0, 0);
+            closedCollider.transform.localRotation = Quaternion.Euler(0, 0, 0);
 
             WorldObjectCollider closedEvc = closedVisionColliderObj.AddComponent<WorldObjectCollider>();
             closedEvc.Object = this;
             closedEvc.State = 0;
 
             // Vision collider for open state
-            GameObject openVisionColliderObj = new GameObject("visionCollider_closed");
+            GameObject openVisionColliderObj = new GameObject("visionCollider_open");
             openVisionColliderObj.layer = World.Layer_EntityVisionCollider;
             openVisionColliderObj.transform.SetParent(VisionColliderObject.transform);
 
             MeshCollider openCollider = openVisionColliderObj.AddComponent<MeshCollider>();
             openCollider.sharedMesh = MeshCollider.sharedMesh;
-            openCollider.transform.rotation = IsMirrored ? Quaternion.Euler(0, 90, 0) : Quaternion.Euler(0, -90, 0);
+            openCollider.transform.localRotation = IsMirrored ? Quaternion.Euler(0, 90, 0) : Quaternion.Euler(0, -90, 0);
 
             WorldObjectCollider openEvc = openVisionColliderObj.AddComponent<WorldObjectCollider>();
             openEvc.Object = this;
             openEvc.State = 1;
+        }
+
+        public override void UpdateVisionColliderPosition()
+        {
+            base.UpdateVisionColliderPosition();
+            VisionColliderObject.transform.rotation = ClosedRotation; // The colliders for both states are rotated relative to the closed door, so this is independent of the current state
         }
 
         #endregion
@@ -117,7 +108,7 @@ namespace BlockmapFramework
         {
             if (!isRotating) return;
 
-            elapsedTime += Time.deltaTime;
+            elapsedTime += GameLoop.TickDeltaTime;
             float progress = Mathf.Clamp01(elapsedTime / rotationDuration);
             WorldRotation = Quaternion.Slerp(startingRotation, targetRotation, progress);
 

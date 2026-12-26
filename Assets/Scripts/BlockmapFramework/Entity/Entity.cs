@@ -1512,7 +1512,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Updates the position of all vision colliders according to the current OriginNode and rotation of this entity.
         /// </summary>
-        public void UpdateVisionColliderPosition()
+        public virtual void UpdateVisionColliderPosition()
         {
             VisionColliderObject.transform.position = GetWorldPosition(OriginNode, Rotation, Height, IsMirrored);
 

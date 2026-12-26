@@ -1900,9 +1900,9 @@ namespace BlockmapFramework
                 // Check if we would overlap a door
                 foreach (Door door in nodeOnCoordinate.Doors.Values)
                 {
-                    if (HelperFunctions.DoAffectedCornersOverlap(side, door.Rotation))
+                    if (affectedSides.Contains(door.Rotation))
                     {
-                        if (door.DoorMinAltitude <= altitude && door.DoorMaxAltitude >= altitude) return false;
+                        if (door.MinAltitude <= altitude && door.MaxAltitude >= altitude) return false;
                     }
                 }
             }
