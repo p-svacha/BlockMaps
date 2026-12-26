@@ -22,24 +22,25 @@ namespace BlockmapFramework
 
         private int numChunksPerSide;
         /// <summary>
-        /// The amount of chunks on each side of this world.
+        /// The amount of chunks on each side of the initial square this world was created with, which starts at chunk (0,0).
+        /// <br/>Chunks added later with AddChunk() are not included. Use MinX, MaxX, MinY and MaxY for the actual bounds.
         /// </summary>
         public int NumChunksPerSide => numChunksPerSide;
 
         /// <summary>
-        /// The amount of nodes on each side of this world.
+        /// The amount of nodes on each side of the initial square this world was created with.
         /// </summary>
         public int NumNodesPerSide => ChunkSize * NumChunksPerSide;
 
         /// <summary>
         /// Amount of ground nodes on the map. (A world with 2x2 chunks has WorldArea = 32 * 32 = 1024).
         /// </summary>
-        public int WorldArea => NumNodesPerSide * NumNodesPerSide;
+        public int WorldArea => TotalNumChunks * ChunkSize * ChunkSize;
 
         /// <summary>
         /// The total amount of chunks in the world.
         /// </summary>
-        public int TotalNumChunks => NumChunksPerSide * NumChunksPerSide;
+        public int TotalNumChunks => Chunks.Count;
 
         /// <summary>
         /// Maximum y coordiante a tile can have.
@@ -51,6 +52,11 @@ namespace BlockmapFramework
         /// Physical height (y) of a tile.
         /// </summary>
         public const float NodeHeight = 0.5f;
+
+        /// <summary>
+        /// The altitude of all ground nodes in newly created (non-void) chunks.
+        /// </summary>
+        public const int FLAT_GROUND_ALTITUDE = 5;
 
         public const int MAP_EDGE_ALTITUDE = -1;
 
@@ -79,6 +85,10 @@ namespace BlockmapFramework
         /// The amount of nodes on each side on a chunk.
         /// </summary>
         public const int ChunkSize = 16;
+
+        /// <summary>
+        /// The outermost world coordinates of the world. The world doesn't need to be a rectangle, so not all coordinates within the bounds have to exist.
+        /// </summary>
         public int MinX, MaxX, MinY, MaxY;
 
         // World updates
@@ -207,17 +217,22 @@ namespace BlockmapFramework
             Init();
 
             // Create initial nodes
-            foreach (Chunk chunk in GetAllChunks())
+            foreach (Chunk chunk in GetAllChunks()) CreateGroundNodes(chunk, isVoid);
+        }
+
+        /// <summary>
+        /// Fills an empty chunk with flat ground nodes made out of grass (or nothing if isVoid = true).
+        /// </summary>
+        private void CreateGroundNodes(Chunk chunk, bool isVoid)
+        {
+            for (int localX = 0; localX < ChunkSize; localX++)
             {
-                for (int localX = 0; localX < ChunkSize; localX++)
+                for (int localY = 0; localY < ChunkSize; localY++)
                 {
-                    for (int localY = 0; localY < ChunkSize; localY++)
-                    {
-                        GroundNode node;
-                        if(isVoid) node = new GroundNode(this, chunk, NodeIdCounter++, new Vector2Int(localX, localY), HelperFunctions.GetFlatHeights(0), SurfaceDefOf.Void);
-                        else node = new GroundNode(this, chunk, NodeIdCounter++, new Vector2Int(localX, localY), HelperFunctions.GetFlatHeights(5), SurfaceDefOf.Grass);
-                        RegisterNode(node);
-                    }
+                    GroundNode node;
+                    if(isVoid) node = new GroundNode(this, chunk, NodeIdCounter++, new Vector2Int(localX, localY), HelperFunctions.GetFlatHeights(0), SurfaceDefOf.Void);
+                    else node = new GroundNode(this, chunk, NodeIdCounter++, new Vector2Int(localX, localY), HelperFunctions.GetFlatHeights(FLAT_GROUND_ALTITUDE), SurfaceDefOf.Grass);
+                    RegisterNode(node);
                 }
             }
         }
@@ -261,15 +276,24 @@ namespace BlockmapFramework
             Layer_AllMouseHoverLayers = (1 << Layer_GroundNodeMesh | 1 << Layer_AirNodeMesh | 1 << Layer_WaterMesh | 1 << Layer_FenceMesh | 1 << Layer_WallVisionCollider | 1 << Layer_EntityMesh | 1 << Layer_ProceduralEntityMesh);
 
             // Create chunks
-            for (int chunkX = 0; chunkX < NumChunksPerSide; chunkX++)
+            if (Nodes.Count > 0) // World is being loaded. Chunks are not part of the save file, so create all that contain a loaded node
             {
-                for (int chunkY = 0; chunkY < NumChunksPerSide; chunkY++)
+                HashSet<Vector2Int> loadedChunkCoordinates = Nodes.Values.Select(x => GetChunkCoordinates(x.WorldCoordinates)).ToHashSet();
+                foreach (Vector2Int chunkCoordinates in loadedChunkCoordinates) RegisterChunk(new Chunk(this, chunkCoordinates));
+            }
+            else
+            {
+                for (int chunkX = 0; chunkX < NumChunksPerSide; chunkX++)
                 {
-                    Vector2Int chunkCoordinates = new Vector2Int(chunkX, chunkY);
-                    Chunk chunk = new Chunk(this, chunkCoordinates);
-                    RegisterChunk(chunk);
+                    for (int chunkY = 0; chunkY < NumChunksPerSide; chunkY++)
+                    {
+                        Vector2Int chunkCoordinates = new Vector2Int(chunkX, chunkY);
+                        Chunk chunk = new Chunk(this, chunkCoordinates);
+                        RegisterChunk(chunk);
+                    }
                 }
             }
+            RecalculateWorldBounds();
 
             // Create game objects for world and each chunk
             WorldObject = new GameObject(string.IsNullOrEmpty(Name) ? "World" : Name);
@@ -304,12 +328,6 @@ namespace BlockmapFramework
             Camera.SetZoom(20f);
             Camera.SetAngle(225);
 
-            // Calculate world bounds
-            MinX = Chunks.Values.Min(x => x.Coordinates.x) * ChunkSize;
-            MaxX = Chunks.Values.Max(x => x.Coordinates.x) * ChunkSize + (ChunkSize - 1);
-            MinY = Chunks.Values.Min(x => x.Coordinates.y) * ChunkSize;
-            MaxY = Chunks.Values.Max(x => x.Coordinates.y) * ChunkSize + (ChunkSize - 1);
-
             // Init database id's
             NodeIdCounter = Nodes.Count == 0 ? 0 : Nodes.Max(x => x.Key) + 1;
             EntityIdCounter = Entities.Count == 0 ? 0 : Entities.Max(x => x.Key) + 1;
@@ -319,6 +337,14 @@ namespace BlockmapFramework
             FenceIdCounter = Fences.Count == 0 ? 0 : Fences.Max(x => x.Key) + 1;
             WallIdCounter = Walls.Count == 0 ? 0 : Walls.Max(x => x.Key) + 1;
             RoomIdCounter = Rooms.Count == 0 ? 0 : Rooms.Max(x => x.Key) + 1;
+        }
+
+        private void RecalculateWorldBounds()
+        {
+            MinX = Chunks.Values.Min(x => x.Coordinates.x) * ChunkSize;
+            MaxX = Chunks.Values.Max(x => x.Coordinates.x) * ChunkSize + (ChunkSize - 1);
+            MinY = Chunks.Values.Min(x => x.Coordinates.y) * ChunkSize;
+            MaxY = Chunks.Values.Max(x => x.Coordinates.y) * ChunkSize + (ChunkSize - 1);
         }
 
         private void OnInitializationDone()
@@ -1075,6 +1101,46 @@ namespace BlockmapFramework
         public void RegisterChunk(Chunk chunk)
         {
             Chunks.Add(chunk.Coordinates, chunk);
+        }
+
+        public bool CanAddChunk(Vector2Int chunkCoordinates)
+        {
+            if (Chunks.ContainsKey(chunkCoordinates)) return false;
+
+            // Check if adjacent to an existing chunk
+            if (!HelperFunctions.GetSides().Any(side => Chunks.ContainsKey(HelperFunctions.GetCoordinatesInDirection(chunkCoordinates, side)))) return false;
+
+            // Check if world would get too big
+            int newMinX = Mathf.Min(MinX, chunkCoordinates.x * ChunkSize);
+            int newMaxX = Mathf.Max(MaxX, chunkCoordinates.x * ChunkSize + (ChunkSize - 1));
+            int newMinY = Mathf.Min(MinY, chunkCoordinates.y * ChunkSize);
+            int newMaxY = Mathf.Max(MaxY, chunkCoordinates.y * ChunkSize + (ChunkSize - 1));
+            if (newMaxX - newMinX + 1 > WorldGenerator.MAX_WORLD_SIZE) return false;
+            if (newMaxY - newMinY + 1 > WorldGenerator.MAX_WORLD_SIZE) return false;
+
+            return true;
+        }
+        public Chunk AddChunk(Vector2Int chunkCoordinates, bool isVoid, bool updateWorld)
+        {
+            if (!CanAddChunk(chunkCoordinates)) return null;
+
+            // Create chunk
+            Chunk newChunk = new Chunk(this, chunkCoordinates);
+            RegisterChunk(newChunk);
+            newChunk.InitGameObjects();
+            CreateGroundNodes(newChunk, isVoid);
+            RecalculateWorldBounds();
+
+            // Update world around chunk
+            if (updateWorld)
+            {
+                RedrawChunk(newChunk); // Draw instantly because display functions affecting all chunks need the meshes to exist
+                UpdateWorldSystems(new Parcel(newChunk.GetWorldCoordinates(Vector2Int.zero), new Vector2Int(ChunkSize, ChunkSize)));
+            }
+
+            OnWorldContentChanged?.Invoke();
+
+            return newChunk;
         }
 
         public Actor AddActor(string name, Color color)
@@ -2111,19 +2177,37 @@ namespace BlockmapFramework
 
         public Chunk GetChunk(Vector2Int worldCoordinates)
         {
-            int chunkCoordinateX = worldCoordinates.x / ChunkSize;
-            if (worldCoordinates.x < 0) chunkCoordinateX--;
-
-            int chunkCoordinateY = worldCoordinates.y / ChunkSize;
-            if (worldCoordinates.y < 0) chunkCoordinateY--;
-
-            Vector2Int chunkCoordinates = new Vector2Int(chunkCoordinateX, chunkCoordinateY);
-
-            Chunks.TryGetValue(chunkCoordinates, out Chunk value);
+            Chunks.TryGetValue(GetChunkCoordinates(worldCoordinates), out Chunk value);
 
             return value;
         }
         public Chunk GetChunk(int worldX, int worldY) => GetChunk(new Vector2Int(worldX, worldY));
+        /// <summary>
+        /// Returns the coordinates of the chunk that the given world coordinates are on, no matter if that chunk exists.
+        /// </summary>
+        private Vector2Int GetChunkCoordinates(Vector2Int worldCoordinates)
+        {
+            // Integer division rounds towards 0, so negative coordinates need to be shifted to round down
+            int chunkCoordinateX = (worldCoordinates.x < 0 ? worldCoordinates.x - (ChunkSize - 1) : worldCoordinates.x) / ChunkSize;
+            int chunkCoordinateY = (worldCoordinates.y < 0 ? worldCoordinates.y - (ChunkSize - 1) : worldCoordinates.y) / ChunkSize;
+            return new Vector2Int(chunkCoordinateX, chunkCoordinateY);
+        }
+        /// <summary>
+        /// Returns the coordinates of all chunks that could currently be added to the world with AddChunk().
+        /// </summary>
+        public List<Vector2Int> GetAddableChunkCoordinates()
+        {
+            HashSet<Vector2Int> addableCoordinates = new HashSet<Vector2Int>();
+            foreach (Chunk chunk in Chunks.Values)
+            {
+                foreach (Direction side in HelperFunctions.GetSides())
+                {
+                    Vector2Int coordinates = HelperFunctions.GetCoordinatesInDirection(chunk.Coordinates, side);
+                    if (CanAddChunk(coordinates)) addableCoordinates.Add(coordinates);
+                }
+            }
+            return addableCoordinates.ToList();
+        }
         public List<Chunk> GetChunks(Vector2Int chunkCoordinates, int rangeEast, int rangeNorth)
         {
             List<Chunk> chunks = new List<Chunk>();
@@ -2224,10 +2308,7 @@ namespace BlockmapFramework
 
         public Vector2Int GetWorldCoordinates(Vector3 worldPosition)
         {
-            Vector2Int worldCoords = new Vector2Int((int)worldPosition.x, (int)worldPosition.z);
-            if (worldPosition.x < 0) worldCoords.x -= 1;
-            if (worldPosition.z < 0) worldCoords.y -= 1;
-            return worldCoords;
+            return new Vector2Int(Mathf.FloorToInt(worldPosition.x), Mathf.FloorToInt(worldPosition.z));
         }
         public Vector2Int GetWorldCoordinates(Vector2 worldPosition2d)
         {
@@ -2273,7 +2354,7 @@ namespace BlockmapFramework
             // Determine the chunk radius to search
             int chunkRadius = Mathf.CeilToInt(maxDistance / ChunkSize);
 
-            Vector2Int targetChunkCoords = GetChunk(new Vector2Int((int)worldPosition.x, (int)worldPosition.z)).Coordinates;
+            Vector2Int targetChunkCoords = GetChunk(GetWorldCoordinates(worldPosition)).Coordinates;
 
             // Only check entities in chunks where there's a chance that they're close enough
             for (int x = -chunkRadius; x <= chunkRadius; x++)

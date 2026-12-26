@@ -155,19 +155,23 @@ namespace BlockmapFramework
         /// </summary>
         protected static bool ApplyHeightmap(World world, int[,] heightMap, GroundNode node, bool raiseOnly = false)
         {
+            // Height map indices are relative to the world bounds
+            int x = node.WorldCoordinates.x - world.MinX;
+            int y = node.WorldCoordinates.y - world.MinY;
+
             if (raiseOnly)
             {
-                if (node.Altitude[Direction.SW] >= heightMap[node.WorldCoordinates.x, node.WorldCoordinates.y] &&
-                    node.Altitude[Direction.SE] >= heightMap[node.WorldCoordinates.x + 1, node.WorldCoordinates.y] &&
-                    node.Altitude[Direction.NE] >= heightMap[node.WorldCoordinates.x + 1, node.WorldCoordinates.y + 1] &&
-                    node.Altitude[Direction.NW] >= heightMap[node.WorldCoordinates.x, node.WorldCoordinates.y + 1]) return false; // no change needed
+                if (node.Altitude[Direction.SW] >= heightMap[x, y] &&
+                    node.Altitude[Direction.SE] >= heightMap[x + 1, y] &&
+                    node.Altitude[Direction.NE] >= heightMap[x + 1, y + 1] &&
+                    node.Altitude[Direction.NW] >= heightMap[x, y + 1]) return false; // no change needed
 
                 Dictionary<Direction, int> newNodeAltitudes = new Dictionary<Direction, int>()
                 {
-                    { Direction.SW, Mathf.Max(node.Altitude[Direction.SW], heightMap[node.WorldCoordinates.x, node.WorldCoordinates.y]) },
-                    { Direction.SE, Mathf.Max(node.Altitude[Direction.SE], heightMap[node.WorldCoordinates.x + 1, node.WorldCoordinates.y]) },
-                    { Direction.NE, Mathf.Max(node.Altitude[Direction.NE], heightMap[node.WorldCoordinates.x + 1, node.WorldCoordinates.y + 1]) },
-                    { Direction.NW, Mathf.Max(node.Altitude[Direction.NW], heightMap[node.WorldCoordinates.x, node.WorldCoordinates.y + 1]) },
+                    { Direction.SW, Mathf.Max(node.Altitude[Direction.SW], heightMap[x, y]) },
+                    { Direction.SE, Mathf.Max(node.Altitude[Direction.SE], heightMap[x + 1, y]) },
+                    { Direction.NE, Mathf.Max(node.Altitude[Direction.NE], heightMap[x + 1, y + 1]) },
+                    { Direction.NW, Mathf.Max(node.Altitude[Direction.NW], heightMap[x, y + 1]) },
                 };
                 node.SetAltitude(newNodeAltitudes);
                 return true;
@@ -176,10 +180,10 @@ namespace BlockmapFramework
             {
                 Dictionary<Direction, int> newNodeAltitudes = new Dictionary<Direction, int>()
                 {
-                    { Direction.SW, heightMap[node.WorldCoordinates.x, node.WorldCoordinates.y] },
-                    { Direction.SE, heightMap[node.WorldCoordinates.x + 1, node.WorldCoordinates.y] },
-                    { Direction.NE, heightMap[node.WorldCoordinates.x + 1, node.WorldCoordinates.y + 1] },
-                    { Direction.NW, heightMap[node.WorldCoordinates.x, node.WorldCoordinates.y + 1] },
+                    { Direction.SW, heightMap[x, y] },
+                    { Direction.SE, heightMap[x + 1, y] },
+                    { Direction.NE, heightMap[x + 1, y + 1] },
+                    { Direction.NW, heightMap[x, y + 1] },
                 };
                 node.SetAltitude(newNodeAltitudes);
                 return true;
@@ -202,12 +206,16 @@ namespace BlockmapFramework
         /// </summary>
         protected static void AddHeightmap(World world, int[,] heightMap, GroundNode node)
         {
+            // Height map indices are relative to the world bounds
+            int x = node.WorldCoordinates.x - world.MinX;
+            int y = node.WorldCoordinates.y - world.MinY;
+
             Dictionary<Direction, int> newNodeHeights = new Dictionary<Direction, int>()
                 {
-                    { Direction.SW, node.Altitude[Direction.SW] + heightMap[node.WorldCoordinates.x, node.WorldCoordinates.y] },
-                    { Direction.SE, node.Altitude[Direction.SE] + heightMap[node.WorldCoordinates.x + 1, node.WorldCoordinates.y] },
-                    { Direction.NE, node.Altitude[Direction.NE] + heightMap[node.WorldCoordinates.x + 1, node.WorldCoordinates.y + 1] },
-                    { Direction.NW, node.Altitude[Direction.NW] + heightMap[node.WorldCoordinates.x, node.WorldCoordinates.y + 1] },
+                    { Direction.SW, node.Altitude[Direction.SW] + heightMap[x, y] },
+                    { Direction.SE, node.Altitude[Direction.SE] + heightMap[x + 1, y] },
+                    { Direction.NE, node.Altitude[Direction.NE] + heightMap[x + 1, y + 1] },
+                    { Direction.NW, node.Altitude[Direction.NW] + heightMap[x, y + 1] },
                 };
             node.SetAltitude(newNodeHeights);
         }
@@ -218,20 +226,26 @@ namespace BlockmapFramework
         /// <summary>
         /// Generates a height map from a noise, given the min and max altitudes referring to the noises 0 and 1 values.
         /// <br/>The int[,] height map can then be used with add/apply heightmap to create smooth terrain.
+        /// <br/>Height maps cover the full world bounds, index [0,0] is at world coordinates (MinX, MinY).
         /// </summary>
         protected static int[,] GetHeightMapFromNoise(World world, GradientNoise noise, int minAltitude, int maxAltitude)
         {
-            int[,] heightMap = new int[world.NumNodesPerSide + 1, world.NumNodesPerSide + 1];
-            for (int x = 0; x < world.NumNodesPerSide + 1; x++)
+            int[,] heightMap = CreateEmptyHeightMap(world);
+            for (int x = 0; x < heightMap.GetLength(0); x++)
             {
-                for (int y = 0; y < world.NumNodesPerSide + 1; y++)
+                for (int y = 0; y < heightMap.GetLength(1); y++)
                 {
-                    int value = (int)((noise.GetValue(x, y) * (maxAltitude - minAltitude)) + minAltitude);
+                    int value = (int)((noise.GetValue(world.MinX + x, world.MinY + y) * (maxAltitude - minAltitude)) + minAltitude);
                     heightMap[x, y] = (int)value;
                 }
             }
             return heightMap;
         }
+
+        /// <summary>
+        /// Returns a height map with all values at 0 that covers the full bounds of the given world.
+        /// </summary>
+        protected static int[,] CreateEmptyHeightMap(World world) => new int[world.MaxX - world.MinX + 2, world.MaxY - world.MinY + 2];
 
         protected void Log(string message)
         {

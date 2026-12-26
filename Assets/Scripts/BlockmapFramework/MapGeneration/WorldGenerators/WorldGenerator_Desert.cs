@@ -158,12 +158,12 @@ namespace BlockmapFramework.WorldGeneration
             var basePerlin = new PerlinNoise(0.008f);
             var layeredPerlin = new ModularGradientNoise(new GradientNoise[] { basePerlin }, new LayerOperation(5, 2f, 0.5f));
 
-            int[,] heightMap = new int[world.NumNodesPerSide + 1, world.NumNodesPerSide + 1];
-            for (int x = 0; x < world.NumNodesPerSide + 1; x++)
+            int[,] heightMap = CreateEmptyHeightMap(world);
+            for (int x = 0; x < heightMap.GetLength(0); x++)
             {
-                for (int y = 0; y < world.NumNodesPerSide + 1; y++)
+                for (int y = 0; y < heightMap.GetLength(1); y++)
                 {
-                    float value = layeredPerlin.GetValue(x, y);
+                    float value = layeredPerlin.GetValue(world.MinX + x, world.MinY + y);
                     value *= HEIGHT_VARIATION;
                     value += BASE_HEIGHT;
                     heightMap[x, y] = (int)value;
@@ -228,12 +228,12 @@ namespace BlockmapFramework.WorldGeneration
             // This is the final noise reference:
             GradientNoise finalNoise = noise0;
 
-            int[,] heightMap = new int[world.NumNodesPerSide + 1, world.NumNodesPerSide + 1];
-            for (int x = 0; x < world.NumNodesPerSide + 1; x++)
+            int[,] heightMap = CreateEmptyHeightMap(world);
+            for (int x = 0; x < heightMap.GetLength(0); x++)
             {
-                for (int y = 0; y < world.NumNodesPerSide + 1; y++)
+                for (int y = 0; y < heightMap.GetLength(1); y++)
                 {
-                    float value = finalNoise.GetValue(x, y);
+                    float value = finalNoise.GetValue(world.MinX + x, world.MinY + y);
                     value *= DUNE_HEIGHT;
                     heightMap[x, y] = (int)value;
                 }
@@ -242,14 +242,16 @@ namespace BlockmapFramework.WorldGeneration
             // Add height map
             foreach (GroundNode n in world.GetAllGroundNodes())
             {
+                int x = n.WorldCoordinates.x - world.MinX;
+                int y = n.WorldCoordinates.y - world.MinY;
                 Dictionary<Direction, int> addAltitudes = new Dictionary<Direction, int>()
                 {
-                    { Direction.SW, heightMap[n.WorldCoordinates.x, n.WorldCoordinates.y] },
-                    { Direction.SE, heightMap[n.WorldCoordinates.x + 1, n.WorldCoordinates.y] },
-                    { Direction.NE, heightMap[n.WorldCoordinates.x + 1, n.WorldCoordinates.y + 1] },
-                    { Direction.NW, heightMap[n.WorldCoordinates.x, n.WorldCoordinates.y + 1] },
+                    { Direction.SW, heightMap[x, y] },
+                    { Direction.SE, heightMap[x + 1, y] },
+                    { Direction.NE, heightMap[x + 1, y + 1] },
+                    { Direction.NW, heightMap[x, y + 1] },
                 };
-                if (addAltitudes.Values.Any(x => x > 0))
+                if (addAltitudes.Values.Any(a => a > 0))
                 {
                     n.SetSurface(SurfaceDefOf.Sand);
                     n.AddAltitude(addAltitudes);
@@ -263,10 +265,11 @@ namespace BlockmapFramework.WorldGeneration
             var densityMap = new SkewedPerlinNoise(0.05f);
             float densityModifier = 0.1f; // max shrub chance per node
 
-            for (int x = 0; x < world.NumNodesPerSide; x++)
+            for (int x = world.MinX; x <= world.MaxX; x++)
             {
-                for (int y = 0; y < world.NumNodesPerSide; y++)
+                for (int y = world.MinY; y <= world.MaxY; y++)
                 {
+                    if (!world.IsInWorld(new Vector2Int(x, y))) continue;
                     if (forbiddenCoordinates != null && forbiddenCoordinates.Contains(new Vector2Int(x, y))) continue;
 
                     float densityMapValue = densityMap.GetValue(x, y);
@@ -324,10 +327,12 @@ namespace BlockmapFramework.WorldGeneration
             );
             GradientNoise sandStoneMaskNoise = ssInverse;
 
-            for (int x = 0; x < world.NumNodesPerSide; x++)
+            for (int x = world.MinX; x <= world.MaxX; x++)
             {
-                for (int y = 0; y < world.NumNodesPerSide; y++)
+                for (int y = world.MinY; y <= world.MaxY; y++)
                 {
+                    if (!world.IsInWorld(new Vector2Int(x, y))) continue;
+
                     bool isMesa = mesaMaskNoise.GetValue(x, y) >= 1f;
                     bool isMesaEdge = (isMesa && (mesaMaskNoise.GetValue(x + 1, y) < 1 || mesaMaskNoise.GetValue(x - 1, y) < 1 || mesaMaskNoise.GetValue(x, y + 1) < 1 || mesaMaskNoise.GetValue(x, y - 1) < 1));
                     if (isMesa)

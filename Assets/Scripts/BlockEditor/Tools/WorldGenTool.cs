@@ -19,6 +19,10 @@ namespace WorldEditor
         private List<string> SavedWorlds;
         private WorldGenerator ActiveGenerator;
 
+        // Buttons to extend the world
+        private const string ADD_CHUNK_BUTTON_PREFAB_PATH = "BlockEditor/Prefabs/AddChunkButton";
+        private GameObject AddChunkButtonContainer;
+
         [Header("Elements")]
         public TMP_InputField NumChunksInput;
 
@@ -47,6 +51,26 @@ namespace WorldEditor
             GeneratorDropdown.AddOptions(generators);
 
             UpdateLoadWorldDropdown();
+
+            // Container for add chunk buttons (first in canvas so that all other UI is in front of it)
+            Canvas canvas = GetComponentInParent<Canvas>(includeInactive: true);
+            AddChunkButtonContainer = new GameObject("AddChunkButtons", typeof(RectTransform));
+            AddChunkButtonContainer.transform.SetParent(canvas.transform, worldPositionStays: false);
+            AddChunkButtonContainer.transform.SetAsFirstSibling();
+            AddChunkButtonContainer.SetActive(false);
+        }
+
+        public override void OnSelect()
+        {
+            AddChunkButtonContainer.SetActive(true);
+        }
+        public override void OnDeselect()
+        {
+            AddChunkButtonContainer.SetActive(false);
+        }
+        public override void OnNewWorld()
+        {
+            UpdateAddChunkButtons();
         }
 
         public override void UpdateTool()
@@ -84,6 +108,7 @@ namespace WorldEditor
             if (numChunks <= 0) return;
 
             if (World != null) Editor.DestroyWorld();
+            ClearAddChunkButtons();
             WorldGenerator selectedGenerator = Editor.Generators[GeneratorDropdown.value];
 
             ActiveGenerator = selectedGenerator;
@@ -91,6 +116,37 @@ namespace WorldEditor
             int seed = generateRandomSeed ? WorldGenerator.GetRandomSeed() : int.Parse(SeedInput.text);
             SeedInput.text = seed.ToString(); // Put seed in seed input field
             ActiveGenerator.StartGeneration(numChunks, seed);
+        }
+
+        /// <summary>
+        /// Recreates the buttons that are shown on every free spot next to the current chunks.
+        /// </summary>
+        private void UpdateAddChunkButtons()
+        {
+            ClearAddChunkButtons();
+
+            foreach (Vector2Int chunkCoordinates in World.GetAddableChunkCoordinates())
+            {
+                GameObject buttonObject = Instantiate(ResourceManager.LoadPrefab(ADD_CHUNK_BUTTON_PREFAB_PATH), AddChunkButtonContainer.transform);
+                buttonObject.GetComponent<UI_AddChunkButton>().Init(World, chunkCoordinates, onClick: AddChunk);
+            }
+        }
+        private void ClearAddChunkButtons()
+        {
+            foreach (Transform button in AddChunkButtonContainer.transform) Destroy(button.gameObject); // Not immediate, since this gets called from within the click of a button
+        }
+
+        /// <summary>
+        /// Extends the world with a flat chunk, which is void if the void generator is selected, else grass.
+        /// </summary>
+        private void AddChunk(Vector2Int chunkCoordinates)
+        {
+            if (ActiveGenerator != null) return; // Disabled while in generation process
+            if (!World.IsInitialized) return;
+
+            bool isVoid = Editor.Generators[GeneratorDropdown.value] is WorldGenerator_Void;
+            World.AddChunk(chunkCoordinates, isVoid, updateWorld: true);
+            UpdateAddChunkButtons();
         }
 
         private void SaveButton_OnClick()

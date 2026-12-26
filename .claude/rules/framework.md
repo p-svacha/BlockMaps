@@ -12,6 +12,7 @@ Paths are relative to `Assets/Scripts/BlockmapFramework`.
 
 - `WorldCoordinates` is a `Vector2Int`: its `y` is Unity's z (north). Altitude is a separate int; one altitude step is `World.NodeHeight` = 0.5 units. Wall cells are `Vector3Int(x, altitude, y)`.
 - Chunks are 16x16 nodes. `LocalCoordinates` are within the chunk.
+- Worlds are generated as a square starting at (0,0) (`NumNodesPerSide`), but `World.AddChunk` can extend them in any direction. Code working on existing worlds must handle negative coordinates and non-rectangular shapes: use `MinX/MaxX/MinY/MaxY` and `IsInWorld`.
 - `Direction`: None, N, E, S, W, NE, NW, SE, SW. Sides are N/E/S/W, corners the rest. Node altitudes are `Dictionary<Direction, int>` over the 4 corners.
 - `Parcel` is a rectangular 2D area (position + dimensions), used for generation and local updates.
 

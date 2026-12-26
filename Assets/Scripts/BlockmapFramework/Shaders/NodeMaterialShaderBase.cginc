@@ -96,7 +96,7 @@ void NodeMaterialSurf(Input IN, inout SurfaceOutputStandard o) {
 
     // Find out where we exactly are on the chunk
     float2 relativePos = frac(IN.worldPos.xz); // relative position on current tile (i.e. 13.4/14.8 => 0.4/0.8)
-    float2 localCoords = max(floor(IN.worldPos.xz % _ChunkSize), 0); // Local coordinates of current position
+    float2 localCoords = max(floor(IN.worldPos.xz - float2(_ChunkCoordinatesX, _ChunkCoordinatesY) * _ChunkSize), 0); // Local coordinates of current position
 
     // Fix local coordinates when exactly on edge of chunk (else coordinates loop back around)
     if (IN.worldPos.x <= _ChunkCoordinatesX * _ChunkSize)
@@ -270,8 +270,8 @@ void NodeMaterialSurf(Input IN, inout SurfaceOutputStandard o) {
         if (adjustedWorldPosY < _ChunkCoordinatesY * _ChunkSize) adjustedWorldPosY = _ChunkCoordinatesY * _ChunkSize;
 
         // Calculate exact local coordinate on the chunk that we're on
-        float exactLocalCoordinatesX = (adjustedWorldPosX % _ChunkSize);
-        float exactLocalCoordinatesY = (adjustedWorldPosY % _ChunkSize);
+        float exactLocalCoordinatesX = adjustedWorldPosX - _ChunkCoordinatesX * _ChunkSize;
+        float exactLocalCoordinatesY = adjustedWorldPosY - _ChunkCoordinatesY * _ChunkSize;
 
         // If we are within the area that the overlay should be drawn, draw it
         if (exactLocalCoordinatesX >= _TileOverlayX &&
@@ -279,8 +279,8 @@ void NodeMaterialSurf(Input IN, inout SurfaceOutputStandard o) {
             exactLocalCoordinatesY >= _TileOverlayY &&
             exactLocalCoordinatesY < _TileOverlayY + _TileOverlaySize)
         {
-            float uvX = ((adjustedWorldPosX % _ChunkSize) - _TileOverlayX) / _TileOverlaySize;
-            float uvY = ((adjustedWorldPosY % _ChunkSize) - _TileOverlayY) / _TileOverlaySize;
+            float uvX = (exactLocalCoordinatesX - _TileOverlayX) / _TileOverlaySize;
+            float uvY = (exactLocalCoordinatesY - _TileOverlayY) / _TileOverlaySize;
             float2 uv = float2(uvX, uvY);
 
             fixed4 tileOverlayColor = tex2D(_TileOverlayTex, uv) * _TileOverlayColor;
@@ -317,8 +317,8 @@ void NodeMaterialSurf(Input IN, inout SurfaceOutputStandard o) {
         if (drawBorderPattern)
         {
             float squareSize = 0.1;
-            float xRel = IN.worldPos.x % (squareSize * 2);
-            float zRel = IN.worldPos.z % (squareSize * 2);
+            float xRel = frac(IN.worldPos.x / (squareSize * 2)) * (squareSize * 2);
+            float zRel = frac(IN.worldPos.z / (squareSize * 2)) * (squareSize * 2);
 
             if ((xRel < squareSize && zRel < squareSize) || (xRel > squareSize && zRel > squareSize))
             {

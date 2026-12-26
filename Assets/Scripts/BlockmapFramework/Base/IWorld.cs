@@ -32,6 +32,22 @@ namespace BlockmapFramework
         /// <param name="chunk">Chunk to register.</param>
         void RegisterChunk(Chunk chunk);
 
+        /// <summary>
+        /// Checks whether a new chunk can be added to the world. It must be adjacent to an existing chunk and within the maximum world size.
+        /// </summary>
+        /// <param name="chunkCoordinates">Coordinates of the new chunk (not world coordinates). May be negative.</param>
+        /// <returns>True if the chunk can be added; otherwise false.</returns>
+        bool CanAddChunk(Vector2Int chunkCoordinates);
+
+        /// <summary>
+        /// Extends the world by a new chunk with flat grass ground (or void).
+        /// </summary>
+        /// <param name="chunkCoordinates">Coordinates of the new chunk (not world coordinates). May be negative.</param>
+        /// <param name="isVoid">If true, the chunk is filled with void instead of grass.</param>
+        /// <param name="updateWorld">If true, updates dependent world systems.</param>
+        /// <returns>The created chunk, or null if not possible.</returns>
+        Chunk AddChunk(Vector2Int chunkCoordinates, bool isVoid, bool updateWorld);
+
         // --- Actors & Exploration/Vision ---
 
         /// <summary>

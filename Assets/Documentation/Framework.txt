@@ -101,7 +101,6 @@ Framework: Make vision system optional
 ---
 
 - Editor-Bug: Decreasing tool size in ground sculpting doesn't remove overlay over previous chunks
-- Editor-Feature: World Generation Tool: Expand by x chunks in direction
 
 - Editor improvements:
 	> pipette: press a button when hovering a wall/air node/fence etc. to instantly switch selection to that type
