@@ -1,0 +1,15 @@
+Everything has one of three states for each [[Actor]]:
+
+- **Visible**: seen right now.
+- **Explored**: known, but not seen right now (fog of war).
+- **Unexplored**: never seen, not drawn.
+
+An [[Entity]] sends one ray to each [[Node]], entity and [[Wall Column]] in its vision range. What the ray hits becomes visible, and if it blocks vision the ray ends there. Nodes it can directly move to are always visible.
+
+Some things get explored without being visible, because a ray hit something attached to them:
+- nodes below a visible entity or [[Fence]]
+- nodes on top of and in front of a visible [[Block Wall]]
+
+For entities, each actor remembers where it last saw them. If a known entity disappears unseen, a **ghost marker** stays until the actor looks there again.
+
+Code: `Entity.GetCurrentVision()`, `Entity.Look()`

@@ -1,0 +1,136 @@
+## Bugs
+- [ ] Doors are still bugged, vision colliders are at wrong rotations (sometimes possible to see through doors)
+- [ ] Climbing is extremely fast
+	- GetClimbSpeedUp/Down (1 / climb cost) is used as distance per tick, without TickDeltaTime and movement speed like in GetCurrentWalkingSpeed
+- [ ] Seeing an airnode from below should only mark it as explored, not visible
+- [ ] Should not  be able to see/explore entities that are on top of air nodes that you are below (else you see stuff a floor higher than you)
+- [ ] In RoomPerspective cutoff mode, sometimes the edge of walls that should be invisible because of perspective still get rendered because adjacent wall does too (fog of war overlap)
+- [ ] fix: water fill algorithm should stop after a while (like 1000 tiles?)
+- [ ] fix arc for hop transitions - arc always has a height of 1 and going further down/up is just straight
+
+## Known issues
+- Camera MSAA Anti-Aliasing is causing black pixel artifacts on air node mesh seams that use the surface shader
+	- so MSAA is turned off for now
+- Surface blending in SurfaceShader isn't perfect (but good enough so it's usually not noticable)
+
+## Vision
+- [ ] Walls adjacent to vision blocking entities should be visible if node is visible
+	- maybe make walls on explored nodes also explored by default
+- [ ] Vision blind spots: single nodes or wall columns sometimes stay hidden although they should be visible, because only their center is checked
+	- shoot more rays at other points of the node / wall column, but only if the first one missed (idea was retired before because of performance, see [[Retired Ideas]])
+- [ ] Make vision system optional
+	- i.e. Ecosystem sim won't need it / can't afford its performance cost
+- [ ] Make vision radius of entities based on their dimensions
+
+## Performance
+- [ ] Increase performance of detecting climb transitions on empty perlin map
+	- maybe also other steps
+	- Goal: 512 x 512 map (32 chunks) in 10 seconds preferred, 20 max. Now it takes like 50
+
+## Nodes and walls
+- [ ] Walls and Fences should be entities - climbability should be an inherent part of entities
+- [ ] 45° angles for walls and surfaces, would be make round shapes and corners way nicer
+- [ ] stairs should have more steps when steeper (narrower therefore), step height should be constant
+- [ ] Add "DrawSlopeAsStairs" to SurfaceDef.Renderproperties
+	- If true, all slopes (IsSlope = true) are drawn as stairs in DrawNodeSurface()
+- [ ] New cover layer for Nodes (for EcosystemSimulation)
+	- New CoverLayerDef
+	- nodes can have different layers stacked on top of each other
+	- examples are AutumnLeaves, Snow, Moss
+- [ ] dig/tunnel?
+
+## Entity pivot
+- [ ] entities have an additional PivotDirection (SW, SE, NW, NE). Default is SW
+	- it defines what corner of the entity OriginNode represents
+	- adapt GetOccupiednodes and GetWorldPosition to support this new system
+	- when implemented, remove/make optional requirement that footprint needs to be fully connected. If it's not, then these just don't get added to occupied nodes
+		- i need this i.e. so that rocks can clip into cliffs
+		- THEN ALSO CHECK in blockmapnode.isImpassable if another nearby entity blocks this node according to its pivot, size and shape
+
+## Entity nodes
+- [ ] make it possible to define invisible EntityNodes per entity
+	- `List<EntityNodeData>`, where key is the local cell and value is the node altitudes
+	- Can be defined up to 1 higher than entity height (like a crate has height 2, but a node could be defined at (0/2/0) with altitude (0,0,0,0) to make it walkable on top)
+	- if it is forbid placing airnodes there
+	- maybe an easy option to just add entity nodes everywhere at the top of the entity
+	- EntityNodeData: Vector3Int pos, `Dictionary<Direction, int>` altitude, SurfaceDef surface
+	- vision of entity node is based on entity
+- [ ] add HoveredEntityNode to world
+	- make it possible to add fences/other entites on EntityNodes
+- [ ] same with invisible EntityWalls for climbability
+	- `List<EntityWallData>`
+	- EntityWallData = Vector2Int + Direction + WallMaterialDef
+- [ ] Allow entites to have their own nodes
+- [ ] Add static entities that include navmesh nodes (like a container or bridge)
+- [ ] Allow static entities to be able to allow having moving entities on them
+	- requires jumping update
+	- add container
+
+## Entity shape
+- [ ] Entities should more cleanly definer per cell what they block
+	- Per cell, the following things can be blocked (some may include others): full cell, any wall, any corner, center
+	- center means that the cell cant be moved on, but walls and corners still count as "free" so for example the it would still be allowed to move from the s node to the e node from the entity diagonally
+	- these "blocked" attributes are then tranlated into nodes in the pathfinding system
+	- if an entity is on a decimal-height (so not exactly on an altitude, i.e. on a slope), the blocked attributes of each altitude always count for 2 altitudes. so i.e. if an entity is 1x1 with height 2, and the lower cell blocks s wall and the higher cell blocks n wall, and then this entity is placed on a slope, then 3 cells are affected by it: (from bottom) cell 0 and 1 block s wall, and cell 1 and 2 block n wall
+- [ ] Expand entity shapes
+	- Rework dimensions attribute of entities
+	- Add new EntityShape class/struct
+	- Each node within dimensions has a defined vision hitbox that can be [Full/None/Wall_N/E/S/W]
+	- make it possible that entities can block a combination of full nodes, sides and corners
+	- Impact vision
+	- Impact navmesh
+
+## Entities
+- [ ] Static entities types: Like high grass, maize, foliage, debris, puddle
+	- multiple static entities per node: one per type
+- [ ] More static entities (see following for inspiration):
+	- project zomboid streams
+	- fallout tactics streams
+- [ ] Rework shader for entities
+	- Allow option to use uv space instead of world space
+		- Apply this to doors
+- [ ] Make a list of material indexes colorable in editor
+	- Save color in new attribute Color in entity and EntityData
+	- all materials with an index present in the list will be given that color
+	- Use for cars
+- [ ] add new item framework
+	- items behave like static entities on map, but way more limited
+	- only one 1 tile, no vision, movement etc.
+- [ ] add inventory system
+	- entities can pick up and carry items
+	- add carry capacity attribute to entities
+
+## Movement and abilities
+- [ ] Add MaxSteepness movement attribute and disallow walking on very steep nodes
+- [ ] Animation system for walking / climbing entities
+	- silly with just hopping from one side to the other with slight rotation
+- [ ] Add additional movement methods (jump/fly)
+- [ ] Stealth/Invisibility
+- [ ] Teleportation
+- [ ] strength & destroy
+	- movingentities get a new strength attribute
+	- staticentities get a new durability attribute
+	- walls get it too
+	- entities can destroy for big stamina cost
+- [ ] sound & smell
+	- hearing & smelling
+
+## Water
+- [ ] Water shader (very small transparency, moving, foam when hitting terrain)
+- [ ] Water flowing in one direction
+- [ ] Waterfall
+
+## World generation
+- [ ] mapgen forest: don't replace concrete with dirt path
+- [ ] mapgen forest: wide road with cars
+- [ ] mapgen forest: river
+- [ ] mapgen forest: hedges should be straighter
+
+## Other
+- [ ] Sounds
+- [ ] Weather / Temperature (Snow/Mud)
+
+## Possible project ideas with the framework
+- EcosystemSimulation3D
+- Solo/Squad RPG (like CDDA)
+- Ironmon-like roguelike

@@ -76,8 +76,8 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 ## Rendering
 
 - Nodes, fences and batch entities: combined meshes per chunk (nodes per layer, fences and batch entities per altitude), built with `MeshBuilder` in `MeshBuilding/Generators`. Per-node values (visibility, overlays, zones) are arrays in material property blocks, read by the node shaders in `Shaders/`. Node layer = index from bottom to top on its coordinate (`Chunk.DynamicNodes`), layer 0 is ground. Each `NodeMesh` has max 1 node per coordinate.
-- Walls: GPU instanced by `ChunkWallInstancedRenderer` (identical walls above each other in a column are one stretched instance, block walls are only single faces drawn slightly inside the block to avoid z-fighting), using meshes from `GPUInstancingMeshDatabase` (created in `GameLoop.Awake`). **This port is unfinished** (see `todo.txt`): `WallMeshGenerator`, `Chunk.WallMeshes` and `WallShapeDef.RenderFunction` are the old path, now only used for the editor's wall preview and due for removal. Don't build on them.
-- Material folder conventions are in `_readme.txt` files in `Assets/Resources/Materials/*`, the Blender model workflow in `Assets/Resources/Models/EntityModels`.
+- Walls: GPU instanced by `ChunkWallInstancedRenderer` (identical walls above each other in a column are one stretched instance, block walls are only single faces drawn slightly inside the block to avoid z-fighting), using meshes from `GPUInstancingMeshDatabase` (created in `GameLoop.Awake`). **This port is unfinished** (see `Assets/Documentation/Todo/Current Work.md`): `WallMeshGenerator`, `Chunk.WallMeshes` and `WallShapeDef.RenderFunction` are the old path, now only used for the editor's wall preview and due for removal. Don't build on them.
+- Material folder conventions are in `_readme.txt` files in `Assets/Resources/Materials/*`, the Blender model workflow in `Assets/Documentation/Guides/Making Entity Models.md`.
 
 ## Save / load
 
@@ -88,4 +88,4 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 - `WorldGenerator` subclasses return a list of steps from `GetGenerationSteps()`; one step runs per `UpdateGeneration()` call. Use `TerrainFunctions`, the heightmap helpers and `UltimateNoiseLibrary` noises.
 - Use `UnityEngine.Random` only, since it is seeded (multiplayer relies on identical maps). `HelperFunctions.GetRandomEnumValue` is not seeded.
 - New generators must be added to `BlockEditor.Generators` (and `CtfMatch.WorldGenerators` for CTF).
-- `ParcelWorldGenerator` splits the map into parcels filled by `ParcelGenerator`s (XCOM-like, see its `readme.txt`). `MapGenFeatureDef` is a placeable feature such as the shack.
+- `ParcelWorldGenerator` splits the map into parcels filled by `ParcelGenerator`s (XCOM-like). `MapGenFeatureDef` is a placeable feature such as the shack.

@@ -20,7 +20,7 @@ One scene per project in `Assets/Scenes`. Assets are loaded by path from `Assets
 
 Details load automatically from `.claude/rules/` when working on matching files: `framework.md`, `block-editor.md`, `capture-the-flag.md`, `thorium-challenge.md`. Read the relevant one first when planning before opening files.
 
-Owner's docs: `README.md` (concepts), `Assets/Documentation/todo.txt` (current work), `Framework.txt` and `CaptureTheFlag.txt` (backlog, known bugs, ideas). Read these only when relevant.
+Owner's docs: `README.md` (public overview) and the Obsidian vault `Assets/Documentation`: a mini-wiki with one short page per term (`Framework/`, `Projects/`, `Guides/`, start at `Home.md`) and `Todo/` (`Current Work.md`, backlogs, known bugs, ideas). Read these only when relevant.
 
 ## Architecture rules
 
@@ -55,3 +55,4 @@ Owner's docs: `README.md` (concepts), `Assets/Documentation/todo.txt` (current w
 - C# files use CRLF. `ISaveAndLoadable.cs`, `HelperFunctions.cs` and `RidgedMultifractalNoise.cs` are not valid UTF-8: avoid rewriting them whole.
 - Large files, grep before reading: `World.cs` (2600 lines), `Entity.cs` (1600), `BlockmapNode.cs` (1300), `HelperFunctions.cs` (900), `CtfMatch.cs` (830).
 - If a change makes these docs wrong, update them in the same change. Keep them short.
+- Same for the wiki: new concepts get a page (linked from `Home.md`), finished todos get checked off. The owner reads it, so only explain how things work in a few lines, in simple words, with `[[links]]` to other terms.

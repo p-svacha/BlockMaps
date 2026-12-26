@@ -1,0 +1,8 @@
+Hides upper storeys so you can look into buildings. Only changes what is drawn, not the [[Vision]].
+
+- **Absolute**: nothing above the chosen altitude is drawn.
+- **Room perspective**: also hides the [[Wall|walls]] between camera and character, based on the [[Room]].
+
+Terrain and [[Block Wall|block walls]] are never cut off for now.
+
+Code: `WorldDisplaySettings.cs`

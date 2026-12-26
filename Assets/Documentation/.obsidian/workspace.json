@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Willkommen.md",
+                "file": "Framework/Entity.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Willkommen"
+              "title": "Entity"
             }
           }
         ]
@@ -37,7 +37,7 @@
               "type": "graph",
               "state": {},
               "icon": "lucide-git-fork",
-              "title": "Graph-Ansicht"
+              "title": "Graph view"
             }
           }
         ]
@@ -65,7 +65,7 @@
                 "searchQuery": ""
               },
               "icon": "lucide-folder-closed",
-              "title": "Dateiexplorer"
+              "title": "Files"
             }
           },
           {
@@ -198,18 +198,51 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "switcher:Schnellauswahl öffnen": false,
-      "graph:Graph-Ansicht öffnen": false,
-      "canvas:Neuen Canvas erstellen": false,
-      "daily-notes:Heutige Notiz öffnen": false,
-      "templates:Vorlage einfügen": false,
-      "command-palette:Befehlspalette öffnen": false,
-      "bases:Neue Base erstellen": false
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
     }
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
-    "Willkommen.md.meta",
-    "Willkommen.md"
+    "Framework/Parcel Generation.md",
+    "Framework/Solid Body.md",
+    "Framework/Save and Load.md",
+    "Framework/Room.md",
+    "Framework/Navmesh.md",
+    "Framework/Inventory.md",
+    "Framework/Def.md",
+    "Framework/Air Node.md",
+    "Framework/Actor.md",
+    "Framework/Block Wall.md",
+    "Framework/Chunk.md",
+    "Attachments/bug01.png.meta",
+    "Attachments/bug01.png",
+    "Attachments",
+    "Guides/Making Entity Models.md",
+    "Guides/Extracting Retro Textures.md",
+    "Todo/Framework Backlog.md",
+    "Todo/Current Work.md",
+    "Todo/CTF Ideas.md",
+    "Todo/CTF Backlog.md",
+    "Todo/Block Editor Backlog.md",
+    "bug01.png",
+    "Todo/Retired Ideas.md",
+    "Todo",
+    "Guides",
+    "Projects/The Thorium Challenge.md",
+    "Projects/Capture The Flag.md",
+    "Projects/Block Editor.md",
+    "Projects",
+    "Framework/Zone.md",
+    "Framework/World.md",
+    "Framework/World Update.md",
+    "Framework/World Generation.md",
+    "Framework",
+    "Willkommen.md.meta"
   ]
 }

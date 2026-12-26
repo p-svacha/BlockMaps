@@ -1,3 +1,0 @@
-Connector Tool
-    add "connector tool" where you can set a start node, an end node and a connection algorithm
-    the two nodes are then connected according to the algorithm
