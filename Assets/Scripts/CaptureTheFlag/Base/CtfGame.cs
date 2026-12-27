@@ -49,6 +49,7 @@ namespace CaptureTheFlag
             DefDatabase<EntityDef>.AddDefs(EntityDefs.GetObjectDefs());
             DefDatabase<EntityDef>.AddDefs(EntityDefs.GetCharacterDefs());
             DefDatabase<ItemCategoryDef>.AddDefs(ItemCategoryDefs.GetDefs());
+            DefDatabase<ItemRarityDef>.AddDefs(ItemRarityDefs.GetDefs());
             DefDatabase<EntityDef>.AddDefs(ItemDefs.GetDefs());
 
             DefDatabaseRegistry.ResolveAllReferences();

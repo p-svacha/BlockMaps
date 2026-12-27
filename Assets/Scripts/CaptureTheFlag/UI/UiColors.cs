@@ -16,6 +16,11 @@ namespace CaptureTheFlag
         /// <summary>
         /// Returns the text with tags so that it is displayed in the color for important things.
         /// </summary>
-        public static string Highlight(string text) => $"<color=#{ColorUtility.ToHtmlStringRGB(IMPORTANT)}>{text}</color>";
+        public static string Highlight(string text) => SetColor(text, IMPORTANT);
+
+        /// <summary>
+        /// Returns the text with tags so that it is displayed in the given color.
+        /// </summary>
+        public static string SetColor(string text, Color color) => $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{text}</color>";
     }
 }

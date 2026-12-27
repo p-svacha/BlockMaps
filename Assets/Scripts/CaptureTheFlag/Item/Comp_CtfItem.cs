@@ -10,5 +10,9 @@ namespace CaptureTheFlag
         private CompProperties_CtfItem Props => (CompProperties_CtfItem)props;
 
         public ItemCategoryDef Category => Props.Category;
+        public ItemRarityDef Rarity => Props.Rarity;
+        public float StaminaRestored => Props.StaminaRestored;
+        public ModifierDef GivenModifier => Props.GivenModifier;
+        public int ModifierTurns => Props.ModifierTurns;
     }
 }

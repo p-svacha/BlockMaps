@@ -23,6 +23,7 @@ namespace CaptureTheFlag.UI
 
         public Image ItemIcon;
         public Button ItemButton;
+        public Image ItemFrame;
 
         public GameObject GeneralSkillsContainer;
         public GameObject MovementSkillsContainer;
@@ -36,14 +37,14 @@ namespace CaptureTheFlag.UI
         // internal
         private CtfCharacter displayedCharacter;
         private TooltipTarget ItemTooltip;
-        private Color EmptyItemColor;
+        private Color EmptyItemFrameColor;
 
         private void Awake()
         {
             InfoButton.onClick.AddListener(() => UI_EntityInfoWindow.Instance.Show(Match.SelectedCharacter, DefDatabase<SkillDef>.AllDefs.Select(x => Match.SelectedCharacter.GetSkillInfo(x)).ToList()));
             ItemButton.onClick.AddListener(Item_OnClick);
             ItemTooltip = ItemButton.gameObject.AddComponent<TooltipTarget>();
-            EmptyItemColor = ItemButton.colors.normalColor;
+            EmptyItemFrameColor = ItemFrame.color;
         }
 
         public void Init(CtfMatch match)
@@ -96,7 +97,7 @@ namespace CaptureTheFlag.UI
         }
 
         /// <summary>
-        /// Shows the held item with the color of its category, or a cross if the character can't hold items.
+        /// Shows the held item with a frame in the color of its rarity, or a cross if the character can't hold items.
         /// </summary>
         private void RefreshItemDisplay(CtfCharacter c)
         {
@@ -107,20 +108,19 @@ namespace CaptureTheFlag.UI
             ItemIcon.sprite = item != null ? item.UiSprite : ResourceManager.LoadSprite("CaptureTheFlag/Icons/Cross");
             ItemIcon.color = item != null ? Color.white : UiColors.NOT_INTERACTABLE;
 
-            // Background
-            Color color = item != null ? item.Category.Color : EmptyItemColor;
+            // Frame
+            ItemFrame.color = item != null ? item.Rarity.Color : EmptyItemFrameColor;
+
+            // Button is only highlighted when there is an item to interact with
             ColorBlock buttonColors = ItemButton.colors;
-            buttonColors.normalColor = color;
-            buttonColors.selectedColor = color;
-            buttonColors.pressedColor = color;
-            buttonColors.highlightedColor = Color.Lerp(color, Color.white, 0.15f);
+            buttonColors.highlightedColor = item != null ? Color.Lerp(buttonColors.normalColor, Color.white, 0.15f) : buttonColors.normalColor;
             ItemButton.colors = buttonColors;
 
             // Tooltip
             if (item != null)
             {
                 ItemTooltip.Title = item.LabelCap;
-                ItemTooltip.Text = $"{item.Description}\n\n{UiColors.Highlight(item.Category.LabelCap)}: {item.Category.Description} Needs {SkillDefOf.Interaction.Label} {item.Category.RequiredInteraction}.";
+                ItemTooltip.Text = $"{UiColors.SetColor(item.Rarity.LabelCap, item.Rarity.Color)}\n{item.Description}\n\n{UiColors.Highlight(item.Category.LabelCap)}: {item.Category.Description} Needs {SkillDefOf.Interaction.Label} {item.Category.RequiredInteraction}.";
             }
             else
             {

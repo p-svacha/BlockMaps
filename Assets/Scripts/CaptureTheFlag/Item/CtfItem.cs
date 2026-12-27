@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace CaptureTheFlag
 {
-    public abstract class CtfItem : Entity
+    public class CtfItem : Entity
     {
         // Context
         protected CtfMatch Match;
@@ -14,6 +14,7 @@ namespace CaptureTheFlag
         // Components
         public Comp_CtfItem ItemComp { get; private set; }
         public ItemCategoryDef Category => ItemComp.Category;
+        public ItemRarityDef Rarity => ItemComp.Rarity;
 
         // Animation
         private const float ROTATION_SPEED = 20f;
@@ -33,8 +34,8 @@ namespace CaptureTheFlag
 
         protected override void OnInitialized()
         {
-            // Set category color and item texture on model
-            MeshRenderer.materials[0].color = Category.Color;
+            // Set rarity color and item texture on model
+            MeshRenderer.materials[0].color = Rarity.Color;
             MeshRenderer.materials[1].mainTexture = UiSprite.texture;
         }
 
@@ -48,9 +49,29 @@ namespace CaptureTheFlag
         #region Actions
 
         /// <summary>
-        /// The effect that gets triggered when this item is consumed. Only needed for consumables.
+        /// The effect that gets triggered when this item is consumed.
         /// </summary>
-        public virtual void TriggerConsumeEffect() { }
+        public virtual void TriggerConsumeEffect()
+        {
+            Holder.AddStamina(ItemComp.StaminaRestored);
+            if (ItemComp.GivenModifier != null) Holder.AddModifier(ItemComp.GivenModifier, ItemComp.ModifierTurns);
+        }
+
+        /// <summary>
+        /// Gets called when a character starts holding this item.
+        /// </summary>
+        public void OnPickedUp(CtfCharacter character)
+        {
+            if (Category == ItemCategoryDefOf.Passive && ItemComp.GivenModifier != null) character.AddModifier(ItemComp.GivenModifier, Modifier.NO_LIMIT);
+        }
+
+        /// <summary>
+        /// Gets called when a character stops holding this item.
+        /// </summary>
+        public void OnDropped(CtfCharacter character)
+        {
+            if (Category == ItemCategoryDefOf.Passive && ItemComp.GivenModifier != null) character.RemoveModifier(ItemComp.GivenModifier);
+        }
 
         #endregion
 

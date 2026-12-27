@@ -180,6 +180,18 @@ namespace CaptureTheFlag
 
         #region Item
 
+        protected override void OnEntityAddedToInventory(Entity entity)
+        {
+            if (Match == null) return; // Items have no effect outside of a match (in the editor)
+            ((CtfItem)entity).OnPickedUp(this);
+        }
+
+        protected override void OnEntityRemovedFromInventory(Entity entity)
+        {
+            if (Match == null) return;
+            ((CtfItem)entity).OnDropped(this);
+        }
+
         /// <summary>
         /// Puts the held item on the node this character is on.
         /// </summary>

@@ -8,8 +8,6 @@ Todo's for [[Capture The Flag]].
 ### List of items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
-		- Apple: +20 stamina
-		- Carrot: +10 stamina, "Carrot" for 5 turns (vision +1)
 		- Cheese: +40 stamina
 		- Energy-Drink: +10 AP, +10 stamina
 		- Dog treat: usable by dogs only, +20 stamina, "Motivated" for 5 turns (speed +1, stamina +1)
@@ -20,7 +18,6 @@ Todo's for [[Capture The Flag]].
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
 		- Spyglass: vision +2
-		- Running shoes: speed +1
 		- Water helmet: stamina +1
 - **Placeable**: Items that are placaeble in the world
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it

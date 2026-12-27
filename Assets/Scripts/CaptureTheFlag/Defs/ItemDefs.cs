@@ -28,19 +28,60 @@ namespace CaptureTheFlag
 
         public static List<EntityDef> GetDefs()
         {
-            return new List<EntityDef>() {
+            return new List<EntityDef>()
+            {
                 new EntityDef(ItemBaseDef)
                 {
                     DefName = "CtfItem_Apple",
                     Label = "apple",
                     Description = "Restores 20 stamina.",
-                    EntityClass = typeof(CtfItem_Apple),
-                    UiSprite = HelperFunctions.TextureToSprite(Resources.Load<Texture>(ItemTexturePath + "Apple")),
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Apple"),
                     Components = new List<CompProperties>()
                     {
-                        new CompProperties_CtfItem() { Category = ItemCategoryDefOf.Consumable },
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Consumable,
+                            Rarity = ItemRarityDefOf.Common,
+                            StaminaRestored = 20f,
+                        },
                     },
-                }
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_Carrot",
+                    Label = "carrot",
+                    Description = "Restores 10 stamina and gives +1 vision for 5 turns.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Carrot"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Consumable,
+                            Rarity = ItemRarityDefOf.Common,
+                            StaminaRestored = 10f,
+                            GivenModifier = ModifierDefOf.Carrot,
+                            ModifierTurns = 5,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_RunningShoes",
+                    Label = "running shoes",
+                    Description = "Gives +1 speed.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "RunningShoes"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Passive,
+                            Rarity = ItemRarityDefOf.Rare,
+                            GivenModifier = ModifierDefOf.RunningShoes,
+                        },
+                    },
+                },
             };
         }
     }
@@ -48,5 +89,7 @@ namespace CaptureTheFlag
     public static partial class EntityDefOf
     {
         public static EntityDef CtfItem_Apple;
+        public static EntityDef CtfItem_Carrot;
+        public static EntityDef CtfItem_RunningShoes;
     }
 }

@@ -7,6 +7,7 @@ Shader "Custom/EntityShaderTransparent"
         _Transparency("Transparency", Range(0,1)) = 0
         _MainTex ("Albedo (RGB)", 2D) = "white" {}
         [Toggle] _UseTextures("Use Textures", Float) = 0
+        [Toggle] _ColorBehindTexture("Show Color Behind Transparent Texture Parts", Float) = 0
         [Toggle] _OnlyFlatShading("Only Flat Shading", Float) = 0
         [Toggle] _TextureIsTriplanar("Triplanar Textures", Float) = 0
         _TriplanarTextureScale("Triplanar Texture Scale", Float) = 1
@@ -41,6 +42,7 @@ Shader "Custom/EntityShaderTransparent"
         fixed4 _TintColor;
         half _Transparency;
         float _UseTextures;
+        float _ColorBehindTexture;
         float _OnlyFlatShading;
         float _TextureIsTriplanar;
         float _TriplanarTextureScale;
@@ -92,6 +94,7 @@ Shader "Custom/EntityShaderTransparent"
                 else
                 {
                     c = tex2D(_MainTex, IN.uv_MainTex);
+                    if (_ColorBehindTexture == 1) c = lerp(_Color, c, c.a);
                 }
             }
             else c = _Color;

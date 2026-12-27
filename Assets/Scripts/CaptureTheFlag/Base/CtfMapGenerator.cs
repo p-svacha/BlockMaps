@@ -254,7 +254,13 @@ namespace CaptureTheFlag
 
         private static void SpawnRandomItem(BlockmapNode node)
         {
-            EntityDef itemDef = EntityDefOf.CtfItem_Apple;
+            // Choose a rarity first, so that the amount of items per rarity doesn't matter
+            Dictionary<ItemRarityDef, List<EntityDef>> itemsByRarity = DefDatabase<EntityDef>.AllDefs
+                .Where(d => d.HasCompProperties<CompProperties_CtfItem>())
+                .GroupBy(d => d.GetCompProperties<CompProperties_CtfItem>().Rarity)
+                .ToDictionary(g => g.Key, g => g.ToList());
+            ItemRarityDef rarity = itemsByRarity.Keys.ToDictionary(r => r, r => r.Commonness).GetWeightedRandomElement();
+            EntityDef itemDef = itemsByRarity[rarity].RandomElement();
 
             CtfItem item = EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
             {

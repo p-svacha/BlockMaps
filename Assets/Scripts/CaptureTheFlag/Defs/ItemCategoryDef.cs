@@ -11,11 +11,6 @@ namespace CaptureTheFlag
     public class ItemCategoryDef : Def
     {
         /// <summary>
-        /// The color of the item background in the UI and of the item frame in the world.
-        /// </summary>
-        public Color Color { get; init; } = Color.white;
-
-        /// <summary>
         /// The level of the interaction skill (0-3) a character needs to make use of items of this category.
         /// </summary>
         public int RequiredInteraction { get; init; } = 1;
@@ -32,7 +27,6 @@ namespace CaptureTheFlag
                     DefName = "Passive",
                     Label = "passive",
                     Description = "Has an effect while being held.",
-                    Color = new Color(0.12f, 0.29f, 0.30f),
                     RequiredInteraction = 1,
                 },
 
@@ -41,7 +35,6 @@ namespace CaptureTheFlag
                     DefName = "Consumable",
                     Label = "consumable",
                     Description = "Can be consumed once by the holder.",
-                    Color = new Color(0.16f, 0.30f, 0.13f),
                     RequiredInteraction = 1,
                 },
 
@@ -50,7 +43,6 @@ namespace CaptureTheFlag
                     DefName = "Simple",
                     Label = "simple",
                     Description = "Can be used by most characters.",
-                    Color = new Color(0.40f, 0.27f, 0.08f),
                     RequiredInteraction = 2,
                 },
 
@@ -59,7 +51,6 @@ namespace CaptureTheFlag
                     DefName = "Complex",
                     Label = "complex",
                     Description = "Can only be used by characters with full interaction.",
-                    Color = new Color(0.35f, 0.12f, 0.17f),
                     RequiredInteraction = 3,
                 },
             };

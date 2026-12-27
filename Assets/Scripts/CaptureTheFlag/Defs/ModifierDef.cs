@@ -30,6 +30,8 @@ namespace CaptureTheFlag
 
     public static class ModifierDefs
     {
+        private const string ItemTexturePath = "CaptureTheFlag/Items/";
+
         public static List<ModifierDef> GetDefs()
         {
             return new List<ModifierDef>()
@@ -43,6 +45,24 @@ namespace CaptureTheFlag
                     IsGood = false,
                     PreventsActing = true,
                 },
+
+                new ModifierDef()
+                {
+                    DefName = "Carrot",
+                    Label = "carrot",
+                    Description = "Sees further after eating a carrot.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Carrot"),
+                    SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Vision, 1 } },
+                },
+
+                new ModifierDef()
+                {
+                    DefName = "RunningShoes",
+                    Label = "running shoes",
+                    Description = "Moves faster while holding running shoes.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "RunningShoes"),
+                    SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Speed, 1 } },
+                },
             };
         }
     }
@@ -51,5 +71,7 @@ namespace CaptureTheFlag
     public static class ModifierDefOf
     {
         public static ModifierDef Jailed;
+        public static ModifierDef Carrot;
+        public static ModifierDef RunningShoes;
     }
 }
