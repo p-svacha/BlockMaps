@@ -84,6 +84,7 @@ namespace CaptureTheFlag.AI
             ShuffledCharacters = Characters.GetShuffledList();
 
             foreach (AICharacter c in AICharacters.Values) c.OnPlayerStartsTurn();
+            MakeSureThereIsADefender();
 
             // See if we should check any last known position of an opponent
             foreach(CtfCharacter opponentCharacter in OpponentCharacters)
@@ -224,6 +225,19 @@ namespace CaptureTheFlag.AI
         #endregion
 
         #region Logic
+
+        /// <summary>
+        /// If there is no defender outside of jail, the attacker closest to the own flag becomes one.
+        /// </summary>
+        private void MakeSureThereIsADefender()
+        {
+            List<AICharacter> freeCharacters = AICharacters.Values.Where(c => !c.Character.IsInJail).ToList();
+            if (freeCharacters.Count == 0) return;
+            if (freeCharacters.Any(c => c.Role == AICharacterRole.Defender)) return;
+
+            AICharacter closest = freeCharacters.OrderBy(c => Vector2Int.Distance(c.Character.OriginNode.WorldCoordinates, Flag.OriginNode.WorldCoordinates)).First();
+            closest.SetRole(AICharacterRole.Defender, "because there is no other defender");
+        }
 
         public void UnmarkOpponentCharactersLastPositionToBeChecked(CtfCharacter c)
         {

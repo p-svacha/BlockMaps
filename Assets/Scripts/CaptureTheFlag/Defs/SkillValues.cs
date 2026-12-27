@@ -14,7 +14,7 @@ namespace CaptureTheFlag
         // General
         public static readonly float[] WALKING_APTITUDE = { 1f, 1f, 1.5f, 2f };
         public static readonly float[] VISION_RANGE = { 0f, 5f, 8f, 14f };
-        public static readonly float[] STAMINA_REGENERATION = { 0f, 3f, 5f, 10f };
+        public static readonly float[] STAMINA_REGENERATION = { 0f, 4f, 6f, 10f };
 
         // Movement
         public static readonly ClimbingCategory[] CLIMBING_CATEGORY = { ClimbingCategory.None, ClimbingCategory.Basic, ClimbingCategory.Intermediate, ClimbingCategory.Advanced };

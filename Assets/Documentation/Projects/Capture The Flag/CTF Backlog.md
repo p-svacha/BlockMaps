@@ -9,6 +9,7 @@ Todo's for [[Capture The Flag]].
 		- Recall-Whistle: Usable only by humans. Choose a friendly dog to instanly teleport nearby.
 		- Tag-Gun: Tag any opponent in your territory with direct line of sight
 		- Sledgehammer: Destroy any (non-character) adjacent entity or wall column
+		- Get-out-of-jail-card: Usable while in Jail to instantly break free
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
 		- Spyglass: vision +1, see invisible entities
@@ -38,8 +39,15 @@ Todo's for [[Capture The Flag]].
 		- here generally it probably makes more sense to bind a visual effect to a modifier and give modifiers visual effects too
 	- use effects based on item
 - make items work in multiplayer
-- make items work with bots
 - In menu when clicking on item slot, make sure the item name is capitalized (CapitalizeFirst())
+- increase default spawn rate a bit
+
+## Abilities
+- Jail icon should always be last, and be smaller than the others (so not clicked accidentally)
+- "Rest" should be an ability.
+	- Cost 10 AP
+	- Basically trading a full turn for more stamina regen.
+	- Regains double stamina
 
 ## Readability / Feedback
 - make it clearer when a character was "last seen" as opposed to currently visible
@@ -59,6 +67,8 @@ Todo's for [[Capture The Flag]].
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile
 - Hover info should show item name when hovering an item (both in item form and placed like armed traps)
 - Own placed traps should not be transparent
+- Only characters should be transparent to display "last seen"
+	- Currently some neutral entities (like the log) are also transparent to indicate last seen which makes no sense.
 
 ## Jail
 - Some ideas for how jail could work differently, experiment with what feels best:
@@ -164,6 +174,7 @@ Todo's for [[Capture The Flag]].
 	- interactable to move camera
 - Add (last seen x turns ago) to entities not visible but explored
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass)
+- in modifier tooltip, skills should be capitalized +1 Speed, not +1 speed
 
 ## Maps
 - Forest Generator:

@@ -85,6 +85,7 @@ namespace CaptureTheFlag.AI
         public void OnPlayerStartsTurn()
         {
             HasStartedTurn = false;
+            if (!Character.IsInJail && Role == AICharacterRole.Defender && Random.value < CHANCE_THAT_DEFENDER_SWITCHES_TO_ATTACKER_EACH_TURN) SetRole(AICharacterRole.Attacker, "by chance");
         }
 
         /// <summary>
@@ -94,7 +95,6 @@ namespace CaptureTheFlag.AI
         {
             HasStartedTurn = true;
 
-            if (Role == AICharacterRole.Defender && Random.value < CHANCE_THAT_DEFENDER_SWITCHES_TO_ATTACKER_EACH_TURN) SetRole(AICharacterRole.Attacker, "by chance");
             WantsToRest = Character.StaminaRatio < MAX_STAMINA_FOR_REST && Random.value < REST_CHANCE_EACH_TURN;
 
             WantsToUseItem = Random.value < USE_ITEM_CHANCE_EACH_TURN;
@@ -193,7 +193,7 @@ namespace CaptureTheFlag.AI
             return null;
         }
 
-        private void SetRole(AICharacterRole role, string reason)
+        public void SetRole(AICharacterRole role, string reason)
         {
             Log($"Changing role to {role} {reason}.");
             Role = role;

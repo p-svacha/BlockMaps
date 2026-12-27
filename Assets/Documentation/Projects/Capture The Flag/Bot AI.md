@@ -1,6 +1,6 @@
 How the characters of the computer opponent in [[Capture The Flag]] decide what to do. They act one after another, one [[Node]] at a time, and decide anew before every step.
 
-- **Role**: attacker or defender, for a long time. Decides which rules a character has. Attackers that have nothing useful to do become defenders.
+- **Role**: attacker or defender, for a long time. Decides which rules a character has. Attackers that have nothing useful to do become defenders. There is always at least one defender: if none is left at the start of a turn (jail counts as gone), the attacker closest to the flag becomes one.
 - **Rules**: one list, ordered by importance. The first rule that fits gives the character a job.
 - **Job**: how to do something (go to a node, chase, flee...) and when it is finished. It keeps its target over several turns. It ends when it is finished or when a more important rule fits.
 

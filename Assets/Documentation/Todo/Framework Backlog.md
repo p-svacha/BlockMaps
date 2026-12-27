@@ -16,6 +16,8 @@
 	- maybe make walls on explored nodes also explored by default
 - Vision blind spots: single nodes or wall columns sometimes stay hidden although they should be visible, because only their center is checked
 	- shoot more rays at other points of the node / wall column, but only if the first one missed (idea was retired before because of performance)
+	- Especially big entities should have multiple rays shot at them
+	- nodes maybe shoot nodes at corners too?
 - Make vision system optional
 	- i.e. Ecosystem sim won't need it / can't afford its performance cost
 - Make vision radius of entities based on their dimensions
@@ -25,6 +27,7 @@
 	- RaycastAll is still needed for see-through things ofc.
 	- Also because vision updates can be kinda slow at times right now with many elements in range
 - When standing on a rooftop at the very edge, inner walls below you on the same coordinate aren't visible currently. This feels wrong. Standing at an edge with a wall underneath you, that wall should be visible.
+	- Also the node adjacent below should be visible for climb down (already is if right adjacent, so is ok)
 
 ## Performance
 - Increase performance of detecting climb transitions on empty perlin map
