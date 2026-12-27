@@ -53,7 +53,7 @@ namespace CaptureTheFlag
                     Description = "Unable to do anything.",
                     UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
                     IsGood = false,
-                    ImmediateEffect = character => character.SetActionPointsToZero(),
+                    ImmediateEffect = character => character.MoveToJail(),
                     PreventsActing = true,
                 },
 

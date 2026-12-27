@@ -117,6 +117,26 @@ namespace CaptureTheFlag
             ActionPoints = 0;
         }
 
+        /// <summary>
+        /// The immediate effect of the jailed modifier. To send a character to jail, add that modifier instead of calling this.
+        /// </summary>
+        public void MoveToJail()
+        {
+            SetActionPointsToZero();
+
+            // Get a node within the jail zone
+            BlockmapNode targetNode = Owner.GetNextJailPosition();
+            while (!targetNode.IsPassable(this)) targetNode = Owner.GetNextJailPosition();
+
+            // Leave held item behind
+            if (HeldItem != null) DropHeldItem();
+
+            Teleport(targetNode);
+
+            // Inform player
+            Owner.OnCharacterGotSentToJail(this);
+        }
+
         public void RefreshLabelText()
         {
             UI_Label.SetLabelText(GetLabelText());

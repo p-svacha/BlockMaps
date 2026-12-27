@@ -11,7 +11,7 @@ namespace CaptureTheFlag
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
-            character.Match.SendToJail(character);
+            character.AddModifier(ModifierDefOf.Jailed, CtfMatch.JAIL_TIME);
             callback();
         }
     }

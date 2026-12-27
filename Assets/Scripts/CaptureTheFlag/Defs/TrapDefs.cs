@@ -84,7 +84,7 @@ namespace CaptureTheFlag
                     {
                         new CompProperties_Trap()
                         {
-                            ImmediateEffect = victim => victim.Match.SendToJail(victim),
+                            GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Jailed, CtfMatch.JAIL_TIME } },
                         },
                     },
                 },

@@ -23,18 +23,12 @@ namespace CaptureTheFlag
             victim.MovementComp.Stop();
 
             // Stopping on the same node as an opponent can already have sent the victim to jail
-            if (!victim.IsInJail) ApplyEffect(victim);
+            if (!victim.IsInJail)
+            {
+                foreach (KeyValuePair<ModifierDef, int> modifier in Props.GivenModifiers) victim.AddModifier(modifier.Key, modifier.Value);
+            }
 
             World.MarkEntityToBeRemovedThisTick(entity);
-        }
-
-        /// <summary>
-        /// What happens to the character that walked onto the trap.
-        /// </summary>
-        private void ApplyEffect(CtfCharacter victim)
-        {
-            foreach (KeyValuePair<ModifierDef, int> modifier in Props.GivenModifiers) victim.AddModifier(modifier.Key, modifier.Value);
-            Props.ImmediateEffect?.Invoke(victim);
         }
     }
 }

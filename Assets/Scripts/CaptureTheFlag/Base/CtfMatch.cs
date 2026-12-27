@@ -18,7 +18,7 @@ namespace CaptureTheFlag
         public CtfMatchType MatchType => MatchInfo.MatchType;
 
         // Rules
-        private const int JAIL_TIME = 6; // Amount of turns a character spends in jail after being tagged
+        public const int JAIL_TIME = 6; // Amount of turns a character spends in jail after being tagged
         public static List<Color> PlayerColors = new List<Color>()
         {
             Color.blue,
@@ -242,12 +242,12 @@ namespace CaptureTheFlag
             if(LocalPlayerZone.ContainsNode(node) && characters.Any(x => x.Owner == LocalPlayer)) // send opponent characters to their jail
             {
                 foreach (CtfCharacter opponentCharacter in characters.Where(x => x.Owner == Opponent))
-                    SendToJail(opponentCharacter);
+                    opponentCharacter.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
             }
             if (OpponentZone.ContainsNode(node) && characters.Any(x => x.Owner == Opponent)) // send own characters to own jail
             {
                 foreach (CtfCharacter ownCharacter in characters.Where(x => x.Owner == LocalPlayer))
-                    SendToJail(ownCharacter);
+                    ownCharacter.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
             }
 
             // Update possible actions for all characters
@@ -737,25 +737,6 @@ namespace CaptureTheFlag
             if (Targeting == null) return;
             Targeting.End();
             Targeting = null;
-        }
-
-        public void SendToJail(CtfCharacter character)
-        {
-            // Get a node within the characters jail zone
-            BlockmapNode targetNode = character.Owner.GetNextJailPosition();
-            while (!targetNode.IsPassable(character)) targetNode = character.Owner.GetNextJailPosition();
-
-            // Drop held item where the character got tagged
-            if (character.HeldItem != null) character.DropHeldItem();
-
-            // Teleport character to target node
-            character.Teleport(targetNode);
-
-            // The character can't do anything while in jail
-            character.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
-
-            // Inform player
-            character.Owner.OnCharacterGotSentToJail(character);
         }
 
         /// <summary>

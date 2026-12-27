@@ -29,6 +29,7 @@ Todo's for [[Capture The Flag]].
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically.
 
 ## Items
+- Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
  - Pictures for the traps
 - give items a visual effect
 	- consumable effect (maybe throw item in air and then back on to character)
@@ -55,6 +56,12 @@ Todo's for [[Capture The Flag]].
 		- you stood on enemy trap
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile?
+
+## Jail
+- Some ideas for how jail could work differently, experiment with what feels best:
+	- Jail could be a "magical place", more like a concepts, where jailed characters are not actually on the map anymore, but instead removed completely from the map until they respawn. No jail zone needed then
+		- Respawn could either be a random, or a chosen place on the very back row of the map.
+	- Jail zone could be the complete backmost row of nodes.
 
 ## Sound
 - Check if standard AudioManager template from other projects fits here
