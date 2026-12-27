@@ -40,6 +40,7 @@ namespace BlockmapFramework
         /// </summary>
         public virtual bool CanPass(MovingEntity entity)
         {
+            if (!entity.CanMove) return false;
             if (entity.Height > MaxHeight) return false;
 
             return true;

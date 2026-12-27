@@ -43,22 +43,6 @@ namespace BlockmapFramework
         public BlockmapNode Target => TargetPath.Target;
         public Transition CurrentTransition { get; private set; }
 
-        // Overrides
-        public bool IsOverrideMovementSpeedActive { get; private set; }
-        private float overrideMovementSpeed;
-
-        private bool isOverrideCanSwimActive;
-        private bool overrideCanSwim;
-
-        private bool isOverrideClimbSkillActive;
-        private ClimbingCategory overrideClimbSkill;
-
-        private bool isOverrideMaxHopUpDistanceActive;
-        private int overrideMaxHopUpDistance;
-
-        private bool isOverrideMaxHopDownDistanceActive;
-        private int overrideMaxHopDownDistance;
-
         // Events
         public event System.Action OnTargetReached;
         /// <summary>
@@ -225,96 +209,7 @@ namespace BlockmapFramework
 
         #endregion
 
-        #region Override Actions
-
-        public void EnableOverrideMovementSpeed(float value)
-        {
-            IsOverrideMovementSpeedActive = true;
-            overrideMovementSpeed = value;
-        }
-        public void DisableOverrideMovementSpeed()
-        {
-            IsOverrideMovementSpeedActive = false;
-        }
-
-        public void EnableOverrideCanSwim(bool value)
-        {
-            isOverrideCanSwimActive = true;
-            overrideCanSwim = value;
-        }
-        public void DisableOverrideCanSwim()
-        {
-            isOverrideCanSwimActive = false;
-        }
-
-        public void EnableOverrideClimbSkill(ClimbingCategory value)
-        {
-            isOverrideClimbSkillActive = true;
-            overrideClimbSkill = value;
-        }
-        public void DisableOverrideClimbSkill()
-        {
-            isOverrideClimbSkillActive = false;
-        }
-
-        public void EnableOverrideMaxHopUpDistance(int value)
-        {
-            isOverrideMaxHopUpDistanceActive = true;
-            overrideMaxHopUpDistance = value;
-        }
-        public void DisableOverrideMaxHopDistance()
-        {
-            isOverrideMaxHopUpDistanceActive = false;
-        }
-
-        public void EnableOverrideMaxHopDownDistance(int value)
-        {
-            isOverrideMaxHopDownDistanceActive = true;
-            overrideMaxHopDownDistance = value;
-        }
-        public void DisableOverrideMaxDropDistance()
-        {
-            isOverrideMaxHopDownDistanceActive = false;
-        }
-
-        #endregion
-
         #region Getters
-
-        /// <summary>
-        /// The speed at which this entity moves around in the world.
-        /// </summary>
-        public float MovementSpeed => IsOverrideMovementSpeedActive ? overrideMovementSpeed : Props.MovementSpeed;
-
-        /// <summary>
-        /// Flag if this entity can pass water nodes.
-        /// </summary>
-        public bool CanSwim => isOverrideCanSwimActive ? overrideCanSwim : Props.CanSwim;
-
-        /// <summary>
-        /// Maximum climbability of climbables that this entity can climb.
-        /// </summary>
-        public ClimbingCategory ClimbingSkill => isOverrideClimbSkillActive ? overrideClimbSkill : Props.ClimbingSkill;
-
-        /// <summary>
-        /// Modifies the cost of using climbing transitions.
-        /// </summary>
-        public float ClimbingAptitude => Props.ClimbingAptitude;
-
-        /// <summary>
-        /// The maximum height the entity can hop upwards to an adjacent node.
-        /// </summary>
-        public int MaxHopUpDistance => isOverrideMaxHopUpDistanceActive ? overrideMaxHopUpDistance : Props.MaxHopUpDistance;
-
-        /// <summary>
-        /// The maximum height the entity can hop downwards to an adjacent node.
-        /// </summary>
-        public int MaxHopDownDistance => isOverrideMaxHopDownDistanceActive ? overrideMaxHopDownDistance : Props.MaxHopDownDistance;
-
-        /// <summary>
-        /// Returns the modifier of the cost that this entity has to pay to move on the given SurfaceDef.
-        /// </summary>
-        public float GetSurfaceAptitude(SurfaceDef def) => Props.SurfaceAptitudes.ContainsKey(def) ? Props.SurfaceAptitudes[def] : 1f;
 
         /// <summary>
         /// Returns if the target node is reachable with a path that costs less than the given limit.
@@ -324,7 +219,7 @@ namespace BlockmapFramework
             totalCost = 0;
 
             // First check if the target node is even close. If not: skip detailed check
-            if (Vector2.Distance(entity.OriginNode.WorldCoordinates, targetNode.WorldCoordinates) > maxCost) return false;
+            if (Pathfinder.GetMinCost(Entity, entity.OriginNode, targetNode) > maxCost) return false;
 
             // Setup
             Dictionary<BlockmapNode, float> priorityQueue = new Dictionary<BlockmapNode, float>();

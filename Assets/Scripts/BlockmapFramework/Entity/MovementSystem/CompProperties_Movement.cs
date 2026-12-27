@@ -13,9 +13,19 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Flag if the entity can move at all.
+        /// </summary>
+        public bool CanMove { get; init; } = true;
+
+        /// <summary>
         /// The speed at which the entity moves around in the world.
         /// </summary>
         public float MovementSpeed { get; init; } = 1f;
+
+        /// <summary>
+        /// How well the entity moves on all surfaces except water. The higher the value, the lower the cost.
+        /// </summary>
+        public float WalkingAptitude { get; init; } = 1f;
 
         /// <summary>
         /// Flag if the entity can pass water nodes.
@@ -23,12 +33,17 @@ namespace BlockmapFramework
         public bool CanSwim { get; init; } = true;
 
         /// <summary>
+        /// How well the entity moves in water. The higher the value, the lower the cost.
+        /// </summary>
+        public float SwimmingAptitude { get; init; } = 1f;
+
+        /// <summary>
         /// Maximum climbability of climbables that the entity can climb.
         /// </summary>
         public ClimbingCategory ClimbingSkill { get; init; } = ClimbingCategory.None;
 
         /// <summary>
-        /// Modifies the cost of using climbing transitions.
+        /// How well the entity climbs. The higher the value, the lower the cost.
         /// </summary>
         public float ClimbingAptitude { get; init; } = 1f;
 
@@ -43,9 +58,9 @@ namespace BlockmapFramework
         public int MaxHopDownDistance { get; init; } = 0;
 
         /// <summary>
-        /// Modifier of the cost the entity has to pay to move on the given SurfaceDef.
+        /// How well the entity hops up and down. The higher the value, the lower the cost.
         /// </summary>
-        public Dictionary<SurfaceDef, float> SurfaceAptitudes { get; init; } = new Dictionary<SurfaceDef, float>();
+        public float HoppingAptitude { get; init; } = 1f;
 
         public override bool Validate(EntityDef parent)
         {
@@ -59,12 +74,16 @@ namespace BlockmapFramework
             return new CompProperties_Movement()
             {
                 CompClass = this.CompClass,
+                CanMove = this.CanMove,
                 MovementSpeed = this.MovementSpeed,
+                WalkingAptitude = this.WalkingAptitude,
                 CanSwim = this.CanSwim,
+                SwimmingAptitude = this.SwimmingAptitude,
                 ClimbingSkill = this.ClimbingSkill,
+                ClimbingAptitude = this.ClimbingAptitude,
                 MaxHopUpDistance = this.MaxHopUpDistance,
                 MaxHopDownDistance = this.MaxHopDownDistance,
-                SurfaceAptitudes = this.SurfaceAptitudes.ToDictionary(x => x.Key, x => x.Value)
+                HoppingAptitude = this.HoppingAptitude
             };
         }
     }

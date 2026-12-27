@@ -161,10 +161,6 @@ namespace BlockmapFramework
         /// </summary>
         private Projector SelectionIndicator;
 
-        // Component cache
-        public Comp_Skills SkillsComp { get; private set; }
-        public Comp_Stats StatsComp { get; private set; }
-
         // Performance Profilers
         static readonly ProfilerMarker pm_SetOriginNode = new ProfilerMarker("SetOriginNode");
         static readonly ProfilerMarker pm_UpdateVision = new ProfilerMarker("UpdateVision");
@@ -224,10 +220,6 @@ namespace BlockmapFramework
 
             // Validate
             if (Height <= 0) throw new System.Exception($"Cannot create an entity with height = {Height}. Must be positive.");
-
-            // Component cache
-            if (HasComponent<Comp_Skills>()) SkillsComp = GetComponent<Comp_Skills>();
-            if (HasComponent<Comp_Stats>()) StatsComp = GetComponent<Comp_Stats>();
 
             // Initialize some objects
             Inventory = new List<Entity>();
@@ -837,12 +829,6 @@ namespace BlockmapFramework
         // Render properties
         protected virtual GameObject RenderModel => Def.RenderProperties.Model;
 
-
-        // Skills and Stats
-        public List<Skill> GetAllSkills() => SkillsComp.GetAllSkills();
-        public int GetSkillLevel(SkillDef def) => SkillsComp.GetSkillLevel(def);
-        public List<Stat> GetAllStats() => StatsComp.GetAllStats();
-        public float GetStat(StatDef def) => StatsComp.GetStatValue(def);
 
         /// <summary>
         /// Returns the height this entity has on the given node.

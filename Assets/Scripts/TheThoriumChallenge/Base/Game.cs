@@ -49,8 +49,6 @@ namespace TheThoriumChallenge
 
             // Load defs
             DefDatabaseRegistry.AddAllGlobalDefs();
-            DefDatabase<SkillDef>.AddDefs(SkillDefs.GetDefs());
-            DefDatabase<StatDef>.AddDefs(StatDefs.GetDefs());
             DefDatabase<CreatureClassDef>.AddDefs(CreatureClassDefs.GetDefs());
             DefDatabase<DamageTypeDef>.AddDefs(DamageTypeDefs.GetDefs());
             DefDatabase<AbilityDef>.AddDefs(AbilityDefs.GetDefs());

@@ -35,7 +35,7 @@ Owner's docs: `README.md` (public overview) and the Obsidian vault `Assets/Docum
 
 - Allman braces, 4 spaces, block-scoped namespaces, one type per file named after it (small related enums may share the file). C# 9.
 - PascalCase for types, methods, properties and fields, **including private fields** (`private HashSet<BlockmapNode> HighlightedNodes`). camelCase for locals and parameters, and for private backing fields of a property (`private int id; public override int Id => id;`). Constants mostly `UPPER_SNAKE_CASE`.
-- Underscore names mark the variant of a concept: `Comp_Movement`, `CompProperties_Movement`, `Action_Movement`, `AIJob_Flee`, `Ability_Bite`, `WorldGenerator_Forest`, `UI_Lobby`, `StatPart_SkillImpact`.
+- Underscore names mark the variant of a concept: `Comp_Movement`, `CompProperties_Movement`, `Action_Movement`, `AIJob_Flee`, `Ability_Bite`, `WorldGenerator_Forest`, `UI_Lobby`.
 - Explicit types over `var`. Target-typed `new()` only for fields and defaults.
 - `/// <summary>` on classes and non-obvious members, with `<br/>` for further lines. Short `//` comments labelling the steps inside longer methods.
 - `#region` groups in larger classes: Init, Update / Tick, Actions, Draw, Getters, Save / Load.

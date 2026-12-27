@@ -2,71 +2,121 @@ using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using static CaptureTheFlag.SkillValues;
 
 namespace CaptureTheFlag
 {
     public static class SkillDefs
     {
-        // Constants to ensure proper DefName consistency
-        public const string RUNNING = "Running";
-        public const string VISION = "Vision";
-        public const string ENDURANCE = "Endurance";
-        public const string REGENERATION = "Regeneration";
-        public const string CLIMBING = "Climbing";
-        public const string SWIMMING = "Swimming";
-        public const string VAULTING = "Vaulting";
-
         public static List<SkillDef> GetDefs()
         {
             return new List<SkillDef>()
             {
+                // General
                 new SkillDef()
                 {
-                    DefName = RUNNING,
-                    Label = "running",
-                    Description = "How far this character can move within a turn. Higher speed stat means moving needs less action points.",
+                    DefName = "Speed",
+                    Label = "speed",
+                    Description = "How far this character can move within a turn. The faster, the fewer action points moving costs.",
+                    Group = SkillGroup.General,
+                    LevelDescriptions = new()
+                    {
+                        "Unable to move",
+                        "Normal speed",
+                        $"{WALKING_APTITUDE[2]}x speed",
+                        $"{WALKING_APTITUDE[3]}x speed",
+                    },
                 },
 
                 new SkillDef()
                 {
-                    DefName = VISION,
+                    DefName = "Stamina",
+                    Label = "stamina",
+                    Description = "How much stamina this character regenerates at the start of each turn.",
+                    Group = SkillGroup.General,
+                    LevelDescriptions = new()
+                    {
+                        "No regeneration",
+                        $"+{STAMINA_REGENERATION[1]} per turn",
+                        $"+{STAMINA_REGENERATION[2]} per turn",
+                        $"+{STAMINA_REGENERATION[3]} per turn",
+                    },
+                },
+
+                new SkillDef()
+                {
+                    DefName = "Vision",
                     Label = "vision",
                     Description = "How far away this character can see things.",
+                    Group = SkillGroup.General,
+                    LevelDescriptions = new()
+                    {
+                        "Blind",
+                        $"{VISION_RANGE[1]} tiles",
+                        $"{VISION_RANGE[2]} tiles",
+                        $"{VISION_RANGE[3]} tiles",
+                    },
                 },
 
                 new SkillDef()
                 {
-                    DefName = ENDURANCE,
-                    Label = "endurance",
-                    Description = "Affects how much stamina this character has when fully rested.",
+                    DefName = "Interaction",
+                    Label = "interaction",
+                    Description = "What this character can do with items and doors.",
+                    Group = SkillGroup.General,
+                    LevelDescriptions = new()
+                    {
+                        "Can't hold items or use doors",
+                        "Can hold and drop items",
+                        "Can also use items",
+                        "Can also use doors",
+                    },
                 },
 
+                // Movement
                 new SkillDef()
                 {
-                    DefName = REGENERATION,
-                    Label = "regeneration",
-                    Description = "How much stamina this character regenerates at the start of each turn.",
-                },
-
-                new SkillDef()
-                {
-                    DefName = CLIMBING,
+                    DefName = "Climbing",
                     Label = "climbing",
-                    Description = "How good this character is at climbing things like ladders, fences and walls.",
+                    Description = "What this character can climb and how many action points it costs.",
+                    Group = SkillGroup.Movement,
+                    LevelDescriptions = new()
+                    {
+                        "Unable to climb",
+                        "Only easy things like ladders",
+                        $"Up to medium difficulty, {CLIMBING_APTITUDE[2]}x as fast",
+                        $"Everything climbable, {CLIMBING_APTITUDE[3]}x as fast",
+                    },
                 },
 
                 new SkillDef()
                 {
-                    DefName = SWIMMING,
+                    DefName = "Swimming",
                     Label = "swimming",
-                    Description = "If this character can swim and how many action points it costs to swim.",
+                    Description = "If this character can swim and how many action points it costs.",
+                    Group = SkillGroup.Movement,
+                    LevelDescriptions = new()
+                    {
+                        "Unable to enter water",
+                        "Normal speed",
+                        $"{SWIMMING_APTITUDE[2]}x speed",
+                        $"{SWIMMING_APTITUDE[3]}x speed",
+                    },
                 },
 
                 new SkillDef()
                 {
-                    DefName = VAULTING,
+                    DefName = "Vaulting",
                     Label = "vaulting",
-                    Description = "How good this character is at vaulting over obstacles, and jumping and dropping onto adjacent tiles.",
+                    Description = "How high this character can hop over obstacles or onto adjacent tiles, and how far it can drop down.",
+                    Group = SkillGroup.Movement,
+                    LevelDescriptions = new()
+                    {
+                        "Unable to hop",
+                        $"{HOP_UP_DISTANCE[1]} up, {HOP_DOWN_DISTANCE[1]} down",
+                        $"{HOP_UP_DISTANCE[2]} up, {HOP_DOWN_DISTANCE[2]} down, {HOPPING_APTITUDE[2]}x as fast",
+                        $"{HOP_UP_DISTANCE[3]} up, {HOP_DOWN_DISTANCE[3]} down, {HOPPING_APTITUDE[3]}x as fast",
+                    },
                 },
             };
         }

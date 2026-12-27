@@ -1,6 +1,7 @@
 using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CaptureTheFlag
@@ -14,7 +15,23 @@ namespace CaptureTheFlag
 
         public Sprite Avatar { get; init; } = null;
         public float MaxActionPoints { get; init; } = 10;
-        public bool CanUseDoors { get; init; } = true;
+        public float MaxStamina { get; init; } = 60;
+
+        /// <summary>
+        /// The base level (0-3) of each skill.
+        /// </summary>
+        public Dictionary<SkillDef, int> SkillLevels { get; init; } = new();
+
+        public override bool Validate(EntityDef parent)
+        {
+            foreach (SkillDef skill in DefDatabase<SkillDef>.AllDefs)
+            {
+                if (!SkillLevels.TryGetValue(skill, out int level)) parent.ThrowValidationError($"SkillLevels does not contain a value for {skill.DefName}.");
+                if (level < 0 || level > SkillDef.MAX_LEVEL) parent.ThrowValidationError($"Level of skill {skill.DefName} must be between 0 and {SkillDef.MAX_LEVEL} but is {level}.");
+            }
+
+            return base.Validate(parent);
+        }
 
         public override CompProperties Clone()
         {
@@ -23,7 +40,8 @@ namespace CaptureTheFlag
                 CompClass = this.CompClass,
                 Avatar = this.Avatar,
                 MaxActionPoints = this.MaxActionPoints,
-                CanUseDoors = this.CanUseDoors,
+                MaxStamina = this.MaxStamina,
+                SkillLevels = this.SkillLevels.ToDictionary(x => x.Key, x => x.Value),
             };
         }
     }

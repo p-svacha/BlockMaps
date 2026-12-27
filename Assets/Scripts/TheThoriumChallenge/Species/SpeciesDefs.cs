@@ -2,7 +2,6 @@ using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static TheThoriumChallenge.SkillDefs;
 
 namespace TheThoriumChallenge
 {
@@ -35,30 +34,17 @@ namespace TheThoriumChallenge
                     Label = "squishgrub",
                     Description = "A small, squishy larva with sharp mandibles.",
                     Dimensions = new Vector3Int(1, 1, 1),
+                    VisionRange = 5f,
                     Components = new List<CompProperties>()
                     {
                         new CompProperties_Movement(),
-                        new CompProperties_Skills()
-                        {
-                            InitialSkillLevels = new Dictionary<string, int>()
-                            {
-                                { HEALTH, 3 },
-                                { MOVING, 5 },
-                                { VISION, 5 },
-                                { BITING, 8 },
-                                { PUNCHING, 0 },
-                                { KICKING, 2 },
-                            }
-                        },
-                        new CompProperties_Stats()
-                        {
-                            StatBases = new Dictionary<StatDef, float>()
-                            {
-                                { StatDefOf.XpPerLevel, 10f },
-                            }
-                        },
                         new CompProperties_Creature()
                         {
+                            HPPerLevel = 3.3f,
+                            MovementSpeed = 0.5f,
+                            BiteStrengthPerLevel = 0.8f,
+                            XpPerLevel = 10,
+
                             Classes = new List<CreatureClassDef>()
                             {
                                 CreatureClassDefOf.Squishy,
@@ -80,30 +66,17 @@ namespace TheThoriumChallenge
                     Label = "snapper",
                     Description = "A small, heavily armored reptilian with a powerful bite and slow movement. Prefers to clamp onto prey and hold on.",
                     Dimensions = new Vector3Int(1, 1, 1),
+                    VisionRange = 6f,
                     Components = new List<CompProperties>()
                     {
                         new CompProperties_Movement(),
-                        new CompProperties_Skills()
-                        {
-                            InitialSkillLevels = new Dictionary<string, int>()
-                            {
-                                { HEALTH, 10 },
-                                { MOVING, 5 },
-                                { VISION, 6 },
-                                { BITING, 10 },
-                                { PUNCHING, 1 },
-                                { KICKING, 1 },
-                            }
-                        },
-                        new CompProperties_Stats()
-                        {
-                            StatBases = new Dictionary<StatDef, float>()
-                            {
-                                { StatDefOf.XpPerLevel, 10f },
-                            }
-                        },
                         new CompProperties_Creature()
                         {
+                            HPPerLevel = 4f,
+                            MovementSpeed = 0.5f,
+                            BiteStrengthPerLevel = 1f,
+                            XpPerLevel = 10,
+
                             Classes = new List<CreatureClassDef>()
                             {
                                 CreatureClassDefOf.Armored

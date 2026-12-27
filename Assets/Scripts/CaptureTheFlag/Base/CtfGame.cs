@@ -43,7 +43,6 @@ namespace CaptureTheFlag
 
             // Load defs
             DefDatabase<SkillDef>.AddDefs(SkillDefs.GetDefs());
-            DefDatabase<StatDef>.AddDefs(StatDefs.GetDefs());
             DefDatabaseRegistry.AddAllGlobalDefs();
             DefDatabase<EntityDef>.AddDefs(EntityDefs.GetObjectDefs());
             DefDatabase<EntityDef>.AddDefs(EntityDefs.GetCharacterDefs());

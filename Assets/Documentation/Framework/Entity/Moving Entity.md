@@ -2,6 +2,8 @@ An [[Entity]] that can move, using the movement [[Component]]. Always 1x1 and ma
 
 Its attributes decide which [[Transition|transitions]] it can use and what they cost: speed, swimming, [[Climbing]] skill, max. hop height, and how well it moves on each [[Surface]].
 
+Projects can calculate them in their own way, like [[Capture The Flag]] does with [[Skills]].
+
 `MoveTo(node)` finds a path and walks it.
 
 Code: `MovingEntity.cs`, `Comp_Movement.cs`

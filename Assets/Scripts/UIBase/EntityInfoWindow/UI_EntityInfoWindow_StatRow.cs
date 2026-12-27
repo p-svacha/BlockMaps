@@ -16,11 +16,11 @@ namespace BlockmapFramework
         public TextMeshProUGUI ValueText;
         public Button Button;
 
-        public void Init(UI_EntityInfoWindow window, Stat stat)
+        public void Init(UI_EntityInfoWindow window, EntityInfoEntry entry)
         {
-            LabelText.text = stat.Def.LabelCap;
-            ValueText.text = stat.GetValueText(stat.GetValue());
-            Button.onClick.AddListener(() => window.ShowStatDetails(stat));
+            LabelText.text = entry.Label;
+            ValueText.text = entry.Value;
+            Button.onClick.AddListener(() => window.ShowDetails(entry));
         }
     }
 }

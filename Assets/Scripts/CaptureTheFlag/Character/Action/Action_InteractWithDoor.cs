@@ -22,7 +22,7 @@ namespace CaptureTheFlag
 
         public override bool CanPerformNow()
         {
-            if (!Character.CanInteractWithDoors) return false;
+            if (!Character.CanUseDoors) return false;
 
             return base.CanPerformNow();
         }

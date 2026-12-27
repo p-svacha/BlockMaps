@@ -35,8 +35,7 @@ Entities are all things that exist in the world, from static props like rocks an
 
 Entity blueprints (which define how an entity looks, behaves and interacts with various systems) are highly customizable. Things like how it's rendered (premade model, procedurally generated, texture variants) to it's exact shape of how it affects the navmesh and pathfinding (fully blocking, slowing down, decoration only), to how it interacts with the vision system (opaque, transparent), can all be easily defined in the blueprint.
 
-Entities can additionally contain pre-built or custom systems like movement, skills, stats and modifiers that can be added through a modular component system. Components allow to easily extend the behaviour or capabilities in a specific way. Custom components and entities can be created as well.
-The skill, stat and modifier components are already set up in a way that they can natively interact with each other. They can all be created in a project-specific way (just like all other content blueprints as well).
+Entities can additionally contain pre-built or custom systems like movement and inventories that can be added through a modular component system. Components allow to easily extend the behaviour or capabilities in a specific way. Custom components and entities can be created as well.
 
 ## Content Blueprints / Defs
 The exact attributes, look and behaviour of the individual elements mentioned are highly customizable with a system that allows to easily create and alter content blueprints (aka Defs), which can then be used in the world.
@@ -51,10 +50,10 @@ Similary blueprints for walls and fences, that exist on the egde of grid cells, 
 ## Navmesh, Pathfinding and Movement
 The navmesh will be generated during world initialization based on all nodes, walls, fences and entities and can then be updated anytime at runtime. For small areas this is very performant and can always be done if an element (i.e. surface, wall, entity) that affects the navmesh changes.
 
-The framework comes with a custom implementation of the A* algorithm that is used for pathfinding. Pathfinding is entity-specific and takes into account an entity's specific movement attributes and skills.
+The framework comes with a custom implementation of the A* algorithm that is used for pathfinding. Pathfinding is entity-specific and takes into account an entity's specific movement attributes.
 When searching for paths, various options can be configures like forbidden zones, or the vision system (i.e. only take into account explored nodes).
 
-Each path from one node to another is specific to an entity has a specific cost, which can is affected by various factors, such as the attributes, stats and skills of entity moving on it, the surface and shape of the nodes traversed and other entities passed through along the path.
+Each path from one node to another is specific to an entity has a specific cost, which can is affected by various factors, such as the movement attributes of the entity moving on it, the surface and shape of the nodes traversed and other entities passed through along the path.
 
 <br/><img src="Screenshots/Navmesh.png" alt="navmesh" width="600" /><br/>
 _Navmesh preview in the world editor showing different kinds of transitions (walk, climb, hop, swim)_
@@ -115,9 +114,9 @@ The editor contains a big amount of tools which allow you to:
 # Capture The Flag
 Capture The Flag is a 1v1 turn-based squad tactics game based on the classic outdoor game with the same name. It makes use of the pathfinding, vision and movement system of the framework and is a good showcase of what's possible with it.
 
-The gameplay is very simple. Two teams of 8 characters each face off on a random, procedurally generated, unexplored map. The goal is to move a character onto the enemy flag bevor they move one on your flag. If a character gets tagged by one of the other team in their territory they are sent to jail for a few turns and can't move. Teams consist of different characters (humans and dogs) with different skills (running, vision, endurance, regeneration, swimming, climbing, vaulting).
+The gameplay is very simple. Two teams of 8 characters each face off on a random, procedurally generated, unexplored map. The goal is to move a character onto the enemy flag bevor they move one on your flag. If a character gets tagged by one of the other team in their territory they are sent to jail for a few turns and can't move. Teams consist of different characters (humans and dogs) with different skills (speed, stamina, vision, interaction, climbing, swimming, vaulting).
 
-Each turn every character gets 10 action points. In multiplayer turns are simultaneous and players can move their characters at the same time. Moving and actions cost action points based on the characters skills. Each spent action point also spends the same amount of stamina. Characters have 50-100 stamina, but it doesn't regenerate fully like action points.
+Each turn every character gets 10 action points. In multiplayer turns are simultaneous and players can move their characters at the same time. Moving and actions cost action points based on the characters skills. Each spent action point also spends the same amount of stamina. Characters have 60 stamina, but it doesn't regenerate fully like action points.
 
 The game supports singleplayer and P2P-multiplayer.
 

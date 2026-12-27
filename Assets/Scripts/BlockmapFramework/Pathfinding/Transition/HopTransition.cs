@@ -14,7 +14,7 @@ namespace BlockmapFramework
         public const int MaxHopDownDistance = 10;
 
         // Cost
-        private const float BaseCost = 1f;
+        public const float BASE_COST = 1f; // Not affected by the entity
         private const float CostPerHopUpAltitude = 2f;
         private const float CostPerHopDownAltitude = 0.2f;
 
@@ -51,7 +51,7 @@ namespace BlockmapFramework
 
         public override float GetMovementCost(MovingEntity entity)
         {
-            float value = BaseCost;
+            float value = BASE_COST;
             float costFromDistance = (HopUpDistance * CostPerHopUpAltitude) + (HopDownDistance * CostPerHopDownAltitude);
             if (entity != null) costFromDistance *= (1f / entity.HoppingAptitude);
             value += costFromDistance;

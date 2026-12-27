@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using TMPro;
 using BlockmapFramework;
 using BlockmapFramework.UI;
+using UnityEngine.Serialization;
 
 namespace TheThoriumChallenge
 {
@@ -20,7 +21,8 @@ namespace TheThoriumChallenge
 
         public TextMeshProUGUI DescriptionText;
         public UI_ProgressBar HealthBar;
-        public UI_SkillList SkillList;
+        [FormerlySerializedAs("SkillList")]
+        public UI_CreatureAttributes Attributes;
         public Button InfoButton;
 
         [Header("Prefabs")]
@@ -29,7 +31,7 @@ namespace TheThoriumChallenge
         private void Awake()
         {
             gameObject.SetActive(false);
-            InfoButton.onClick.AddListener(() => GameUI.Instance.EntityInfoWindow.Show(Creature));
+            InfoButton.onClick.AddListener(() => GameUI.Instance.EntityInfoWindow.Show(Creature, Creature.GetInfoEntries()));
         }
 
         public void Show(Creature creature)
@@ -53,7 +55,7 @@ namespace TheThoriumChallenge
             HealthBar.SetValue(creature.HP, creature.MaxHP, showText: creature.IsPlayerControlled);
             HealthBar.SetBarColor(barColor);
 
-            SkillList.Init(creature.SkillsComp);
+            Attributes.Init(creature);
         }
 
         public void UpdateHealthBar()

@@ -15,8 +15,6 @@ namespace CaptureTheFlag
 
         // Components
         public Comp_CtfCharacter CtfComp { get; private set; }
-        public Comp_Stats Stats { get; private set; }
-        public Comp_Skills Skills { get; private set; }
 
         // Current stats
         public float ActionPoints { get; private set; }
@@ -27,6 +25,11 @@ namespace CaptureTheFlag
         public Dictionary<BlockmapNode, Action_Movement> PossibleMoves { get; private set; }
         public List<SpecialCharacterAction> PossibleSpecialActions { get; private set; } // Actions that can be performed via button
         public CharacterAction CurrentAction { get; private set; }
+
+        // Movement speed (only affects how fast it looks, not the cost)
+        private const float MOVEMENT_SPEED = 2f;
+        private const float FAST_FORWARD_MOVEMENT_SPEED = 25f;
+        private bool IsFastForwarded;
 
         // Item
         public CtfItem HeldItem => Inventory.Count == 0 ? null : (CtfItem)Inventory[0];
@@ -106,6 +109,14 @@ namespace CaptureTheFlag
             Stamina -= amount;
         }
 
+        /// <summary>
+        /// Lets this character move very fast, so that the player doesn't have to wait for characters they can't see.
+        /// </summary>
+        public void SetFastForward(bool value)
+        {
+            IsFastForwarded = value;
+        }
+
         public void AddStamina(float amount)
         {
             Stamina = Mathf.Clamp(Stamina + amount, 0f, MaxStamina);
@@ -142,28 +153,39 @@ namespace CaptureTheFlag
         public bool IsInNeutralTerritory => Match.NeutralZone.ContainsNode(OriginNode);
         public bool IsInOpponentTerritory => Owner.Opponent.Territory.ContainsNode(OriginNode);
 
-        // Stats
+        // General
         public Sprite Avatar => CtfComp.Avatar;
         public float MaxActionPoints => CtfComp.MaxActionPoints;
 
-        public override float MovementSpeed => MovementComp.IsOverrideMovementSpeedActive ? MovementComp.MovementSpeed : GetStat(StatDefOf.MovementSpeed);
+        public float MaxStamina => CtfComp.MaxStamina;
+        public int GetSkillLevel(SkillDef def) => CtfComp.GetBaseSkillLevel(def);
 
-        public override float VisionRange => GetStat(StatDefOf.VisionRange);
-        public float MaxStamina => GetStat(StatDefOf.MaxStamina);
-        public float StaminaRegeneration => GetStat(StatDefOf.StaminaRegeneration);
+        // Attributes from general skills
+        public override bool CanMove => GetSkillLevel(SkillDefOf.Speed) > 0;
+        public override float MovementSpeed => IsFastForwarded ? FAST_FORWARD_MOVEMENT_SPEED : MOVEMENT_SPEED;
+        public override float WalkingAptitude => SkillValues.WALKING_APTITUDE[GetSkillLevel(SkillDefOf.Speed)];
+        public float StaminaRegeneration => SkillValues.STAMINA_REGENERATION[GetSkillLevel(SkillDefOf.Stamina)];
+        public override float VisionRange => SkillValues.VISION_RANGE[GetSkillLevel(SkillDefOf.Vision)];
+        public bool CanHoldItems => GetSkillLevel(SkillDefOf.Interaction) >= SkillValues.INTERACTION_HOLD_ITEMS;
+        public bool CanUseItems => GetSkillLevel(SkillDefOf.Interaction) >= SkillValues.INTERACTION_USE_ITEMS;
+        public bool CanUseDoors => GetSkillLevel(SkillDefOf.Interaction) >= SkillValues.INTERACTION_USE_DOORS;
 
-        public override ClimbingCategory ClimbingSkill => (ClimbingCategory)GetStat(StatDefOf.ClimbingSkill);
-        public override float ClimbingAptitude => GetStat(StatDefOf.ClimbingAptitude);
-        public override bool CanSwim => GetStat(StatDefOf.CanSwim) > 0;
-        public override int MaxHopUpDistance => (int)GetStat(StatDefOf.HopUpDistance);
-        public override int MaxHopDownDistance => (int)GetStat(StatDefOf.HopDownDistance);
-        public override float HoppingAptitude => GetStat(StatDefOf.HopAptitude);
-        public bool CanInteractWithDoors => CtfComp.CanUseDoors;
+        // Attributes from movement skills
+        public override ClimbingCategory ClimbingSkill => SkillValues.CLIMBING_CATEGORY[GetSkillLevel(SkillDefOf.Climbing)];
+        public override float ClimbingAptitude => SkillValues.CLIMBING_APTITUDE[GetSkillLevel(SkillDefOf.Climbing)];
+        public override bool CanSwim => GetSkillLevel(SkillDefOf.Swimming) > 0;
+        public override float SwimmingAptitude => SkillValues.SWIMMING_APTITUDE[GetSkillLevel(SkillDefOf.Swimming)];
+        public override int MaxHopUpDistance => SkillValues.HOP_UP_DISTANCE[GetSkillLevel(SkillDefOf.Vaulting)];
+        public override int MaxHopDownDistance => SkillValues.HOP_DOWN_DISTANCE[GetSkillLevel(SkillDefOf.Vaulting)];
+        public override float HoppingAptitude => SkillValues.HOPPING_APTITUDE[GetSkillLevel(SkillDefOf.Vaulting)];
 
-        public override float GetSurfaceAptitude(SurfaceDef def)
+        /// <summary>
+        /// Returns a skill of this character in the form that is displayed in the UI.
+        /// </summary>
+        public EntityInfoEntry GetSkillInfo(SkillDef def)
         {
-            if (def == SurfaceDefOf.Water) return GetStat(StatDefOf.SwimmingAptitude);
-            else return GetStat(StatDefOf.RunningAptitude);
+            int level = GetSkillLevel(def);
+            return new EntityInfoEntry(def.LabelCap, level.ToString(), def.GetDetailsText(level));
         }
 
         /// <summary>
@@ -246,7 +268,7 @@ namespace CaptureTheFlag
             if(!IsInJail) actions.Add(new Action_GoToJail(this));
 
             // Door interaction
-            if (CanInteractWithDoors)
+            if (CanUseDoors)
             {
                 foreach (Door door in World.GetNearbyEntities(WorldPosition, maxDistance: 2f).Where(e => e is Door && e.IsExploredBy(Actor)))
                 {

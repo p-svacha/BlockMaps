@@ -21,6 +21,11 @@ namespace WorldEditor
         private int customMaxHopDownDistance;
 
         public override float VisionRange => customVisionRange;
+        public override float MovementSpeed => customSpeed;
+        public override bool CanSwim => customCanSwin;
+        public override ClimbingCategory ClimbingSkill => customClimbSkill;
+        public override int MaxHopUpDistance => customMaxHopUpDistance;
+        public override int MaxHopDownDistance => customMaxHopDownDistance;
 
         protected override void OnInitialized()
         {
@@ -32,12 +37,6 @@ namespace WorldEditor
 
             MovementComp.OnNewPath += OnNewPath;
             MovementComp.OnStopMoving += OnStopMoving;
-
-            MovementComp.EnableOverrideMovementSpeed(customSpeed);
-            MovementComp.EnableOverrideCanSwim(customCanSwin);
-            MovementComp.EnableOverrideClimbSkill(customClimbSkill);
-            MovementComp.EnableOverrideMaxHopUpDistance(customMaxHopUpDistance);
-            MovementComp.EnableOverrideMaxHopDownDistance(customMaxHopDownDistance);
         }
 
         public void PreInit(float speed, float visionRange, bool canSwim, ClimbingCategory climbSkill, int maxHopDistance, int maxDropDistance)

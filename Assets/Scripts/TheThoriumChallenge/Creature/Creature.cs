@@ -9,8 +9,6 @@ namespace TheThoriumChallenge
     public class Creature : MovingEntity
     {
         // Comps
-        private Comp_Stats Stats { get; set; }
-        private Comp_Skills Skills { get; set; }
         private Comp_Creature CreatureInfo { get; set; }
 
         // Simulation
@@ -34,8 +32,10 @@ namespace TheThoriumChallenge
         private float HealthChange_CurrentHP { get; set; } // Used for animation when the health changes to have float values for smoother transition
         private System.Action OnHealthChangeDoneCallback { get; set; }
 
-        // Stats
-        public int MaxHP => (int)Stats.GetStatValue(StatDefOf.MaxHP);
+        // Attributes
+        public int MaxHP => (int)(CreatureInfo.Props.HPPerLevel * Level);
+        public float BiteStrength => CreatureInfo.Props.BiteStrengthPerLevel * Level;
+        public float CreatureMovementSpeed => CreatureInfo.Props.MovementSpeed;
 
         // UI
         public UI_CreatureLabel OverheadLabel;
@@ -54,8 +54,6 @@ namespace TheThoriumChallenge
         {
             base.OnCompInitialized(comp);
 
-            if (comp is Comp_Stats statComp) Stats = statComp;
-            if (comp is Comp_Skills skillComp) Skills = skillComp;
             if (comp is Comp_Creature creatureComp) CreatureInfo = creatureComp;
         }
 
@@ -188,9 +186,7 @@ namespace TheThoriumChallenge
 
         public override Sprite UiSprite => _UiSprite;
         protected override GameObject RenderModel => _RenderModel;
-        public override float VisionRange => Stats.GetStatValue(StatDefOf.VisionRange);
         public override float MovementSpeed => 5;
-        public float CreatureMovementSpeed => Stats.GetStatValue(StatDefOf.MovementSpeed);
 
         #endregion
 
@@ -199,6 +195,20 @@ namespace TheThoriumChallenge
         public Stage Stage => Game.Instance.CurrentStage;
         public List<Ability> Abilities => CreatureInfo.GetAllAbilities();
         public List<CreatureClassDef> Classes => CreatureInfo.Props.Classes;
+
+        /// <summary>
+        /// Returns all attributes of this creature in the form that is displayed in the UI.
+        /// </summary>
+        public List<EntityInfoEntry> GetInfoEntries()
+        {
+            return new List<EntityInfoEntry>()
+            {
+                new EntityInfoEntry("Max HP", MaxHP.ToString(), "The maximum HP of this creature."),
+                new EntityInfoEntry("Vision range", VisionRange.ToString("0.##"), "How many tiles around itself the creature sees."),
+                new EntityInfoEntry("Movement speed", CreatureMovementSpeed.ToString("0.##"), "How many tiles this creature can move within 60s."),
+                new EntityInfoEntry("Bite strength", BiteStrength.ToString("0.##"), "The damage of bite-based abilities."),
+            };
+        }
 
         #endregion
     }

@@ -26,7 +26,7 @@ namespace TheThoriumChallenge
         public override void OnPerform(BlockmapNode target)
         {
             Creature targetCreature = target.GetCreature();
-            float damage = 1.0f * Creature.GetStat(StatDefOf.BiteStrength);
+            float damage = 1.0f * Creature.BiteStrength;
 
             targetCreature.ApplyDamage(new DamageInfo(Creature, targetCreature, DamageTypeDefOf.Pierce, damage), onHealthChangeDoneCallback: Finish);
         }

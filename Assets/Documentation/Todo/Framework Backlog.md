@@ -8,6 +8,9 @@
 	- so MSAA is turned off for now
 - Surface blending in SurfaceShader isn't perfect (but good enough so it's usually not noticable)
 
+## Misc
+- find better solution for z fighting (instead of offset)
+
 ## Vision
 - Walls adjacent to vision blocking entities should be visible if node is visible
 	- maybe make walls on explored nodes also explored by default
@@ -101,6 +104,7 @@
 
 ## Movement and abilities
 - Add MaxSteepness movement attribute and disallow walking on very steep nodes
+	- maybe individual for straight slopes, cornered slopes and stairs
 - Animation system for walking / climbing entities
 	- silly with just hopping from one side to the other with slight rotation
 - Add additional movement methods (jump/fly)
@@ -111,8 +115,10 @@
 	- staticentities get a new durability attribute
 	- walls get it too
 	- entities can destroy for big stamina cost
-- sound & smell
-	- hearing & smelling
+- New pathfinding transition: jumping
+	- makes transition OVER nodes (up to 4 apart / 3 in between)
+	- like this gaps can be closed (i.e. from roof to roof), or allows for jumping characters (with better jump than movement)
+	- goes together with max hop up distance, and max hop down distance for altitude changes between jump source and target
 
 ## Water
 - Water shader (very small transparency, moving, foam when hitting terrain)

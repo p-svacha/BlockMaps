@@ -15,42 +15,33 @@ namespace BlockmapFramework.UI
         public GameObject ValueBar;
         public TextMeshProUGUI ValueText;
 
-        public void Init(Skill skill)
+        /// <summary>
+        /// Shows a value with its details as a tooltip. The bar behind the value is filled according to the given ratio (0-1).
+        /// </summary>
+        public void Init(EntityInfoEntry entry, float barRatio = 0f)
         {
-            LabelText.text = skill.Def.LabelCap;
-            int value = skill.GetSkillLevel();
-            ValueText.text = value.ToString("0.#");
-
-            if (value == 0)
-            {
-                HideValueBar();
-            }
-
-            else
-            {
-                float maxValue = skill.Def.MaxLevel;
-                float ratio = value / maxValue;
-                ValueBar.GetComponent<RectTransform>().anchorMax = new Vector2(ratio, 1f);
-            }
+            LabelText.text = entry.Label;
+            ValueText.text = entry.Value;
+            SetBarRatio(barRatio);
 
             TooltipTarget tooltip = GetComponent<TooltipTarget>();
-            tooltip.Title = skill.Def.LabelCap;
-            tooltip.Text = $"{skill.Def.Description}";
-            tooltip.Text += $"\n\nBase Level: {skill.BaseLevel}";
-            tooltip.Text += $"\nFinal Value: {skill.GetSkillLevel()}";
+            tooltip.Title = entry.Label;
+            tooltip.Text = entry.Details;
         }
 
-        public void Init(string label, string value)
+        /// <summary>
+        /// Shows this row as a title for the rows below it.
+        /// </summary>
+        public void InitAsTitle(string title)
         {
-            LabelText.text = label;
-            ValueText.text = value;
-            HideValueBar();
+            LabelText.text = $"<b>{title}</b>";
+            ValueContainer.SetActive(false);
             Destroy(GetComponent<TooltipTarget>());
         }
 
-        private void HideValueBar()
+        private void SetBarRatio(float ratio)
         {
-            ValueBar.GetComponent<RectTransform>().anchorMax = new Vector2(0f, 1f);
+            ValueBar.GetComponent<RectTransform>().anchorMax = new Vector2(ratio, 1f);
         }
     }
 }

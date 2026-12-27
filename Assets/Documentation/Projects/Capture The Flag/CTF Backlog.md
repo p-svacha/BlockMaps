@@ -53,9 +53,6 @@ Todo's for [[Capture The Flag]].
 
 ## v0.0.7: Other
 - Alberto should be able to climb cliffs and more walls
-- "Scenting" Skill to detect things and flag outside of vision range:
-	- 0 for humans, high for dogs
-	- Scented things get drawn as kind of a blob near the item (not revealing where and what EXACTLY it is)
 - Notifications:
 	- Rimworld like messages that appear for a player on certain triggers
 	- Messages can have related entities, that the camera jumps to when clicked on (cycles through them with each click)
@@ -183,45 +180,23 @@ Todo's for [[Capture The Flag]].
 	- some restrctions (i.e. in first step just terrain modifiers, then entity modifiers, then buildings, etc.)
 
 ## Skills
-- Simply skills to a simple 3-star system. Each character can have 0 - 3 stars on a skill. 0 means unable
-- List of suggested skills:
-	- Speed
-		- 0 = unable to move
-		- 1-3 = different base speed
-	- Climbing
-		- 0 = cant climb anything
-		- 1 = can climb only up to basic climbability
-		- 2 = can climb only up to intermediate climbability + small cost discount
-		- 3 = can climb everything + cost discount
-	- Swimming
-		- 0 = cannot enter water nodes
-		- 1 = default swim
-		- 2 = cost discount on swim
-		- 3 = big cost discount on swim
-	- Jumping
-		- 0 = cannot hop/jump anything
-		- 1 = can drop/hop up to 1
-		- 2 = can drop/hop up to 2
-		- 3 = can drop/hop up to 3
-	- Vision
-		- 0 = no own vision/blind
-		- 1 = small vision range
-		- 2 = medium vision range
-		- 3 = big vision range
-	- Interaction
-		- 0 = cannot hold items, cannot use items, cannot interact with doors
-		- 1 = can hold+drop items
-		- 2 = +can use items
-		- 3 = +can use doors
-	- Some skill that defines movement on slopes (disabled/hidden when speed = 0)
-		- 0 = can not move on slopes 
-		- 1 = can only move on stairs with slope 1
-		- 2 = can move on all kind of nodes with altitude difference of max 1, stairs up to 2
-		- 3 = can move on all kind of nodes with altitude difference of max 2, stairs up to 3
-- Then characters can additionally have passives with any effect
+- Some skill that defines movement on slopes (disabled/hidden when speed = 0)
+	- 0 = can not move on slopes 
+	- 1 = can move on all kind of nodes with altitude difference of max 1, stairs up to 2
+	- 2 = can move on all kind of nodes with altitude difference of max 2, stairs up to 3
+	- 3 = can move on all kind of nodes with altitude difference of max 3, stairs up to 4
+- Vaulting: jump over gaps (needs new jumping transition, pathfinding support)
+- Characters can additionally have passives with any effect
 
 ## Bot AI
-When trying to tag an enemy inside the own territory, currently the characters just chase the tag target, which makes it kind of easy to get away by just running away. It would make sense to have a job/rule, that defenders that are currently closer the own flag than the tag target, (may) try to instead go in between the flag and the tag target. Alternatively, or additionally, there could also be a job/rule, that if multiple characters are assigned to tag someone, only 1 is a chaser, and the other ones try to block path / surround somehow, instead of all blindly chasing.
+- When trying to tag an enemy inside the own territory, currently the characters just chase the tag target, which makes it kind of easy to get away by just running away.
+	- It would make sense to have a job/rule, that defenders that are currently closer the own flag than the tag target, (may) try to instead go in between the flag and the tag target.
+	- Alternatively, or additionally, there could also be a job/rule, that if multiple characters are assigned to tag someone, only 1 is a chaser, and the other ones try to block path / surround somehow, instead of all blindly chasing.
+- Bots should be able to use doors. Characters that can interact with doors should not see doors as an obstacle, and simply use the door ability on their way.
+- Bots should be able to use items.
+	- If they are not doing something important and see an item, they should go pick it up.
+	- They should also use items when it makes sense.
+- Bots linger in neutral too much if they see enemies. They should be a bit more bold going into enemy territory, especially when they dont see any enemies (cancel linger job), or if they can reach a spot in enemy territory that cant be reached by enemies they see
 
 ## Remove Game Setup "Character Spawns"
-Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.
+- Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.

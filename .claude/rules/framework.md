@@ -49,14 +49,15 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 - Load order in every project's start: `ClearAllDatabases()`, `AddAllGlobalDefs()`, project-specific `DefDatabase<T>.AddDefs(...)`, `ResolveAllReferences()`, `OnLoadingDone()`, `MaterialManager.InitializeBlendableSurfaceMaterial()`.
 - A Def that reads `XDefOf.Y` in its initializer needs Y to be loaded earlier. Use a `GetDefs()` method rather than a static list in that case.
 - `[DefOf]` classes are bound by reflection: field name must equal `DefName`, and there is one per Def type and project.
+- Domain reload is off when entering play mode, so static fields keep their value while project defs are created again. Never store defs from a `GetDefs()` method in a static field, use a getter (`=>`) instead.
 - Shared content goes in `Defs/Global*Defs.cs`, project content in that project.
 - `Label` is lowercase (`LabelCap` for display).
 - Variants use the copy constructor: `new EntityDef(HumanBase) { ... }`. **When adding a property to `EntityDef`, `EntityRenderProperties` or a `CompProperties`, also add it to the copy constructor / `Clone()`**, else it is silently lost in derived defs.
 - New Def type: `XDef : Def`, `XDefOf`, `XDefs`, and `AddDefs` in the project's start (or `AddAllGlobalDefs`).
 
-## Stats and skills
+## Movement attributes
 
-`Comp_Skills` (levels per `SkillDef`) and `Comp_Stats` (`StatDef`). A stat value is its base value (overridable with `CompProperties_Stats.StatBases`) transformed by `StatParts` in order. Read with `entity.GetStat(StatDefOf.X)`. Games override `MovingEntity` getters (`MovementSpeed`, `VisionRange`, `ClimbingSkill`...) to return stats.
+Everything pathfinding needs to know about an entity is a virtual getter on `MovingEntity` (`CanMove`, `CanSwim`, `ClimbingSkill`, `MaxHopUpDistance`, `WalkingAptitude`...), by default read from `CompProperties_Movement`. Projects override the getters to calculate them, e.g. `CtfCharacter` from skills. Skills and modifiers themselves belong to the project. Aptitudes divide the cost.
 
 ## Navmesh and pathfinding
 

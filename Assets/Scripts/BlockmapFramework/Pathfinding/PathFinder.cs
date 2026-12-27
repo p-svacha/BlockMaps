@@ -35,9 +35,11 @@ namespace BlockmapFramework
             Dictionary<BlockmapNode, Transition> transitionToNodes = new Dictionary<BlockmapNode, Transition>(); // Stores for each node which transition comes before it to get there the shortest way
             Dictionary<Transition, Transition> transitionToTransitions = new Dictionary<Transition, Transition>(); // Stores for each transition which transition comes before it to get there the shortest way
 
+            float minCostPerTile = GetMinCostPerTile(entity);
+
             // Initialize start node
             gCosts[from] = 0;
-            fCosts[from] = GetHCost(from, to);
+            fCosts[from] = GetMinCost(minCostPerTile, from, to);
             openSet.Enqueue(from, fCosts[from]);  // priority = F cost
 
             while (openSet.Count > 0)
@@ -73,7 +75,7 @@ namespace BlockmapFramework
                     if (!gCosts.ContainsKey(neighbour) || tentativeGCost < gCosts[neighbour])
                     {
                         gCosts[neighbour] = tentativeGCost;
-                        float newF = tentativeGCost + GetHCost(neighbour, to);
+                        float newF = tentativeGCost + GetMinCost(minCostPerTile, neighbour, to);
                         fCosts[neighbour] = newF;
 
                         transitionToNodes[neighbour] = transition;
@@ -104,11 +106,27 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Returns the lowest cost that the path between two nodes could possibly have for the given entity.
+        /// </summary>
+        public static float GetMinCost(MovingEntity entity, BlockmapNode from, BlockmapNode to) => GetMinCost(GetMinCostPerTile(entity), from, to);
+
+        /// <summary>
         /// Assumed cost of that path. This function is not allowed to overestimate the cost. The real cost must be >= this cost.
         /// </summary>
-        private static float GetHCost(BlockmapNode from, BlockmapNode to)
+        private static float GetMinCost(float minCostPerTile, BlockmapNode from, BlockmapNode to)
         {
-            return Vector2Int.Distance(from.WorldCoordinates, to.WorldCoordinates);
+            return Vector2Int.Distance(from.WorldCoordinates, to.WorldCoordinates) * minCostPerTile;
+        }
+
+        /// <summary>
+        /// Returns the lowest cost that moving by one tile could possibly have for the given entity.
+        /// <br/>If this is too high, A* doesn't always find the cheapest path. If it is too low, it still does but has to check more nodes.
+        /// </summary>
+        private static float GetMinCostPerTile(MovingEntity entity)
+        {
+            float walkCost = 1f / entity.WalkingAptitude; // Surfaces can't make it cheaper, since their speed modifier is never above 1
+            float swimCost = 1f / (SurfaceDefOf.Water.MovementSpeedModifier * entity.SwimmingAptitude);
+            return Mathf.Min(HopTransition.BASE_COST, walkCost, swimCost);
         }
 
         /// <summary>

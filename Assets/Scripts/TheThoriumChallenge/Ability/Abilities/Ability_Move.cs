@@ -36,7 +36,7 @@ namespace TheThoriumChallenge
         {
             float cost = BaseCost;
             cost *= OriginNode.WalkTransitions.First(t => t.Value.To == target).Value.GetMovementCost(Creature);
-            cost /= Creature.GetStat(StatDefOf.MovementSpeed);
+            cost /= Creature.CreatureMovementSpeed;
 
             return Mathf.RoundToInt(cost);
         }

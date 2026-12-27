@@ -251,7 +251,7 @@ namespace CaptureTheFlag
             }
 
             // Pick up items
-            if (action.Character.HeldItem == null)
+            if (action.Character.CanHoldItems && action.Character.HeldItem == null)
             {
                 CtfItem itemToPickup = (CtfItem)node.Entities.FirstOrDefault(e => e is CtfItem);
                 if (itemToPickup != null)

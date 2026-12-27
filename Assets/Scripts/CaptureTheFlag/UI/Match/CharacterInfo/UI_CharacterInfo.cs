@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -42,7 +43,7 @@ namespace CaptureTheFlag.UI
             Match = match;
             VisionCutoffButton.Button.onClick.AddListener(() => { Match.ToggleVisionCutoff(); VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled); });
             StatButton.Button.onClick.AddListener(StatButton_OnClick);
-            InfoButton.onClick.AddListener(() => UI_EntityInfoWindow.Instance.Show(Match.SelectedCharacter));
+            InfoButton.onClick.AddListener(() => UI_EntityInfoWindow.Instance.Show(Match.SelectedCharacter, DefDatabase<SkillDef>.AllDefs.Select(x => Match.SelectedCharacter.GetSkillInfo(x)).ToList()));
             SkillPanel.SetActive(false);
             ItemButton.onClick.AddListener(Item_OnClick);
         }
@@ -114,11 +115,9 @@ namespace CaptureTheFlag.UI
             if (Match.SelectedCharacter == null) return;
             if (Match.SelectedCharacter.HeldItem == null) return;
 
-            List<ContextMenuOption> options = new List<ContextMenuOption>()
-            {
-                new ContextMenuOption("Consume", ContextMenuOptionSelected_ConsumeItem),
-                new ContextMenuOption("Drop", ContextMenuOptionSelected_DropItem),
-            };
+            List<ContextMenuOption> options = new List<ContextMenuOption>();
+            if (Match.SelectedCharacter.CanUseItems) options.Add(new ContextMenuOption("Consume", ContextMenuOptionSelected_ConsumeItem));
+            options.Add(new ContextMenuOption("Drop", ContextMenuOptionSelected_DropItem));
             ContextMenu.Instance.Show(options);
         }
 
@@ -152,16 +151,17 @@ namespace CaptureTheFlag.UI
         {
             HelperFunctions.DestroyAllChildredImmediately(SkillListContainer);
 
-            // Skills
-            foreach (Skill skill in c.GetAllSkills())
+            foreach (IGrouping<SkillGroup, SkillDef> group in DefDatabase<SkillDef>.AllDefs.GroupBy(x => x.Group))
             {
-                UI_SkillRow skillRow = Instantiate(SkillRowPrefab, SkillListContainer.transform);
-                skillRow.Init(skill);
-            }
+                UI_SkillRow titleRow = Instantiate(SkillRowPrefab, SkillListContainer.transform);
+                titleRow.InitAsTitle(group.Key.ToString());
 
-            // Additional info
-            UI_SkillRow canUseDoorsRow = Instantiate(SkillRowPrefab, SkillListContainer.transform);
-            canUseDoorsRow.Init("Can use doors", c.CanInteractWithDoors ? "Yes" : "No");
+                foreach (SkillDef skill in group)
+                {
+                    UI_SkillRow skillRow = Instantiate(SkillRowPrefab, SkillListContainer.transform);
+                    skillRow.Init(c.GetSkillInfo(skill), barRatio: (float)c.GetSkillLevel(skill) / SkillDef.MAX_LEVEL);
+                }
+            }
         }
 
         private void ShowActionPreview(CtfCharacter c, float cost)

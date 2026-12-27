@@ -54,17 +54,25 @@ namespace BlockmapFramework
 
         #region Getters
 
-        // Movement attributes
-        public virtual float MovementSpeed => MovementComp.MovementSpeed; // in nodes/second when movement cost is 1
-        public virtual bool CanSwim => MovementComp.CanSwim;
-        public virtual ClimbingCategory ClimbingSkill => MovementComp.ClimbingSkill;
-        public virtual int MaxHopUpDistance => MovementComp.MaxHopUpDistance;
-        public virtual int MaxHopDownDistance => MovementComp.MaxHopDownDistance;
+        // Movement attributes (decide which transitions can be used)
+        // These are the only values that movement and pathfinding read. Projects can override them to calculate them in their own way.
+        public virtual bool CanMove => MovementComp.Props.CanMove;
+        public virtual float MovementSpeed => MovementComp.Props.MovementSpeed; // in nodes/second when movement cost is 1
+        public virtual bool CanSwim => MovementComp.Props.CanSwim;
+        public virtual ClimbingCategory ClimbingSkill => MovementComp.Props.ClimbingSkill;
+        public virtual int MaxHopUpDistance => MovementComp.Props.MaxHopUpDistance;
+        public virtual int MaxHopDownDistance => MovementComp.Props.MaxHopDownDistance;
 
-        // Aptitudes (affect the cost of using of transitions in the navmesh)
-        public virtual float ClimbingAptitude => MovementComp.ClimbingAptitude;
-        public virtual float GetSurfaceAptitude(SurfaceDef def) => MovementComp.GetSurfaceAptitude(def);
-        public virtual float HoppingAptitude => 1f;
+        // Aptitudes (affect the cost of using transitions)
+        public virtual float WalkingAptitude => MovementComp.Props.WalkingAptitude;
+        public virtual float SwimmingAptitude => MovementComp.Props.SwimmingAptitude;
+        public virtual float ClimbingAptitude => MovementComp.Props.ClimbingAptitude;
+        public virtual float HoppingAptitude => MovementComp.Props.HoppingAptitude;
+
+        /// <summary>
+        /// Returns how well this entity moves on the given surface. The higher the value, the lower the cost.
+        /// </summary>
+        public float GetSurfaceAptitude(SurfaceDef def) => def == SurfaceDefOf.Water ? SwimmingAptitude : WalkingAptitude;
 
         /// <summary>
         /// Returns if the target node is reachable with a path that costs less than the given limit.

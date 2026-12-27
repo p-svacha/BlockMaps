@@ -11,7 +11,6 @@ namespace CaptureTheFlag.AI
         public bool TurnFinished { get; private set; }
 
         // AI Behaviour
-        private const float INVISIBLE_CHARACTER_SPEED = 25;
         private const float CHANCE_THAT_ATTACKERS_TURN_INTO_DEFENDERS_AFTER_JAIL = 0.5f;
         public const float CHANCE_THAT_RANDOM_DEFENDER_JOB_IS_EXPLORE = 0.25f;
         public const float CHANCE_THAT_DEFENDER_SWITCHES_TO_ATTACKER_EACH_ACTION = 0.01f;
@@ -175,7 +174,7 @@ namespace CaptureTheFlag.AI
         {
             CurrentAction = action;
             action.Perform();
-            action.Character.MovementComp.EnableOverrideMovementSpeed(INVISIBLE_CHARACTER_SPEED); // Speed up enemy characters so player doesn't have to wait for long
+            action.Character.SetFastForward(true); // Speed up enemy characters so player doesn't have to wait for long
         }
         private void UpdateCameraFollow()
         {
@@ -202,7 +201,7 @@ namespace CaptureTheFlag.AI
                     // Unpause action if camera arrived at character
                     if (CurrentFollowedAction.IsPaused)
                     {
-                        CurrentFollowedAction.Character.MovementComp.DisableOverrideMovementSpeed();
+                        CurrentFollowedAction.Character.SetFastForward(false);
                         CurrentFollowedAction.UnpauseAction();
                     }
 
@@ -210,7 +209,7 @@ namespace CaptureTheFlag.AI
                     else if (CurrentFollowedAction.IsDone || !CurrentFollowedAction.Character.IsVisible)
                     {
                         World.Camera.Unfollow();
-                        CurrentFollowedAction.Character.MovementComp.EnableOverrideMovementSpeed(INVISIBLE_CHARACTER_SPEED); // Speed up enemy characters so player doesn't have to wait for long
+                        CurrentFollowedAction.Character.SetFastForward(true); // Speed up enemy characters so player doesn't have to wait for long
                         CurrentFollowedAction = null;
                     }
                 }

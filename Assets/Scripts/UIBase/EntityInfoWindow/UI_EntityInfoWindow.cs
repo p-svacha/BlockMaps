@@ -28,25 +28,25 @@ namespace BlockmapFramework
         [Header("Prefabs")]
         public UI_EntityInfoWindow_StatRow StatRowPrefab;
 
-        public void Show(Entity e)
+        public void Show(Entity e, List<EntityInfoEntry> entries)
         {
             gameObject.SetActive(true);
             TitleText.text = e.LabelCap;
             DescriptionText.text = e.Description;
 
             HelperFunctions.DestroyAllChildredImmediately(StatListContainer);
-            foreach(Stat stat in e.GetAllStats())
+            foreach (EntityInfoEntry entry in entries)
             {
                 UI_EntityInfoWindow_StatRow statRow = Instantiate(StatRowPrefab, StatListContainer.transform);
-                statRow.Init(this, stat);
+                statRow.Init(this, entry);
             }
 
             StatDetailsText.text = "";
         }
 
-        public void ShowStatDetails(Stat stat)
+        public void ShowDetails(EntityInfoEntry entry)
         {
-            StatDetailsText.text = stat.GetBreakdownString();
+            StatDetailsText.text = $"{entry.Label}\n\n{entry.Details}";
         }
     }
 }

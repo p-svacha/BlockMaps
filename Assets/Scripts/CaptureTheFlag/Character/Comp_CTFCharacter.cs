@@ -11,6 +11,7 @@ namespace CaptureTheFlag
 
         public Sprite Avatar => Props.Avatar;
         public float MaxActionPoints => Props.MaxActionPoints;
-        public bool CanUseDoors => Props.CanUseDoors;
+        public float MaxStamina => Props.MaxStamina;
+        public int GetBaseSkillLevel(SkillDef def) => Props.SkillLevels[def];
     }
 }

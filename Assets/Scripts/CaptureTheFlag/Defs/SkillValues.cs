@@ -1,0 +1,32 @@
+using BlockmapFramework;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CaptureTheFlag
+{
+    /// <summary>
+    /// Defines what each skill level does. The index in each list is the skill level (0-3).
+    /// <br/>Aptitudes divide the action point cost, so 2 means half the cost. They don't matter on levels where the character is unable to do it.
+    /// </summary>
+    public static class SkillValues
+    {
+        // General
+        public static readonly float[] WALKING_APTITUDE = { 1f, 1f, 1.5f, 2f };
+        public static readonly float[] VISION_RANGE = { 0f, 5f, 8f, 14f };
+        public static readonly float[] STAMINA_REGENERATION = { 0f, 3f, 5f, 10f };
+
+        // Movement
+        public static readonly ClimbingCategory[] CLIMBING_CATEGORY = { ClimbingCategory.None, ClimbingCategory.Basic, ClimbingCategory.Intermediate, ClimbingCategory.Advanced };
+        public static readonly float[] CLIMBING_APTITUDE = { 1f, 1f, 1.5f, 3f };
+        public static readonly float[] SWIMMING_APTITUDE = { 1f, 1f, 2f, 3f };
+        public static readonly int[] HOP_UP_DISTANCE = { 0, 1, 2, 3 };
+        public static readonly int[] HOP_DOWN_DISTANCE = { 0, 2, 4, 6 };
+        public static readonly float[] HOPPING_APTITUDE = { 1f, 1f, 1.5f, 3f };
+
+        // Levels of the interaction skill
+        public const int INTERACTION_HOLD_ITEMS = 1;
+        public const int INTERACTION_USE_ITEMS = 2;
+        public const int INTERACTION_USE_DOORS = 3;
+    }
+}

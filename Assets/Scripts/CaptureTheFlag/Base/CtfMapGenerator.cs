@@ -39,8 +39,9 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// List containing all EntityDefs of the characters that each player gets.
+        /// <br/>Must be a getter, because the defs are created again each time the game starts.
         /// </summary>
-        private static List<EntityDef> CharacterRoster = new List<EntityDef>()
+        private static List<EntityDef> CharacterRoster => new List<EntityDef>()
         {
             EntityDefOf.Human1,
             EntityDefOf.Human2,
