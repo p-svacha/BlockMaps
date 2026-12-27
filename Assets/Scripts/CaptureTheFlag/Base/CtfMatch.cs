@@ -774,6 +774,24 @@ namespace CaptureTheFlag
             if (!DevMode) World.SetActiveVisionActor(LocalPlayer.Actor);
         }
 
+        /// <summary>
+        /// Returns if an item can be added to a character out of nothing, which is only possible in dev mode. Not synced in multiplayer.
+        /// </summary>
+        public bool CanAddItemInDevMode(CtfCharacter character)
+        {
+            return DevMode && MatchType == CtfMatchType.Singleplayer && character.CanHoldItems && character.HeldItem == null;
+        }
+        public void AddItemInDevMode(CtfCharacter character, EntityDef itemDef)
+        {
+            CtfItem item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false);
+            RegisterItem(item);
+            item.OnMatchReady(this);
+            World.AddToInventory(item, character, updateWorld: false);
+
+            character.UpdatePossibleActions();
+            if (SelectedCharacter == character) RefreshSelectedCharacter();
+        }
+
         public void ToggleVisionCutoff()
         {
             IsVisionCutoffEnabled = !IsVisionCutoffEnabled;

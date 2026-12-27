@@ -111,9 +111,10 @@ namespace CaptureTheFlag.UI
             // Frame
             ItemFrame.color = item != null ? item.Rarity.Color : EmptyItemFrameColor;
 
-            // Button is only highlighted when there is an item to interact with
+            // Button is only highlighted when clicking it does something
+            bool isInteractable = item != null || Match.CanAddItemInDevMode(c);
             ColorBlock buttonColors = ItemButton.colors;
-            buttonColors.highlightedColor = item != null ? Color.Lerp(buttonColors.normalColor, Color.white, 0.15f) : buttonColors.normalColor;
+            buttonColors.highlightedColor = isInteractable ? Color.Lerp(buttonColors.normalColor, Color.white, 0.15f) : buttonColors.normalColor;
             ItemButton.colors = buttonColors;
 
             // Tooltip
@@ -130,18 +131,31 @@ namespace CaptureTheFlag.UI
         }
 
         /// <summary>
-        /// Shows all available abilities that have something to do with the held item.
+        /// Shows all available abilities that have something to do with the held item. In dev mode, an item can be added if there is none.
         /// </summary>
         private void Item_OnClick()
         {
-            if (Match.SelectedCharacter == null) return;
+            CtfCharacter character = Match.SelectedCharacter;
+            if (character == null) return;
 
             List<ContextMenuOption> options = new List<ContextMenuOption>();
-            foreach (Action_UseAbility ability in Match.SelectedCharacter.ShownAbilities)
+            foreach (Action_UseAbility ability in character.ShownAbilities)
             {
                 if (ability.Target is CtfItem && ability.CanPerformNow()) options.Add(new ContextMenuOption(ability.Label, () => PerformItemAbility(ability)));
             }
+            if (Match.CanAddItemInDevMode(character))
+            {
+                foreach (EntityDef itemDef in DefDatabase<EntityDef>.AllDefs.Where(d => d.HasCompProperties<CompProperties_CtfItem>()))
+                {
+                    options.Add(new ContextMenuOption($"Add {itemDef.Label}", () => AddItem(character, itemDef)));
+                }
+            }
             if (options.Count > 0) ContextMenu.Instance.Show(options);
+        }
+
+        private void AddItem(CtfCharacter character, EntityDef itemDef)
+        {
+            if (Match.CanAddItemInDevMode(character)) Match.AddItemInDevMode(character, itemDef);
         }
 
         private void PerformItemAbility(Action_UseAbility ability)

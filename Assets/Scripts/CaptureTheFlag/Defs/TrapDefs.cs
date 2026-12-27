@@ -35,8 +35,9 @@ namespace CaptureTheFlag
                 new EntityDef(TrapBaseDef)
                 {
                     DefName = "ColorTrap",
-                    Label = "color trap",
+                    Label = "armed color trap",
                     Description = "A trap that covers its victim in color.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Items/ColorTrap"),
                 },
             };
         }

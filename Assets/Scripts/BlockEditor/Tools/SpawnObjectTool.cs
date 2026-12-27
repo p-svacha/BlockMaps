@@ -35,12 +35,20 @@ namespace WorldEditor
             CurrentRotation = Direction.N;
 
             EntitySelection.Clear();
-            foreach (EntityDef def in DefDatabase<EntityDef>.AllDefs.Where(x => x.RenderProperties.RenderType == EntityRenderType.StandaloneModel && !x.Components.Any(y => y is CompProperties_Movement)))
+            foreach (EntityDef def in DefDatabase<EntityDef>.AllDefs.Where(x => CanBeSpawned(x)))
             {
                 EntitySelection.AddElement(def.UiSprite, Color.white, def.LabelCap, () => SelectEntity(def));
             }
 
             EntitySelection.SelectFirstElement();
+        }
+
+        private bool CanBeSpawned(EntityDef def)
+        {
+            if (def.HasCompProperties<CompProperties_Movement>()) return false; // Has its own tool
+            if (def.RenderProperties.PositionType == PositionType.Custom) return false; // Doors and ladders have their own tools
+
+            return def.RenderProperties.RenderType == EntityRenderType.StandaloneModel || def.RenderProperties.RenderType == EntityRenderType.StandaloneGenerated;
         }
 
         public override void OnNewWorld()

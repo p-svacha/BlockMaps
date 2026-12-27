@@ -43,7 +43,7 @@ namespace BlockmapFramework
 
             if (prefabMeshFilter != null && prefabMeshRenderer != null)
             {
-                MeshFilter.mesh = prefabMeshFilter.sharedMesh;
+                MeshFilter.sharedMesh = prefabMeshFilter.sharedMesh;
                 MeshRenderer.sharedMaterials = prefabMeshRenderer.sharedMaterials;
                 foreach (Material mat in MeshRenderer.materials) mat.SetFloat("_UseTextures", 0);
             }
