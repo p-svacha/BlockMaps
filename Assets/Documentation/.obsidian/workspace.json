@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Framework/Actor.md",
+                "file": "Projects/Capture The Flag/CTF Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Actor"
+              "title": "CTF Backlog"
             }
           }
         ]
@@ -193,21 +193,25 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Projects/Capture The Flag/Item.md.meta",
+    "Projects/Capture The Flag/Item.md",
+    "Projects/Capture The Flag/Ability.md.meta",
+    "Projects/Capture The Flag/Ability.md",
+    "Todo/Current Work.md",
+    "Projects/Capture The Flag/CTF Backlog.md",
+    "Projects/Capture The Flag/Capture The Flag.md",
+    "Framework/Actor.md",
     "Framework/Coordinates.md",
     "Framework/Chunk.md",
-    "Framework/Actor.md",
     "Framework/Node/Node Tag.md",
-    "Projects/Capture The Flag/CTF Backlog.md",
     "Framework/Node/Slope.md.meta",
     "Todo/sede6hAZg",
     "sedHIgbxK",
     "Framework/Node/Slope.md",
     "Projects/Capture The Flag/Skills.md.meta",
     "Projects/Capture The Flag/Skills.md",
-    "Projects/Capture The Flag/Capture The Flag.md",
     "Todo/Framework Backlog.md",
     "Home.md",
-    "Todo/Current Work.md",
     "Todo/Current Work.md.meta",
     "Todo/sedzbue31",
     "Framework/Wall/Wall.md",
@@ -217,7 +221,6 @@
     "Framework/Entity/Entity.md",
     "Projects/Capture The Flag/CTF Ideas.md",
     "Projects/Capture The Flag/sed56pvFi",
-    "sedaTHrhu",
     "Guides/Making Entity Models.md",
     "Guides/Extracting Retro Textures.md",
     "Framework/Wall/Fence.md",
@@ -226,9 +229,6 @@
     "Framework/Node/Water.md",
     "Framework/Node/Surface.md",
     "Framework/Node/Solid Body.md",
-    "Framework/Node/Air Node.md",
-    "Framework/Node/Ground Node.md",
-    "Framework/Node/Node.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

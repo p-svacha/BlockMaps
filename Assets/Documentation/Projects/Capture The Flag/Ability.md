@@ -1,0 +1,9 @@
+An ability is something a character in [[Capture The Flag]] can do by button, like opening a [[Door]], climbing a [[Ladder]] or going to jail.
+
+- **Shown**: there is a button whenever there is something to use it on, for example when standing next to a door.
+- **Available**: only if the character is able to do it. If not, the button is grey and its tooltip says why.
+- Some abilities need a certain level of the interaction [[Skills|skill]].
+- Using it costs action points and stamina, some are free.
+- Characters in jail can't do anything.
+
+Code: `Defs/AbilityDefs.cs` (all abilities), `Character/Ability` (what they do)

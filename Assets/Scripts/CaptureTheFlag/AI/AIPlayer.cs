@@ -328,7 +328,7 @@ namespace CaptureTheFlag.AI
             if (nextJob != currentJob && attempts >= maxAttempts)
             {
                 Log(c, $"After {attempts} attempts we still didn't get a job that shouldn't immediately be replaced by another job. Therefore we go to jail");
-                return c.PossibleSpecialActions.First(a => a is Action_GoToJail);
+                return c.GetAbility(AbilityDefOf.GoToJail);
             }
 
             // Get action based on job

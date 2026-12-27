@@ -12,11 +12,13 @@ namespace CaptureTheFlag.Network
         public int Tick;
         public int CharacterId;
         public int TargetId;
+        public string AbilityDefName;
 
-        public NetworkMessage_CharacterAction(string messageType, int characterId, int targetId = 0) : base(messageType)
+        public NetworkMessage_CharacterAction(string messageType, int characterId, int targetId, string abilityDefName = "") : base(messageType)
         {
             CharacterId = characterId;
             TargetId = targetId;
+            AbilityDefName = abilityDefName;
         }
     }
 }

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace CaptureTheFlag.UI
@@ -24,7 +25,7 @@ namespace CaptureTheFlag.UI
 
         public GameObject CharacterSelectionContainer;
         public UI_CharacterInfo CharacterInfo;
-        public GameObject SpecialActionsContainer;
+        [FormerlySerializedAs("SpecialActionsContainer")] public GameObject AbilitiesContainer;
 
         public GameObject CenterNotificationContainer;
         public TextMeshProUGUI CenterNotificationText;
@@ -54,7 +55,7 @@ namespace CaptureTheFlag.UI
 
             HelperFunctions.DestroyAllChildredImmediately(CharacterSelectionContainer);
             HelperFunctions.DestroyAllChildredImmediately(CharacterLabelsContainer);
-            HelperFunctions.DestroyAllChildredImmediately(SpecialActionsContainer);
+            HelperFunctions.DestroyAllChildredImmediately(AbilitiesContainer);
             CharacterSelection.Clear();
 
             CharacterInfo.gameObject.SetActive(false);
@@ -133,20 +134,20 @@ namespace CaptureTheFlag.UI
             // Character Label
             c.UI_Label.SetSelected(true);
 
-            // Actions
-            SpecialActionsContainer.SetActive(true);
-            HelperFunctions.DestroyAllChildredImmediately(SpecialActionsContainer);
-            foreach(SpecialCharacterAction action in c.PossibleSpecialActions)
+            // Abilities
+            AbilitiesContainer.SetActive(true);
+            HelperFunctions.DestroyAllChildredImmediately(AbilitiesContainer);
+            foreach (Action_UseAbility ability in c.ShownAbilities)
             {
-                UI_CharacterAction actionBtn = Instantiate(CharacterActionButtonPrefab, SpecialActionsContainer.transform);
-                actionBtn.Init(action);
+                UI_CharacterAction actionBtn = Instantiate(CharacterActionButtonPrefab, AbilitiesContainer.transform);
+                actionBtn.Init(ability);
             }
         }
         public void DeselectCharacter(CtfCharacter c)
         {
             if (CharacterSelection.TryGetValue(c, out UI_CharacterSelectionPanel panel)) panel.SetSelected(false);
             CharacterInfo.gameObject.SetActive(false);
-            SpecialActionsContainer.SetActive(false);
+            AbilitiesContainer.SetActive(false);
             c.UI_Label.SetSelected(false);
         }
 

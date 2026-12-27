@@ -1,0 +1,87 @@
+using BlockmapFramework;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CaptureTheFlag
+{
+    public static class AbilityDefs
+    {
+        private const string IconPath = "CaptureTheFlag/ActionIcons/";
+
+        public static List<AbilityDef> GetDefs()
+        {
+            return new List<AbilityDef>()
+            {
+                new AbilityDef()
+                {
+                    DefName = "UseDoor",
+                    Label = "use door",
+                    Description = "Open or close a nearby door.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Door"),
+                    AbilityClass = typeof(Ability_UseDoor),
+                    Cost = 0.5f,
+                    RequiredInteraction = 2,
+                },
+
+                new AbilityDef()
+                {
+                    DefName = "UseLadder",
+                    Label = "use ladder",
+                    Description = "Climb to the other end of the ladder.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Ladder"),
+                    AbilityClass = typeof(Ability_UseLadder),
+                },
+
+                new AbilityDef()
+                {
+                    DefName = "PickUpItem",
+                    Label = "pick up item",
+                    Description = "Pick up the item on this tile.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "PickUp"),
+                    AbilityClass = typeof(Ability_PickUpItem),
+                    RequiredInteraction = 1,
+                },
+
+                new AbilityDef()
+                {
+                    DefName = "SwapItem",
+                    Label = "swap item",
+                    Description = "Drop the held item and pick up the one on this tile.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Swap"),
+                    AbilityClass = typeof(Ability_SwapItem),
+                    RequiredInteraction = 1,
+                },
+
+                new AbilityDef()
+                {
+                    DefName = "DropItem",
+                    Label = "drop item",
+                    Description = "Put the held item on this tile.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Drop"),
+                    AbilityClass = typeof(Ability_DropItem),
+                    RequiredInteraction = 1,
+                },
+
+                new AbilityDef()
+                {
+                    DefName = "ConsumeItem",
+                    Label = "consume item",
+                    Description = "Consume the held item to get its effect.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
+                    AbilityClass = typeof(Ability_ConsumeItem),
+                    RequiredInteraction = 1,
+                },
+
+                new AbilityDef()
+                {
+                    DefName = "GoToJail",
+                    Label = "go to jail",
+                    Description = "Give up and go to your own jail.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Jail"),
+                    AbilityClass = typeof(Ability_GoToJail),
+                },
+            };
+        }
+    }
+}

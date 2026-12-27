@@ -62,14 +62,14 @@ namespace CaptureTheFlag
                 {
                     DefName = "Interaction",
                     Label = "interaction",
-                    Description = "What this character can do with items and doors.",
+                    Description = "What this character can do with items and objects in the world.",
                     Group = SkillGroup.General,
                     LevelDescriptions = new()
                     {
-                        "Can't hold items or use doors",
-                        "Can hold and drop items",
-                        "Can also use items",
-                        "Can also use doors",
+                        "Can't interact with items or objects",
+                        "Can hold, drop and consume items",
+                        "Can also use simple items and objects, like doors",
+                        "Can use all items and objects",
                     },
                 },
 

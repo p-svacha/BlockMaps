@@ -41,7 +41,7 @@ namespace CaptureTheFlag
                             { SkillDefOf.Climbing, 1 },
                             { SkillDefOf.Swimming, 1 },
                             { SkillDefOf.Vaulting, 2 },
-                            { SkillDefOf.Hiking, 2 },
+                            { SkillDefOf.Hiking, 1 },
                         },
                     },
                 },
@@ -72,7 +72,7 @@ namespace CaptureTheFlag
                             { SkillDefOf.Speed, 2 },
                             { SkillDefOf.Stamina, 1 },
                             { SkillDefOf.Vision, 1 },
-                            { SkillDefOf.Interaction, 2 },
+                            { SkillDefOf.Interaction, 1 },
                             { SkillDefOf.Climbing, 0 },
                             { SkillDefOf.Swimming, 2 },
                             { SkillDefOf.Vaulting, 2 },
@@ -111,7 +111,6 @@ namespace CaptureTheFlag
             };
             eluid.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Speed] = 2;
             eluid.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Stamina] = 3;
-            eluid.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 3;
 
             EntityDef veronica = new EntityDef(HumanBase)
             {
@@ -128,7 +127,6 @@ namespace CaptureTheFlag
                 Description = "Very fast swimmer."
             };
             katie.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Swimming] = 3;
-            katie.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 1;
 
             EntityDef yaroslava = new EntityDef(HumanBase)
             {
@@ -143,9 +141,7 @@ namespace CaptureTheFlag
                 DefName = "Dog1",
                 Label = "Chevap",
                 Description = "Bigger dog that can run fast, but low vision and needs to rest for longer periods of time.",
-                Dimensions = new Vector3Int(1, 2, 1),
             };
-            blotto.RenderProperties.ModelScale = new Vector3(1f, 1.8f, 1f);
 
             EntityDef pierette = new EntityDef(DogBase)
             {
@@ -153,8 +149,6 @@ namespace CaptureTheFlag
                 Label = "Cici",
                 Description = "Smaller dog that can run fast and fit through low gaps, but can't hop as high."
             };
-            pierette.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Vaulting] = 1;
-            pierette.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 3;
 
             return new List<EntityDef>()
             {

@@ -11,9 +11,9 @@ namespace CaptureTheFlag
         protected CtfMatch Match;
         new public CtfCharacter Holder => (CtfCharacter)base.Holder;
 
-        // Texture
-        protected const string ITEM_TEXTURES_PATH = "CaptureTheFlag/Items/";
-        protected abstract Texture2D ItemTexture { get; }
+        // Components
+        public Comp_CtfItem ItemComp { get; private set; }
+        public ItemCategoryDef Category => ItemComp.Category;
 
         // Animation
         private const float ROTATION_SPEED = 20f;
@@ -24,13 +24,18 @@ namespace CaptureTheFlag
 
         #region Init
 
+        protected override void OnCompInitialized(EntityComp comp)
+        {
+            base.OnCompInitialized(comp);
+
+            if (comp is Comp_CtfItem item) ItemComp = item;
+        }
+
         protected override void OnInitialized()
         {
-            // Create UI Sprite
-            _UiSprite = HelperFunctions.TextureToSprite(ItemTexture);
-
-            // Set item texture on model
-            MeshRenderer.materials[1].mainTexture = ItemTexture;
+            // Set category color and item texture on model
+            MeshRenderer.materials[0].color = Category.Color;
+            MeshRenderer.materials[1].mainTexture = UiSprite.texture;
         }
 
         public void OnMatchReady(CtfMatch match)
@@ -43,9 +48,9 @@ namespace CaptureTheFlag
         #region Actions
 
         /// <summary>
-        /// The effect that gets triggered when this item is consumed.
+        /// The effect that gets triggered when this item is consumed. Only needed for consumables.
         /// </summary>
-        public abstract void TriggerConsumeEffect();
+        public virtual void TriggerConsumeEffect() { }
 
         #endregion
 
@@ -68,13 +73,6 @@ namespace CaptureTheFlag
             float bobHeight = Mathf.Sin(BobOffset) * BOB_HEIGHT;
             MeshObject.transform.position = new Vector3(position.x, position.y + bobHeight, position.z);
         }
-
-        #endregion
-
-        #region Getters
-
-        private Sprite _UiSprite;
-        public override Sprite UiSprite => _UiSprite;
 
         #endregion
     }

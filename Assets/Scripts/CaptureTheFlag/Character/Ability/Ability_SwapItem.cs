@@ -1,0 +1,30 @@
+using BlockmapFramework;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace CaptureTheFlag
+{
+    /// <summary>
+    /// Drops the held item and picks up another one in its place.
+    /// </summary>
+    public class Ability_SwapItem : Ability
+    {
+        public override List<Entity> GetTargets(CtfCharacter character)
+        {
+            if (character.HeldItem == null) return new List<Entity>();
+
+            return character.ItemsOnNode.ToList<Entity>();
+        }
+
+        public override string GetLabel(CtfCharacter character, Entity target) => $"Swap {character.HeldItem.Label} for {target.Label}";
+
+        public override void Perform(CtfCharacter character, Entity target, System.Action callback)
+        {
+            character.DropHeldItem();
+            character.World.AddToInventory(target, character, updateWorld: false);
+            callback();
+        }
+    }
+}

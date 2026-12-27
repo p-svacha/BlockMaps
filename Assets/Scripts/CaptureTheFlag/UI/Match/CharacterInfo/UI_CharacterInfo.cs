@@ -33,12 +33,16 @@ namespace CaptureTheFlag.UI
 
         // internal
         private CtfCharacter displayedCharacter;
+        private TooltipTarget ItemTooltip;
+        private Color EmptyItemColor;
 
         private void Awake()
         {
             VisionCutoffButton.Button.onClick.AddListener(() => { Match.ToggleVisionCutoff(); VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled); });
             InfoButton.onClick.AddListener(() => UI_EntityInfoWindow.Instance.Show(Match.SelectedCharacter, DefDatabase<SkillDef>.AllDefs.Select(x => Match.SelectedCharacter.GetSkillInfo(x)).ToList()));
             ItemButton.onClick.AddListener(Item_OnClick);
+            ItemTooltip = ItemButton.gameObject.AddComponent<TooltipTarget>();
+            EmptyItemColor = ItemButton.colors.normalColor;
         }
 
         public void Init(CtfMatch match)
@@ -72,15 +76,13 @@ namespace CaptureTheFlag.UI
                     StaminaPerTurnText.text = $"+{c.StaminaRegeneration.ToString("0.#")} / turn";
 
                     displayedCharacter = c;
-
-                    // Item
-                    RefreshItemDisplay();
                 }
 
                 // Some elements need to be redrawn every frame
                 ActionBar.SetValue(c.ActionPoints, c.MaxActionPoints, showText: true, "0.#");
                 StaminaBar.SetValue(c.Stamina, c.MaxStamina, showText: true, "0.#");
                 VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled);
+                RefreshItemDisplay(c);
 
                 if (Match.HoveredAction != null)
                 {
@@ -92,40 +94,58 @@ namespace CaptureTheFlag.UI
             }
         }
 
-        public void RefreshItemDisplay()
+        /// <summary>
+        /// Shows the held item with the color of its category, or a cross if the character can't hold items.
+        /// </summary>
+        private void RefreshItemDisplay(CtfCharacter c)
         {
-            if (Match.SelectedCharacter == null) return;
+            CtfItem item = c.HeldItem;
 
-            if (Match.SelectedCharacter.HeldItem != null)
+            // Icon
+            ItemIcon.gameObject.SetActive(item != null || !c.CanHoldItems);
+            ItemIcon.sprite = item != null ? item.UiSprite : ResourceManager.LoadSprite("CaptureTheFlag/Icons/Cross");
+            ItemIcon.color = item != null ? Color.white : UiColors.NOT_INTERACTABLE;
+
+            // Background
+            Color color = item != null ? item.Category.Color : EmptyItemColor;
+            ColorBlock buttonColors = ItemButton.colors;
+            buttonColors.normalColor = color;
+            buttonColors.selectedColor = color;
+            buttonColors.pressedColor = color;
+            buttonColors.highlightedColor = Color.Lerp(color, Color.white, 0.15f);
+            ItemButton.colors = buttonColors;
+
+            // Tooltip
+            if (item != null)
             {
-                ItemIcon.gameObject.SetActive(true);
-                ItemIcon.sprite = Match.SelectedCharacter.HeldItem.UiSprite;
+                ItemTooltip.Title = item.LabelCap;
+                ItemTooltip.Text = $"{item.Description}\n\n{UiColors.Highlight(item.Category.LabelCap)}: {item.Category.Description} Needs {SkillDefOf.Interaction.Label} {item.Category.RequiredInteraction}.";
             }
             else
             {
-                ItemIcon.gameObject.SetActive(false);
+                ItemTooltip.Title = "No item";
+                ItemTooltip.Text = c.CanHoldItems ? "This character isn't holding an item." : "This character can't hold items.";
             }
         }
 
+        /// <summary>
+        /// Shows all available abilities that have something to do with the held item.
+        /// </summary>
         private void Item_OnClick()
         {
             if (Match.SelectedCharacter == null) return;
-            if (Match.SelectedCharacter.HeldItem == null) return;
 
             List<ContextMenuOption> options = new List<ContextMenuOption>();
-            if (Match.SelectedCharacter.CanUseItems) options.Add(new ContextMenuOption("Consume", ContextMenuOptionSelected_ConsumeItem));
-            options.Add(new ContextMenuOption("Drop", ContextMenuOptionSelected_DropItem));
-            ContextMenu.Instance.Show(options);
+            foreach (Action_UseAbility ability in Match.SelectedCharacter.ShownAbilities)
+            {
+                if (ability.Target is CtfItem && ability.CanPerformNow()) options.Add(new ContextMenuOption(ability.Label, () => PerformItemAbility(ability)));
+            }
+            if (options.Count > 0) ContextMenu.Instance.Show(options);
         }
 
-        private void ContextMenuOptionSelected_ConsumeItem()
+        private void PerformItemAbility(Action_UseAbility ability)
         {
-            Match.ConsumeItem(Match.SelectedCharacter.HeldItem);
-        }
-
-        private void ContextMenuOptionSelected_DropItem()
-        {
-            Match.DropItem(Match.SelectedCharacter.HeldItem);
+            if (ability.CanPerformNow()) Match.PerformPlayerAction(ability);
         }
 
         private void RefreshSkills(CtfCharacter c)

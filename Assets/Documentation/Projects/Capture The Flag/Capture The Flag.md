@@ -3,7 +3,8 @@ Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 o
 - **Territory**: a [[Zone]] per player with a neutral area between. Opponents in your territory can be tagged and go to jail for a few turns.
 - **Characters**: humans and dogs with different [[Skills]].
 - **Action points**: 10 per turn. Each spent point also costs stamina, which regenerates slowly.
-- **Items**: each character can carry one ([[Inventory]]).
+- **[[Ability|Abilities]]**: everything a character can do besides moving, like opening doors.
+- **[[Item|Items]]**: each character can carry one.
 - **AI**: each character has a role and one current job (search flag, defend, flee...). The job decides the next action. Attackers that can't reach the flag become defenders.
 - **Multiplayer**: only actions are sent, not the state. Both sides simulate the same, so everything has to be deterministic.
 

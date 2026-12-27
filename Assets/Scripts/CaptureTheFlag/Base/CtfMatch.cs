@@ -249,16 +249,6 @@ namespace CaptureTheFlag
                     SendToJail(ownCharacter);
             }
 
-            // Pick up items
-            if (action.Character.CanHoldItems && action.Character.HeldItem == null)
-            {
-                CtfItem itemToPickup = (CtfItem)node.Entities.FirstOrDefault(e => e is CtfItem);
-                if (itemToPickup != null)
-                {
-                    World.AddToInventory(itemToPickup, action.Character, updateWorld: false);
-                }
-            }
-
             // Update possible actions for all characters
             foreach (CtfCharacter character in Characters) character.UpdatePossibleActions();
 
@@ -490,8 +480,7 @@ namespace CaptureTheFlag
                     SelectedCharacter.PossibleMoves.TryGetValue(World.HoveredNode, out Action_Movement move) &&
                     move.CanPerformNow())
                 {
-                    if (MatchType == CtfMatchType.Singleplayer) move.Perform();
-                    if (MatchType == CtfMatchType.Multiplayer) PerformMultiplayerAction(move);
+                    PerformPlayerAction(move);
 
                     UnhighlightNodes(); // Unhighlight nodes
                 }
@@ -676,6 +665,9 @@ namespace CaptureTheFlag
             BlockmapNode targetNode = character.Owner.GetNextJailPosition();
             while (!targetNode.IsPassable(character)) targetNode = character.Owner.GetNextJailPosition();
 
+            // Drop held item where the character got tagged
+            if (character.HeldItem != null) character.DropHeldItem();
+
             // Teleport character to target node
             character.Teleport(targetNode);
 
@@ -692,6 +684,15 @@ namespace CaptureTheFlag
             if (character.Owner == LocalPlayer) UI.UpdateSelectionPanel(character);
         }
 
+        /// <summary>
+        /// All actions that the local player takes need to be sent to this function.
+        /// </summary>
+        public void PerformPlayerAction(CharacterAction action)
+        {
+            if (MatchType == CtfMatchType.Singleplayer) action.Perform();
+            if (MatchType == CtfMatchType.Multiplayer) PerformMultiplayerAction(action);
+        }
+
         public void ToggleDevMode() => SetDevMode(!DevMode);
         public void SetDevMode(bool active)
         {
@@ -706,19 +707,6 @@ namespace CaptureTheFlag
         public void ToggleVisionCutoff()
         {
             IsVisionCutoffEnabled = !IsVisionCutoffEnabled;
-        }
-
-        public void ConsumeItem(CtfItem item)
-        {
-            item.TriggerConsumeEffect();
-            World.RemoveEntity(item, updateWorld: true);
-            UI.CharacterInfo.RefreshItemDisplay();
-        }
-
-        public void DropItem(CtfItem item)
-        {
-            World.DropFromInventory(item, item.Holder.OriginNode, updateWorld: true);
-            UI.CharacterInfo.RefreshItemDisplay();
         }
 
         #endregion
@@ -759,8 +747,7 @@ namespace CaptureTheFlag
         private bool IsCharacterOnOrMovingTowards(CtfCharacter character, BlockmapNode node)
         {
             if (character.OriginNode == node) return true;
-            if (character.IsInAction && character.CurrentAction is Action_Movement otherMove && otherMove.Target == node) return true;
-            if (character.IsInAction && character.CurrentAction is Action_UseLadder ladderMove && ladderMove.Transition.To == node) return true;
+            if (character.IsInAction && character.CurrentAction.TargetNode == node) return true;
             return false;
         }
 
@@ -771,7 +758,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// All actions that players take in a multiplayer game need to be sent to this function.
         /// </summary>
-        public void PerformMultiplayerAction(CharacterAction action)
+        private void PerformMultiplayerAction(CharacterAction action)
         {
             NetworkMessage_CharacterAction characterActionMessage = action.GetNetworkAction();
             //characterActionMessage.Tick = CurrentTick + MultiplayerActionTickOffset; // seems to work better without
@@ -808,22 +795,10 @@ namespace CaptureTheFlag
                         QueueActionToPerform(move, moveMessage.Tick);
                         break;
 
-                    case "CharacterAction_GoToJail":
-                        var jailMessage = (NetworkMessage_CharacterAction)baseMessage;
-                        Action_GoToJail jailAction = (Action_GoToJail)(GetCharacterById(jailMessage.CharacterId).PossibleSpecialActions.First(x => x is Action_GoToJail));
-                        QueueActionToPerform(jailAction, jailMessage.Tick);
-                        break;
-
-                    case "CharacterAction_InteractWithDoor":
-                        var doorMessage = (NetworkMessage_CharacterAction)baseMessage;
-                        Action_InteractWithDoor doorAction = (Action_InteractWithDoor)(GetCharacterById(doorMessage.CharacterId).PossibleSpecialActions.First(x => x is Action_InteractWithDoor a && a.TargetDoor.Id == doorMessage.TargetId));
-                        QueueActionToPerform(doorAction, doorMessage.Tick);
-                        break;
-
-                    case "CharacterAction_UseLadder":
-                        var ladderMessage = (NetworkMessage_CharacterAction)baseMessage;
-                        Action_UseLadder ladderAction = (Action_UseLadder)(GetCharacterById(ladderMessage.CharacterId).PossibleSpecialActions.First(x => x is Action_UseLadder a && a.Transition.To.Id == ladderMessage.TargetId));
-                        QueueActionToPerform(ladderAction, ladderMessage.Tick);
+                    case "CharacterAction_UseAbility":
+                        var abilityMessage = (NetworkMessage_CharacterAction)baseMessage;
+                        Action_UseAbility ability = GetCharacterById(abilityMessage.CharacterId).ShownAbilities.First(a => a.Def.DefName == abilityMessage.AbilityDefName && a.TargetId == abilityMessage.TargetId);
+                        QueueActionToPerform(ability, abilityMessage.Tick);
                         break;
 
                     default:

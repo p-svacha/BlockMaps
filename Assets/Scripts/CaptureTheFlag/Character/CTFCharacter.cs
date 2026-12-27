@@ -23,7 +23,7 @@ namespace CaptureTheFlag
         public int JailTime { get; private set; }
         public bool IsInJail => JailTime > 0;
         public Dictionary<BlockmapNode, Action_Movement> PossibleMoves { get; private set; }
-        public List<SpecialCharacterAction> PossibleSpecialActions { get; private set; } // Actions that can be performed via button
+        public List<Action_UseAbility> ShownAbilities { get; private set; } // Abilities that have a button right now, also the ones that are not available
         public CharacterAction CurrentAction { get; private set; }
 
         // Movement speed (only affects how fast it looks, not the cost)
@@ -33,6 +33,7 @@ namespace CaptureTheFlag
 
         // Item
         public CtfItem HeldItem => Inventory.Count == 0 ? null : (CtfItem)Inventory[0];
+        public List<CtfItem> ItemsOnNode => OriginNode.Entities.OfType<CtfItem>().ToList();
 
         // UI
         public UI_CharacterLabel UI_Label;
@@ -100,7 +101,7 @@ namespace CaptureTheFlag
         public void UpdatePossibleActions()
         {
             PossibleMoves = GetPossibleMoves();
-            PossibleSpecialActions = GetSpecialActions();
+            ShownAbilities = GetShownAbilities();
         }
 
         public void ReduceActionAndStamina(float amount)
@@ -136,9 +137,14 @@ namespace CaptureTheFlag
 
         #region Item
 
-        protected override void OnEntityAddedToInventory(Entity entity)
+        /// <summary>
+        /// Puts the held item on the node this character is on.
+        /// </summary>
+        public void DropHeldItem()
         {
-            if (Match != null) Match.UI.CharacterInfo.RefreshItemDisplay();
+            CtfItem item = HeldItem;
+            World.DropFromInventory(item, OriginNode, updateWorld: false);
+            World.UpdateVisionOfNearbyEntitiesDelayed(OriginNode.MeshCenterWorldPosition, callback: item.UpdateVisibility);
         }
 
         #endregion
@@ -167,8 +173,6 @@ namespace CaptureTheFlag
         public float StaminaRegeneration => SkillValues.STAMINA_REGENERATION[GetSkillLevel(SkillDefOf.Stamina)];
         public override float VisionRange => SkillValues.VISION_RANGE[GetSkillLevel(SkillDefOf.Vision)];
         public bool CanHoldItems => GetSkillLevel(SkillDefOf.Interaction) >= SkillValues.INTERACTION_HOLD_ITEMS;
-        public bool CanUseItems => GetSkillLevel(SkillDefOf.Interaction) >= SkillValues.INTERACTION_USE_ITEMS;
-        public bool CanUseDoors => GetSkillLevel(SkillDefOf.Interaction) >= SkillValues.INTERACTION_USE_DOORS;
 
         // Attributes from movement skills
         public override ClimbingCategory ClimbingSkill => SkillValues.CLIMBING_CATEGORY[GetSkillLevel(SkillDefOf.Climbing)];
@@ -257,45 +261,25 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Returns a list of all actions that can be performed via button.
+        /// Returns all abilities that are shown for this character right now, including the ones that are not available.
         /// </summary>
-        private List<SpecialCharacterAction> GetSpecialActions()
+        private List<Action_UseAbility> GetShownAbilities()
         {
             bool isOurTurn = (Match.State == MatchState.PlayerTurn || (Owner is AIPlayer && Match.State == MatchState.NpcTurn));
-            if (!isOurTurn) return new List<SpecialCharacterAction>();
+            if (!isOurTurn || IsInJail) return new List<Action_UseAbility>();
 
-            List<SpecialCharacterAction> actions = new List<SpecialCharacterAction>();
-
-            // Go to jail
-            if(!IsInJail) actions.Add(new Action_GoToJail(this));
-
-            // Door interaction
-            if (CanUseDoors)
+            List<Action_UseAbility> abilities = new List<Action_UseAbility>();
+            foreach (AbilityDef def in DefDatabase<AbilityDef>.AllDefs)
             {
-                foreach (Door door in World.GetNearbyEntities(WorldPosition, maxDistance: 2f).Where(e => e is Door && e.IsExploredBy(Actor)))
-                {
-                    actions.Add(new Action_InteractWithDoor(this, door));
-                }
+                foreach (Entity target in def.Ability.GetTargets(this)) abilities.Add(new Action_UseAbility(this, def, target));
             }
-            
-            // Ladder transition
-            if(ClimbingSkill != ClimbingCategory.None)
-            {
-                foreach (Ladder ladder in OriginNode.SourceLadders.Values)
-                {
-                    Transition targetTransition = ladder.GetTransition(from: OriginNode);
-                    if (targetTransition != null) actions.Add(new Action_UseLadder(this, targetTransition));
-                }
-
-                foreach (Ladder ladder in OriginNode.TargetLadders.Values)
-                {
-                    Transition targetTransition = ladder.GetTransition(from: OriginNode);
-                    if(targetTransition != null) actions.Add(new Action_UseLadder(this, targetTransition));
-                }
-            }
-
-            return actions;
+            return abilities;
         }
+
+        /// <summary>
+        /// Returns the action to use an ability that doesn't need a target.
+        /// </summary>
+        public Action_UseAbility GetAbility(AbilityDef def) => ShownAbilities.First(a => a.Def == def);
 
         /// <summary>
         /// Returns if this character can stand on / stop on the given node. This is independent from IsPassable, a node can be passable but not able to stand on.

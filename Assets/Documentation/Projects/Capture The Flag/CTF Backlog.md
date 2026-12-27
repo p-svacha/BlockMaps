@@ -1,22 +1,8 @@
 Todo's for [[Capture The Flag]].
 
 ## Items
-- add item actions
-	- drop always available (except when on other item)
-	- swap item available when on other item
-	- item-specific actions (i.e. "consume")
-- hovering item shows more info
-- show item actions on float menu when clicking item
-- Add Items to CTF:
-	- new Comp_CtfItem & CompProperties_CtfItem
-	- Active or Passive
-	- Characters can hold 1 item at a time
-	- Item is shown in CharacterInfo next to bars in a little square
-	- new action: use item
-	- new action: drop item
-	- new actions are added to special actions
-	- new actions can also be done by clicking on item in character info
-- Walking on an item adds it to the characters inventory if they don't hold another item yet
+- Ability to use simple and complex items
+- Abilities where a target has to be chosen (tag gun, whistle, traps)
 - REQUIRES HEDIFF SYSTEM that some items can give
 	- Hediff: "Motivated"
 	- Hediff: "Visible"
@@ -62,12 +48,21 @@ Todo's for [[Capture The Flag]].
 		- character has been tagged (with reason)
 		- enemy stood on your trap
 		- you stood on enemy trap
+- It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
+	- Maybe this already works with the pathfinding line that shows the path to the hovered tile?
 
 ## Multiplayer
 - Once playtested it a long time ago, and it surprisingly worked for a full game
 - Find issues with current netcode
 - Find desync-recognizer and desync-fixer
 - Test multiplayer again with new netcode
+- Sync abilities and item actions (use, drop, swap, pick up, effects, etc.)
+- Change how multiplayer works
+	- Currently its fully simultaneous, which means that it often matters who is quicker to move characters, and that there can be "races", which doesn't feel right for a turn based tactics game. But I still want some kind of simulatenous turns to minimize time, where one player simply has to wait for the other.
+	- New proposal: 2-phase simulatenous turns:
+		- 1. phase. Both players can act with all defensive characters (characters in own half (real half, including half of neutral territory))
+		- 2. phase: Both players can act with all offensive characters (in enemy map half)
+		- Like this there should be almost no "race" conflicts while still having simultenous turns, since both players move characters in opposing halfs.
 
 ## Multiplayer Servers
 - try hosting a dedicated server that handles connections
@@ -78,7 +73,6 @@ Todo's for [[Capture The Flag]].
 - dropping an item makes color weird on nodes you can go on
 - moving characters should have indicator on top rowd
 - enemies disappear for a second when moving through own character
-- items should have tooltip what they do
 - make flag pole be in center of tile
 - give preview of where climbing is possible without needing ability to move there right now
 - AI flees from ally towards its own territory, even though own character is closer to the center than it. It should go further into enemy territory

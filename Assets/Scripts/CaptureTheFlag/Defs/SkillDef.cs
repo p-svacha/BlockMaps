@@ -36,7 +36,7 @@ namespace CaptureTheFlag
             for (int i = 0; i <= MAX_LEVEL; i++)
             {
                 string line = $"{i}: {LevelDescriptions[i]}";
-                text += i == level ? $"\n<b>{line}</b>" : $"\n{line}";
+                text += i == level ? $"\n{UiColors.Highlight(line)}" : $"\n{line}";
             }
             return text;
         }

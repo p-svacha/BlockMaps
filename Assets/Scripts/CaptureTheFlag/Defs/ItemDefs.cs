@@ -33,9 +33,13 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_Apple",
                     Label = "apple",
-                    Description = "Restores 20 stamina upon consumption",
+                    Description = "Restores 20 stamina.",
                     EntityClass = typeof(CtfItem_Apple),
                     UiSprite = HelperFunctions.TextureToSprite(Resources.Load<Texture>(ItemTexturePath + "Apple")),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem() { Category = ItemCategoryDefOf.Consumable },
+                    },
                 }
             };
         }

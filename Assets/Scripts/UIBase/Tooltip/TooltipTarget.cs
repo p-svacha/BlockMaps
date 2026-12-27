@@ -25,6 +25,11 @@ public class TooltipTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         HideTooltip();
     }
 
+    private void OnDisable()
+    {
+        if (IsFocussed && Tooltip.Instance != null) HideTooltip(); // Else the tooltip would stay when this gets removed while hovered
+    }
+
     private void Update()
     {
         if(IsFocussed)

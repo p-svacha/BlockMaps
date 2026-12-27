@@ -1,3 +1,4 @@
+using BlockmapFramework;
 using CaptureTheFlag.Network;
 using System.Collections;
 using System.Collections.Generic;
@@ -23,6 +24,11 @@ namespace CaptureTheFlag
         public float Cost { get; protected set; }
 
         /// <summary>
+        /// The node the character will be on after this action, or null if it doesn't move them.
+        /// </summary>
+        public virtual BlockmapNode TargetNode => null;
+
+        /// <summary>
         /// The performing state of this action.
         /// </summary>
         public CharacterActionState State { get; private set; }
@@ -37,16 +43,21 @@ namespace CaptureTheFlag
             State = CharacterActionState.Pending;
         }
 
-        public virtual bool CanPerformNow()
+        /// <summary>
+        /// Returns the reason why this action can't be performed right now, or null if it can.
+        /// </summary>
+        public virtual string GetUnavailableReason()
         {
             // Check if character is currently performing another action
-            if (Character.IsInAction) return false;
+            if (Character.IsInAction) return "Already doing something";
 
-            // Check if character has enough action points remaining
-            if (Character.ActionPoints < Cost) return false;
+            // Check if character has enough action points and stamina remaining
+            if (Character.ActionPoints < Cost) return "Not enough action points";
+            if (Character.Stamina < Cost) return "Not enough stamina";
 
-            return true;
+            return null;
         }
+        public bool CanPerformNow() => GetUnavailableReason() == null;
 
         /// <summary>
         /// Start performing this action.

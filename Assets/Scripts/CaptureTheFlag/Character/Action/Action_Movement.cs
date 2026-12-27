@@ -17,17 +17,18 @@ namespace CaptureTheFlag
         /// </summary>
         public NavigationPath Path { get; private set; }
         public BlockmapNode Target => Path.Target;
+        public override BlockmapNode TargetNode => Target;
 
         public Action_Movement(CtfCharacter c, NavigationPath path, float cost) : base(c, cost)
         {
             Path = path;
         }
 
-        public override bool CanPerformNow()
+        public override string GetUnavailableReason()
         {
-            if (!Match.CanCharacterMoveOn(Character, Target)) return false;
+            if (!Match.CanCharacterMoveOn(Character, Target)) return "Someone is already there";
 
-            return base.CanPerformNow();
+            return base.GetUnavailableReason();
         }
 
         protected override void OnStartPerform()

@@ -73,6 +73,7 @@ namespace WorldEditor
             DefDatabase<CaptureTheFlag.SkillDef>.AddDefs(CaptureTheFlag.SkillDefs.GetDefs());
             DefDatabase<EntityDef>.AddDefs(CaptureTheFlag.EntityDefs.GetObjectDefs());
             DefDatabase<EntityDef>.AddDefs(CaptureTheFlag.EntityDefs.GetCharacterDefs());
+            DefDatabase<CaptureTheFlag.ItemCategoryDef>.AddDefs(CaptureTheFlag.ItemCategoryDefs.GetDefs());
             DefDatabase<EntityDef>.AddDefs(CaptureTheFlag.ItemDefs.GetDefs());
             DefDatabaseRegistry.ResolveAllReferences();
             DefDatabaseRegistry.OnLoadingDone();

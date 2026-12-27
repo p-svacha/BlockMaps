@@ -114,7 +114,7 @@ namespace CaptureTheFlag.AI
             if (WeAreStuck)
             {
                 Log($"Going to jail because we are stuck on {Character.OriginNode}.");
-                return Character.PossibleSpecialActions.First(a => a is Action_GoToJail);
+                return Character.GetAbility(AbilityDefOf.GoToJail);
             }
 
             // Small chance to stop moving to rest

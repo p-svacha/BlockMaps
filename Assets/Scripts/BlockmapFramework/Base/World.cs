@@ -99,7 +99,7 @@ namespace BlockmapFramework
         private int WorldUpdateFrame;
 
         private int UpdateEntityVisionIn;
-        private List<Entity> VisionUpdateEntities;
+        private HashSet<Entity> VisionUpdateEntities = new();
         private System.Action EntityVisionUpdateCallback;
 
         private List<Entity> EntitiesToRemoveThisTick = new();
@@ -399,8 +399,14 @@ namespace BlockmapFramework
                 UpdateEntityVisionIn--;
                 if (UpdateEntityVisionIn == 0)
                 {
-                    UpdateEntityVision(VisionUpdateEntities);
-                    EntityVisionUpdateCallback?.Invoke();
+                    // Reset first, because the callback may already queue the next update
+                    List<Entity> entities = VisionUpdateEntities.ToList();
+                    System.Action callback = EntityVisionUpdateCallback;
+                    VisionUpdateEntities.Clear();
+                    EntityVisionUpdateCallback = null;
+
+                    UpdateEntityVision(entities);
+                    callback?.Invoke();
                 }
             }
         }
@@ -1024,11 +1030,14 @@ namespace BlockmapFramework
             UpdateEntityVisionDelayed(entities, callback);
         }
 
+        /// <summary>
+        /// Queues a vision update for the given entities. If another one is already queued, they get combined and done together.
+        /// </summary>
         public void UpdateEntityVisionDelayed(List<Entity> entities, System.Action callback)
         {
             UpdateEntityVisionIn = 2;
-            VisionUpdateEntities = entities;
-            EntityVisionUpdateCallback = callback;
+            VisionUpdateEntities.UnionWith(entities);
+            EntityVisionUpdateCallback += callback;
         }
 
         #endregion

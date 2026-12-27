@@ -27,7 +27,8 @@ namespace BlockmapFramework
         private Quaternion startingRotation;
         private float elapsedTime;
         private float rotationDuration = 1f; // Duration for the full rotation in seconds
-        private bool isRotating = false;
+        private bool isRotating;
+        public bool IsRotating => isRotating;
         private System.Action ToggleCallback;
 
         #region Init
