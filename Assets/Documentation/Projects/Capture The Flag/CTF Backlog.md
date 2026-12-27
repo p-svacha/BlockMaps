@@ -209,11 +209,6 @@ Todo's for [[Capture The Flag]].
 	- Alternatively, or additionally, there could also be a job/rule, that if multiple characters are assigned to tag someone, only 1 is a chaser, and the other ones try to block path / surround somehow, instead of all blindly chasing.
 - Bots should be able to use doors. Characters that can interact with doors should not see doors as an obstacle, and simply use the door ability on their way.
 - Bots should be able to use more abilities (not just jail), goes hand in hand with other to-do's
-- Bots should be able to use items.
-	- If they are not doing something important and see an item, they should go pick it up.
-	- They should also use items when it makes sense.
-	- Bots should generally use items very often, rather than not use them, even if it is not optimal. It's probably just more fun if the bot uses items often.
-	- Some items may require a new job. i.e. for camouflage cloak it would probably make sense to use it almost always immediately and just bolt into enemy territory.
 
 ## Remove Game Setup "Character Spawns"
 - Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.

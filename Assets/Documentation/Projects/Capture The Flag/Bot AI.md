@@ -12,6 +12,11 @@ Random things, like resting or changing the role, are decided once per turn and 
 
 When going to a random place, characters prefer places away from their teammates, so they spread out. Attackers also prefer places away from opponents they see. That's how they find gaps, and pull away opponents who follow them.
 
+**Items**: characters get items close by that their team has seen, how far they go changes every turn. Each turn there is a chance that they use their item as soon as it makes some sense:
+- Food when enough stamina is missing
+- The cloak to sneak into opponent territory, or up on opponents in their own
+- Traps on the way of an opponent, to them or to their flag. If they see nobody, defenders guess a way
+
 In dev mode, the label shows role and job of each character. Hovering a character shows how they decided last: which rules didn't fit and why, and which one did. The console shows every new job.
 
 Code: `AI/Rules/AIRules.cs` (the list), `AI/Rules`, `AI/Jobs`, `AI/AICharacter.cs` (decides for one character), `AI/AIPlayer.cs` (turn order, camera)

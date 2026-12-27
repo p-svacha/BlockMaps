@@ -31,7 +31,7 @@ namespace CaptureTheFlag.AI
         public override bool IsFinished(out string reason)
         {
             reason = "we are safe";
-            return IsSafe;
+            return IsSafe || AICharacter.IsInvisible;
         }
 
         public override CharacterAction GetNextAction()

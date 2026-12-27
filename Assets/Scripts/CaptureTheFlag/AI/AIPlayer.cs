@@ -202,7 +202,7 @@ namespace CaptureTheFlag.AI
                 // If character went out of vision while waiting in queue, just unpause and go next
                 if (!CurrentFollowedAction.Character.IsVisible)
                 {
-                    CurrentFollowedAction.UnpauseAction();
+                    if (CurrentFollowedAction.IsPaused) CurrentFollowedAction.UnpauseAction(); // Abilities can already be done
                     CurrentFollowedAction = null;
                 }
 

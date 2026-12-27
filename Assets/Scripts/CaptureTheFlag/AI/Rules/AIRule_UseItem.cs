@@ -1,0 +1,96 @@
+using BlockmapFramework;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace CaptureTheFlag.AI
+{
+    /// <summary>
+    /// Use the held item as soon as it makes some sense. It doesn't have to be the best moment, using items often is more fun.
+    /// </summary>
+    public class AIRule_UseItem : AIRule
+    {
+        public override string Label => "Use item";
+
+        public override AICharacterJob GetJob(AICharacter c, out string reason)
+        {
+            reason = "we don't hold an item that can be used";
+            Action_UseAbility action = c.Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.UseItem);
+            if (action == null) return null;
+
+            reason = $"we don't want to use the {action.Target.Label} this turn";
+            if (!c.WantsToUseItem) return null;
+
+            reason = action.GetUnavailableReason();
+            if (reason != null) return null;
+
+            Comp_CtfItem item = c.Character.HeldItem.ItemComp;
+            if (item.PlacedEntity != null)
+            {
+                action.ChosenNode = GetNodeForTrap(c, action);
+                reason = action.ChosenNode == null ? "no place here is on the way of an opponent" : $"an opponent could walk over {action.ChosenNode}";
+                if (action.ChosenNode == null) return null;
+            }
+            else if (item.GivenModifier != null && item.GivenModifier.VisibilityMode == VisibilityMode.Invisible)
+            {
+                if (!CanSneakUp(c, out reason)) return null;
+            }
+            else
+            {
+                // Don't waste any stamina
+                float missingStamina = c.Character.MaxStamina - c.Character.Stamina;
+                reason = $"{missingStamina:0.#} stamina is missing";
+                if (missingStamina < item.StaminaRestored) return null;
+            }
+
+            return new AIJob_SingleAction(c, action, action.Label);
+        }
+
+        /// <summary>
+        /// Attackers sneak into the opponent territory, defenders sneak up on opponents in the own territory.
+        /// </summary>
+        private bool CanSneakUp(AICharacter c, out string reason)
+        {
+            if (c.Role == AICharacterRole.Attacker)
+            {
+                bool isClose = c.Character.IsInOpponentTerritory || c.Player.OpponentBorderNodes.Contains(c.Character.OriginNode);
+                reason = isClose ? "we can sneak through opponent territory" : "opponent territory is too far away";
+                return isClose;
+            }
+
+            CtfCharacter target = c.GetClosestOpponentToChase(out _);
+            reason = target == null ? "there is no opponent to sneak up on" : $"we can sneak up on {target.LabelCap}";
+            return target != null;
+        }
+
+        /// <summary>
+        /// Returns a random node close to the character that an opponent would walk over on their way to us or our flag, or null if there is none.
+        /// </summary>
+        private BlockmapNode GetNodeForTrap(AICharacter c, Action_UseAbility action)
+        {
+            List<CtfCharacter> threats = c.GetThreats();
+            bool isAttacker = c.Role == AICharacterRole.Attacker;
+            if (isAttacker && threats.Count == 0) return null;
+
+            // Guess the way of an opponent we see, else of any opponent coming from somewhere in neutral
+            CtfCharacter opponent = threats.Count > 0 ? threats.RandomElement() : c.Opponent.Characters.RandomElement();
+            BlockmapNode from = threats.Count > 0 ? opponent.OriginNode : c.Match.NeutralZone.Nodes.RandomElement();
+            BlockmapNode to = isAttacker ? c.Character.OriginNode : c.Player.Flag.OriginNode;
+            NavigationPath path = Pathfinder.GetPath(opponent, from, to);
+            if (path == null) return null;
+
+            HashSet<BlockmapNode> choosableNodes = action.Def.Ability.GetChoosableNodes(c.Character, action.Target);
+            List<BlockmapNode> candidates = path.Nodes.Where(n => n != from && n != to && choosableNodes.Contains(n) && CanPlaceOn(c, action, n)).ToList();
+            return candidates.Count == 0 ? null : candidates.RandomElement();
+        }
+
+        private bool CanPlaceOn(AICharacter c, Action_UseAbility action, BlockmapNode node)
+        {
+            EntitySpawnProperties placement = action.Def.Ability.GetPlacement(c.Character, action.Target, new EntitySpawnPositionProperties_ExactlyOnNode(node));
+            placement.Validate(inWorldGen: false, out _);
+            placement.Resolve();
+            return EntitySpawner.CanSpawnEntity(placement, inWorldGen: false, out _);
+        }
+    }
+}

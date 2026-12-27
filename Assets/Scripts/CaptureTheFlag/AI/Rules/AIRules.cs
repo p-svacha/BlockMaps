@@ -17,6 +17,7 @@ namespace CaptureTheFlag.AI
             // Instant opportunities
             new AIRule_CaptureFlagNow(),
             new AIRule_TagNow(),
+            new AIRule_UseItem(),
 
             // Danger
             new AIRule_MakeARun(),
@@ -25,6 +26,7 @@ namespace CaptureTheFlag.AI
             new AIRule_SearchOpponent(),
 
             // Not urgent
+            new AIRule_PickUpItem(),
             new AIRule_Rest(),
             new AIRule_LingerInNeutral(),
 

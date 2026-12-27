@@ -31,7 +31,7 @@ namespace CaptureTheFlag.AI
             if (base.IsFinished(out reason)) return true;
 
             reason = "no opponent is close anymore";
-            return IsSafe;
+            return IsSafe || AICharacter.IsInvisible;
         }
     }
 }

@@ -14,6 +14,11 @@ namespace CaptureTheFlag.AI
         private CharacterAction Action;
         private string Description;
 
+        /// <summary>
+        /// The unfinished job that the character continues with after this action, or null if there is none.
+        /// </summary>
+        public AICharacterJob InterruptedJob { get; set; }
+
         public override string DevmodeDisplayText => Description;
 
         public AIJob_SingleAction(AICharacter c, CharacterAction action, string description) : base(c)

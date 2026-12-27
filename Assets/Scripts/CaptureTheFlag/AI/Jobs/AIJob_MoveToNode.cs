@@ -11,7 +11,7 @@ namespace CaptureTheFlag.AI
     /// </summary>
     public class AIJob_MoveToNode : AICharacterJob
     {
-        private NavigationPath Path;
+        protected NavigationPath Path;
         private string Description;
 
         public override BlockmapNode TargetNode => Path.Target;

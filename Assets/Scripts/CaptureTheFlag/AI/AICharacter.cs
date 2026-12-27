@@ -16,6 +16,9 @@ namespace CaptureTheFlag.AI
         private const float MAX_STAMINA_FOR_REST = 0.4f; // If stamina is below this value (in %), there is a chance that the character wants to rest
         private const float REST_CHANCE_EACH_TURN = 0.3f;
 
+        private const float USE_ITEM_CHANCE_EACH_TURN = 0.6f;
+        private const float MIN_ITEM_DISTANCE = 10; // Path cost
+        private const float MAX_ITEM_DISTANCE = 30;
         private const float NEW_COURAGE_CHANCE_EACH_TURN = 0.15f;
         private const float THREAT_DISTANCE_CAREFUL = 20; // Path cost
 
@@ -49,6 +52,16 @@ namespace CaptureTheFlag.AI
         /// If this character would rather run past opponents than wait or flee this turn. Is decided at the start of each turn.
         /// </summary>
         public bool WantsToMakeARun { get; private set; }
+
+        /// <summary>
+        /// If this character uses the held item this turn as soon as it makes sense. Is decided at the start of each turn.
+        /// </summary>
+        public bool WantsToUseItem { get; private set; }
+
+        /// <summary>
+        /// The path cost up to which this character goes to items. Is decided at the start of each turn.
+        /// </summary>
+        public float ItemDistance { get; private set; }
         private bool HasStartedTurn;
 
         /// <summary>
@@ -84,6 +97,8 @@ namespace CaptureTheFlag.AI
             if (Role == AICharacterRole.Defender && Random.value < CHANCE_THAT_DEFENDER_SWITCHES_TO_ATTACKER_EACH_TURN) SetRole(AICharacterRole.Attacker, "by chance");
             WantsToRest = Character.StaminaRatio < MAX_STAMINA_FOR_REST && Random.value < REST_CHANCE_EACH_TURN;
 
+            WantsToUseItem = Random.value < USE_ITEM_CHANCE_EACH_TURN;
+            ItemDistance = Random.Range(MIN_ITEM_DISTANCE, MAX_ITEM_DISTANCE);
             if (Random.value < NEW_COURAGE_CHANCE_EACH_TURN) Courage = Random.value;
 
             if (Job != null) Job.OnCharacterStartsTurn();
@@ -117,6 +132,7 @@ namespace CaptureTheFlag.AI
         public CharacterAction GetNextAction()
         {
             if (Character.PossibleMoves.Count == 0) return null;
+            if (Job is AIJob_SingleAction singleAction) Job = singleAction.InterruptedJob; // Continue what we did before
             if (!HasStartedTurn) OnCharacterStartsTurn();
 
             Job = ChooseJob();
@@ -169,6 +185,7 @@ namespace CaptureTheFlag.AI
                 newJob.Rule = rule;
                 newJob.Reason = reason;
                 newJob.PreviousJobText = Job == null ? "nothing" : $"{Job.DevmodeDisplayText}, {(isJobFinished ? $"finished because {finishedReason}" : "interrupted")}";
+                if (newJob is AIJob_SingleAction singleAction && !isJobFinished) singleAction.InterruptedJob = Job;
                 Log($"{rule.Label}: {newJob.DevmodeDisplayText} because {reason}. (Before: {newJob.PreviousJobText})");
                 return newJob;
             }
@@ -268,7 +285,25 @@ namespace CaptureTheFlag.AI
         /// </summary>
         public List<CtfCharacter> GetThreats(BlockmapNode node, float maxDistance)
         {
+            if (IsInvisible) return new List<CtfCharacter>(); // Nobody can go after us
+
             return Opponent.Characters.Where(c => c.IsVisibleByOpponent && c.CanActNextTurn && c.IsInRange(node, maxDistance, out _)).ToList();
+        }
+
+        public bool IsInvisible => Character.IsHiddenFrom(Opponent.Actor);
+
+        /// <summary>
+        /// Returns the node where an item lies as far as we know. Null if we don't know it, see that it's gone or see an opponent standing on it.
+        /// </summary>
+        public BlockmapNode GetItemNode(CtfItem item)
+        {
+            LastSeenInfo lastSeenInfo = item.GetLastSeenInfo(Player.Actor);
+            if (lastSeenInfo == null) return null;
+
+            BlockmapNode node = lastSeenInfo.OriginNode;
+            if (node.IsVisibleBy(Player.Actor) && !node.Entities.Contains(item)) return null;
+            if (Player.VisibleOpponentCharactersNotInJail.Any(o => o.OriginNode == node)) return null;
+            return node;
         }
 
         public bool IsOnOrNear(BlockmapNode node)
@@ -320,7 +355,7 @@ namespace CaptureTheFlag.AI
         /// <summary>
         /// Where this character wants to go, or where they are if they don't have a specific target.
         /// </summary>
-        private BlockmapNode Destination => Job != null && Job.TargetNode != null ? Job.TargetNode : Character.OriginNode;
+        public BlockmapNode Destination => Job != null && Job.TargetNode != null ? Job.TargetNode : Character.OriginNode;
 
         /// <summary>
         /// Returns the possible adjacent movement (only moving 1 node) directly towards the given node, optionally by using the provided path.
