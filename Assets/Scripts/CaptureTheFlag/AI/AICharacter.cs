@@ -16,10 +16,13 @@ namespace CaptureTheFlag.AI
         private const float MAX_STAMINA_FOR_REST = 0.4f; // If stamina is below this value (in %), there is a chance that the character wants to rest
         private const float REST_CHANCE_EACH_TURN = 0.3f;
 
+        private const float NEW_COURAGE_CHANCE_EACH_TURN = 0.15f;
+        private const float THREAT_DISTANCE_CAREFUL = 20; // Path cost
+
         /// <summary>
-        /// The path cost for opponents up to which they are considered dangerous. The same everywhere, so that characters don't go somewhere they would immediately flee from.
+        /// The path cost that an opponent can walk in one turn. Also the threat distance of the boldest characters.
         /// </summary>
-        public const float THREAT_DISTANCE = 16;
+        public const float OPPONENT_TURN_DISTANCE = 10;
 
         private const float DEFENDER_CHASE_DISTANCE = 25; // Path cost
         private const float ATTACKER_CHASE_DISTANCE = 13;
@@ -36,6 +39,16 @@ namespace CaptureTheFlag.AI
         /// If this character would rather do nothing this turn to regain stamina. Is decided at the start of each turn.
         /// </summary>
         public bool WantsToRest { get; private set; }
+
+        /// <summary>
+        /// How much risk this character takes right now, from 0 (careful) to 1 (bold). Changes during the match, so that opponents can't rely on it.
+        /// </summary>
+        public float Courage { get; private set; }
+
+        /// <summary>
+        /// If this character would rather run past opponents than wait or flee this turn. Is decided at the start of each turn.
+        /// </summary>
+        public bool WantsToMakeARun { get; private set; }
         private bool HasStartedTurn;
 
         /// <summary>
@@ -48,6 +61,7 @@ namespace CaptureTheFlag.AI
             Player = player;
             Character = character;
             Role = role;
+            Courage = Random.value;
         }
 
         #region Events
@@ -70,7 +84,10 @@ namespace CaptureTheFlag.AI
             if (Role == AICharacterRole.Defender && Random.value < CHANCE_THAT_DEFENDER_SWITCHES_TO_ATTACKER_EACH_TURN) SetRole(AICharacterRole.Attacker, "by chance");
             WantsToRest = Character.StaminaRatio < MAX_STAMINA_FOR_REST && Random.value < REST_CHANCE_EACH_TURN;
 
+            if (Random.value < NEW_COURAGE_CHANCE_EACH_TURN) Courage = Random.value;
+
             if (Job != null) Job.OnCharacterStartsTurn();
+            WantsToMakeARun = Random.value < Courage;
         }
 
         public void OnSentToJail()
@@ -81,7 +98,13 @@ namespace CaptureTheFlag.AI
 
         public void OnReleasedFromJail()
         {
+            Courage = Random.value;
             if (Role == AICharacterRole.Attacker && Random.value < CHANCE_THAT_ATTACKER_TURNS_INTO_DEFENDER_AFTER_JAIL) SetRole(AICharacterRole.Defender, "after being released from jail");
+        }
+
+        public void GainCourage(float amount)
+        {
+            Courage = Mathf.Min(Courage + amount, 1f);
         }
 
         #endregion
@@ -230,11 +253,22 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns all visible opponents nearby that can act in their next turn.
+        /// The path cost for opponents up to which this character considers them dangerous.
+        /// <br/>The same for everything and never changing during a turn, so that characters don't go somewhere they would immediately flee from.
         /// </summary>
-        public List<CtfCharacter> GetThreats()
+        public float ThreatDistance => Mathf.Lerp(THREAT_DISTANCE_CAREFUL, OPPONENT_TURN_DISTANCE, Courage);
+
+        /// <summary>
+        /// Returns all visible opponents that can act in their next turn and are dangerously close to this character.
+        /// </summary>
+        public List<CtfCharacter> GetThreats() => GetThreats(Character.Node, ThreatDistance);
+
+        /// <summary>
+        /// Returns all visible opponents that can act in their next turn and could get to the given node with a path cost up to maxDistance.
+        /// </summary>
+        public List<CtfCharacter> GetThreats(BlockmapNode node, float maxDistance)
         {
-            return Opponent.Characters.Where(c => c.IsVisibleByOpponent && c.CanActNextTurn && c.IsInRange(Character.Node, THREAT_DISTANCE, out _)).ToList();
+            return Opponent.Characters.Where(c => c.IsVisibleByOpponent && c.CanActNextTurn && c.IsInRange(node, maxDistance, out _)).ToList();
         }
 
         public bool IsOnOrNear(BlockmapNode node)
@@ -253,19 +287,38 @@ namespace CaptureTheFlag.AI
 
         /// <summary>
         /// Returns a path to a random one of the given nodes, or null if none that can be reached was found after some attempts.
+        /// <br/>Nodes far away from where teammates are going are more likely, so that the team spreads out.
         /// </summary>
         public NavigationPath GetPathToRandomNode(List<BlockmapNode> candidates)
         {
             const int MAX_ATTEMPTS = 15;
+            const int NODES_PER_ATTEMPT = 3;
 
             for (int i = 0; i < MAX_ATTEMPTS && candidates.Count > 0; i++)
             {
-                NavigationPath path = GetPath(candidates.RandomElement());
+                List<BlockmapNode> randomNodes = Enumerable.Range(0, NODES_PER_ATTEMPT).Select(x => candidates.RandomElement()).ToList();
+                NavigationPath path = GetPath(GetNodeFurthestFromTeammates(randomNodes));
                 if (path != null) return path;
             }
 
             return null;
         }
+
+        /// <summary>
+        /// Returns the node with the biggest distance to where the closest teammate is or wants to go.
+        /// </summary>
+        public BlockmapNode GetNodeFurthestFromTeammates(List<BlockmapNode> nodes)
+        {
+            List<BlockmapNode> teammateNodes = Player.GetTeammates(this).Select(t => t.Destination).ToList();
+            if (teammateNodes.Count == 0) return nodes.RandomElement();
+
+            return nodes.OrderByDescending(n => teammateNodes.Min(t => Vector2Int.Distance(n.WorldCoordinates, t.WorldCoordinates))).First();
+        }
+
+        /// <summary>
+        /// Where this character wants to go, or where they are if they don't have a specific target.
+        /// </summary>
+        private BlockmapNode Destination => Job != null && Job.TargetNode != null ? Job.TargetNode : Character.OriginNode;
 
         /// <summary>
         /// Returns the possible adjacent movement (only moving 1 node) directly towards the given node, optionally by using the provided path.
@@ -318,7 +371,7 @@ namespace CaptureTheFlag.AI
             List<string> uncheckedRules = OwnRules.SkipWhile(r => r != Job.Rule).Skip(1).Select(r => r.Label).ToList();
             if (uncheckedRules.Count > 0) text += "\n" + UiColors.SetColor($"Not checked: {string.Join(", ", uncheckedRules)}", UiColors.NOT_INTERACTABLE);
 
-            return text + $"\n\n{UiColors.Highlight("Job before")}: {Job.PreviousJobText}";
+            return text + $"\n\n{UiColors.Highlight("Courage")}: {Courage:P0} (threatened within {ThreatDistance:0.#})\n{UiColors.Highlight("Job before")}: {Job.PreviousJobText}";
         }
 
         public void Log(string msg, bool isWarning = false)

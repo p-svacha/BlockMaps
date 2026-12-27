@@ -11,12 +11,17 @@ namespace CaptureTheFlag.AI
     /// </summary>
     public class AIJob_LingerInNeutral : AIJob_MoveToNode
     {
+        private const float MAX_COURAGE_GAIN_EACH_TURN = 0.25f;
+
         private bool IsSafe;
 
         public AIJob_LingerInNeutral(AICharacter c, NavigationPath path) : base(c, path, "Lingering in neutral") { }
 
         public override void OnCharacterStartsTurn()
         {
+            // Losing patience
+            AICharacter.GainCourage(Random.Range(0f, MAX_COURAGE_GAIN_EACH_TURN));
+
             // We decide only at the start of the turn if we should stop, else characters would go back and forth
             IsSafe = AICharacter.GetThreats().Count == 0;
         }

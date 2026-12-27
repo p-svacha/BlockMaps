@@ -214,12 +214,6 @@ Todo's for [[Capture The Flag]].
 	- They should also use items when it makes sense.
 	- Bots should generally use items very often, rather than not use them, even if it is not optimal. It's probably just more fun if the bot uses items often.
 	- Some items may require a new job. i.e. for camouflage cloak it would probably make sense to use it almost always immediately and just bolt into enemy territory.
-- Bots linger in neutral too much if they see enemies. They should be a bit more bold going into enemy territory, especially when they dont see any enemies (cancel linger job), or if they can reach a spot in enemy territory that cant be reached by enemies they see
-- Bots seem to always go back to neutral when they can and see enemies in opponent territory
-	- This a little boring/predictable, sometimes they should make a run for it
-		- Obviously not if they would instantly get caught,
-- Bots tend to clump together when enemies are nearby in neutral zone sometimes (maybe by chance). Most around center of map, they seem to be very rarely at map edges
-	- Spreading out generally makes sense in this game, especially when attacking. Maybe when attacking or especially when in neutral spots, characters should tend to spread out across the map.
 
 ## Remove Game Setup "Character Spawns"
 - Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.

@@ -30,6 +30,11 @@ namespace CaptureTheFlag.AI
 
         public abstract string DevmodeDisplayText { get; }
 
+        /// <summary>
+        /// Where the character is going with this job, or null if that's not a specific node.
+        /// </summary>
+        public virtual BlockmapNode TargetNode => null;
+
         public AICharacterJob(AICharacter c)
         {
             AICharacter = c;

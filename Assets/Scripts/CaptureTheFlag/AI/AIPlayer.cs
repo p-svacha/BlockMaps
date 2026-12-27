@@ -250,6 +250,11 @@ namespace CaptureTheFlag.AI
         public List<CtfCharacter> OpponentCharacters => Opponent.Characters;
         public List<CtfCharacter> VisibleOpponentCharactersNotInJail => Opponent.Characters.Where(c => c.IsVisibleByOpponent && c.JailTime <= 1).ToList();
 
+        /// <summary>
+        /// Returns all other characters that are not in jail.
+        /// </summary>
+        public List<AICharacter> GetTeammates(AICharacter c) => AICharacters.Values.Where(t => t != c && !t.Character.IsInJail).ToList();
+
         public string GetDevModeLabel(CtfCharacter c)
         {
             return $"{c.LabelCap}: {AICharacters[c].DevModeText}";

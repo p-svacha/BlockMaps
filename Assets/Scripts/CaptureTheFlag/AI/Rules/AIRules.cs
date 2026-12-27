@@ -19,6 +19,7 @@ namespace CaptureTheFlag.AI
             new AIRule_TagNow(),
 
             // Danger
+            new AIRule_MakeARun(),
             new AIRule_Flee(),
             new AIRule_ChaseOpponent(),
             new AIRule_SearchOpponent(),

@@ -16,7 +16,7 @@ namespace CaptureTheFlag.AI
 
         private NavigationPath Path;
         private BlockmapNode ViaNode; // Null if there is no detour (anymore)
-        private BlockmapNode TargetNode => ViaNode != null ? ViaNode : Opponent.Flag.OriginNode;
+        public override BlockmapNode TargetNode => ViaNode != null ? ViaNode : Opponent.Flag.OriginNode;
 
         public override string DevmodeDisplayText => "Capturing flag" + (ViaNode == null ? "" : $" via {ViaNode}");
 
