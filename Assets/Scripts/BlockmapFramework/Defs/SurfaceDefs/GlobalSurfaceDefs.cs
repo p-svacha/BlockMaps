@@ -58,11 +58,11 @@ namespace BlockmapFramework.Defs
                 DefName = "Concrete",
                 Label = "concrete",
                 Description = "Simple flat concrete",
+                HasStairsOnSlopes = true,
                 RenderProperties = new SurfaceRenderProperties()
                 {
                     Type = SurfaceRenderType.Default_NoBlend,
                     MaterialName = "ConcreteLight",
-                    DrawSlopeAsStairs = true,
                 },
             },
 
@@ -71,6 +71,7 @@ namespace BlockmapFramework.Defs
                 DefName = "Sidewalk",
                 Label = "sidewalk",
                 Description = "Raised concrete sidewalk with a border",
+                HasStairsOnSlopes = true,
                 RenderProperties = new SurfaceRenderProperties()
                 {
                     Type = SurfaceRenderType.CustomMeshGeneration,
@@ -84,6 +85,7 @@ namespace BlockmapFramework.Defs
                 DefName = "Street",
                 Label = "street",
                 Description = "Street asphalt with a cobblestone border",
+                HasStairsOnSlopes = true,
                 RenderProperties = new SurfaceRenderProperties()
                 {
                     Type = SurfaceRenderType.CustomMeshGeneration,

@@ -42,6 +42,7 @@ namespace BlockmapFramework
         {
             if (!entity.CanMove) return false;
             if (entity.Height > MaxHeight) return false;
+            if (!To.IsPassable(entity)) return false;
 
             return true;
         }

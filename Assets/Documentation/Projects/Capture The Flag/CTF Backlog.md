@@ -180,11 +180,7 @@ Todo's for [[Capture The Flag]].
 	- some restrctions (i.e. in first step just terrain modifiers, then entity modifiers, then buildings, etc.)
 
 ## Skills
-- Some skill that defines movement on slopes (disabled/hidden when speed = 0)
-	- 0 = can not move on slopes 
-	- 1 = can move on all kind of nodes with altitude difference of max 1, stairs up to 2
-	- 2 = can move on all kind of nodes with altitude difference of max 2, stairs up to 3
-	- 3 = can move on all kind of nodes with altitude difference of max 3, stairs up to 4
+- Hide movement skills when speed = 0
 - Vaulting: jump over gaps (needs new jumping transition, pathfinding support)
 - Characters can additionally have passives with any effect
 

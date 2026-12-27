@@ -17,7 +17,7 @@ namespace BlockmapFramework
         /// </summary>
         public static void DrawDefaultNodeSurface(BlockmapNode node, MeshBuilder meshBuilder, Material material, float height)
         {
-            if (node.SurfaceDef.RenderProperties.DrawSlopeAsStairs && node.IsSlope())
+            if (node.IsStairs())
             {
                 BuildStairs(meshBuilder, node, 0f, material);
                 return;
@@ -96,7 +96,7 @@ namespace BlockmapFramework
         /// </summary>
         public static void BuildBorderedNodeSurface(BlockmapNode node, MeshBuilder meshBuilder, string mainMaterialPath, string curbMaterialPath, float mainHeight, float curbHeight, float curbWidth)
         {
-            if (node.IsSlope())
+            if (node.IsStairs())
             {
                 BuildStairs(meshBuilder, node, mainHeight, MaterialManager.LoadMaterial(mainMaterialPath));
                 return;

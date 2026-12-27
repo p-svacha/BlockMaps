@@ -41,6 +41,7 @@ namespace CaptureTheFlag
                             { SkillDefOf.Climbing, 1 },
                             { SkillDefOf.Swimming, 1 },
                             { SkillDefOf.Vaulting, 2 },
+                            { SkillDefOf.Hiking, 2 },
                         },
                     },
                 },
@@ -75,6 +76,7 @@ namespace CaptureTheFlag
                             { SkillDefOf.Climbing, 0 },
                             { SkillDefOf.Swimming, 2 },
                             { SkillDefOf.Vaulting, 2 },
+                            { SkillDefOf.Hiking, 2 },
                         },
                     },
                 },
@@ -87,6 +89,7 @@ namespace CaptureTheFlag
                 Description = "Very good and fast climber."
             };
             alberto.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Climbing] = 3;
+            alberto.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 3;
 
             EntityDef usain = new EntityDef(HumanBase)
             {
@@ -98,6 +101,7 @@ namespace CaptureTheFlag
             usain.RenderProperties.ModelScale = new Vector3(1f, 1.3f, 1f);
             usain.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Speed] = 3;
             usain.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Stamina] = 1;
+            usain.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 1;
 
             EntityDef eluid = new EntityDef(HumanBase)
             {
@@ -107,6 +111,7 @@ namespace CaptureTheFlag
             };
             eluid.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Speed] = 2;
             eluid.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Stamina] = 3;
+            eluid.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 3;
 
             EntityDef veronica = new EntityDef(HumanBase)
             {
@@ -123,6 +128,7 @@ namespace CaptureTheFlag
                 Description = "Very fast swimmer."
             };
             katie.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Swimming] = 3;
+            katie.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 1;
 
             EntityDef yaroslava = new EntityDef(HumanBase)
             {
@@ -148,6 +154,7 @@ namespace CaptureTheFlag
                 Description = "Smaller dog that can run fast and fit through low gaps, but can't hop as high."
             };
             pierette.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Vaulting] = 1;
+            pierette.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 3;
 
             return new List<EntityDef>()
             {

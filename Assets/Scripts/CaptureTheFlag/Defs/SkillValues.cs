@@ -23,6 +23,8 @@ namespace CaptureTheFlag
         public static readonly int[] HOP_UP_DISTANCE = { 0, 1, 2, 3 };
         public static readonly int[] HOP_DOWN_DISTANCE = { 0, 2, 4, 6 };
         public static readonly float[] HOPPING_APTITUDE = { 1f, 1f, 1.5f, 3f };
+        public static readonly int[] MAX_SLOPE = { 0, 1, 2, 3 };
+        public static readonly int[] MAX_STAIR_SLOPE = { 0, 2, 3, 4 };
 
         // Levels of the interaction skill
         public const int INTERACTION_HOLD_ITEMS = 1;

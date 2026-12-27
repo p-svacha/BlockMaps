@@ -62,6 +62,8 @@ namespace BlockmapFramework
         public virtual ClimbingCategory ClimbingSkill => MovementComp.Props.ClimbingSkill;
         public virtual int MaxHopUpDistance => MovementComp.Props.MaxHopUpDistance;
         public virtual int MaxHopDownDistance => MovementComp.Props.MaxHopDownDistance;
+        public virtual int MaxSlope => MovementComp.Props.MaxSlope;
+        public virtual int MaxStairSlope => MovementComp.Props.MaxStairSlope;
 
         // Aptitudes (affect the cost of using transitions)
         public virtual float WalkingAptitude => MovementComp.Props.WalkingAptitude;
@@ -73,6 +75,11 @@ namespace BlockmapFramework
         /// Returns how well this entity moves on the given surface. The higher the value, the lower the cost.
         /// </summary>
         public float GetSurfaceAptitude(SurfaceDef def) => def == SurfaceDefOf.Water ? SwimmingAptitude : WalkingAptitude;
+
+        /// <summary>
+        /// Returns how steep the given node can be so that this entity is still able to walk on it.
+        /// </summary>
+        public int GetMaxSteepness(BlockmapNode node) => node.IsStairs() ? MaxStairSlope : MaxSlope;
 
         /// <summary>
         /// Returns if the target node is reachable with a path that costs less than the given limit.

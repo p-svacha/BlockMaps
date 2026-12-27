@@ -57,7 +57,7 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 
 ## Movement attributes
 
-Everything pathfinding needs to know about an entity is a virtual getter on `MovingEntity` (`CanMove`, `CanSwim`, `ClimbingSkill`, `MaxHopUpDistance`, `WalkingAptitude`...), by default read from `CompProperties_Movement`. Projects override the getters to calculate them, e.g. `CtfCharacter` from skills. Skills and modifiers themselves belong to the project. Aptitudes divide the cost.
+Everything pathfinding needs to know about an entity is a virtual getter on `MovingEntity` (`CanMove`, `CanSwim`, `ClimbingSkill`, `MaxHopUpDistance`, `MaxSlope`, `WalkingAptitude`...), by default read from `CompProperties_Movement`. Projects override the getters to calculate them, e.g. `CtfCharacter` from skills. Skills and modifiers themselves belong to the project. Aptitudes divide the cost.
 
 ## Navmesh and pathfinding
 

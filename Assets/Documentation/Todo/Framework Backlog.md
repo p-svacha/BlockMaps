@@ -33,8 +33,6 @@
 - Fences should be entities - climbability should be an inherent part of entities
 - 45° angles for walls and surfaces, would be make round shapes and corners way nicer
 - stairs should have more steps when steeper (narrower therefore), step height should be constant
-- Add "DrawSlopeAsStairs" to SurfaceDef.Renderproperties
-	- If true, all slopes (IsSlope = true) are drawn as stairs in DrawNodeSurface()
 - New cover layer for Nodes (for EcosystemSimulation)
 	- New CoverLayerDef
 	- nodes can have different layers stacked on top of each other
@@ -103,8 +101,6 @@
 	- add carry capacity attribute to entities
 
 ## Movement and abilities
-- Add MaxSteepness movement attribute and disallow walking on very steep nodes
-	- maybe individual for straight slopes, cornered slopes and stairs
 - Animation system for walking / climbing entities
 	- silly with just hopping from one side to the other with slight rotation
 - Add additional movement methods (jump/fly)

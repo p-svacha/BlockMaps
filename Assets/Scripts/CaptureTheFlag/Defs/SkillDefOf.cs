@@ -15,5 +15,6 @@ namespace CaptureTheFlag
         public static SkillDef Swimming;
         public static SkillDef Climbing;
         public static SkillDef Vaulting;
+        public static SkillDef Hiking;
     }
 }

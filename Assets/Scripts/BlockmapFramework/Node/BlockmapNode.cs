@@ -1092,6 +1092,7 @@ namespace BlockmapFramework
         /// </summary>
         protected virtual bool CanEntityStandHere(Entity e)
         {
+            if (e is MovingEntity movingEntity && Steepness > movingEntity.GetMaxSteepness(this)) return false;
             return true;
         }
 
@@ -1152,6 +1153,11 @@ namespace BlockmapFramework
             if (Altitude[Direction.NW] == Altitude[Direction.SW] && Altitude[Direction.NE] == Altitude[Direction.SE] && Altitude[Direction.NW] != Altitude[Direction.NE]) return true;
             return false;
         }
+
+        /// <summary>
+        /// Returns if this node is a slope that consists of stairs.
+        /// </summary>
+        public bool IsStairs() => SurfaceDef.HasStairsOnSlopes && IsSlope();
 
         /// <summary>
         /// Returns if this node is fully above the given other node.

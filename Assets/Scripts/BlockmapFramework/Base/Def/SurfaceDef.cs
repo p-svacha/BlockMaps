@@ -22,6 +22,11 @@ namespace BlockmapFramework
         public float MovementSpeedModifier { get; init; } = 1f;
 
         /// <summary>
+        /// If true, straight slopes with this surface are stairs, which are easier to walk on than other slopes.
+        /// </summary>
+        public bool HasStairsOnSlopes { get; init; } = false;
+
+        /// <summary>
         /// If a surface with this property can be painted on nodes in the editor.
         /// </summary>
         public bool Paintable { get; init; } = true;

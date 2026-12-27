@@ -178,6 +178,8 @@ namespace CaptureTheFlag
         public override int MaxHopUpDistance => SkillValues.HOP_UP_DISTANCE[GetSkillLevel(SkillDefOf.Vaulting)];
         public override int MaxHopDownDistance => SkillValues.HOP_DOWN_DISTANCE[GetSkillLevel(SkillDefOf.Vaulting)];
         public override float HoppingAptitude => SkillValues.HOPPING_APTITUDE[GetSkillLevel(SkillDefOf.Vaulting)];
+        public override int MaxSlope => SkillValues.MAX_SLOPE[GetSkillLevel(SkillDefOf.Hiking)];
+        public override int MaxStairSlope => SkillValues.MAX_STAIR_SLOPE[GetSkillLevel(SkillDefOf.Hiking)];
 
         /// <summary>
         /// Returns a skill of this character in the form that is displayed in the UI.

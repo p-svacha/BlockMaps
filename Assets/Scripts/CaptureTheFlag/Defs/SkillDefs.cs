@@ -118,6 +118,21 @@ namespace CaptureTheFlag
                         $"{HOP_UP_DISTANCE[3]} up, {HOP_DOWN_DISTANCE[3]} down, {HOPPING_APTITUDE[3]}x as fast",
                     },
                 },
+
+                new SkillDef()
+                {
+                    DefName = "Hiking",
+                    Label = "hiking",
+                    Description = "How steep the slopes and stairs can be that this character can walk on.",
+                    Group = SkillGroup.Movement,
+                    LevelDescriptions = new()
+                    {
+                        "Only flat ground",
+                        $"Slopes up to {MAX_SLOPE[1]}, stairs up to {MAX_STAIR_SLOPE[1]}",
+                        $"Slopes up to {MAX_SLOPE[2]}, stairs up to {MAX_STAIR_SLOPE[2]}",
+                        $"Slopes up to {MAX_SLOPE[3]}, stairs up to {MAX_STAIR_SLOPE[3]}",
+                    },
+                },
             };
         }
     }

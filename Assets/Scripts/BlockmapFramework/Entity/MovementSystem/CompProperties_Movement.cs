@@ -58,6 +58,16 @@ namespace BlockmapFramework
         public int MaxHopDownDistance { get; init; } = 0;
 
         /// <summary>
+        /// The maximum steepness of nodes that the entity can walk on, except stairs. 0 means only flat nodes.
+        /// </summary>
+        public int MaxSlope { get; init; } = World.MAX_NODE_STEEPNESS;
+
+        /// <summary>
+        /// The maximum steepness of stairs that the entity can walk on.
+        /// </summary>
+        public int MaxStairSlope { get; init; } = World.MAX_NODE_STEEPNESS;
+
+        /// <summary>
         /// How well the entity hops up and down. The higher the value, the lower the cost.
         /// </summary>
         public float HoppingAptitude { get; init; } = 1f;
@@ -83,7 +93,9 @@ namespace BlockmapFramework
                 ClimbingAptitude = this.ClimbingAptitude,
                 MaxHopUpDistance = this.MaxHopUpDistance,
                 MaxHopDownDistance = this.MaxHopDownDistance,
-                HoppingAptitude = this.HoppingAptitude
+                HoppingAptitude = this.HoppingAptitude,
+                MaxSlope = this.MaxSlope,
+                MaxStairSlope = this.MaxStairSlope
             };
         }
     }

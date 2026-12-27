@@ -3,7 +3,7 @@ aliases: [Nodes]
 ---
 A walkable tile. [[Entity|Entities]] stand on nodes and move between them.
 
-- Has one altitude per corner, so it can be flat or sloped (max. 4 steps).
+- Has one altitude per corner, so it can be flat or a [[Slope]] (max. 4 steps).
 - Has a [[Surface]].
 - Can have [[Node Tag|tags]].
 - Several nodes can be above each other on the same [[Coordinates|coordinate]].
