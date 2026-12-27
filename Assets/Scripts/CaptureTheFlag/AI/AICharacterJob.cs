@@ -22,6 +22,12 @@ namespace CaptureTheFlag.AI
         /// </summary>
         public AIRule Rule { get; set; }
 
+        /// <summary>
+        /// Why the rule gave this job, and what the character did before. Only used for display.
+        /// </summary>
+        public string Reason { get; set; }
+        public string PreviousJobText { get; set; }
+
         public abstract string DevmodeDisplayText { get; }
 
         public AICharacterJob(AICharacter c)

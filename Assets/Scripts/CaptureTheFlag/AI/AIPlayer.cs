@@ -254,6 +254,7 @@ namespace CaptureTheFlag.AI
         {
             return $"{c.LabelCap}: {AICharacters[c].DevModeText}";
         }
+        public string GetDecisionText(CtfCharacter c) => AICharacters[c].GetDecisionText();
 
         #endregion
     }

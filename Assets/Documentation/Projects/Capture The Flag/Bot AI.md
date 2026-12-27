@@ -8,6 +8,6 @@ Characters that can tag someone right now always go first. If no rule fits at al
 
 Random things, like resting or changing the role, are decided once per turn and not with every step.
 
-In dev mode, the label shows role and job of each character, and the console shows why a job was chosen.
+In dev mode, the label shows role and job of each character. Hovering a character shows how they decided last: which rules didn't fit and why, and which one did. The console shows every new job.
 
 Code: `AI/Rules/AIRules.cs` (the list), `AI/Rules`, `AI/Jobs`, `AI/AICharacter.cs` (decides for one character), `AI/AIPlayer.cs` (turn order, camera)

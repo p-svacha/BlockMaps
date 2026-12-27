@@ -26,7 +26,7 @@ public class Tooltip : MonoBehaviour
     private const int MOUSE_OFFSET = 5; // px
     private const int SCREEN_EDGE_OFFSET = 5; // px
 
-    public void Init(TooltipType type, string title, string text)
+    public void Init(TooltipType type, string title, string text, int maxWidth = MAX_WIDTH)
     {
         // Show/hide title text
         Title.gameObject.SetActive(type == TooltipType.TitleAndText);
@@ -36,7 +36,7 @@ public class Tooltip : MonoBehaviour
         RectTransform rect = GetComponent<RectTransform>();
 
         // 1) Force a max width initially
-        rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, MAX_WIDTH);
+        rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, maxWidth);
 
         // 2) Update the TMP text so it wraps if necessary
         Title.ForceMeshUpdate();
@@ -46,7 +46,7 @@ public class Tooltip : MonoBehaviour
         float neededWidth = Mathf.Max(Title.preferredWidth + 10, Text.preferredWidth + 10);
 
         // 4) Clamp the width if the content is smaller than max width
-        float finalWidth = Mathf.Min(neededWidth, MAX_WIDTH);
+        float finalWidth = Mathf.Min(neededWidth, maxWidth);
         rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, finalWidth);
 
         // Initial placement

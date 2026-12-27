@@ -1,3 +1,4 @@
+using CaptureTheFlag.AI;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -35,6 +36,9 @@ namespace CaptureTheFlag.UI
 
         private Dictionary<CtfCharacter, UI_CharacterSelectionPanel> CharacterSelection = new();
         float deltaTime; // for fps
+
+        private const int BOT_DECISION_TOOLTIP_WIDTH = 420; // px
+        private string DisplayedBotDecision = ""; // Empty if the tooltip is not shown
 
         private void Awake()
         {
@@ -84,6 +88,7 @@ namespace CaptureTheFlag.UI
             CharacterInfo.UpdateCharacterInfo();
             UpdateVisionCutoffButton();
             UpdateHoverInfoText();
+            UpdateBotDecisionTooltip();
         }
 
         /// <summary>
@@ -120,6 +125,26 @@ namespace CaptureTheFlag.UI
             }
 
             TileInfoText.text = text;
+        }
+
+        /// <summary>
+        /// In dev mode, hovering a character of a bot shows how they decided what to do.
+        /// </summary>
+        private void UpdateBotDecisionTooltip()
+        {
+            string title = "";
+            string text = "";
+            if (Match.DevMode && Match.World != null && Match.World.HoveredEntity is CtfCharacter c && c.Owner is AIPlayer bot && !HelperFunctions.IsMouseOverUiExcept(CharacterLabelsContainer))
+            {
+                title = bot.GetDevModeLabel(c);
+                text = bot.GetDecisionText(c);
+            }
+
+            if (title + text == DisplayedBotDecision) return;
+            DisplayedBotDecision = title + text;
+
+            if (text == "") Tooltip.Instance.Hide();
+            else Tooltip.Instance.Init(Tooltip.TooltipType.TitleAndText, title, text, BOT_DECISION_TOOLTIP_WIDTH);
         }
 
         /// <summary>

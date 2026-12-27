@@ -38,6 +38,11 @@ namespace CaptureTheFlag.AI
         public bool WantsToRest { get; private set; }
         private bool HasStartedTurn;
 
+        /// <summary>
+        /// All rules that were more important than the one of the current job but didn't fit, with the reason why. From the last time this character decided.
+        /// </summary>
+        private Dictionary<AIRule, string> RejectedRules = new();
+
         public AICharacter(AIPlayer player, CtfCharacter character, AICharacterRole role)
         {
             Player = player;
@@ -71,6 +76,7 @@ namespace CaptureTheFlag.AI
         public void OnSentToJail()
         {
             Job = null;
+            RejectedRules.Clear();
         }
 
         public void OnReleasedFromJail()
@@ -125,17 +131,22 @@ namespace CaptureTheFlag.AI
             string finishedReason = "";
             bool isJobFinished = Job == null || Job.IsFinished(out finishedReason);
 
-            foreach (AIRule rule in AIRules.Rules)
+            RejectedRules.Clear();
+            foreach (AIRule rule in OwnRules)
             {
-                if (rule.Role != null && rule.Role != Role) continue;
                 if (!isJobFinished && Job.Rule == rule) return Job;
 
                 AICharacterJob newJob = rule.GetJob(this, out string reason);
-                if (newJob == null) continue;
+                if (newJob == null)
+                {
+                    RejectedRules.Add(rule, reason);
+                    continue;
+                }
 
                 newJob.Rule = rule;
-                string previousJob = Job == null ? "nothing" : $"{Job.DevmodeDisplayText}, {(isJobFinished ? $"finished because {finishedReason}" : "interrupted")}";
-                Log($"{rule.Label}: {newJob.DevmodeDisplayText} because {reason}. (Before: {previousJob})");
+                newJob.Reason = reason;
+                newJob.PreviousJobText = Job == null ? "nothing" : $"{Job.DevmodeDisplayText}, {(isJobFinished ? $"finished because {finishedReason}" : "interrupted")}";
+                Log($"{rule.Label}: {newJob.DevmodeDisplayText} because {reason}. (Before: {newJob.PreviousJobText})");
                 return newJob;
             }
 
@@ -151,6 +162,11 @@ namespace CaptureTheFlag.AI
         #endregion
 
         #region Getters
+
+        /// <summary>
+        /// All rules that apply to the role of this character, from most to least important.
+        /// </summary>
+        private IEnumerable<AIRule> OwnRules => AIRules.Rules.Where(r => r.Role == null || r.Role == Role);
 
         /// <summary>
         /// Returns the move with which this character can capture the opponent flag right now, or null if they can't.
@@ -282,6 +298,28 @@ namespace CaptureTheFlag.AI
         }
 
         public string DevModeText => $"{Role} | {(Job == null ? "-" : Job.DevmodeDisplayText)}";
+
+        /// <summary>
+        /// Returns a text explaining the last decision of this character, with all rules that were checked.
+        /// </summary>
+        public string GetDecisionText()
+        {
+            if (Job == null) return "Nothing decided yet.";
+
+            // Rules that didn't fit
+            string text = "";
+            foreach (KeyValuePair<AIRule, string> rejected in RejectedRules) text += UiColors.SetColor($"x {rejected.Key.Label}: {rejected.Value}", UiColors.NOT_INTERACTABLE) + "\n";
+
+            // Current job. Has no rule if the character is stuck
+            if (Job.Rule == null) return text + UiColors.Highlight(Job.DevmodeDisplayText);
+            text += $"{UiColors.Highlight($"> {Job.Rule.Label}")}: {Job.Reason}";
+
+            // Less important rules
+            List<string> uncheckedRules = OwnRules.SkipWhile(r => r != Job.Rule).Skip(1).Select(r => r.Label).ToList();
+            if (uncheckedRules.Count > 0) text += "\n" + UiColors.SetColor($"Not checked: {string.Join(", ", uncheckedRules)}", UiColors.NOT_INTERACTABLE);
+
+            return text + $"\n\n{UiColors.Highlight("Job before")}: {Job.PreviousJobText}";
+        }
 
         public void Log(string msg, bool isWarning = false)
         {
