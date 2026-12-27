@@ -6,7 +6,7 @@ How the characters of the computer opponent in [[Capture The Flag]] decide what 
 
 Characters that can tag someone right now always go first. If no rule fits at all, the character is stuck and goes to jail.
 
-Random things, like resting or changing the role, are decided once per turn and not with every step.
+Random things, like resting or changing the role, are decided once per turn and not with every step. The more tired a character is, the more likely they rest.
 
 **Courage** decides how close an opponent must be to count as a threat. Characters who feel threatened look for a gap along the border, flee, or make a run for it: the bolder they are, the more often they run to a spot in opponent territory where nobody they see can get them next turn. Courage grows while staying in neutral and sometimes changes completely, so nobody can rely on it.
 

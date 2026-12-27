@@ -14,7 +14,8 @@ namespace CaptureTheFlag.AI
         private const float CHANCE_THAT_DEFENDER_SWITCHES_TO_ATTACKER_EACH_TURN = 0.1f;
         private const float CHANCE_THAT_ATTACKER_TURNS_INTO_DEFENDER_AFTER_JAIL = 0.5f;
         private const float MAX_STAMINA_FOR_REST = 0.4f; // If stamina is below this value (in %), there is a chance that the character wants to rest
-        private const float REST_CHANCE_EACH_TURN = 0.3f;
+        private const float MIN_REST_CHANCE_EACH_TURN = 0.3f; // Just below MAX_STAMINA_FOR_REST
+        private const float MAX_REST_CHANCE_EACH_TURN = 0.9f; // Without any stamina
 
         private const float USE_ITEM_CHANCE_EACH_TURN = 0.6f;
         private const float MIN_ITEM_DISTANCE = 10; // Path cost
@@ -95,7 +96,8 @@ namespace CaptureTheFlag.AI
         {
             HasStartedTurn = true;
 
-            WantsToRest = Character.StaminaRatio < MAX_STAMINA_FOR_REST && Random.value < REST_CHANCE_EACH_TURN;
+            float restChance = Mathf.Lerp(MAX_REST_CHANCE_EACH_TURN, MIN_REST_CHANCE_EACH_TURN, Character.StaminaRatio / MAX_STAMINA_FOR_REST); // The more tired, the higher
+            WantsToRest = Character.StaminaRatio < MAX_STAMINA_FOR_REST && Random.value < restChance;
 
             WantsToUseItem = Random.value < USE_ITEM_CHANCE_EACH_TURN;
             ItemDistance = Random.Range(MIN_ITEM_DISTANCE, MAX_ITEM_DISTANCE);
