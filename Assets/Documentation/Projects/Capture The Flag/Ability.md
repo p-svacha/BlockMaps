@@ -5,6 +5,6 @@ An ability is something a character in [[Capture The Flag]] can do by button, li
 - Some abilities need a certain level of the interaction [[Skills|skill]].
 - Using it costs action points and stamina, some are free.
 - For some a [[Node]] has to be chosen first, like for placing an [[Item]]: the possible nodes are yellow. Left click confirms, right click or Esc cancels.
-- Characters in jail can't do anything.
+- Characters that are in jail or trapped can't do anything.
 
 Code: `Defs/AbilityDefs.cs` (all abilities), `Character/Ability` (what they do), `AbilityTargeting.cs` (choosing a node)

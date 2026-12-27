@@ -231,14 +231,14 @@ namespace CaptureTheFlag
         // General
         public Sprite Avatar => CtfComp.Avatar;
         public float MaxActionPoints => CtfComp.MaxActionPoints;
-        public float ActionPointsPerTurn => Modifiers.Any(m => m.Def.PreventsActionPoints) ? 0 : MaxActionPoints;
+        public float ActionPointsPerTurn => CanAct ? MaxActionPoints : 0;
 
         public float MaxStamina => CtfComp.MaxStamina;
 
         // Modifiers
         public bool HasModifier(ModifierDef def) => Modifiers.Any(m => m.Def == def);
         public Modifier GetModifier(ModifierDef def) => Modifiers.First(m => m.Def == def);
-        public bool CanUseAbilities => !Modifiers.Any(m => m.Def.PreventsAbilities);
+        public bool CanAct => !Modifiers.Any(m => m.Def.PreventsActing);
 
         // Skills
         public int GetBaseSkillLevel(SkillDef def) => CtfComp.GetBaseSkillLevel(def);
@@ -362,7 +362,7 @@ namespace CaptureTheFlag
         private List<Action_UseAbility> GetShownAbilities()
         {
             bool isOurTurn = (Match.State == MatchState.PlayerTurn || (Owner is AIPlayer && Match.State == MatchState.NpcTurn));
-            if (!isOurTurn || !CanUseAbilities) return new List<Action_UseAbility>();
+            if (!isOurTurn || !CanAct) return new List<Action_UseAbility>();
 
             List<Action_UseAbility> abilities = new List<Action_UseAbility>();
             foreach (AbilityDef def in DefDatabase<AbilityDef>.AllDefs)

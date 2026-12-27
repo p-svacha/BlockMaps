@@ -30,7 +30,7 @@ Todo's for [[Capture The Flag]].
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically.
 
 ## Items
- - Models for the traps, pictures for the color trap and bear trap
+ - Pictures for the color trap and bear trap
 - give items a visual effect
 	- consumable effect (maybe throw item in air and then back on to character)
 	- passive effect (visual permanent effect on character)

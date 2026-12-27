@@ -124,7 +124,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_BearTrap",
                     Label = "bear trap",
-                    Description = "Can be placed up to 4 tiles away. An opponent who walks onto it loses all action points, gets none for the next 3 turns and is visible during that time.",
+                    Description = "Can be placed up to 4 tiles away. An opponent who walks onto it can't do anything for the rest of this turn and the next 3, and is visible during that time.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "BearTrap"),
                     Components = new List<CompProperties>()
                     {

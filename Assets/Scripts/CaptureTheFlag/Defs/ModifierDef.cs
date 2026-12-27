@@ -26,14 +26,9 @@ namespace CaptureTheFlag
         public System.Action<CtfCharacter> ImmediateEffect { get; init; } = null;
 
         /// <summary>
-        /// If true, the character gets no action points at the start of the turn.
+        /// If true, the character gets no action points at the start of the turn and can't use any abilities, not even free ones.
         /// </summary>
-        public bool PreventsActionPoints { get; init; } = false;
-
-        /// <summary>
-        /// If true, the character can't use any abilities, not even free ones.
-        /// </summary>
-        public bool PreventsAbilities { get; init; } = false;
+        public bool PreventsActing { get; init; } = false;
 
         /// <summary>
         /// How the opponent can see the character. Invisible characters can still be tagged when an opponent ends up on the same tile.
@@ -59,8 +54,7 @@ namespace CaptureTheFlag
                     UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
                     IsGood = false,
                     ImmediateEffect = character => character.SetActionPointsToZero(),
-                    PreventsActionPoints = true,
-                    PreventsAbilities = true,
+                    PreventsActing = true,
                 },
 
                 new ModifierDef()
@@ -104,11 +98,11 @@ namespace CaptureTheFlag
                 {
                     DefName = "Trapped",
                     Label = "trapped",
-                    Description = "Lost all action points and gets no new ones. Can be seen by the opponent everywhere, even when invisible.",
+                    Description = "Unable to do anything. Can be seen by the opponent everywhere, even when invisible.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "BearTrap"),
                     IsGood = false,
                     ImmediateEffect = character => character.SetActionPointsToZero(),
-                    PreventsActionPoints = true,
+                    PreventsActing = true,
                     VisibilityMode = VisibilityMode.Revealed,
                 },
             };
