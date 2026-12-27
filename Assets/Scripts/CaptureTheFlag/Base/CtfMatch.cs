@@ -50,6 +50,7 @@ namespace CaptureTheFlag
         public List<CtfCharacter> Characters;
         public CtfCharacter SelectedCharacter { get; private set; }
         public CharacterAction HoveredAction { get; set; }
+        private AbilityTargeting Targeting; // Only set while the player is choosing a node for an ability
         private HashSet<BlockmapNode> HighlightedNodes = new();
 
         // Game attributes
@@ -315,6 +316,7 @@ namespace CaptureTheFlag
 
         public void EndGame(bool won)
         {
+            StopTargeting();
             State = MatchState.GameFinished;
             World.Camera.Unfollow();
             World.SetActiveVisionActor(null);
@@ -326,6 +328,7 @@ namespace CaptureTheFlag
         /// </summary>
         public void Destroy()
         {
+            StopTargeting();
             World.Camera.Unfollow();
             World.Destroy();
         }
@@ -427,8 +430,12 @@ namespace CaptureTheFlag
 
             if (IsMatchRunning)
             {
-                UpdateHoveredMove();
-                UpdateCharacterSelection();
+                if (Targeting != null) UpdateTargeting();
+                else
+                {
+                    UpdateHoveredMove();
+                    UpdateCharacterSelection();
+                }
             }
 
             switch(State)
@@ -471,7 +478,7 @@ namespace CaptureTheFlag
             UpdateVisionCutoff();
 
             // Right click - Move
-            if(Input.GetMouseButtonDown(1) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
+            if(Targeting == null && Input.GetMouseButtonDown(1) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
             {
                 // Move
                 if(SelectedCharacter != null && 
@@ -523,6 +530,22 @@ namespace CaptureTheFlag
                 PathPreview.gameObject.SetActive(true);
                 Pathfinder.ShowPathPreview(PathPreview, path, 0.1f, new Color(1f, 0f, 0f, 0.5f));
             }
+        }
+
+        /// <summary>
+        /// Gets called every frame instead of the default inputs while the player is choosing a node for an ability.
+        /// </summary>
+        private void UpdateTargeting()
+        {
+            bool isMouseOverUi = HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer);
+            Targeting.Update(isMouseOverUi);
+            if (!isMouseOverUi) HoveredAction = Targeting.Action; // Shows the cost
+
+            // Right click / Esc - Cancel
+            if (Input.GetKeyDown(KeyCode.Escape) || (Input.GetMouseButtonDown(1) && !isMouseOverUi)) CancelTargeting();
+
+            // Left click - Confirm
+            else if (Input.GetMouseButtonDown(0) && Targeting.HoveredChoice != null) ConfirmTargeting();
         }
 
         private void UpdateCharacterSelection()
@@ -606,6 +629,7 @@ namespace CaptureTheFlag
         }
         private void DeselectCharacter()
         {
+            StopTargeting();
             UnhighlightNodes();
             PathPreview.gameObject.SetActive(false);
             IsVisionCutoffEnabled = false;
@@ -621,6 +645,8 @@ namespace CaptureTheFlag
         {
             if (SelectedCharacter == null) return;
 
+            StopTargeting();
+
             // UI
             UI.SelectCharacter(SelectedCharacter);
             SelectedCharacter.ShowSelectionIndicator(true);
@@ -629,24 +655,28 @@ namespace CaptureTheFlag
             bool isBelowRoof = (World.GetNodes(SelectedCharacter.OriginNode.WorldCoordinates).Any(n => n.BaseAltitude > SelectedCharacter.OriginNode.MaxAltitude));
             IsVisionCutoffEnabled = isBelowRoof;
 
-            // Highlight nodes
+            HighlightPossibleMoves();
+        }
+
+        private void HighlightPossibleMoves()
+        {
             UnhighlightNodes();
             if (!SelectedCharacter.IsInAction)
             {
-                HighlightNodes(SelectedCharacter.PossibleMoves.Select(x => x.Key).ToHashSet());
+                HighlightNodes(SelectedCharacter.PossibleMoves.Select(x => x.Key).ToHashSet(), MultiOverlayColor.Green);
             }
         }
 
-        private void HighlightNodes(HashSet<BlockmapNode> nodes)
+        private void HighlightNodes(HashSet<BlockmapNode> nodes, MultiOverlayColor color)
         {
             HighlightedNodes = nodes;
             HashSet<BlockmapNode> addedNodes = new HashSet<BlockmapNode>();
             foreach (BlockmapNode node in HighlightedNodes)
             {
-                node.ShowMultiOverlay(ReachableTileOverlay, MultiOverlayColor.Green);
+                node.ShowMultiOverlay(ReachableTileOverlay, color);
                 if (node is DynamicNode surfaceNode && surfaceNode.WaterNode != null) // Also highlight waternodes on top of surface nodes
                 {
-                    surfaceNode.WaterNode.ShowMultiOverlay(ReachableTileOverlay, MultiOverlayColor.Green);
+                    surfaceNode.WaterNode.ShowMultiOverlay(ReachableTileOverlay, color);
                     addedNodes.Add(surfaceNode.WaterNode);
                 }
             }
@@ -657,6 +687,46 @@ namespace CaptureTheFlag
         {
             foreach (BlockmapNode node in HighlightedNodes) node.HideMultiOverlay();
             HighlightedNodes.Clear();
+        }
+
+        /// <summary>
+        /// Performs an ability of the local player. If it needs a node, the player has to choose one first.
+        /// </summary>
+        public void UseAbility(Action_UseAbility action)
+        {
+            if (Targeting != null) CancelTargeting();
+
+            if (action.NeedsChosenNode) StartTargeting(action);
+            else PerformPlayerAction(action);
+        }
+
+        private void StartTargeting(Action_UseAbility action)
+        {
+            Targeting = new AbilityTargeting(action);
+            PathPreview.gameObject.SetActive(false);
+            UnhighlightNodes();
+            HighlightNodes(new HashSet<BlockmapNode>(Targeting.ChoosableNodes), MultiOverlayColor.Yellow);
+        }
+        private void ConfirmTargeting()
+        {
+            Action_UseAbility action = Targeting.Action;
+            if (!action.CanPerformNow()) return;
+
+            action.ChosenNode = Targeting.HoveredChoice;
+            StopTargeting();
+            UnhighlightNodes();
+            PerformPlayerAction(action);
+        }
+        private void CancelTargeting()
+        {
+            StopTargeting();
+            HighlightPossibleMoves();
+        }
+        private void StopTargeting()
+        {
+            if (Targeting == null) return;
+            Targeting.End();
+            Targeting = null;
         }
 
         public void SendToJail(CtfCharacter character)

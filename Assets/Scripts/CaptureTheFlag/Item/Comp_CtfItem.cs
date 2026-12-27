@@ -15,5 +15,6 @@ namespace CaptureTheFlag
         public float StaminaRestored => Props.StaminaRestored;
         public ModifierDef GivenModifier => Props.GivenModifier;
         public int ModifierTurns => Props.ModifierTurns;
+        public EntityDef PlacedEntity => Props.PlacedEntity;
     }
 }

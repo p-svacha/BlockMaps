@@ -24,7 +24,7 @@ namespace CaptureTheFlag
 
         public override string GetLabel(CtfCharacter character, Entity target) => ((Door)target).IsOpen ? "Close door" : "Open door";
 
-        public override void Perform(CtfCharacter character, Entity target, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
             ((Door)target).Toggle(callback);
         }

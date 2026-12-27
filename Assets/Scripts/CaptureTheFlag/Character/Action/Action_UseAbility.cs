@@ -19,6 +19,12 @@ namespace CaptureTheFlag
         public Entity Target { get; private set; }
         public int TargetId => Target == null ? -1 : Target.Id;
 
+        /// <summary>
+        /// The node the player chose for this ability. Needs to be set before performing it if NeedsChosenNode is true.
+        /// </summary>
+        public BlockmapNode ChosenNode { get; set; }
+        public bool NeedsChosenNode => Def.Ability.GetChoosableNodes(Character, Target) != null;
+
         public string Label { get; private set; }
         public Sprite Icon { get; private set; }
 
@@ -52,7 +58,7 @@ namespace CaptureTheFlag
 
         protected override void OnStartPerform()
         {
-            Def.Ability.Perform(Character, Target, callback: EndAction);
+            Def.Ability.Perform(Character, Target, ChosenNode, callback: EndAction);
         }
 
         public override void DoPause() => Def.Ability.Pause(Character);

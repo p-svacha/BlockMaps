@@ -6,7 +6,7 @@ namespace BlockmapFramework
 {
     /// <summary>
     /// A colored model showing where an entity would be placed, green if it can be placed there and red if not.
-    /// <br/>Only works for entities that are rendered as a standalone model.
+    /// <br/>Only works for standalone entities.
     /// </summary>
     public class EntityPlacementPreview
     {
@@ -28,6 +28,15 @@ namespace BlockmapFramework
         /// </summary>
         public void SetDef(EntityDef def)
         {
+            if (def.RenderProperties.RenderType == EntityRenderType.StandaloneModel) SetModel(def);
+            else if (def.RenderProperties.RenderType == EntityRenderType.StandaloneGenerated) SetGeneratedMesh(def);
+            else throw new System.Exception($"There is no placement preview for entities with RenderType {def.RenderProperties.RenderType}.");
+
+            Hide();
+        }
+
+        private void SetModel(EntityDef def)
+        {
             // Get the mesh and materials from the prefab
             MeshFilter prefabMeshFilter = def.RenderProperties.Model.GetComponent<MeshFilter>();
             MeshRenderer prefabMeshRenderer = def.RenderProperties.Model.GetComponent<MeshRenderer>();
@@ -38,8 +47,13 @@ namespace BlockmapFramework
                 MeshRenderer.sharedMaterials = prefabMeshRenderer.sharedMaterials;
                 foreach (Material mat in MeshRenderer.materials) mat.SetFloat("_UseTextures", 0);
             }
+        }
 
-            Hide();
+        private void SetGeneratedMesh(EntityDef def)
+        {
+            MeshBuilder meshBuilder = new MeshBuilder(PreviewObject);
+            def.RenderProperties.StandaloneRenderFunction(meshBuilder, def.Dimensions.y, false, true);
+            meshBuilder.ApplyMesh(addCollider: false);
         }
 
         /// <summary>

@@ -101,6 +101,24 @@ namespace CaptureTheFlag
                         },
                     },
                 },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_ColorTrap",
+                    Label = "color trap",
+                    Description = "Can be placed up to 4 tiles away.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "ColorTrap"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Simple,
+                            Rarity = ItemRarityDefOf.Rare,
+                            UseCost = 2f,
+                            PlacedEntity = EntityDefOf.ColorTrap,
+                        },
+                    },
+                },
             };
         }
     }
@@ -111,5 +129,6 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_Carrot;
         public static EntityDef CtfItem_RunningShoes;
         public static EntityDef CtfItem_CamouflageCloak;
+        public static EntityDef CtfItem_ColorTrap;
     }
 }

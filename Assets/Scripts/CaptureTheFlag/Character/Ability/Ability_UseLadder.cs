@@ -32,7 +32,7 @@ namespace CaptureTheFlag
         public override float GetCost(CtfCharacter character, Entity target) => GetTransition(character, target).GetMovementCost(character);
         public override BlockmapNode GetTargetNode(CtfCharacter character, Entity target) => GetTransition(character, target).To;
 
-        public override void Perform(CtfCharacter character, Entity target, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
             // Subscribe to OnTargetReached so we know when character is done moving
             void OnTargetReached()

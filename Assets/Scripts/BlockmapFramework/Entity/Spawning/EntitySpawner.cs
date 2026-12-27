@@ -40,7 +40,7 @@ namespace BlockmapFramework
             // Terrain below entity is not fully connected and therefore occupiedNodes is null
             if (occupiedNodes == null)
             {
-                failReason = $"Terrain below entity is not fully connected.";
+                failReason = "Ground is not connected";
                 return false;
             }
 
@@ -60,14 +60,14 @@ namespace BlockmapFramework
                 // Check if the place position is under water
                 if (occupiedNode is DynamicNode groundNode && groundNode.IsCenterUnderWater)
                 {
-                    failReason = $"A node that would be occupied ({occupiedNode}) is under water.";
+                    failReason = "Under water";
                     return false;
                 }
 
                 // Check if the place position is on water
                 if (occupiedNode is WaterNode && spawnProps.ResolvedDef.WaterBehaviour == WaterBehaviour.Forbidden)
                 {
-                    failReason = $"A node that would be occupied ({occupiedNode}) is water, but the EntityDef doesn't allow it to be placed on water.";
+                    failReason = "Can't be placed on water";
                     return false;
                 }
 
@@ -75,35 +75,35 @@ namespace BlockmapFramework
                 int headSpace = occupiedNode.MaxPassableHeight[Direction.None];
                 if (minAltitude + headSpace <= maxAltitude)
                 {
-                    failReason = $"A node that would be occupied ({occupiedNode}) does not have enough headspace for the entity. Headspace: {headSpace}, Height: {spawnProps.ResolvedHeight}.";
+                    failReason = "Not enough headspace";
                     return false;
                 }
 
                 // Check if node already has an entity
                 if (!spawnProps.AllowCollisionWithOtherEntities && occupiedNode.Entities.Count > 0)
                 {
-                    failReason = $"A node that would be occupied ({occupiedNode}) does already contain another entity. Collisions are set to not be allowed.";
+                    failReason = "Something is in the way";
                     return false;
                 }
 
                 // Check if flat
                 if (spawnProps.ResolvedDef.RequiresFlatTerrain && !occupiedNode.IsFlat())
                 {
-                    failReason = $"A node that would be occupied ({occupiedNode}) is not flat.";
+                    failReason = "Not flat";
                     return false;
                 }
 
                 // Node is in a zone that doesn't allow entities of this actor
                 if (occupiedNode.IsForbiddenFor(spawnProps.ResolvedActor))
                 {
-                    failReason = $"A node that would be occupied ({occupiedNode}) is in a zone that forbids entities of {spawnProps.ResolvedActor.Label}.";
+                    failReason = "Not allowed in this zone";
                     return false;
                 }
 
                 // Node is not one of the allowed nodes
                 if (spawnProps.AllowedNodes != null && !spawnProps.AllowedNodes.Contains(occupiedNode))
                 {
-                    failReason = $"A node that would be occupied ({occupiedNode}) is not one of the allowed nodes.";
+                    failReason = "Outside of the allowed area";
                     return false;
                 }
 
@@ -114,7 +114,7 @@ namespace BlockmapFramework
                     {
                         if (spawnProps.ForbiddenNodeTags.Contains(tag))
                         {
-                            failReason = $"A node that would be occupied ({occupiedNode}) contains forbidden tag '{tag}'.";
+                            failReason = "Not allowed here";
                             return false;
                         }
                     }

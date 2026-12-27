@@ -67,7 +67,7 @@ namespace CaptureTheFlag
             if (!Action.CanPerformNow()) return;
 
             GetComponent<TooltipTarget>().HideTooltip();
-            Action.Match.PerformPlayerAction(Action);
+            Action.Match.UseAbility(Action);
         }
 
         public void OnPointerEnter(PointerEventData eventData)

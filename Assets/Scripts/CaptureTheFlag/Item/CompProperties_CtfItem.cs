@@ -35,12 +35,18 @@ namespace CaptureTheFlag
         /// </summary>
         public int ModifierTurns { get; init; } = Modifier.NO_LIMIT;
 
+        /// <summary>
+        /// The entity that gets placed in the world when using this item. It belongs to the actor of the holder.
+        /// </summary>
+        public EntityDef PlacedEntity { get; init; } = null;
+
         public override bool Validate(EntityDef parent)
         {
             if (Category == null) parent.ThrowValidationError("Items must have a Category.");
             if (Rarity == null) parent.ThrowValidationError("Items must have a Rarity.");
             if (Category != ItemCategoryDefOf.Passive && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Items with a GivenModifier must have ModifierTurns, unless they are passive.");
             if (Category == ItemCategoryDefOf.Passive && ModifierTurns != Modifier.NO_LIMIT) parent.ThrowValidationError("Passive items can't have ModifierTurns because their modifier lasts as long as they are held.");
+            if (Category == ItemCategoryDefOf.Passive && PlacedEntity != null) parent.ThrowValidationError("Passive items can't have a PlacedEntity because they can't be used.");
 
             return base.Validate(parent);
         }
@@ -56,6 +62,7 @@ namespace CaptureTheFlag
                 StaminaRestored = this.StaminaRestored,
                 GivenModifier = this.GivenModifier,
                 ModifierTurns = this.ModifierTurns,
+                PlacedEntity = this.PlacedEntity,
             };
         }
     }

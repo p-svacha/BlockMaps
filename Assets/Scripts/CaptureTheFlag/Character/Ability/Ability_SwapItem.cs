@@ -20,7 +20,7 @@ namespace CaptureTheFlag
 
         public override string GetLabel(CtfCharacter character, Entity target) => $"Swap {character.HeldItem.Label} for {target.Label}";
 
-        public override void Perform(CtfCharacter character, Entity target, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
             character.DropHeldItem();
             character.World.AddToInventory(target, character, updateWorld: false);

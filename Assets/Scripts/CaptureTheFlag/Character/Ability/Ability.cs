@@ -41,9 +41,21 @@ namespace CaptureTheFlag
         public virtual BlockmapNode GetTargetNode(CtfCharacter character, Entity target) => null;
 
         /// <summary>
-        /// Starts the effect of this ability. The callback must be called when it is done.
+        /// Returns all nodes the player can choose from when using this ability, or null if no node needs to be chosen.
         /// </summary>
-        public abstract void Perform(CtfCharacter character, Entity target, System.Action callback);
+        public virtual HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target) => null;
+
+        /// <summary>
+        /// Returns how the entity that this ability places in the world would be spawned at the given position, or null if it doesn't place anything.
+        /// <br/>The chosen node is then the origin node of the placed entity.
+        /// </summary>
+        public virtual EntitySpawnProperties GetPlacement(CtfCharacter character, Entity target, EntitySpawnPositionProperties position) => null;
+
+        /// <summary>
+        /// Starts the effect of this ability. The callback must be called when it is done.
+        /// <br/>The chosen node is null if the ability doesn't need one.
+        /// </summary>
+        public abstract void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback);
 
         // Only needed for abilities that are not instant
         public virtual void Pause(CtfCharacter character) { }

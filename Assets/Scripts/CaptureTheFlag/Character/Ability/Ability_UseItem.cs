@@ -7,9 +7,12 @@ namespace CaptureTheFlag
 {
     /// <summary>
     /// Triggers the effect of the held item, which is gone afterwards. Passive items can't be used.
+    /// <br/>If the item places an entity, the player has to choose where.
     /// </summary>
     public class Ability_UseItem : Ability
     {
+        private const int PLACE_RANGE = 4; // Amount of tiles in all directions, also diagonally
+
         public override List<Entity> GetTargets(CtfCharacter character)
         {
             if (character.HeldItem == null || character.HeldItem.Category == ItemCategoryDefOf.Passive) return new List<Entity>();
@@ -17,18 +20,70 @@ namespace CaptureTheFlag
             return new List<Entity>() { character.HeldItem };
         }
 
-        public override string GetLabel(CtfCharacter character, Entity target) => IsConsumable(target) ? $"Consume {target.Label}" : $"Use {target.Label}";
+        public override string GetLabel(CtfCharacter character, Entity target)
+        {
+            if (IsConsumable(target)) return $"Consume {target.Label}";
+            if (GetPlacedEntity(target) != null) return $"Place {target.Label}";
+            return $"Use {target.Label}";
+        }
         public override Sprite GetIcon(CtfCharacter character, Entity target) => IsConsumable(target) ? Def.UiSprite : target.UiSprite;
         public override float GetCost(CtfCharacter character, Entity target) => ((CtfItem)target).ItemComp.UseCost;
         public override int GetRequiredInteraction(CtfCharacter character, Entity target) => ((CtfItem)target).Category.RequiredInteraction;
 
         private bool IsConsumable(Entity item) => ((CtfItem)item).Category == ItemCategoryDefOf.Consumable;
+        private EntityDef GetPlacedEntity(Entity item) => ((CtfItem)item).ItemComp.PlacedEntity;
 
-        public override void Perform(CtfCharacter character, Entity target, System.Action callback)
+        /// <summary>
+        /// Returns all nodes close to the character that are visible right now.
+        /// </summary>
+        public override HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target)
+        {
+            if (GetPlacedEntity(target) == null) return null;
+
+            HashSet<BlockmapNode> nodes = new HashSet<BlockmapNode>();
+            for (int x = -PLACE_RANGE; x <= PLACE_RANGE; x++)
+            {
+                for (int y = -PLACE_RANGE; y <= PLACE_RANGE; y++)
+                {
+                    foreach (BlockmapNode node in character.World.GetNodes(character.WorldCoordinates + new Vector2Int(x, y)))
+                    {
+                        if (node.IsVisibleBy(character.Actor)) nodes.Add(node);
+                    }
+                }
+            }
+            return nodes;
+        }
+
+        public override EntitySpawnProperties GetPlacement(CtfCharacter character, Entity target, EntitySpawnPositionProperties position)
+        {
+            if (GetPlacedEntity(target) == null) return null;
+
+            return new EntitySpawnProperties(character.World)
+            {
+                Def = GetPlacedEntity(target),
+                Actor = character.Actor,
+                PositionProperties = position,
+                AllowedNodes = GetChoosableNodes(character, target),
+            };
+        }
+
+        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
             ((CtfItem)target).TriggerUseEffect();
             character.World.RemoveEntity(target, updateWorld: false);
-            callback();
+
+            if (GetPlacedEntity(target) != null) PlaceEntity(character, target, chosenNode, callback);
+            else callback();
+        }
+
+        private void PlaceEntity(CtfCharacter character, Entity item, BlockmapNode originNode, System.Action callback)
+        {
+            Entity entity = EntitySpawner.TrySpawnEntity(GetPlacement(character, item, new EntitySpawnPositionProperties_ExactlyOnNode(originNode)), inWorldGen: false);
+            if (entity == null) throw new System.Exception($"{item.LabelCap} can't be placed on {originNode}.");
+
+            // The action is done as soon as the world is updated
+            Vector3Int dimensions = entity.GetTranslatedDimensions();
+            character.World.UpdateWorldSystems(new Parcel(originNode.WorldCoordinates, new Vector2Int(dimensions.x, dimensions.z)), callback);
         }
     }
 }

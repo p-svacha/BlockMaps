@@ -146,7 +146,7 @@ namespace CaptureTheFlag.UI
 
         private void PerformItemAbility(Action_UseAbility ability)
         {
-            if (ability.CanPerformNow()) Match.PerformPlayerAction(ability);
+            if (ability.CanPerformNow()) Match.UseAbility(ability);
         }
 
         private void RefreshSkills(CtfCharacter c)

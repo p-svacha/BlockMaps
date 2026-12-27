@@ -1,7 +1,8 @@
 Todo's for [[Capture The Flag]].
 
 ## Items
-- Abilities where a target has to be chosen (tag gun, whistle, traps)
+- Traps: placing works, but they are not hidden from the opponent and don't do anything yet
+- Models for the traps, picture for the color trap
 - Modifiers "Visible" and "Immobilized", with the items that need them
 
 ### List of items

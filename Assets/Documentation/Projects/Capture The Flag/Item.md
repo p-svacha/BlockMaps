@@ -7,6 +7,8 @@ The category decides how an item is used and which level of the interaction [[Sk
 - **Simple** (2): used once for any effect (camouflage cloak).
 - **Complex** (3): same, but needs full interaction.
 
+Some items place an [[Entity]] in the world when used, up to 4 nodes away and only on visible ground.
+
 The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%).
 
 A character that goes to jail drops their item where they were.
