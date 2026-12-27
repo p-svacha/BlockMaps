@@ -259,6 +259,7 @@ namespace CaptureTheFlag
         public bool HasModifier(ModifierDef def) => Modifiers.Any(m => m.Def == def);
         public Modifier GetModifier(ModifierDef def) => Modifiers.First(m => m.Def == def);
         public bool CanAct => !Modifiers.Any(m => m.Def.PreventsActing);
+        public bool CanActNextTurn => !Modifiers.Any(m => m.Def.PreventsActing && (!m.HasLimit || m.TurnsLeft > 1));
 
         // Skills
         public int GetBaseSkillLevel(SkillDef def) => CtfComp.GetBaseSkillLevel(def);

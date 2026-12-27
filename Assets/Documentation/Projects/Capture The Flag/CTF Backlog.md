@@ -29,6 +29,7 @@ Todo's for [[Capture The Flag]].
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically.
 
 ## Items
+- Items should be able to spawn on water
 - Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
  - Pictures for the traps
 - give items a visual effect
@@ -55,7 +56,9 @@ Todo's for [[Capture The Flag]].
 		- enemy stood on your trap
 		- you stood on enemy trap
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
-	- Maybe this already works with the pathfinding line that shows the path to the hovered tile?
+	- Maybe this already works with the pathfinding line that shows the path to the hovered tile
+- Hover info should show item name when hovering an item (both in item form and placed like armed traps)
+- Own placed traps should not be transparent
 
 ## Jail
 - Some ideas for how jail could work differently, experiment with what feels best:
@@ -197,6 +200,9 @@ Todo's for [[Capture The Flag]].
 - Characters can additionally have passives with any effect
 - Rename "Stamina" skill to "Endurance"
 
+## Movement
+- Hopping should be a bit quicker
+
 ## Bot AI
 - When trying to tag an enemy inside the own territory, currently the characters just chase the tag target, which makes it kind of easy to get away by just running away.
 	- It would make sense to have a job/rule, that defenders that are currently closer the own flag than the tag target, (may) try to instead go in between the flag and the tag target.
@@ -212,6 +218,8 @@ Todo's for [[Capture The Flag]].
 - Bots seem to always go back to neutral when they can and see enemies in opponent territory
 	- This a little boring/predictable, sometimes they should make a run for it
 		- Obviously not if they would instantly get caught,
+- Bots tend to clump together when enemies are nearby in neutral zone sometimes (maybe by chance). Most around center of map, they seem to be very rarely at map edges
+	- Spreading out generally makes sense in this game, especially when attacking. Maybe when attacking or especially when in neutral spots, characters should tend to spread out across the map.
 
 ## Remove Game Setup "Character Spawns"
 - Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.

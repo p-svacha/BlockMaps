@@ -24,6 +24,7 @@
 		- This would go hand in hand with changing the vision system, so that vision is really checked for individual objects, and Look could no longer give vision to a random other thing when actually checking for a different thing. Because currently you might get vision to something, just because another thing is where it is and the ray to there hits the first thing. Or that was the case, not sure if it still is.
 	- RaycastAll is still needed for see-through things ofc.
 	- Also because vision updates can be kinda slow at times right now with many elements in range
+- When standing on a rooftop at the very edge, inner walls below you on the same coordinate aren't visible currently. This feels wrong. Standing at an edge with a wall underneath you, that wall should be visible.
 
 ## Performance
 - Increase performance of detecting climb transitions on empty perlin map

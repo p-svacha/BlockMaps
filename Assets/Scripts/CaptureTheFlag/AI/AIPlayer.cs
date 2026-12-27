@@ -11,15 +11,6 @@ namespace CaptureTheFlag.AI
         public bool TurnFinished { get; private set; }
 
         // AI Behaviour
-        private const float CHANCE_THAT_ATTACKERS_TURN_INTO_DEFENDERS_AFTER_JAIL = 0.5f;
-        public const float CHANCE_THAT_RANDOM_DEFENDER_JOB_IS_EXPLORE = 0.25f;
-        public const float CHANCE_THAT_DEFENDER_SWITCHES_TO_ATTACKER_EACH_ACTION = 0.01f;
-
-        public const float MAX_STAMINA_FOR_REST_CHANCE = 0.4f; // If stamina is below is value (in %), there is a chance that characters with non-urgent jobs chose to rest
-        public const float NON_URGENT_REST_CHANCE_PER_ACTION = 0.06f;
-
-        public const float FLEE_DISTANCE = 16; // Path cost at which characters start fleeing from opponents
-
         private const float DEFEND_PERIMETER_RADIUS = 60; // Transition cost
 
         private List<CtfCharacter> ShuffledCharacters;
@@ -31,9 +22,7 @@ namespace CaptureTheFlag.AI
             { AICharacterRole.Attacker, 6 },
             { AICharacterRole.Defender, 2 },
         };
-        public Dictionary<CtfCharacter, AICharacterRole> Roles = new Dictionary<CtfCharacter, AICharacterRole>();
-        private Dictionary<CtfCharacter, AICharacterJob> Jobs = new Dictionary<CtfCharacter, AICharacterJob>();
-        private Dictionary<CtfCharacter, bool> HasStartedTurn = new Dictionary<CtfCharacter, bool>();
+        private Dictionary<CtfCharacter, AICharacter> AICharacters = new Dictionary<CtfCharacter, AICharacter>();
 
         /// <summary>
         /// Used to track if the last positions of opponents that were marked to be searched for in case they disappeared in our territory.
@@ -44,7 +33,6 @@ namespace CaptureTheFlag.AI
         /// <br/>If we don't need to check the last position of the character (because we don't know it, or we see them, or we already checked), it is null.
         /// </summary>
         public Dictionary<CtfCharacter, BlockmapNode> OpponentPositionsToCheckForDefense = new Dictionary<CtfCharacter, BlockmapNode>();
-
 
         public List<BlockmapNode> DefendPerimeterNodes;
 
@@ -65,9 +53,7 @@ namespace CaptureTheFlag.AI
             for (int i = 0; i < Characters.Count; i++)
             {
                 AICharacterRole randomRole = HelperFunctions.GetWeightedRandomElement(RoleProbabilities);
-                Roles.Add(Characters[i], randomRole);
-                Jobs.Add(Characters[i], new AIJob_InitialJob(Characters[i]));
-                HasStartedTurn.Add(Characters[i], false);
+                AICharacters.Add(Characters[i], new AICharacter(this, Characters[i], randomRole));
             }
 
             foreach (CtfCharacter opp in OpponentCharacters)
@@ -90,7 +76,7 @@ namespace CaptureTheFlag.AI
             CurrentFollowedAction = null;
             ShuffledCharacters = Characters.GetShuffledList();
 
-            foreach (CtfCharacter c in Characters) HasStartedTurn[c] = false;
+            foreach (AICharacter c in AICharacters.Values) c.OnPlayerStartsTurn();
 
             // See if we should check any last known position of an opponent
             foreach(CtfCharacter opponentCharacter in OpponentCharacters)
@@ -135,43 +121,31 @@ namespace CaptureTheFlag.AI
             if (CurrentAction == null || CurrentAction.IsDone)
             {
                 // If any character can tag an opponent directly, always do that first, no matter whose turn it is
-                Action_Movement tagAction = GetDirectTagAction();
-                if (tagAction != null)
+                AICharacter tagger = GetCharacterThatCanTag();
+                if (tagger != null)
                 {
-                    PerformAction(tagAction);
+                    PerformAction(tagger.GetNextAction());
                     return;
                 }
 
-                CtfCharacter currentCharacter = CurrentCharacterIndex > -1 ? ShuffledCharacters[CurrentCharacterIndex] : null;
-                CharacterAction nextAction = CurrentCharacterIndex > -1 ? GetNextCharacterAction(currentCharacter) : null;
+                CharacterAction nextAction = CurrentCharacterIndex > -1 ? AICharacters[ShuffledCharacters[CurrentCharacterIndex]].GetNextAction() : null;
 
                 if (nextAction == null) // Character is done for this turn => go to next character
                 {
                     CurrentCharacterIndex++;
 
-                    if (CurrentCharacterIndex == ShuffledCharacters.Count) // If it was last character turn is done
-                    {
-                        TurnFinished = true;
-                    }
-                    else
-                    {
-                        currentCharacter = ShuffledCharacters[CurrentCharacterIndex];
-                        nextAction = GetNextCharacterAction(currentCharacter);
-                    }
+                    if (CurrentCharacterIndex == ShuffledCharacters.Count) TurnFinished = true; // If it was last character turn is done
+                    else nextAction = AICharacters[ShuffledCharacters[CurrentCharacterIndex]].GetNextAction();
                 }
-
-                currentCharacter.RefreshLabelText();
 
                 // Start performing next action immediately
-                if (nextAction != null)
-                {
-                    if (!nextAction.CanPerformNow()) throw new System.Exception($"GetNextCharacterAction returned an action that can't be performed. Character = {currentCharacter.LabelCap}, Job = {Jobs[currentCharacter].DevmodeDisplayText}");
-                    PerformAction(nextAction);
-                }
+                if (nextAction != null) PerformAction(nextAction);
             }
         }
         private void PerformAction(CharacterAction action)
         {
+            if (!action.CanPerformNow()) throw new System.Exception($"The action chosen for {action.Character.LabelCap} can't be performed: {action.GetUnavailableReason()}. {AICharacters[action.Character].DevModeText}");
+
             CurrentAction = action;
             action.Perform();
             action.Character.SetFastForward(true); // Speed up enemy characters so player doesn't have to wait for long
@@ -232,29 +206,17 @@ namespace CaptureTheFlag.AI
 
         public override void OnCharacterGotSentToJail(CtfCharacter c)
         {
-            Jobs[c] = new AIJob_InitialJob(c);
+            AICharacters[c].OnSentToJail();
         }
 
         public override void OnCharacterGotReleasedFromJail(CtfCharacter c)
         {
-            // Chance that attackers that get released from jail turn into defenders
-            if(Roles[c] == AICharacterRole.Attacker)
-            {
-                if(Random.value < CHANCE_THAT_ATTACKERS_TURN_INTO_DEFENDERS_AFTER_JAIL)
-                {
-                    Log(c, $"Changing role to Defender after being released from jail");
-                    Roles[c] = AICharacterRole.Defender;
-                }
-            }
+            AICharacters[c].OnReleasedFromJail();
         }
 
         #endregion
 
-
-
         #region Logic
-
-
 
         public void UnmarkOpponentCharactersLastPositionToBeChecked(CtfCharacter c)
         {
@@ -263,105 +225,34 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns the cheapest move with which any of our characters can tag an opponent right now, and assigns the corresponding job to that character.
-        /// <br/>Returns null if no character can tag an opponent directly.
+        /// Returns the character that can tag an opponent right now with the cheapest move, or null if no one can.
         /// </summary>
-        private Action_Movement GetDirectTagAction()
+        private AICharacter GetCharacterThatCanTag()
         {
-            Action_Movement cheapestTagMove = null;
-            CtfCharacter cheapestTagTarget = null;
+            AICharacter cheapestTagger = null;
+            float cheapestCost = float.MaxValue;
 
             foreach (CtfCharacter c in ShuffledCharacters)
             {
-                if (c.PossibleMoves.ContainsKey(Opponent.Flag.OriginNode)) continue; // Capturing the flag wins the game, so don't waste the action points of that character
-                if (!Jobs[c].CanTagCharacterDirectly(out CtfCharacter target)) continue;
+                if (AICharacters[c].GetCaptureFlagMove() != null) continue; // Capturing the flag wins the game, so don't waste the action points of that character
 
-                Action_Movement tagMove = c.PossibleMoves[target.Node];
-                if (cheapestTagMove == null || tagMove.Cost < cheapestTagMove.Cost)
+                Action_Movement tagMove = AICharacters[c].GetTagMove(out _);
+                if (tagMove != null && tagMove.Cost < cheapestCost)
                 {
-                    cheapestTagMove = tagMove;
-                    cheapestTagTarget = target;
+                    cheapestTagger = AICharacters[c];
+                    cheapestCost = tagMove.Cost;
                 }
             }
 
-            if (cheapestTagMove == null) return null;
-
-            CtfCharacter tagger = cheapestTagMove.Character;
-            Log(tagger, $"Acting first because we can tag {cheapestTagTarget.LabelCap} directly.");
-            Jobs[tagger] = new AIJob_ChaseToTagOpponent(tagger, cheapestTagTarget);
-            tagger.RefreshLabelText();
-
-            return cheapestTagMove;
+            return cheapestTagger;
         }
-
-        /// <summary>
-        /// Returns the action the given character will do next this turn.
-        /// <br/>Can return null if no further action should be taken by the character.
-        /// </summary>
-        private CharacterAction GetNextCharacterAction(CtfCharacter c)
-        {
-            if (c.PossibleMoves.Count == 0) return null;
-
-            AICharacterJob currentJob = Jobs[c];
-
-            if (!HasStartedTurn[c]) currentJob.OnCharacterStartsTurn();
-            currentJob.OnNextActionRequested();
-
-            // Ask the current job what job should be used for next action (can stay the same or switch)
-            int attempts = 0;
-            int maxAttempts = 10;
-            AICharacterJob nextJob = currentJob.GetJobForNextAction();
-            while (nextJob != currentJob && attempts < maxAttempts)
-            {
-                attempts++;
-
-                Jobs[c] = nextJob;
-                currentJob = nextJob;
-
-                if (!HasStartedTurn[c]) currentJob.OnCharacterStartsTurn();
-                currentJob.OnNextActionRequested();
-
-                nextJob = currentJob.GetJobForNextAction();
-            }
-
-            // Log if we couldn't get a valid job after many attempts (if current job still wants to switch)
-            if (nextJob != currentJob && attempts >= maxAttempts)
-            {
-                Log(c, $"After {attempts} attempts we still didn't get a job that shouldn't immediately be replaced by another job. Therefore we go to jail");
-                return c.GetAbility(AbilityDefOf.GoToJail);
-            }
-
-            // Get action based on job
-            HasStartedTurn[c] = true;
-            return currentJob.GetNextAction();
-        }
-
 
         public List<CtfCharacter> OpponentCharacters => Opponent.Characters;
         public List<CtfCharacter> VisibleOpponentCharactersNotInJail => Opponent.Characters.Where(c => c.IsVisibleByOpponent && c.JailTime <= 1).ToList();
 
-
         public string GetDevModeLabel(CtfCharacter c)
         {
-            return $"{c.LabelCap}: {Roles[c]} | {Jobs[c].DevmodeDisplayText}";
-        }
-        public void Log(CtfCharacter c, string msg, bool isWarning = false)
-        {
-            if (Match.DevMode)
-            {
-                string logMessage = $"[AI - {c.LabelCap}] {msg}";
-                if (isWarning) Debug.LogWarning(logMessage);
-                else Debug.Log(logMessage);
-            }
-        }
-
-        /// <summary>
-        /// A role is a macro-level, long-term (mostly for a full game) assignment that dictates what jobs a character can and will do.
-        /// </summary>
-        public enum AICharacterRole
-        {
-            Defender,
-            Attacker
+            return $"{c.LabelCap}: {AICharacters[c].DevModeText}";
         }
 
         #endregion

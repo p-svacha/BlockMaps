@@ -6,56 +6,32 @@ using UnityEngine;
 
 namespace CaptureTheFlag.AI
 {
+    /// <summary>
+    /// Job to get away from opponents in their territory. Lasts at least until the end of the turn.
+    /// </summary>
     public class AIJob_Flee : AICharacterJob
     {
-        private bool StopFleeing;
-
-        // AICharacterJob Base
-        public override AICharacterJobId Id => AICharacterJobId.Flee;
-        public override string DevmodeDisplayText => $"Fleeing from {FleeingFrom.Count} to {FleeingTo}";
-
         private List<CtfCharacter> FleeingFrom;
         private BlockmapNode FleeingTo;
+        private bool IsSafe;
 
-        public AIJob_Flee(CtfCharacter c) : base(c)
+        public override string DevmodeDisplayText => $"Fleeing from {FleeingFrom.Count}{(FleeingTo == null ? "" : $" --> {FleeingTo}")}";
+
+        public AIJob_Flee(AICharacter c, List<CtfCharacter> fleeingFrom) : base(c)
         {
-            FleeingFrom = GetOpponentsToFleeFrom();
-            FleeingTo = GetNodeToFleeTo();
+            FleeingFrom = fleeingFrom;
         }
 
         public override void OnCharacterStartsTurn()
         {
-            FleeingFrom = GetOpponentsToFleeFrom();
-            if (FleeingFrom.Count > 0) FleeingTo = GetNodeToFleeTo();
-
-            // We decide only at the start if we should stop fleeing. Never stop fleeing during a turn
-            if (!ShouldFlee()) StopFleeing = true;
+            // We decide only at the start of the turn if we should stop fleeing. Never stop fleeing during a turn
+            IsSafe = !Character.IsInOpponentTerritory || AICharacter.GetThreats().Count == 0;
         }
 
-        public override void OnNextActionRequested()
+        public override bool IsFinished(out string reason)
         {
-            // Update where we flee to
-            FleeingFrom = GetOpponentsToFleeFrom();
-            if (FleeingFrom.Count > 0) FleeingTo = GetNodeToFleeTo();
-        }
-
-        public override AICharacterJob GetJobForNextAction()
-        {
-            // If we can tag an opponent directly this turn, do that
-            if (CanTagCharacterDirectly(out CtfCharacter target0))
-            {
-                Log($"Switching from {Id} to ChaseToTagOpponent because we can reach {target0.LabelCap} directly this turn.");
-                return new AIJob_ChaseToTagOpponent(Character, target0);
-            }
-
-            // If we should stop fleeing, find a new job based on game state
-            if (StopFleeing)
-            {
-                Log($"Switching from {Id} to a general non-urgent job because we no longer need to flee.");
-                return GetNewNonUrgentJob();
-            }
-
-            return this;
+            reason = "we are safe";
+            return IsSafe;
         }
 
         public override CharacterAction GetNextAction()
@@ -63,48 +39,47 @@ namespace CaptureTheFlag.AI
             // Stop moving further if no longer in opponent territory
             if (!Character.IsInOpponentTerritory) return null;
 
-            // Else keep fleeing to target
-            return GetSingleNodeMovementTo(FleeingTo);
+            UpdateNodeToFleeTo();
+            if (FleeingTo == null || FleeingTo == Character.OriginNode) return null;
+            return AICharacter.GetStepTowards(FleeingTo);
         }
 
-        private BlockmapNode GetNodeToFleeTo()
+        private void UpdateNodeToFleeTo()
         {
-            BlockmapNode targetNode = null;
-            float highestCost = float.MinValue;
+            // Keep going to the same node outside of the opponent territory as long as we can reach it this turn
+            if (FleeingTo != null && !Opponent.Territory.ContainsNode(FleeingTo) && Character.PossibleMoves.ContainsKey(FleeingTo)) return;
 
             // If there are nodes that are outside of the opponent territory, go to random one of those
-            List<BlockmapNode> candidateSafeNodes = Character.PossibleMoves.Keys.Where(n => !Opponent.Territory.ContainsNode(n)).ToList();
-            if (candidateSafeNodes.Count > 0)
+            List<BlockmapNode> safeNodes = Character.PossibleMoves.Keys.Where(n => !Opponent.Territory.ContainsNode(n)).ToList();
+            if (safeNodes.Count > 0)
             {
-                BlockmapNode fleeTarget = candidateSafeNodes.RandomElement();
-                Log($"Fleeing towards {fleeTarget} because it is outside the opponent territory.");
-                return fleeTarget;
+                FleeingTo = safeNodes.RandomElement();
+                return;
             }
 
-            // Get node we can move to this turn that is the furthest away from all opponent characters we are fleeing from
-            foreach (BlockmapNode movementTarget in Character.PossibleMoves.Keys)
+            // Else go to the node that is the furthest away from all opponents we are fleeing from. Can also be the current one
+            List<CtfCharacter> threats = AICharacter.GetThreats();
+            if (threats.Count > 0) FleeingFrom = threats;
+            else if (FleeingTo != null) return;
+
+            FleeingTo = Character.OriginNode;
+            float highestCost = GetCostForOpponents(Character.OriginNode);
+            foreach (BlockmapNode node in Character.PossibleMoves.Keys)
             {
-                if (VisibleOpponentCharactersNotInJail.Any(c => c.Node == movementTarget)) continue; // We will never want to flee onto an opponent
+                if (Player.VisibleOpponentCharactersNotInJail.Any(c => c.Node == node)) continue; // We will never want to flee onto an opponent
 
-                // Get the fastest way ANY relevant opponent could move there
-                float opponentCostToGetThere = float.MaxValue;
-                foreach (CtfCharacter opp in FleeingFrom)
+                float cost = GetCostForOpponents(node);
+                if (cost > highestCost)
                 {
-                    float costForOpponent = Pathfinder.GetPathCost(opp, opp.Node, movementTarget);
-                    if (costForOpponent < opponentCostToGetThere) opponentCostToGetThere = costForOpponent;
-                }
-
-                // Check if that node is the most expensive for the opponent so far
-                if (opponentCostToGetThere > highestCost)
-                {
-                    highestCost = opponentCostToGetThere;
-                    targetNode = movementTarget;
+                    highestCost = cost;
+                    FleeingTo = node;
                 }
             }
-
-            Log($"Fleeing towards {targetNode} because it is the furthest away from all relevant opponents with cost {highestCost}");
-
-            return targetNode;
         }
+
+        /// <summary>
+        /// Returns the cost of the fastest way any opponent we are fleeing from could get to the given node.
+        /// </summary>
+        private float GetCostForOpponents(BlockmapNode node) => FleeingFrom.Min(c => Pathfinder.GetPathCost(c, c.Node, node));
     }
 }

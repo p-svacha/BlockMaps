@@ -1,0 +1,13 @@
+How the characters of the computer opponent in [[Capture The Flag]] decide what to do. They act one after another, one [[Node]] at a time, and decide anew before every step.
+
+- **Role**: attacker or defender, for a long time. Decides which rules a character has. Attackers that have nothing useful to do become defenders.
+- **Rules**: one list, ordered by importance. The first rule that fits gives the character a job.
+- **Job**: how to do something (go to a node, chase, flee...) and when it is finished. It keeps its target over several turns. It ends when it is finished or when a more important rule fits.
+
+Characters that can tag someone right now always go first. If no rule fits at all, the character is stuck and goes to jail.
+
+Random things, like resting or changing the role, are decided once per turn and not with every step.
+
+In dev mode, the label shows role and job of each character, and the console shows why a job was chosen.
+
+Code: `AI/Rules/AIRules.cs` (the list), `AI/Rules`, `AI/Jobs`, `AI/AICharacter.cs` (decides for one character), `AI/AIPlayer.cs` (turn order, camera)

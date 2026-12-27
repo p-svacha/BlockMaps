@@ -1,0 +1,36 @@
+using BlockmapFramework;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace CaptureTheFlag.AI
+{
+    /// <summary>
+    /// All rules that decide what AI characters do, ordered from most to least important.
+    /// <br/>They get checked before every action and the first one that fits decides the job. Jobs only get interrupted by rules that are more important than their own.
+    /// </summary>
+    public static class AIRules
+    {
+        public static readonly List<AIRule> Rules = new List<AIRule>()
+        {
+            // Instant opportunities
+            new AIRule_CaptureFlagNow(),
+            new AIRule_TagNow(),
+
+            // Danger
+            new AIRule_Flee(),
+            new AIRule_ChaseOpponent(),
+            new AIRule_SearchOpponent(),
+
+            // Not urgent
+            new AIRule_Rest(),
+            new AIRule_LingerInNeutral(),
+
+            // Normal work
+            new AIRule_CaptureFlag(),
+            new AIRule_SearchFlag(),
+            new AIRule_GuardTerritory(),
+        };
+    }
+}
