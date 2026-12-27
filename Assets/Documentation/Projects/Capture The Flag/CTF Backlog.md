@@ -1,9 +1,5 @@
 Todo's for [[Capture The Flag]].
 
-## Items
-- Models for the traps, picture for the color trap
-- Modifier "Immobilized", with the items that need it
-
 ### List of items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
@@ -22,7 +18,6 @@ Todo's for [[Capture The Flag]].
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- Jail trap: Victim gets sent to jail immediately
-		- Bear trap: Immobilizes victim for 3 turns and makes them visible
 		- Catapult trap: Victim gets catapulted towards their direction ~40 tiles.
 		- Slime trap: Apply "slimed" modifier: -1 to all skills (but not below 1 from this)
 	- **Utility**: items, lasting for x turns
@@ -35,6 +30,7 @@ Todo's for [[Capture The Flag]].
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically.
 
 ## Items
+ - Models for the traps, pictures for the color trap and bear trap
 - give items a visual effect
 	- consumable effect (maybe throw item in air and then back on to character)
 	- passive effect (visual permanent effect on character)
@@ -44,16 +40,14 @@ Todo's for [[Capture The Flag]].
 - make items work with bots
 - In menu when clicking on item slot, make sure the item name is capitalized (CapitalizeFirst())
 
-## Readability
+## Readability / Feedback
 - make it clearer when a character was "last seen" as opposed to currently visible
 	- currently displayed by transparency
 	- maybe add additional effect (maybe "(last seen") behind name or so)
-
-## Misc Other
-- More walls should be climbable
+- There needs to be more feedback when certain things happen
 - Notifications:
-	- Rimworld like messages that appear for a player on certain triggers
-	- Messages can have related entities, that the camera jumps to when clicked on (cycles through them with each click)
+	- Messages that appear for a player on certain triggers
+	- Messages can have related entities or nodes, that the camera jumps to when clicked on (cycles through them with each click)
 	- also shows arrows towards related entities when hovering over it
 	- Examples for notifications
 		- enemy gets visible
@@ -62,6 +56,11 @@ Todo's for [[Capture The Flag]].
 		- you stood on enemy trap
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile?
+
+## Sound
+- Check if standard AudioManager template from other projects fits here
+	- Spatial sound might be relevant here (where does a sound come from)
+
 
 ## Multiplayer
 - Once playtested it a long time ago, and it surprisingly worked for a full game
@@ -204,6 +203,9 @@ Todo's for [[Capture The Flag]].
 	- Bots should generally use items very often, rather than not use them, even if it is not optimal. It's probably just more fun if the bot uses items often.
 	- Some items may require a new job. i.e. for camouflage cloak it would probably make sense to use it almost always immediately and just bolt into enemy territory.
 - Bots linger in neutral too much if they see enemies. They should be a bit more bold going into enemy territory, especially when they dont see any enemies (cancel linger job), or if they can reach a spot in enemy territory that cant be reached by enemies they see
+- Bots seem to always go back to neutral when they can and see enemies in opponent territory
+	- This a little boring/predictable, sometimes they should make a run for it
+		- Obviously not if they would instantly get caught,
 
 ## Remove Game Setup "Character Spawns"
 - Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.

@@ -259,6 +259,16 @@ namespace CaptureTheFlag
             if (SelectedCharacter == action.Character) RefreshSelectedCharacter(); // Reselect character to update highlighted nodes and actions
         }
 
+        /// <summary>
+        /// Gets called when the modifiers of any character change.
+        /// </summary>
+        public void OnModifiersChanged(CtfCharacter character)
+        {
+            UI.CharacterInfo.OnModifiersChanged(character);
+            if (character.Owner == LocalPlayer) UI.UpdateSelectionPanel(character);
+            if (SelectedCharacter == character) RefreshSelectedCharacter(); // Reselect character to update highlighted nodes and actions
+        }
+
         private void StartCountdownToStartPlayerTurn()
         {
             State = MatchState.CountdownBeforePlayerTurn;
@@ -741,17 +751,11 @@ namespace CaptureTheFlag
             // Teleport character to target node
             character.Teleport(targetNode);
 
-            // Instantly remove all action points (needed if it happens during own turn)
-            character.SetActionPointsToZero();
-
             // The character can't do anything while in jail
             character.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
 
             // Inform player
             character.Owner.OnCharacterGotSentToJail(character);
-
-            // Update selection panel UI
-            if (character.Owner == LocalPlayer) UI.UpdateSelectionPanel(character);
         }
 
         /// <summary>

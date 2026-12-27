@@ -47,6 +47,21 @@ namespace CaptureTheFlag
                         },
                     },
                 },
+
+                new EntityDef(TrapBaseDef)
+                {
+                    DefName = "BearTrap",
+                    Label = "armed bear trap",
+                    Description = "A trap that holds its victim in place.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Items/BearTrap"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_Trap()
+                        {
+                            GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Trapped, 4 } }, // The current turn and the next 3
+                        },
+                    },
+                },
             };
         }
 
@@ -67,5 +82,6 @@ namespace CaptureTheFlag
     public static partial class EntityDefOf
     {
         public static EntityDef ColorTrap;
+        public static EntityDef BearTrap;
     }
 }

@@ -70,7 +70,7 @@ namespace CaptureTheFlag
             CountDownModifiers();
 
             // Base action point and stamina regeneration
-            ActionPoints = CanAct ? MaxActionPoints : 0;
+            ActionPoints = ActionPointsPerTurn;
             Stamina += StaminaRegeneration;
             if (Stamina > MaxStamina) Stamina = MaxStamina;
 
@@ -128,7 +128,7 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// Adds a modifier to this character for the given amount of turns, or until it gets removed with Modifier.NO_LIMIT.
-        /// <br/>If the character already has it, only its duration gets restarted.
+        /// <br/>If the character already has it, its duration gets restarted and its immediate effect happens again.
         /// </summary>
         public void AddModifier(ModifierDef def, int turns)
         {
@@ -136,6 +136,8 @@ namespace CaptureTheFlag
 
             if (HasModifier(def)) GetModifier(def).SetTurnsLeft(turns);
             else Modifiers.Add(new Modifier(def, turns));
+
+            def.ImmediateEffect?.Invoke(this);
 
             OnModifiersChanged(previousVisionRange);
         }
@@ -178,7 +180,7 @@ namespace CaptureTheFlag
             // Actions and UI
             UpdatePossibleActions();
             RefreshLabelText();
-            Match.UI.CharacterInfo.OnModifiersChanged(this);
+            Match.OnModifiersChanged(this);
         }
 
         private VisibilityMode GetVisibilityModeFromModifiers()
@@ -229,13 +231,14 @@ namespace CaptureTheFlag
         // General
         public Sprite Avatar => CtfComp.Avatar;
         public float MaxActionPoints => CtfComp.MaxActionPoints;
+        public float ActionPointsPerTurn => Modifiers.Any(m => m.Def.PreventsActionPoints) ? 0 : MaxActionPoints;
 
         public float MaxStamina => CtfComp.MaxStamina;
 
         // Modifiers
         public bool HasModifier(ModifierDef def) => Modifiers.Any(m => m.Def == def);
         public Modifier GetModifier(ModifierDef def) => Modifiers.First(m => m.Def == def);
-        public bool CanAct => !Modifiers.Any(m => m.Def.PreventsActing);
+        public bool CanUseAbilities => !Modifiers.Any(m => m.Def.PreventsAbilities);
 
         // Skills
         public int GetBaseSkillLevel(SkillDef def) => CtfComp.GetBaseSkillLevel(def);
@@ -359,7 +362,7 @@ namespace CaptureTheFlag
         private List<Action_UseAbility> GetShownAbilities()
         {
             bool isOurTurn = (Match.State == MatchState.PlayerTurn || (Owner is AIPlayer && Match.State == MatchState.NpcTurn));
-            if (!isOurTurn || !CanAct) return new List<Action_UseAbility>();
+            if (!isOurTurn || !CanUseAbilities) return new List<Action_UseAbility>();
 
             List<Action_UseAbility> abilities = new List<Action_UseAbility>();
             foreach (AbilityDef def in DefDatabase<AbilityDef>.AllDefs)

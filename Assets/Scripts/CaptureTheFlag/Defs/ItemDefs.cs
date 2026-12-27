@@ -119,6 +119,24 @@ namespace CaptureTheFlag
                         },
                     },
                 },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_BearTrap",
+                    Label = "bear trap",
+                    Description = "Can be placed up to 4 tiles away. An opponent who walks onto it loses all action points, gets none for the next 3 turns and is visible during that time.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "BearTrap"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Simple,
+                            Rarity = ItemRarityDefOf.Epic,
+                            UseCost = 2f,
+                            PlacedEntity = EntityDefOf.BearTrap,
+                        },
+                    },
+                },
             };
         }
     }
@@ -130,5 +148,6 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_RunningShoes;
         public static EntityDef CtfItem_CamouflageCloak;
         public static EntityDef CtfItem_ColorTrap;
+        public static EntityDef CtfItem_BearTrap;
     }
 }

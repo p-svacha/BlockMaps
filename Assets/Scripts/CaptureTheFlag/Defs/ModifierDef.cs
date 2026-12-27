@@ -21,9 +21,19 @@ namespace CaptureTheFlag
         public Dictionary<SkillDef, int> SkillChanges { get; init; } = new();
 
         /// <summary>
-        /// If true, the character has no action points and can't use any abilities.
+        /// Something that happens once, every time a character gets this modifier.
         /// </summary>
-        public bool PreventsActing { get; init; } = false;
+        public System.Action<CtfCharacter> ImmediateEffect { get; init; } = null;
+
+        /// <summary>
+        /// If true, the character gets no action points at the start of the turn.
+        /// </summary>
+        public bool PreventsActionPoints { get; init; } = false;
+
+        /// <summary>
+        /// If true, the character can't use any abilities, not even free ones.
+        /// </summary>
+        public bool PreventsAbilities { get; init; } = false;
 
         /// <summary>
         /// How the opponent can see the character. Invisible characters can still be tagged when an opponent ends up on the same tile.
@@ -48,7 +58,9 @@ namespace CaptureTheFlag
                     Description = "Unable to do anything.",
                     UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
                     IsGood = false,
-                    PreventsActing = true,
+                    ImmediateEffect = character => character.SetActionPointsToZero(),
+                    PreventsActionPoints = true,
+                    PreventsAbilities = true,
                 },
 
                 new ModifierDef()
@@ -87,6 +99,18 @@ namespace CaptureTheFlag
                     IsGood = false,
                     VisibilityMode = VisibilityMode.Revealed,
                 },
+
+                new ModifierDef()
+                {
+                    DefName = "Trapped",
+                    Label = "trapped",
+                    Description = "Lost all action points and gets no new ones. Can be seen by the opponent everywhere, even when invisible.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "BearTrap"),
+                    IsGood = false,
+                    ImmediateEffect = character => character.SetActionPointsToZero(),
+                    PreventsActionPoints = true,
+                    VisibilityMode = VisibilityMode.Revealed,
+                },
             };
         }
     }
@@ -99,5 +123,6 @@ namespace CaptureTheFlag
         public static ModifierDef RunningShoes;
         public static ModifierDef Invisible;
         public static ModifierDef Visible;
+        public static ModifierDef Trapped;
     }
 }

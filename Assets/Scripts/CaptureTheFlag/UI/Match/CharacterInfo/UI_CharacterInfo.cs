@@ -75,7 +75,7 @@ namespace CaptureTheFlag.UI
                     TitleText.text = c.LabelCap;
                     RefreshSkills(c);
                     RefreshModifiers(c);
-                    ActionPointsPerTurnText.text = $"+{c.CtfComp.MaxActionPoints} / turn";
+                    ActionPointsPerTurnText.text = $"+{c.ActionPointsPerTurn} / turn";
                     StaminaPerTurnText.text = $"+{c.StaminaRegeneration.ToString("0.#")} / turn";
 
                     displayedCharacter = c;

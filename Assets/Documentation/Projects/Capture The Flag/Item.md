@@ -11,6 +11,7 @@ Some items place an [[Entity]] in the world when used, up to 4 nodes away and on
 
 **Traps** are placed like this and can't be seen by the opponent. They can be placed on top of invisible characters and hidden traps, so nothing is given away. A trap goes off when an opponent walks onto any of its tiles: they stop there, only pay for the distance they walked, and the trap is gone. Being on a tile when the trap gets placed doesn't count.
 - **Color trap**: "visible" for 5 turns.
+- **Bear trap**: "trapped" for this turn and the next 3: no action points (free abilities still work) and visible.
 
 The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%).
 
