@@ -16,7 +16,7 @@ Todo's for [[Capture The Flag]].
 	- **Equipment**: Items that are worn by the character and visible.
 		- Spyglass: vision +2
 		- Water helmet: stamina +1
-- **Placeable**: Items that are placaeble in the world
+- **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- Jail trap: Victim gets sent to jail immediately
 		- Bear trap: Immobilizes victim for 3 turns and makes them visible
@@ -25,6 +25,7 @@ Todo's for [[Capture The Flag]].
 	- **Utility**: items, lasting for x turns
 		- Camera: Gives a medium amount vision around it for 5 turns
 		- Scanner: Flying, Gives a huge amount of vision around it for 1 turn
+		- Wall: 1x4 Wall entity fully blocking the area
 - **Companion**: Neutral characters that can be activated to become part of your Temperature
 	- **Robots**: Characters with battery life (BL) instead of stamina, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
@@ -198,6 +199,8 @@ Todo's for [[Capture The Flag]].
 - Bots should be able to use items.
 	- If they are not doing something important and see an item, they should go pick it up.
 	- They should also use items when it makes sense.
+	- Bots should generally use items very often, rather than not use them, even if it is not optimal. It's probably just more fun if the bot uses items often.
+	- Some items may require a new job. i.e. for camouflage cloak it would probably make sense to use it almost always immediately and just bolt into enemy territory.
 - Bots linger in neutral too much if they see enemies. They should be a bit more bold going into enemy territory, especially when they dont see any enemies (cancel linger job), or if they can reach a spot in enemy territory that cant be reached by enemies they see
 
 ## Remove Game Setup "Character Spawns"

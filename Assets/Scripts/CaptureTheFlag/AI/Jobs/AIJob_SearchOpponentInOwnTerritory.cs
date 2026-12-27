@@ -78,8 +78,10 @@ namespace CaptureTheFlag.AI
 
         private bool ShouldStopSearch()
         {
-            if (IsOnOrNear(TargetNode)) return true;
-            if (TargetCharacter.IsVisible) return true;
+            if (Character.OriginNode == TargetNode) return true;
+            if (IsOnOrNear(TargetNode) && !Match.CanCharacterMoveOn(Character, TargetNode)) return true; // Another character of us is already there
+            if (TargetPath == null) return true; // Can't get there anymore
+            if (TargetCharacter.IsVisibleByOpponent) return true;
             if (TargetCharacter.IsInJail) return true;
 
             return false;
