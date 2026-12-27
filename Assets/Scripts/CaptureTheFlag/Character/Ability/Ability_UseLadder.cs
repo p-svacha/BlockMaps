@@ -34,13 +34,13 @@ namespace CaptureTheFlag
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
-            // Subscribe to OnTargetReached so we know when character is done moving
-            void OnTargetReached()
+            // Subscribe to OnStopMoving so we know when character is done moving
+            void OnStopMoving()
             {
-                character.MovementComp.OnTargetReached -= OnTargetReached;
+                character.MovementComp.OnStopMoving -= OnStopMoving;
                 callback();
             }
-            character.MovementComp.OnTargetReached += OnTargetReached;
+            character.MovementComp.OnStopMoving += OnStopMoving;
 
             // Start movement of character entity
             character.MovementComp.MoveAlong(new NavigationPath(GetTransition(character, target)));

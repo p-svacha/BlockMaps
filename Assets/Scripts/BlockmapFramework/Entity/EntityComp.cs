@@ -34,6 +34,11 @@ namespace BlockmapFramework
         public virtual void Tick() { }
 
         /// <summary>
+        /// Gets called when a moving entity arrives on a node that the parent entity is on. Not called for teleporting or spawning.
+        /// </summary>
+        public virtual void OnEntityEntered(MovingEntity enteringEntity) { }
+
+        /// <summary>
         /// Checks if this comp is valid on the parent entity and throws an exception if not.
         /// </summary>
         public virtual void Validate() { }

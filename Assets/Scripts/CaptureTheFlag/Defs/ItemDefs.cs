@@ -106,7 +106,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_ColorTrap",
                     Label = "color trap",
-                    Description = "Can be placed up to 4 tiles away.",
+                    Description = "Can be placed up to 4 tiles away. An opponent who walks onto it stops there and stays visible for 5 turns.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "ColorTrap"),
                     Components = new List<CompProperties>()
                     {

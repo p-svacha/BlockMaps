@@ -506,6 +506,14 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Gets called when a moving entity arrives on a node that this entity is on.
+        /// </summary>
+        public void OnEntityEntered(MovingEntity enteringEntity)
+        {
+            foreach (EntityComp comp in Components) comp.OnEntityEntered(enteringEntity);
+        }
+
+        /// <summary>
         /// Gets called every frame. Used to set the actual transform.position and transform.rotation of the Entity based on its WorldPosition, WorldRotation (if visible) or LastKnowPosition, LastKnownRotation (if explored).
         /// </summary>
         public virtual void Render(float alpha) { }

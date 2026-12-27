@@ -77,6 +77,16 @@ namespace CaptureTheFlag
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "CamouflageCloak"),
                     VisibilityMode = VisibilityMode.Invisible,
                 },
+
+                new ModifierDef()
+                {
+                    DefName = "Visible",
+                    Label = "visible",
+                    Description = "Covered in color. Can be seen by the opponent everywhere, even when invisible.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "ColorTrap"),
+                    IsGood = false,
+                    VisibilityMode = VisibilityMode.Revealed,
+                },
             };
         }
     }
@@ -88,5 +98,6 @@ namespace CaptureTheFlag
         public static ModifierDef Carrot;
         public static ModifierDef RunningShoes;
         public static ModifierDef Invisible;
+        public static ModifierDef Visible;
     }
 }

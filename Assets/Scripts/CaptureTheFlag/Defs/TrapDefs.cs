@@ -39,6 +39,13 @@ namespace CaptureTheFlag
                     Label = "armed color trap",
                     Description = "A trap that covers its victim in color.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Items/ColorTrap"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_Trap()
+                        {
+                            GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Visible, 5 } },
+                        },
+                    },
                 },
             };
         }

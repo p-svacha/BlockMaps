@@ -45,7 +45,7 @@ namespace TheThoriumChallenge
         {
             if (Creature.IsVisibleBy(Game.Instance.CurrentStage.LocalPlayer))
             {
-                Creature.MovementComp.OnTargetReached += OnMovementDone;
+                Creature.MovementComp.OnStopMoving += OnMovementDone;
                 Creature.MovementComp.MoveTo(target);
             }
             else
@@ -62,7 +62,7 @@ namespace TheThoriumChallenge
 
         private void OnMovementDone()
         {
-            Creature.MovementComp.OnTargetReached -= OnMovementDone;
+            Creature.MovementComp.OnStopMoving -= OnMovementDone;
             Finish();
         }
     }

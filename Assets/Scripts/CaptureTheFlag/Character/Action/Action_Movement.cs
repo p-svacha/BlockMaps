@@ -33,8 +33,8 @@ namespace CaptureTheFlag
 
         protected override void OnStartPerform()
         {
-            // Subsribe to OnTargetReached so we know when character is done moving
-            Character.MovementComp.OnTargetReached += OnCharacterReachedTarget;
+            // Subscribe to OnStopMoving so we know when character is done moving
+            Character.MovementComp.OnStopMoving += OnCharacterStoppedMoving;
 
             // Start movement of character entity
             Character.MovementComp.MoveAlong(Path);
@@ -49,9 +49,13 @@ namespace CaptureTheFlag
             Character.MovementComp.UnpauseMovement();
         }
 
-        private void OnCharacterReachedTarget()
+        private void OnCharacterStoppedMoving()
         {
-            Character.MovementComp.OnTargetReached -= OnCharacterReachedTarget;
+            Character.MovementComp.OnStopMoving -= OnCharacterStoppedMoving;
+
+            // Don't pay for the rest of the path if the character got stopped before the target
+            if (Character.OriginNode != Target) Cost -= Path.GetCost(Character);
+
             EndAction();
         }
 

@@ -9,7 +9,8 @@ The category decides how an item is used and which level of the interaction [[Sk
 
 Some items place an [[Entity]] in the world when used, up to 4 nodes away and only on visible ground.
 
-**Traps** are placed like this and can't be seen by the opponent. They can be placed on top of invisible characters and hidden traps, so nothing is given away.
+**Traps** are placed like this and can't be seen by the opponent. They can be placed on top of invisible characters and hidden traps, so nothing is given away. A trap goes off when an opponent walks onto any of its tiles: they stop there, only pay for the distance they walked, and the trap is gone. Being on a tile when the trap gets placed doesn't count.
+- **Color trap**: "visible" for 5 turns.
 
 The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%).
 

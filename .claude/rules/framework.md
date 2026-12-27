@@ -39,6 +39,7 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 
 - `World.SpawnEntity(...)`: `OnCreate` (creates comps, calls `OnCompInitialized` per comp), `OnCreated`, `preInit` callback, `Init` (`OnStartInitialization` ... `OnInitialized`), register (`OnRegister`). On load: `ExposeDataForSaveAndLoad`, `PostLoad` (`OnRegister`, `OnPostLoad`), `Init`.
 - Subclasses override these hooks plus `OnTick()` and `Render(alpha)`, and cache their comps in `OnCompInitialized`.
+- Comps react to what happens to their own entity through empty virtual hooks in `EntityComp` (`Tick()`, `OnEntityEntered()` when a moving entity reaches the center of one of its nodes), forwarded by `Entity`. Add new hooks there the same way when needed. Use C# events only to inform others.
 - To randomly place entities use `EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(world) { Def, PositionProperties, Actor, ... })`.
 - To place entities with the mouse use the same with `EntitySpawnPositionProperties_CenteredOnPosition`, and `EntityPlacementPreview` for the green/red model. Entities hidden from the placing actor (`Entity.IsHiddenFrom()`) never block. `SpawnObjectTool` is the example.
 - To remove an entity during a tick use `World.MarkEntityToBeRemovedThisTick(e)`.
@@ -65,7 +66,7 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 - Each node holds `Transitions` to other nodes: `AdjacentWalkTransition`, `HopTransition`, `SingleClimbTransition`, `DoubleClimbTransition`. Each implements passability, cost and the per-tick entity movement.
 - Transitions are recreated on navmesh updates, so never keep references to them long-term.
 - Walls (including block walls), fences and ladders implement `IClimbable`.
-- `Pathfinder.GetPath(entity, from, to, ...)` returns a `NavigationPath` or null. Move entities with `Comp_Movement.MoveTo(node)` / `MoveAlong(path)` and the event `OnTargetReached`.
+- `Pathfinder.GetPath(entity, from, to, ...)` returns a `NavigationPath` or null. Move entities with `Comp_Movement.MoveTo(node)` / `MoveAlong(path)` and the event `OnStopMoving` (also fired when stopped before the target). `Stop()` ends a movement early, clean only when a node is reached.
 - Surface speed modifiers must be in (0, 1], otherwise A* breaks.
 
 ## Vision

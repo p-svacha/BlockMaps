@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/Framework Backlog.md",
+                "file": "Projects/Capture The Flag/CTF Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Framework Backlog"
+              "title": "CTF Backlog"
             }
           }
         ]
@@ -193,6 +193,7 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Todo/Framework Backlog.md",
     "Projects/Block Editor/Block Editor Backlog.md",
     "Projects/Capture The Flag/CTF Backlog.md",
     "Projects/Capture The Flag/Modifier.md.meta",
@@ -213,7 +214,6 @@
     "Framework/Node/Slope.md",
     "Projects/Capture The Flag/Skills.md.meta",
     "Projects/Capture The Flag/Skills.md",
-    "Todo/Framework Backlog.md",
     "Home.md",
     "Todo/Current Work.md.meta",
     "Todo/sedzbue31",

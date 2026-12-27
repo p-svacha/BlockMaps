@@ -44,13 +44,12 @@ namespace BlockmapFramework
         public Transition CurrentTransition { get; private set; }
 
         // Events
-        public event System.Action OnTargetReached;
         /// <summary>
         /// Gets fired when the entity starts moving along a new path.
         /// </summary>
         public event System.Action OnNewPath;
         /// <summary>
-        /// Gets fired when the entity stops moving and a path is no longer set.
+        /// Gets fired when the entity stops moving and a path is no longer set, no matter if it reached its target or not.
         /// </summary>
         public event System.Action OnStopMoving;
 
@@ -159,11 +158,14 @@ namespace BlockmapFramework
             // Update the last known position of this entity for all actors that can currently see it
             foreach (Entity e in entity.SeenBy) entity.UpdateLastSeenInformationFor(e.Actor);
 
+            // Inform all other entities on the reached node
+            foreach (Entity e in reachedNode.Entities.Where(e => e != entity).ToList()) e.OnEntityEntered(Entity);
+            if (!IsMoving) return; // One of them stopped the movement
+
             // Target reached
             if(reachedNode == Target)
             {
                 Stop();
-                OnTargetReached?.Invoke();
             }
             // Target not yet reached
             else
@@ -199,7 +201,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Stops all movement instantly.
         /// </summary>
-        private void Stop()
+        public void Stop()
         {
             IsMoving = false;
             CurrentTransition = null;

@@ -1,9 +1,8 @@
 Todo's for [[Capture The Flag]].
 
 ## Items
-- Traps don't do anything yet
 - Models for the traps, picture for the color trap
-- Modifiers "Visible" and "Immobilized", with the items that need them
+- Modifier "Immobilized", with the items that need it
 
 ### List of items
 - **Active**: Items that can be activated any time
@@ -13,6 +12,7 @@ Todo's for [[Capture The Flag]].
 	- **Utility**: Items with a unique effect, cost AP to use
 		- Recall-Whistle: Usable only by humans. Choose a friendly dog to instanly teleport nearby.
 		- Tag-Gun: Tag any opponent in your territory with direct line of sight
+		- Sledgehammer: Destroy any (non-character) adjacent entity or wall column
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
 		- Spyglass: vision +1, see invisible entities
@@ -24,7 +24,7 @@ Todo's for [[Capture The Flag]].
 		- Jail trap: Victim gets sent to jail immediately
 		- Bear trap: Immobilizes victim for 3 turns and makes them visible
 		- Catapult trap: Victim gets catapulted towards their direction ~40 tiles.
-		- Color trap: Victim gets "Visible" for 5 turns
+		- Slime trap: Apply "slimed" modifier: -1 to all skills (but not below 1 from this)
 	- **Utility**: items, lasting for x turns
 		- Camera: Gives a medium amount vision around it for 5 turns
 		- Scanner: Flying, Gives a huge amount of vision around it for 1 turn
@@ -32,6 +32,7 @@ Todo's for [[Capture The Flag]].
 - **Companion**: Neutral characters that can be activated to become part of your Temperature
 	- **Robots**: Characters with battery life (BL) instead of stamina, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
+- Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically.
 
 ## Items
 - give items a visual effect
