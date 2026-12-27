@@ -14,7 +14,6 @@ namespace CaptureTheFlag.UI
 
         [Header("Elements")]
         public TextMeshProUGUI TitleText;
-        public UI_ToggleButton VisionCutoffButton;
         public Button InfoButton;
 
         public TextMeshProUGUI ActionPointsPerTurnText;
@@ -28,8 +27,11 @@ namespace CaptureTheFlag.UI
         public GameObject GeneralSkillsContainer;
         public GameObject MovementSkillsContainer;
 
+        public GameObject ModifierContainer;
+
         [Header("Prefabs")]
         public UI_SkillRow SkillRowPrefab;
+        public UI_Modifier ModifierPrefab;
 
         // internal
         private CtfCharacter displayedCharacter;
@@ -38,7 +40,6 @@ namespace CaptureTheFlag.UI
 
         private void Awake()
         {
-            VisionCutoffButton.Button.onClick.AddListener(() => { Match.ToggleVisionCutoff(); VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled); });
             InfoButton.onClick.AddListener(() => UI_EntityInfoWindow.Instance.Show(Match.SelectedCharacter, DefDatabase<SkillDef>.AllDefs.Select(x => Match.SelectedCharacter.GetSkillInfo(x)).ToList()));
             ItemButton.onClick.AddListener(Item_OnClick);
             ItemTooltip = ItemButton.gameObject.AddComponent<TooltipTarget>();
@@ -67,11 +68,12 @@ namespace CaptureTheFlag.UI
                 CtfCharacter c = Match.SelectedCharacter;
                 if (!gameObject.activeSelf) gameObject.SetActive(true);
 
-                // Some elements only need to be redrawn when selected character changes
+                // Some elements only need to be redrawn when the selected character or their modifiers change
                 if (c != displayedCharacter)
                 {
                     TitleText.text = c.LabelCap;
                     RefreshSkills(c);
+                    RefreshModifiers(c);
                     ActionPointsPerTurnText.text = $"+{c.CtfComp.MaxActionPoints} / turn";
                     StaminaPerTurnText.text = $"+{c.StaminaRegeneration.ToString("0.#")} / turn";
 
@@ -81,7 +83,6 @@ namespace CaptureTheFlag.UI
                 // Some elements need to be redrawn every frame
                 ActionBar.SetValue(c.ActionPoints, c.MaxActionPoints, showText: true, "0.#");
                 StaminaBar.SetValue(c.Stamina, c.MaxStamina, showText: true, "0.#");
-                VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled);
                 RefreshItemDisplay(c);
 
                 if (Match.HoveredAction != null)
@@ -159,6 +160,25 @@ namespace CaptureTheFlag.UI
                 UI_SkillRow skillRow = Instantiate(SkillRowPrefab, container.transform);
                 skillRow.Init(c, skill);
             }
+        }
+
+        private void RefreshModifiers(CtfCharacter c)
+        {
+            HelperFunctions.DestroyAllChildredImmediately(ModifierContainer);
+
+            foreach (Modifier modifier in c.Modifiers)
+            {
+                UI_Modifier modifierElement = Instantiate(ModifierPrefab, ModifierContainer.transform);
+                modifierElement.Init(modifier);
+            }
+        }
+
+        /// <summary>
+        /// Gets called when the modifiers of any character change.
+        /// </summary>
+        public void OnModifiersChanged(CtfCharacter c)
+        {
+            if (c == displayedCharacter) displayedCharacter = null; // Redraws everything in the next update
         }
 
         private void ShowActionPreview(CtfCharacter c, float cost)

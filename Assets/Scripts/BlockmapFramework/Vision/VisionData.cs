@@ -14,6 +14,8 @@ namespace BlockmapFramework
         public Dictionary<Entity, VisibilityType> EntityVision;
         public Dictionary<WallColumn, VisibilityType> WallColumnVision;
 
+        public bool IsEmpty => NodeVision.Count == 0 && EntityVision.Count == 0 && WallColumnVision.Count == 0;
+
         public VisionData()
         {
             NodeVision = new Dictionary<BlockmapNode, VisibilityType>();

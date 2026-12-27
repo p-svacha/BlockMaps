@@ -674,8 +674,8 @@ namespace CaptureTheFlag
             // Instantly remove all action points (needed if it happens during own turn)
             character.SetActionPointsToZero();
 
-            // Set jail time so character can't move
-            character.SetJailTime(JAIL_TIME);
+            // The character can't do anything while in jail
+            character.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
 
             // Inform player
             character.Owner.OnCharacterGotSentToJail(character);

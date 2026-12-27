@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace CaptureTheFlag.UI
@@ -21,11 +20,12 @@ namespace CaptureTheFlag.UI
 
         public TextMeshProUGUI TileInfoText;
         public UI_ToggleButton ToggleGridButton;
+        public UI_ToggleButton VisionCutoffButton;
         public Button EndTurnButton;
 
         public GameObject CharacterSelectionContainer;
         public UI_CharacterInfo CharacterInfo;
-        [FormerlySerializedAs("SpecialActionsContainer")] public GameObject AbilitiesContainer;
+        public GameObject AbilitiesContainer;
 
         public GameObject CenterNotificationContainer;
         public TextMeshProUGUI CenterNotificationText;
@@ -40,6 +40,7 @@ namespace CaptureTheFlag.UI
         {
             DevModeButton.onClick.AddListener(() => Match.ToggleDevMode());
             ToggleGridButton.Button.onClick.AddListener(() => { Match.World.ToggleGridOverlay(); ToggleGridButton.SetToggle(Match.World.DisplaySettings.IsShowingGrid); });
+            VisionCutoffButton.Button.onClick.AddListener(() => Match.ToggleVisionCutoff());
             EndTurnButton.onClick.AddListener(() => Match.EndPlayerTurn());
         }
 
@@ -81,7 +82,17 @@ namespace CaptureTheFlag.UI
             if (Match == null) return;
 
             CharacterInfo.UpdateCharacterInfo();
+            UpdateVisionCutoffButton();
             UpdateHoverInfoText();
+        }
+
+        /// <summary>
+        /// The vision cutoff depends on the position of the selected character, so the button is only shown if there is one.
+        /// </summary>
+        private void UpdateVisionCutoffButton()
+        {
+            VisionCutoffButton.gameObject.SetActive(Match.SelectedCharacter != null);
+            VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled);
         }
 
         private void UpdateHoverInfoText()

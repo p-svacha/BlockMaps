@@ -20,8 +20,9 @@ namespace CaptureTheFlag
         public float ActionPoints { get; private set; }
         public float Stamina { get; private set; }
         public float StaminaRatio => Stamina / MaxStamina;
-        public int JailTime { get; private set; }
-        public bool IsInJail => JailTime > 0;
+        public List<Modifier> Modifiers { get; private set; } = new();
+        public int JailTime => IsInJail ? GetModifier(ModifierDefOf.Jailed).TurnsLeft : 0;
+        public bool IsInJail => HasModifier(ModifierDefOf.Jailed);
         public Dictionary<BlockmapNode, Action_Movement> PossibleMoves { get; private set; }
         public List<Action_UseAbility> ShownAbilities { get; private set; } // Abilities that have a button right now, also the ones that are not available
         public CharacterAction CurrentAction { get; private set; }
@@ -66,18 +67,12 @@ namespace CaptureTheFlag
 
         public void OnStartTurn()
         {
+            CountDownModifiers();
+
             // Base action point and stamina regeneration
-            ActionPoints = MaxActionPoints;
+            ActionPoints = CanAct ? MaxActionPoints : 0;
             Stamina += StaminaRegeneration;
             if (Stamina > MaxStamina) Stamina = MaxStamina;
-
-            // No movement if in jail
-            if(IsInJail)
-            {
-                JailTime--;
-                if (JailTime == 0) Owner.OnCharacterGotReleasedFromJail(this);
-            }
-            if (IsInJail) ActionPoints = 0;
 
             RefreshLabelText();
             UpdatePossibleActions();
@@ -91,12 +86,6 @@ namespace CaptureTheFlag
         #endregion
 
         #region Actions
-
-        public void SetJailTime(int turns)
-        {
-            JailTime = turns;
-            RefreshLabelText();
-        }
 
         public void UpdatePossibleActions()
         {
@@ -135,6 +124,60 @@ namespace CaptureTheFlag
 
         #endregion
 
+        #region Modifiers
+
+        /// <summary>
+        /// Adds a modifier to this character for the given amount of turns, or until it gets removed with Modifier.NO_LIMIT.
+        /// <br/>If the character already has it, only its duration gets restarted.
+        /// </summary>
+        public void AddModifier(ModifierDef def, int turns)
+        {
+            float previousVisionRange = VisionRange;
+
+            if (HasModifier(def)) GetModifier(def).SetTurnsLeft(turns);
+            else Modifiers.Add(new Modifier(def, turns));
+
+            OnModifiersChanged(previousVisionRange);
+        }
+
+        public void RemoveModifier(ModifierDef def)
+        {
+            float previousVisionRange = VisionRange;
+
+            Modifiers.Remove(GetModifier(def));
+
+            OnModifiersChanged(previousVisionRange);
+        }
+
+        /// <summary>
+        /// Reduces the remaining turns of all modifiers by 1 and removes the ones that have ended.
+        /// </summary>
+        private void CountDownModifiers()
+        {
+            if (Modifiers.Count == 0) return;
+
+            float previousVisionRange = VisionRange;
+
+            bool wasInJail = IsInJail;
+            Modifiers = Modifiers.Where(m => !m.CountDown()).ToList();
+            if (wasInJail && !IsInJail) Owner.OnCharacterGotReleasedFromJail(this);
+
+            OnModifiersChanged(previousVisionRange);
+        }
+
+        /// <summary>
+        /// Updates everything that depends on modifiers.
+        /// </summary>
+        private void OnModifiersChanged(float previousVisionRange)
+        {
+            if (VisionRange != previousVisionRange) UpdateVision();
+            UpdatePossibleActions();
+            RefreshLabelText();
+            Match.UI.CharacterInfo.OnModifiersChanged(this);
+        }
+
+        #endregion
+
         #region Item
 
         /// <summary>
@@ -164,7 +207,23 @@ namespace CaptureTheFlag
         public float MaxActionPoints => CtfComp.MaxActionPoints;
 
         public float MaxStamina => CtfComp.MaxStamina;
-        public int GetSkillLevel(SkillDef def) => CtfComp.GetBaseSkillLevel(def);
+
+        // Modifiers
+        public bool HasModifier(ModifierDef def) => Modifiers.Any(m => m.Def == def);
+        public Modifier GetModifier(ModifierDef def) => Modifiers.First(m => m.Def == def);
+        public bool CanAct => !Modifiers.Any(m => m.Def.PreventsActing);
+
+        // Skills
+        public int GetBaseSkillLevel(SkillDef def) => CtfComp.GetBaseSkillLevel(def);
+        /// <summary>
+        /// Returns the level (0-3) of a skill including all modifiers.
+        /// </summary>
+        public int GetSkillLevel(SkillDef def)
+        {
+            int level = GetBaseSkillLevel(def);
+            foreach (Modifier modifier in Modifiers) level += modifier.Def.GetSkillChange(def); // No LINQ because pathfinding calls this very often
+            return Mathf.Clamp(level, 0, SkillDef.MAX_LEVEL);
+        }
 
         // Attributes from general skills
         public override bool CanMove => GetSkillLevel(SkillDefOf.Speed) > 0;
@@ -190,8 +249,21 @@ namespace CaptureTheFlag
         /// </summary>
         public EntityInfoEntry GetSkillInfo(SkillDef def)
         {
-            int level = GetSkillLevel(def);
-            return new EntityInfoEntry(def.LabelCap, level.ToString(), def.GetDetailsText(level));
+            return new EntityInfoEntry(def.LabelCap, GetSkillLevel(def).ToString(), GetSkillDetailsText(def));
+        }
+
+        /// <summary>
+        /// Returns a text explaining a skill, its current level and all modifiers changing it.
+        /// </summary>
+        public string GetSkillDetailsText(SkillDef def)
+        {
+            string text = def.GetDetailsText(GetSkillLevel(def));
+
+            List<Modifier> skillModifiers = Modifiers.Where(m => m.Def.GetSkillChange(def) != 0).ToList();
+            if (skillModifiers.Count > 0) text += "\n";
+            foreach (Modifier modifier in skillModifiers) text += $"\n{UiColors.Highlight(modifier.Def.GetSkillChange(def).ToString("+0;-0"))} from {modifier.Def.Label}";
+
+            return text;
         }
 
         /// <summary>
@@ -266,7 +338,7 @@ namespace CaptureTheFlag
         private List<Action_UseAbility> GetShownAbilities()
         {
             bool isOurTurn = (Match.State == MatchState.PlayerTurn || (Owner is AIPlayer && Match.State == MatchState.NpcTurn));
-            if (!isOurTurn || IsInJail) return new List<Action_UseAbility>();
+            if (!isOurTurn || !CanAct) return new List<Action_UseAbility>();
 
             List<Action_UseAbility> abilities = new List<Action_UseAbility>();
             foreach (AbilityDef def in DefDatabase<AbilityDef>.AllDefs)

@@ -960,7 +960,7 @@ namespace BlockmapFramework
         /// </summary>
         public void UpdateVision(bool debugVisionRays = false)
         {
-            if (!CanSee) return; // This entity cannot see
+            if (!CanSee && CurrentVision.IsEmpty) return; // This entity cannot see and also didn't before
             pm_UpdateVision.Begin();
 
             HashSet<Chunk> changedVisibilityChunks = new HashSet<Chunk>();

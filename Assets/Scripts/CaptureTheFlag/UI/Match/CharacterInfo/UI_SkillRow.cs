@@ -15,6 +15,8 @@ namespace CaptureTheFlag.UI
         [Header("Colors")]
         public Color FilledStarColor;
         public Color EmptyStarColor;
+        public Color AddedStarColor;
+        public Color RemovedStarColor;
 
         [Header("Elements")]
         public TextMeshProUGUI LabelText;
@@ -26,10 +28,15 @@ namespace CaptureTheFlag.UI
             LabelText.text = skill.LabelCap;
 
             int level = character.GetSkillLevel(skill);
-            for (int i = 0; i < Stars.Count; i++) Stars[i].color = i < level ? FilledStarColor : EmptyStarColor;
+            int baseLevel = character.GetBaseSkillLevel(skill);
+            for (int i = 0; i < Stars.Count; i++)
+            {
+                if (i < level) Stars[i].color = i < baseLevel ? FilledStarColor : AddedStarColor;
+                else Stars[i].color = i < baseLevel ? RemovedStarColor : EmptyStarColor;
+            }
 
             Tooltip.Title = skill.LabelCap;
-            Tooltip.Text = skill.GetDetailsText(level);
+            Tooltip.Text = character.GetSkillDetailsText(skill);
         }
     }
 }

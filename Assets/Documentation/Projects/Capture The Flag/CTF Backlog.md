@@ -3,27 +3,25 @@ Todo's for [[Capture The Flag]].
 ## Items
 - Ability to use simple and complex items
 - Abilities where a target has to be chosen (tag gun, whistle, traps)
-- REQUIRES HEDIFF SYSTEM that some items can give
-	- Hediff: "Motivated"
-	- Hediff: "Visible"
+- Modifiers "Invisible", "Visible" and "Immobilized", with the items that need them
 
 ### List of items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
 		- Apple: +20 stamina
-		- Carrot: +10 stamina, "Carrot" for 5 turns (Vision +3)
+		- Carrot: +10 stamina, "Carrot" for 5 turns (vision +1)
 		- Cheese: +40 stamina
 		- Energy-Drink: +10 AP, +10 stamina
-		- Dog treat: usable by dogs only, +20 stamina, "Motivated" for 5 turns (Running +3, Regeneration +3)
+		- Dog treat: usable by dogs only, +20 stamina, "Motivated" for 5 turns (speed +1, stamina +1)
 	- **Utility**: Items with a unique effect, cost AP to use
 		- Recall-Whistle: Usable only by humans. Choose a friendly dog to instanly teleport nearby.
 		- Tag-Gun: Tag any opponent in your territory with direct line of sight
 		- Camouflage cloak: Get "Invisible" for 2 turns
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
-		- Spyglass: Vision +5
-		- Running shoes: Running +5
-		- Water helmet: Regeneration +5
+		- Spyglass: vision +2
+		- Running shoes: speed +1
+		- Water helmet: stamina +1
 - **Placeable**: Items that are placaeble in the world
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- Jail trap: Victim gets sent to jail immediately
@@ -89,10 +87,6 @@ Todo's for [[Capture The Flag]].
 	- with proper server stop as host
 	- and server disconnect as client
 	- send message to others in lobby that player left
-- more general modifier system
-	- modifiers have a duration and effect, name, description, icon
-	- move jail time to modifier
-	- add ui for modifiers
 - Rework hover pathfinding
 	- Hover on unreachable node = no path preview
 	- Hover on node with !canStandOn = red path preview
