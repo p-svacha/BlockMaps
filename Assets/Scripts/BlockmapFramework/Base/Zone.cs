@@ -20,6 +20,10 @@ namespace BlockmapFramework
         public HashSet<Chunk> AffectedChunks { get; private set; }
         public ZoneVisibility Visibility;
         public bool ProvidesVision;
+        /// <summary>
+        /// If true, entities of the actor owning this zone can't be placed in it and can't move into it.
+        /// </summary>
+        public bool ForbidsOwnEntities;
 
         public int MinX { get; private set; }
         public int MaxX { get; private set; }
@@ -29,7 +33,7 @@ namespace BlockmapFramework
         #region Initialize
 
         public Zone() { }
-        public Zone(World world, int id, Actor actor, HashSet<Vector2Int> coordinates, bool providesVision, ZoneVisibility visibility)
+        public Zone(World world, int id, Actor actor, HashSet<Vector2Int> coordinates, bool providesVision, ZoneVisibility visibility, bool forbidsOwnEntities)
         {
             this.id = id;
             World = world;
@@ -37,6 +41,7 @@ namespace BlockmapFramework
             WorldCoordinates = coordinates;
             ProvidesVision = providesVision;
             Visibility = visibility;
+            ForbidsOwnEntities = forbidsOwnEntities;
 
             Init();
         }
@@ -181,6 +186,7 @@ namespace BlockmapFramework
             SaveLoadManager.SaveOrLoadReference(ref Actor, "actor");
             SaveLoadManager.SaveOrLoadPrimitive(ref Visibility, "visibility");
             SaveLoadManager.SaveOrLoadPrimitive(ref ProvidesVision, "providesVision");
+            SaveLoadManager.SaveOrLoadPrimitive(ref ForbidsOwnEntities, "forbidsOwnEntities");
             SaveLoadManager.SaveOrLoadVector2IntSet(ref WorldCoordinates, "coordinates");
         }
 

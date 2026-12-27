@@ -24,7 +24,6 @@ namespace CaptureTheFlag
             Transition transition = GetTransition(character, target);
             if (transition == null || !transition.CanPass(character)) return "Unable to get to the other end";
             if (!character.Match.CanCharacterMoveOn(character, transition.To)) return "Someone is at the other end";
-            if (!character.CanStandOn(transition.To)) return "Not allowed to stand at the other end";
 
             return null;
         }

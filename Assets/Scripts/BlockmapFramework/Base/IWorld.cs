@@ -455,8 +455,9 @@ namespace BlockmapFramework
         /// <param name="actor">Owning actor.</param>
         /// <param name="providesVision">If true, zone grants vision.</param>
         /// <param name="visibility">Zone visibility behavior.</param>
+        /// <param name="forbidsOwnEntities">If true, entities of the owning actor can't be placed in the zone and can't move into it.</param>
         /// <returns>The created zone.</returns>
-        Zone AddZone(HashSet<Vector2Int> coordinates, Actor actor, bool providesVision, ZoneVisibility visibility);
+        Zone AddZone(HashSet<Vector2Int> coordinates, Actor actor, bool providesVision, ZoneVisibility visibility, bool forbidsOwnEntities = false);
 
         /// <summary>
         /// Creates and registers a room with nodes and interior walls.

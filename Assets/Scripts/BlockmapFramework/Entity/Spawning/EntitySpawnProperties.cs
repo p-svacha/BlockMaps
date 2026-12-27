@@ -99,9 +99,9 @@ namespace BlockmapFramework
         public bool AllowCollisionWithOtherEntities { get; init; } = false;
 
         /// <summary>
-        /// A collection of nodes that the entity is not allowed to spawn on, and not allowed to move on when checking the roam area.
+        /// If set, all nodes the entity would occupy need to be in this collection.
         /// </summary>
-        public List<BlockmapNode> ForbiddenNodes { get; init; } = null;
+        public HashSet<BlockmapNode> AllowedNodes { get; init; } = null;
 
         /// <summary>
         /// A collection of node tags, where the entity is not allowed to spawn on.

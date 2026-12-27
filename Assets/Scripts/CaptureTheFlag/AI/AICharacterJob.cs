@@ -141,11 +141,11 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns the fastest possible path to the given node without going through the own flag zone.
+        /// Returns the fastest possible path to the given node.
         /// </summary>
         protected NavigationPath GetPath(BlockmapNode targetNode)
         {
-            return Pathfinder.GetPath(Character, Character.OriginNode, targetNode, considerUnexploredNodes: false, forbiddenNodes: Player.FlagZone.Nodes);
+            return Pathfinder.GetPath(Character, Character.OriginNode, targetNode, considerUnexploredNodes: false);
         }
         protected float GetPathCost(BlockmapNode targetNode)
         {
@@ -210,7 +210,7 @@ namespace CaptureTheFlag.AI
             foreach (CtfCharacter opp in VisibleOpponentCharactersNotInJail)
             {
                 if (!opp.IsInOpponentTerritory) continue;
-                if (!Character.CanStandOn(opp.Node)) continue; // don't chase if we can't go where opponent is (i.e. in own flag zone)
+                if (!opp.Node.IsPassable(Character)) continue; // don't chase if we can't go where opponent is (i.e. in own flag zone)
 
                 if (Character.IsInRange(opp.Node, maxDistanceCost, out float cost))
                 {
@@ -230,7 +230,7 @@ namespace CaptureTheFlag.AI
             {
                 BlockmapNode positionToSearch = Player.OpponentPositionsToCheckForDefense[opp];
                 if (positionToSearch == null) continue;
-                if (!Character.CanStandOn(positionToSearch)) continue;
+                if (!positionToSearch.IsPassable(Character)) continue;
 
                 if (Character.IsInRange(positionToSearch, maxDistanceCost, out float cost))
                 {

@@ -93,10 +93,17 @@ namespace BlockmapFramework
                     return false;
                 }
 
-                // Node is forbidden
-                if (spawnProps.ForbiddenNodes != null && spawnProps.ForbiddenNodes.Contains(occupiedNode))
+                // Node is in a zone that doesn't allow entities of this actor
+                if (occupiedNode.IsForbiddenFor(spawnProps.ResolvedActor))
                 {
-                    failReason = $"A node that would be occupied ({occupiedNode}) is forbidden.";
+                    failReason = $"A node that would be occupied ({occupiedNode}) is in a zone that forbids entities of {spawnProps.ResolvedActor.Label}.";
+                    return false;
+                }
+
+                // Node is not one of the allowed nodes
+                if (spawnProps.AllowedNodes != null && !spawnProps.AllowedNodes.Contains(occupiedNode))
+                {
+                    failReason = $"A node that would be occupied ({occupiedNode}) is not one of the allowed nodes.";
                     return false;
                 }
 
@@ -156,7 +163,7 @@ namespace BlockmapFramework
                 // >>> Post-spawn-checks: If failed, remove the entity again and keep trying with new attributes
 
                 // Check if required roaming area is fulfilled
-                if (spawnProps.RequiredRoamingArea > 0 && !Pathfinder.HasRoamingArea(spawnProps.ResolvedTargetNode, spawnProps.RequiredRoamingArea, (MovingEntity)spawnedEntity, spawnProps.ForbiddenNodes))
+                if (spawnProps.RequiredRoamingArea > 0 && !Pathfinder.HasRoamingArea(spawnProps.ResolvedTargetNode, spawnProps.RequiredRoamingArea, (MovingEntity)spawnedEntity))
                 {
                     if (debug) Log($"Failed to spawn entity {spawnProps.ResolvedDef.DefName} on {spawnProps.ResolvedTargetNode} in attempt #{numAttempts}: Required roaming area not fulfilled");
                     spawnProps.World.RemoveEntity(spawnedEntity, updateWorld: false);

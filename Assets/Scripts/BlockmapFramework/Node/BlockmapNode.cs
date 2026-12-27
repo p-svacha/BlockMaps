@@ -1096,9 +1096,20 @@ namespace BlockmapFramework
             return true;
         }
 
+        /// <summary>
+        /// Returns if this node is in a zone that doesn't allow entities of the given actor.
+        /// </summary>
+        public bool IsForbiddenFor(Actor actor)
+        {
+            foreach (Zone zone in Zones)
+                if (zone.ForbidsOwnEntities && zone.Actor == actor) return true;
+
+            return false;
+        }
+
         public bool IsPassable() => !IsImpassable() && IsPassable(Direction.None);
         public bool IsPassable(Direction dir) => !IsImpassable() && MaxPassableHeight[dir] > 0;
-        public bool IsPassable(Entity e) => !IsImpassable() && IsPassable(Direction.None, e);
+        public bool IsPassable(Entity e) => !IsImpassable() && !IsForbiddenFor(e.Actor) && IsPassable(Direction.None, e);
         public bool IsPassable(Direction dir, Entity e) => !IsImpassable() && MaxPassableHeight[dir] >= e.Height && CanEntityStandHere(e);
 
         /// <summary>

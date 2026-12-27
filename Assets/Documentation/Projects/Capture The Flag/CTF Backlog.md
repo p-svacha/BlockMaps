@@ -60,8 +60,6 @@ Todo's for [[Capture The Flag]].
 		- you stood on enemy trap
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile?
-- Movement: no longer allow movement through flag zone. Also pathfinding should no longer see the flag zone as valid tiles.
-	- This should be a general framework change for zones. Zones should have an attribute if they allow movement on/through by its actor.
 
 ## Multiplayer
 - Once playtested it a long time ago, and it surprisingly worked for a full game

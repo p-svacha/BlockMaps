@@ -2074,10 +2074,10 @@ namespace BlockmapFramework
             return (Door)(SpawnEntity(EntityDefOf.Door, node, side, isMirrored, Gaia, updateWorld, height));
         }
 
-        public Zone AddZone(HashSet<Vector2Int> coordinates, Actor actor, bool providesVision, ZoneVisibility visibility)
+        public Zone AddZone(HashSet<Vector2Int> coordinates, Actor actor, bool providesVision, ZoneVisibility visibility, bool forbidsOwnEntities = false)
         {
             int id = ZoneIdCounter++;
-            Zone newZone = new Zone(this, id, actor, coordinates, providesVision, visibility);
+            Zone newZone = new Zone(this, id, actor, coordinates, providesVision, visibility, forbidsOwnEntities);
             Zones.Add(id, newZone);
             return newZone;
         }

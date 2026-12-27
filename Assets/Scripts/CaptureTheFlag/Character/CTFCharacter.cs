@@ -364,9 +364,6 @@ namespace CaptureTheFlag
                         if(!priorityQueue.ContainsKey(targetNode) || priorityQueue[targetNode] > totalCost) 
                             priorityQueue[targetNode] = totalCost;
 
-                        // Check if we can stand on that tile (different check than IsPassable - a node can be passable but not eligible to stand on)
-                        if (!CanStandOn(targetNode)) continue;
-
                         // Add target node to possible moves
                         movements[targetNode] = new Action_Movement(this, nodePaths[targetNode], nodeCosts[targetNode]);
                     }
@@ -396,16 +393,6 @@ namespace CaptureTheFlag
         /// Returns the action to use an ability that doesn't need a target.
         /// </summary>
         public Action_UseAbility GetAbility(AbilityDef def) => ShownAbilities.First(a => a.Def == def);
-
-        /// <summary>
-        /// Returns if this character can stand on / stop on the given node. This is independent from IsPassable, a node can be passable but not able to stand on.
-        /// </summary>
-        public bool CanStandOn(BlockmapNode targetNode)
-        {
-            if (Owner.FlagZone.ContainsNode(targetNode)) return false; // Can't stand in own flag zone
-
-            return true;
-        }
 
         public string GetLabelText()
         {

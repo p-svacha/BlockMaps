@@ -22,7 +22,7 @@ namespace BlockmapFramework
         /// <br/>Returned path includes both source and target.
         /// </summary>
         /// <param name="considerUnexploredNodes">If true, only nodes that are explored by the entity's actor are considered for a path.</param>
-        public static NavigationPath GetPath(MovingEntity entity, BlockmapNode from, BlockmapNode to, bool considerUnexploredNodes = false, List<BlockmapNode> forbiddenNodes = null)
+        public static NavigationPath GetPath(MovingEntity entity, BlockmapNode from, BlockmapNode to, bool considerUnexploredNodes = false)
         {
             if (from == null || to == null) return null;
             if (from == to || !to.IsPassable(entity)) return null;
@@ -67,7 +67,6 @@ namespace BlockmapFramework
                     if (closedSet.Contains(neighbour)) continue;
                     if (!transition.CanPass(entity)) continue;
                     if (considerUnexploredNodes && !neighbour.IsExploredBy(entity.Actor)) continue;
-                    if (forbiddenNodes != null && forbiddenNodes.Contains(neighbour)) continue;
 
                     float tentativeGCost = gCosts[currentNode] + GetCCost(transition, entity);
 
@@ -98,9 +97,9 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns the cost of going from any one node to any other for a specified entity when taking the cheapest possible path.
         /// </summary>
-        public static float GetPathCost(MovingEntity entity, BlockmapNode from, BlockmapNode to, bool considerUnexploredNodes = false, List<BlockmapNode> forbiddenNodes = null)
+        public static float GetPathCost(MovingEntity entity, BlockmapNode from, BlockmapNode to, bool considerUnexploredNodes = false)
         {
-            NavigationPath path = GetPath(entity, from, to, considerUnexploredNodes, forbiddenNodes);
+            NavigationPath path = GetPath(entity, from, to, considerUnexploredNodes);
             if (path == null) return float.MaxValue;
             else return path.GetCost(entity);
         }
@@ -172,7 +171,7 @@ namespace BlockmapFramework
         /// available to move around (for the given entity if != null).
         /// <br/>Useful to check if entities are stuck in enclosed or blocked spaces.
         /// </summary>
-        public static bool HasRoamingArea(BlockmapNode startNode, int numNodes, MovingEntity e = null, List<BlockmapNode> forbiddenNodes = null)
+        public static bool HasRoamingArea(BlockmapNode startNode, int numNodes, MovingEntity e = null)
         {
             // 1) Get the node where the entity currently stands.
             if (startNode == null) return false;
@@ -202,7 +201,6 @@ namespace BlockmapFramework
                     BlockmapNode neighbour = transition.To;
 
                     // The neighbor must be passable, and not yet visited
-                    if (forbiddenNodes != null && forbiddenNodes.Contains(neighbour)) continue;
                     if (visited.Contains(neighbour)) continue;
                     if (e != null && !neighbour.IsPassable(e)) continue;
 

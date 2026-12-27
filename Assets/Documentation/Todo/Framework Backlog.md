@@ -91,18 +91,11 @@
 	- Save color in new attribute Color in entity and EntityData
 	- all materials with an index present in the list will be given that color
 	- Use for cars
-- add new item framework
-	- items behave like static entities on map, but way more limited
-	- only one 1 tile, no vision, movement etc.
-- add inventory system
-	- entities can pick up and carry items
-	- add carry capacity attribute to entities
 
 ## Movement and abilities
 - Animation system for walking / climbing entities
 	- silly with just hopping from one side to the other with slight rotation
 - Add additional movement methods (jump/fly)
-- Stealth/Invisibility
 - Teleportation
 - strength & destroy
 	- movingentities get a new strength attribute

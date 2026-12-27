@@ -164,7 +164,7 @@ namespace CaptureTheFlag
                     }
                 }
             }
-            Zone flagZone = World.AddZone(flagZoneCoords, player, providesVision: true, ZoneVisibility.VisibleForOwner);
+            World.AddZone(flagZoneCoords, player, providesVision: true, ZoneVisibility.VisibleForOwner, forbidsOwnEntities: true);
 
             // Character roster
             foreach(EntityDef characterDef in CharacterRoster)
@@ -178,7 +178,6 @@ namespace CaptureTheFlag
                         PositionProperties = new EntitySpawnPositionProperties_AroundCoordinates(spawnedFlag.OriginNode.WorldCoordinates, CHARACTER_SPAWN_VARIATION_AROUND_FLAG),
                         Rotation = faceDirection,
                         RequiredRoamingArea = REQUIRED_SPAWN_ROAMING_AREA,
-                        ForbiddenNodes = flagZone.Nodes,
                         ForbiddenNodeTags = forbiddenTags
 
                     }, inWorldGen: false, maxAttempts: 50);
@@ -201,7 +200,6 @@ namespace CaptureTheFlag
                         PositionProperties = new EntitySpawnPositionProperties_WithinArea(minX, maxX, minY, maxY),
                         Rotation = faceDirection,
                         RequiredRoamingArea = REQUIRED_SPAWN_ROAMING_AREA,
-                        ForbiddenNodes = flagZone.Nodes,
                         ForbiddenNodeTags = forbiddenTags
 
                     }, inWorldGen: false, maxAttempts: 50);
