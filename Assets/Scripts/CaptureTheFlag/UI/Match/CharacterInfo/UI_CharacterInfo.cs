@@ -34,12 +34,16 @@ namespace CaptureTheFlag.UI
         // internal
         private CtfCharacter displayedCharacter;
 
-        public void Init(CtfMatch match)
+        private void Awake()
         {
-            Match = match;
             VisionCutoffButton.Button.onClick.AddListener(() => { Match.ToggleVisionCutoff(); VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled); });
             InfoButton.onClick.AddListener(() => UI_EntityInfoWindow.Instance.Show(Match.SelectedCharacter, DefDatabase<SkillDef>.AllDefs.Select(x => Match.SelectedCharacter.GetSkillInfo(x)).ToList()));
             ItemButton.onClick.AddListener(Item_OnClick);
+        }
+
+        public void Init(CtfMatch match)
+        {
+            Match = match;
         }
 
         /// <summary>

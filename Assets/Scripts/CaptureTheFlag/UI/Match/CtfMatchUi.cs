@@ -35,35 +35,44 @@ namespace CaptureTheFlag.UI
         private Dictionary<CtfCharacter, UI_CharacterSelectionPanel> CharacterSelection = new();
         float deltaTime; // for fps
 
+        private void Awake()
+        {
+            DevModeButton.onClick.AddListener(() => Match.ToggleDevMode());
+            ToggleGridButton.Button.onClick.AddListener(() => { Match.World.ToggleGridOverlay(); ToggleGridButton.SetToggle(Match.World.DisplaySettings.IsShowingGrid); });
+            EndTurnButton.onClick.AddListener(() => Match.EndPlayerTurn());
+        }
+
+        /// <summary>
+        /// Gets called every time a new match gets created. Also removes everything that is still displayed from the previous match.
+        /// </summary>
         public void Init(CtfMatch match)
         {
             Match = match;
 
             CharacterInfo.Init(Match);
-
-            DevModeButton.onClick.AddListener(() => Match.ToggleDevMode());
-            ToggleGridButton.Button.onClick.AddListener(() => { Match.World.ToggleGridOverlay(); ToggleGridButton.SetToggle(Match.World.DisplaySettings.IsShowingGrid); });
-            EndTurnButton.onClick.AddListener(() => Match.EndPlayerTurn());
-
             GameOverPanel.Init(match);
+
+            HelperFunctions.DestroyAllChildredImmediately(CharacterSelectionContainer);
+            HelperFunctions.DestroyAllChildredImmediately(CharacterLabelsContainer);
+            HelperFunctions.DestroyAllChildredImmediately(SpecialActionsContainer);
+            CharacterSelection.Clear();
+
+            CharacterInfo.gameObject.SetActive(false);
+            CenterNotificationContainer.SetActive(false);
+            GameOverPanel.gameObject.SetActive(false);
+            ToggleGridButton.SetToggle(false);
+            OnSetDevMode(false);
         }
 
         public void OnMatchReady()
         {
             // Character selection
-            HelperFunctions.DestroyAllChildredImmediately(CharacterSelectionContainer.gameObject);
-
-            CharacterSelection.Clear();
             foreach (CtfCharacter c in Match.LocalPlayer.Characters)
             {
                 UI_CharacterSelectionPanel panel = Instantiate(CharacterSelectionPrefab, CharacterSelectionContainer.transform);
                 panel.Init(Match, c);
                 CharacterSelection.Add(c, panel);
             }
-
-            HelperFunctions.DestroyAllChildredImmediately(SpecialActionsContainer);
-            CharacterInfo.gameObject.SetActive(false);
-            CenterNotificationContainer.SetActive(false);
         }
 
         private void Update()

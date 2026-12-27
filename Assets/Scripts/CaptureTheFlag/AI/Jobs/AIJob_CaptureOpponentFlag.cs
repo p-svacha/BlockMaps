@@ -28,6 +28,9 @@ namespace CaptureTheFlag.AI
 
         public override void OnNextActionRequested()
         {
+            // No need for path checks if we are stuck
+            if (WeAreStuck) return;
+
             // If we are taking a detour and arrived at via node, switch target to flag
             if (ViaNode != null && IsOnOrNear(ViaNode))
             {
@@ -37,14 +40,23 @@ namespace CaptureTheFlag.AI
 
             // Recalculate target path if no longer valid
             bool isTargetPathStillValid = (TargetPath != null && TargetPath.CanPass(Character));
-            if (!isTargetPathStillValid) TargetPath = GetPath(TargetNode);
+            if (!isTargetPathStillValid) SetNewTargetPath();
         }
         
         private void SetNewTargetPath()
         {
             ViaNode = null;
 
-            float pathCostToFlag = GetPathCost(Opponent.Flag.OriginNode);
+            // Check if we can reach the flag at all
+            TargetPath = GetPath(TargetNode);
+            if (TargetPath == null)
+            {
+                Log($"Couldn't find valid path to opponent flag. We are stuck!", isWarning: true);
+                WeAreStuck = true;
+                return;
+            }
+
+            float pathCostToFlag = TargetPath.GetCost(Character);
             bool forbidDetour = (pathCostToFlag < MIN_DISTANCE_TO_FLAG_FOR_DETOUR);
             if (forbidDetour) Log($"We will never make a detour because our distance to the flag is small (distance = {pathCostToFlag})");
 
@@ -66,17 +78,6 @@ namespace CaptureTheFlag.AI
                     }
                 }
             }
-
-            else
-            {
-                TargetPath = GetPath(TargetNode);
-            }
-
-            if(TargetPath == null)
-            {
-                Log($"Couldn't find valid path to target. We are stuck!", isWarning: true);
-                WeAreStuck = true;
-            }
         }
 
         public override AICharacterJob GetJobForNextAction()
@@ -93,6 +94,13 @@ namespace CaptureTheFlag.AI
             {
                 Log($"Switching from {Id} to ChaseToTagOpponent because we can reach {target0.LabelCap} directly this turn.");
                 return new AIJob_ChaseToTagOpponent(Character, target0);
+            }
+
+            // If we have no reachable target, do something else
+            if (WeAreStuck)
+            {
+                Log($"Switching from {Id} to a defender job because we can't reach the opponent flag.");
+                return BecomeDefender();
             }
 
             // Check we should linger in neutral territory because opponent is nearby
@@ -127,13 +135,6 @@ namespace CaptureTheFlag.AI
             {
                 Log("We can move directly onto flag, so we do that no matter what.");
                 return moveToFlag;
-            }
-
-            // If we are stuck, go to jail
-            if (WeAreStuck)
-            {
-                Log($"Going to jail because we are stuck on {Character.OriginNode}.");
-                return Character.PossibleSpecialActions.First(a => a is Action_GoToJail);
             }
 
             // Small chance to stop moving to rest

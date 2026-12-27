@@ -30,12 +30,12 @@ namespace CaptureTheFlag.AI
         {
             // Find a target node
             TargetNode = null;
+            List<BlockmapNode> candidates = Opponent.Territory.Nodes.Where(x => !x.IsExploredBy(Player.Actor) && x.IsPassable(Character)).ToList();
             int attempts = 0;
             int maxAttempts = 15;
-            while (TargetNode == null && attempts < maxAttempts)
+            while (candidates.Count > 0 && TargetNode == null && attempts < maxAttempts)
             {
                 attempts++;
-                List<BlockmapNode> candidates = Opponent.Territory.Nodes.Where(x => !x.IsExploredBy(Player.Actor) && x.IsPassable(Character)).ToList();
                 BlockmapNode targetNode = candidates.RandomElement();
                 NavigationPath targetPath = GetPath(targetNode);
 
@@ -46,7 +46,7 @@ namespace CaptureTheFlag.AI
                 }
             }
 
-            if (attempts >= maxAttempts)
+            if (TargetNode == null)
             {
                 Log($"Couldn't find valid target node after {attempts} attempts. We are stuck!", isWarning: true);
                 WeAreStuck = true;
@@ -73,6 +73,13 @@ namespace CaptureTheFlag.AI
             {
                 Log($"Switching from {Id} to ChaseToTagOpponent because we can reach {target0.LabelCap} directly this turn.");
                 return new AIJob_ChaseToTagOpponent(Character, target0);
+            }
+
+            // If we have no reachable target, do something else
+            if (WeAreStuck)
+            {
+                Log($"Switching from {Id} to a defender job because there is nothing left to search that we can reach.");
+                return BecomeDefender();
             }
 
             // Check we should linger in neutral territory because opponent is nearby
@@ -109,13 +116,6 @@ namespace CaptureTheFlag.AI
 
         public override CharacterAction GetNextAction()
         {
-            // If we are stuck, go to jail
-            if (WeAreStuck)
-            {
-                Log($"Going to jail because we are stuck on {Character.OriginNode}.");
-                return Character.PossibleSpecialActions.First(a => a is Action_GoToJail);
-            }
-
             // Small chance to stop moving to rest
             if (Character.StaminaRatio < AIPlayer.MAX_STAMINA_FOR_REST_CHANCE && Random.value < AIPlayer.NON_URGENT_REST_CHANCE_PER_ACTION)
             {

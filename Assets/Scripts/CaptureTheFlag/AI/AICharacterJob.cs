@@ -131,13 +131,27 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
+        /// Turns this character into a defender and returns a new job for that role.
+        /// <br/>Used when they are not able to do anything useful as an attacker, for example because they can't reach the opponent flag.
+        /// </summary>
+        protected AICharacterJob BecomeDefender()
+        {
+            Player.Roles[Character] = AIPlayer.AICharacterRole.Defender;
+            return GetNewNonUrgentJob();
+        }
+
+        /// <summary>
         /// Returns the fastest possible path to the given node without going through the own flag zone.
         /// </summary>
         protected NavigationPath GetPath(BlockmapNode targetNode)
         {
             return Pathfinder.GetPath(Character, Character.OriginNode, targetNode, considerUnexploredNodes: false, forbiddenNodes: Player.FlagZone.Nodes);
         }
-        protected float GetPathCost(BlockmapNode targetNode) => GetPath(targetNode).GetCost(Character);
+        protected float GetPathCost(BlockmapNode targetNode)
+        {
+            NavigationPath path = GetPath(targetNode);
+            return path == null ? float.MaxValue : path.GetCost(Character);
+        }
 
         protected bool IsOnOrNear(BlockmapNode node)
         {

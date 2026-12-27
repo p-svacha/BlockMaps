@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/Capture The Flag/CTF Backlog.md",
+                "file": "Framework/Actor.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CTF Backlog"
+              "title": "Actor"
             }
           }
         ]
@@ -193,6 +193,12 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Framework/Coordinates.md",
+    "Framework/Chunk.md",
+    "Framework/Actor.md",
+    "Framework/Node/Node Tag.md",
+    "Projects/Capture The Flag/CTF Backlog.md",
+    "Framework/Node/Slope.md.meta",
     "Todo/sede6hAZg",
     "sedHIgbxK",
     "Framework/Node/Slope.md",
@@ -201,7 +207,6 @@
     "Projects/Capture The Flag/Capture The Flag.md",
     "Todo/Framework Backlog.md",
     "Home.md",
-    "Projects/Capture The Flag/CTF Backlog.md",
     "Todo/Current Work.md",
     "Todo/Current Work.md.meta",
     "Todo/sedzbue31",
@@ -209,13 +214,10 @@
     "Projects/Block Editor/Block Editor Backlog.md",
     "Framework/Node/sedmC5PAy",
     "Framework/Node/Node Tag.md.meta",
-    "Framework/Node/Node Tag.md",
     "Framework/Entity/Entity.md",
     "Projects/Capture The Flag/CTF Ideas.md",
     "Projects/Capture The Flag/sed56pvFi",
     "sedaTHrhu",
-    "Framework/Node.meta",
-    "Framework/Wall.meta",
     "Guides/Making Entity Models.md",
     "Guides/Extracting Retro Textures.md",
     "Framework/Wall/Fence.md",
@@ -227,8 +229,6 @@
     "Framework/Node/Air Node.md",
     "Framework/Node/Ground Node.md",
     "Framework/Node/Node.md",
-    "Projects/Block Editor/Block Editor.md",
-    "Framework/Air Node.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

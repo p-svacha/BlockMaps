@@ -137,6 +137,7 @@ namespace CaptureTheFlag
 
         public void GoToMainMenu()
         {
+            ActiveMatch.Destroy();
             ActiveMatch = null;
             SwitchWindow(MainMenuUI.gameObject);
         }

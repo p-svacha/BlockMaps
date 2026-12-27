@@ -122,7 +122,6 @@ namespace CaptureTheFlag
         private void OnWorldGenerationDone()
         {
             // Start world initialization
-            if (World != null) GameObject.Destroy(World.WorldObject);
             World = WorldGenerator.World;
             World.Initialize(OnWorldInitializationDone);
 
@@ -330,6 +329,15 @@ namespace CaptureTheFlag
             World.Camera.Unfollow();
             World.SetActiveVisionActor(null);
             UI.ShowEndGameScreen(won ? "You won!" : "You lost.");
+        }
+
+        /// <summary>
+        /// Removes everything that this match created in the scene.
+        /// </summary>
+        public void Destroy()
+        {
+            World.Camera.Unfollow();
+            World.Destroy();
         }
 
         private bool IsGameOver(out Player winner)

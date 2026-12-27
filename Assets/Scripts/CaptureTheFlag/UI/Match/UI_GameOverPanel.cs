@@ -14,10 +14,14 @@ namespace CaptureTheFlag.UI
         public TextMeshProUGUI Text;
         public Button MainMenuButton;
 
+        private void Awake()
+        {
+            MainMenuButton.onClick.AddListener(() => Match.Game.GoToMainMenu());
+        }
+
         public void Init(CtfMatch match)
         {
             Match = match;
-            MainMenuButton.onClick.AddListener(() => Match.Game.GoToMainMenu());
         }
     }
 }

@@ -170,7 +170,7 @@ namespace WorldEditor
 
         public void DestroyWorld()
         {
-            Destroy(World.WorldObject);
+            World.Destroy();
             World = null;
         }
 

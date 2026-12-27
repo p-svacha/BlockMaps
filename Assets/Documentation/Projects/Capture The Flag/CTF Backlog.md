@@ -1,6 +1,6 @@
 Todo's for [[Capture The Flag]].
 
-## v0.0.7: Items
+## Items
 - add item actions
 	- drop always available (except when on other item)
 	- swap item available when on other item
@@ -51,8 +51,8 @@ Todo's for [[Capture The Flag]].
 	- **Robots**: Characters with battery life (BL) instead of stamina, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
 
-## v0.0.7: Other
-- Alberto should be able to climb cliffs and more walls
+## Misc Other
+- More walls should be climbable
 - Notifications:
 	- Rimworld like messages that appear for a player on certain triggers
 	- Messages can have related entities, that the camera jumps to when clicked on (cycles through them with each click)
@@ -63,7 +63,13 @@ Todo's for [[Capture The Flag]].
 		- enemy stood on your trap
 		- you stood on enemy trap
 
-## v0.0.8
+## Multiplayer
+- Once playtested it a long time ago, and it surprisingly worked for a full game
+- Find issues with current netcode
+- Find desync-recognizer and desync-fixer
+- Test multiplayer again with new netcode
+
+## Multiplayer Servers
 - try hosting a dedicated server that handles connections
 - if that works, create lobby browser
 - if that works, try hosting the game on a website
