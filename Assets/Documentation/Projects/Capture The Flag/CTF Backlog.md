@@ -17,7 +17,6 @@ Todo's for [[Capture The Flag]].
 			- This should go with a framework change. The framework should offer a VisionMode for entities. Either "Raycast" or "Full". Raycast is the current system. Full would just make everything in range visible (aoe2 style). The item modifier would then simply change the vision mode of the character.
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
-		- Jail trap: Victim gets sent to jail immediately
 		- Catapult trap: Victim gets catapulted towards their direction ~40 tiles.
 		- Slime trap: Apply "slimed" modifier: -1 to all skills (but not below 1 from this)
 	- **Utility**: items, lasting for x turns
@@ -30,7 +29,7 @@ Todo's for [[Capture The Flag]].
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically.
 
 ## Items
- - Pictures for the color trap and bear trap
+ - Pictures for the traps
 - give items a visual effect
 	- consumable effect (maybe throw item in air and then back on to character)
 	- passive effect (visual permanent effect on character)

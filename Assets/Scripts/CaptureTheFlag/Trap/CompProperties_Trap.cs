@@ -18,6 +18,11 @@ namespace CaptureTheFlag
         /// </summary>
         public Dictionary<ModifierDef, int> GivenModifiers { get; init; } = new();
 
+        /// <summary>
+        /// Something else that happens to the victim, besides getting the modifiers.
+        /// </summary>
+        public System.Action<CtfCharacter> ImmediateEffect { get; init; } = null;
+
         public override bool Validate(EntityDef parent)
         {
             if (GivenModifiers.Any(m => m.Value <= 0)) parent.ThrowValidationError("GivenModifiers of traps must last for at least 1 turn.");
@@ -31,6 +36,7 @@ namespace CaptureTheFlag
             {
                 CompClass = this.CompClass,
                 GivenModifiers = new Dictionary<ModifierDef, int>(this.GivenModifiers),
+                ImmediateEffect = this.ImmediateEffect,
             };
         }
     }

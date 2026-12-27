@@ -22,7 +22,8 @@ namespace CaptureTheFlag
             // Stop first, so that the effect doesn't change the cost of the distance already walked
             victim.MovementComp.Stop();
 
-            ApplyEffect(victim);
+            // Stopping on the same node as an opponent can already have sent the victim to jail
+            if (!victim.IsInJail) ApplyEffect(victim);
 
             World.MarkEntityToBeRemovedThisTick(entity);
         }
@@ -30,9 +31,10 @@ namespace CaptureTheFlag
         /// <summary>
         /// What happens to the character that walked onto the trap.
         /// </summary>
-        protected virtual void ApplyEffect(CtfCharacter victim)
+        private void ApplyEffect(CtfCharacter victim)
         {
             foreach (KeyValuePair<ModifierDef, int> modifier in Props.GivenModifiers) victim.AddModifier(modifier.Key, modifier.Value);
+            Props.ImmediateEffect?.Invoke(victim);
         }
     }
 }

@@ -137,6 +137,24 @@ namespace CaptureTheFlag
                         },
                     },
                 },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_JailTrap",
+                    Label = "jail trap",
+                    Description = "Can be placed up to 4 tiles away. An opponent who walks onto it goes to jail.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "JailTrap"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Simple,
+                            Rarity = ItemRarityDefOf.Legendary,
+                            UseCost = 2f,
+                            PlacedEntity = EntityDefOf.JailTrap,
+                        },
+                    },
+                },
             };
         }
     }
@@ -149,5 +167,6 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_CamouflageCloak;
         public static EntityDef CtfItem_ColorTrap;
         public static EntityDef CtfItem_BearTrap;
+        public static EntityDef CtfItem_JailTrap;
     }
 }

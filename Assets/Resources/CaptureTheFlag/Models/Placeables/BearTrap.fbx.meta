@@ -12,8 +12,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: TrapRed
-    second: {fileID: 2100000, guid: f6f4609b01c9b3d4f997f56bd98d1259, type: 2}
+      name: TrapPlayerColor
+    second: {fileID: 2100000, guid: 04a841980196f434aa884cb0609a811c, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

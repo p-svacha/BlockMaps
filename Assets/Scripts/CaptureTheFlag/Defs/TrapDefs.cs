@@ -36,6 +36,7 @@ namespace CaptureTheFlag
                     {
                         RenderType = EntityRenderType.StandaloneModel,
                         Model = Resources.Load<GameObject>(TrapModelPath + "ColorTrap"),
+                        PlayerColorMaterialIndex = 1,
                     },
                     Components = new List<CompProperties>()
                     {
@@ -56,12 +57,34 @@ namespace CaptureTheFlag
                     {
                         RenderType = EntityRenderType.StandaloneModel,
                         Model = Resources.Load<GameObject>(TrapModelPath + "BearTrap"),
+                        PlayerColorMaterialIndex = 1,
                     },
                     Components = new List<CompProperties>()
                     {
                         new CompProperties_Trap()
                         {
                             GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Trapped, 4 } }, // The current turn and the next 3
+                        },
+                    },
+                },
+
+                new EntityDef(TrapBaseDef)
+                {
+                    DefName = "JailTrap",
+                    Label = "armed jail trap",
+                    Description = "A trap that sends its victim to jail.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Items/JailTrap"),
+                    RenderProperties = new EntityRenderProperties()
+                    {
+                        RenderType = EntityRenderType.StandaloneModel,
+                        Model = Resources.Load<GameObject>(TrapModelPath + "JailTrap"),
+                        PlayerColorMaterialIndex = 1,
+                    },
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_Trap()
+                        {
+                            ImmediateEffect = victim => victim.Match.SendToJail(victim),
                         },
                     },
                 },
@@ -73,5 +96,6 @@ namespace CaptureTheFlag
     {
         public static EntityDef ColorTrap;
         public static EntityDef BearTrap;
+        public static EntityDef JailTrap;
     }
 }

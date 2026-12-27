@@ -7,13 +7,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: TrapBlue
-    second: {fileID: 2100000, guid: 258dbbd901f9d1e45a047fc880fb00c2, type: 2}
+      name: TrapMetal
+    second: {fileID: 2100000, guid: 69f4fdf6aa746d646b437b9d8520e68e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: TrapMetal
-    second: {fileID: 2100000, guid: 69f4fdf6aa746d646b437b9d8520e68e, type: 2}
+      name: TrapPlayerColor
+    second: {fileID: 2100000, guid: 04a841980196f434aa884cb0609a811c, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
