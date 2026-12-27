@@ -5,43 +5,31 @@ using UnityEngine.UI;
 using TMPro;
 using BlockmapFramework;
 
-namespace BlockmapFramework.UI
+namespace CaptureTheFlag.UI
 {
+    /// <summary>
+    /// UI element that shows the level of a skill as stars, with its details as a tooltip.
+    /// </summary>
     public class UI_SkillRow : MonoBehaviour
     {
+        [Header("Colors")]
+        public Color FilledStarColor;
+        public Color EmptyStarColor;
+
         [Header("Elements")]
         public TextMeshProUGUI LabelText;
-        public GameObject ValueContainer;
-        public GameObject ValueBar;
-        public TextMeshProUGUI ValueText;
+        public List<Image> Stars;
+        public TooltipTarget Tooltip;
 
-        /// <summary>
-        /// Shows a value with its details as a tooltip. The bar behind the value is filled according to the given ratio (0-1).
-        /// </summary>
-        public void Init(EntityInfoEntry entry, float barRatio = 0f)
+        public void Init(CtfCharacter character, SkillDef skill)
         {
-            LabelText.text = entry.Label;
-            ValueText.text = entry.Value;
-            SetBarRatio(barRatio);
+            LabelText.text = skill.LabelCap;
 
-            TooltipTarget tooltip = GetComponent<TooltipTarget>();
-            tooltip.Title = entry.Label;
-            tooltip.Text = entry.Details;
-        }
+            int level = character.GetSkillLevel(skill);
+            for (int i = 0; i < Stars.Count; i++) Stars[i].color = i < level ? FilledStarColor : EmptyStarColor;
 
-        /// <summary>
-        /// Shows this row as a title for the rows below it.
-        /// </summary>
-        public void InitAsTitle(string title)
-        {
-            LabelText.text = $"<b>{title}</b>";
-            ValueContainer.SetActive(false);
-            Destroy(GetComponent<TooltipTarget>());
-        }
-
-        private void SetBarRatio(float ratio)
-        {
-            ValueBar.GetComponent<RectTransform>().anchorMax = new Vector2(ratio, 1f);
+            Tooltip.Title = skill.LabelCap;
+            Tooltip.Text = skill.GetDetailsText(level);
         }
     }
 }

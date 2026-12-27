@@ -9,11 +9,11 @@ namespace CaptureTheFlag
     public static class SkillDefOf
     {
         public static SkillDef Speed;
-        public static SkillDef Stamina;
         public static SkillDef Vision;
+        public static SkillDef Stamina;
         public static SkillDef Interaction;
-        public static SkillDef Climbing;
         public static SkillDef Swimming;
+        public static SkillDef Climbing;
         public static SkillDef Vaulting;
     }
 }

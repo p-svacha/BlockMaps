@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using BlockmapFramework;
-using BlockmapFramework.UI;
 
 namespace CaptureTheFlag.UI
 {
@@ -18,11 +17,6 @@ namespace CaptureTheFlag.UI
         public UI_ToggleButton VisionCutoffButton;
         public Button InfoButton;
 
-        public TextMeshProUGUI DescriptionText;
-        public UI_ToggleButton StatButton;
-        public GameObject SkillPanel;
-        public GameObject SkillListContainer;
-
         public TextMeshProUGUI ActionPointsPerTurnText;
         public UI_ProgressBar ActionBar;
         public TextMeshProUGUI StaminaPerTurnText;
@@ -31,20 +25,20 @@ namespace CaptureTheFlag.UI
         public Image ItemIcon;
         public Button ItemButton;
 
+        public GameObject GeneralSkillsContainer;
+        public GameObject MovementSkillsContainer;
+
         [Header("Prefabs")]
         public UI_SkillRow SkillRowPrefab;
 
         // internal
-        private bool IsStatWindowActive;
         private CtfCharacter displayedCharacter;
 
         public void Init(CtfMatch match)
         {
             Match = match;
             VisionCutoffButton.Button.onClick.AddListener(() => { Match.ToggleVisionCutoff(); VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled); });
-            StatButton.Button.onClick.AddListener(StatButton_OnClick);
             InfoButton.onClick.AddListener(() => UI_EntityInfoWindow.Instance.Show(Match.SelectedCharacter, DefDatabase<SkillDef>.AllDefs.Select(x => Match.SelectedCharacter.GetSkillInfo(x)).ToList()));
-            SkillPanel.SetActive(false);
             ItemButton.onClick.AddListener(Item_OnClick);
         }
 
@@ -69,8 +63,7 @@ namespace CaptureTheFlag.UI
                 if (c != displayedCharacter)
                 {
                     TitleText.text = c.LabelCap;
-                    DescriptionText.text = c.Description.ToString();
-                    RefreshSkillPanel(c);
+                    RefreshSkills(c);
                     ActionPointsPerTurnText.text = $"+{c.CtfComp.MaxActionPoints} / turn";
                     StaminaPerTurnText.text = $"+{c.StaminaRegeneration.ToString("0.#")} / turn";
 
@@ -131,36 +124,16 @@ namespace CaptureTheFlag.UI
             Match.DropItem(Match.SelectedCharacter.HeldItem);
         }
 
-        private void StatButton_OnClick()
+        private void RefreshSkills(CtfCharacter c)
         {
-            IsStatWindowActive = !IsStatWindowActive;
-            StatButton.SetToggle(IsStatWindowActive);
+            HelperFunctions.DestroyAllChildredImmediately(GeneralSkillsContainer);
+            HelperFunctions.DestroyAllChildredImmediately(MovementSkillsContainer);
 
-            if (IsStatWindowActive)
+            foreach (SkillDef skill in DefDatabase<SkillDef>.AllDefs)
             {
-                RefreshSkillPanel(Match.SelectedCharacter);
-                SkillPanel.SetActive(true);
-            }
-            else
-            {
-                SkillPanel.SetActive(false);
-            }
-        }
-
-        private void RefreshSkillPanel(CtfCharacter c)
-        {
-            HelperFunctions.DestroyAllChildredImmediately(SkillListContainer);
-
-            foreach (IGrouping<SkillGroup, SkillDef> group in DefDatabase<SkillDef>.AllDefs.GroupBy(x => x.Group))
-            {
-                UI_SkillRow titleRow = Instantiate(SkillRowPrefab, SkillListContainer.transform);
-                titleRow.InitAsTitle(group.Key.ToString());
-
-                foreach (SkillDef skill in group)
-                {
-                    UI_SkillRow skillRow = Instantiate(SkillRowPrefab, SkillListContainer.transform);
-                    skillRow.Init(c.GetSkillInfo(skill), barRatio: (float)c.GetSkillLevel(skill) / SkillDef.MAX_LEVEL);
-                }
+                GameObject container = skill.Group == SkillGroup.General ? GeneralSkillsContainer : MovementSkillsContainer;
+                UI_SkillRow skillRow = Instantiate(SkillRowPrefab, container.transform);
+                skillRow.Init(c, skill);
             }
         }
 

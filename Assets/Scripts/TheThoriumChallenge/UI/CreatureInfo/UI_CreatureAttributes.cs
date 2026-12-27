@@ -1,5 +1,4 @@
 using BlockmapFramework;
-using BlockmapFramework.UI;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -15,7 +14,7 @@ namespace TheThoriumChallenge
 
         [Header("Prefabs")]
         [FormerlySerializedAs("SkillRowPrefab")]
-        public UI_SkillRow RowPrefab;
+        public UI_ValueRow RowPrefab;
 
         public void Init(Creature creature)
         {
@@ -23,7 +22,7 @@ namespace TheThoriumChallenge
 
             foreach (EntityInfoEntry entry in creature.GetInfoEntries())
             {
-                UI_SkillRow row = Instantiate(RowPrefab, Container.transform);
+                UI_ValueRow row = Instantiate(RowPrefab, Container.transform);
                 row.Init(entry);
             }
         }

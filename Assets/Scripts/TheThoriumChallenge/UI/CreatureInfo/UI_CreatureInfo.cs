@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using BlockmapFramework;
-using BlockmapFramework.UI;
 using UnityEngine.Serialization;
 
 namespace TheThoriumChallenge

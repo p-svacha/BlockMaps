@@ -30,21 +30,6 @@ namespace CaptureTheFlag
 
                 new SkillDef()
                 {
-                    DefName = "Stamina",
-                    Label = "stamina",
-                    Description = "How much stamina this character regenerates at the start of each turn.",
-                    Group = SkillGroup.General,
-                    LevelDescriptions = new()
-                    {
-                        "No regeneration",
-                        $"+{STAMINA_REGENERATION[1]} per turn",
-                        $"+{STAMINA_REGENERATION[2]} per turn",
-                        $"+{STAMINA_REGENERATION[3]} per turn",
-                    },
-                },
-
-                new SkillDef()
-                {
                     DefName = "Vision",
                     Label = "vision",
                     Description = "How far away this character can see things.",
@@ -55,6 +40,21 @@ namespace CaptureTheFlag
                         $"{VISION_RANGE[1]} tiles",
                         $"{VISION_RANGE[2]} tiles",
                         $"{VISION_RANGE[3]} tiles",
+                    },
+                },
+
+                new SkillDef()
+                {
+                    DefName = "Stamina",
+                    Label = "stamina",
+                    Description = "How much stamina this character regenerates at the start of each turn.",
+                    Group = SkillGroup.General,
+                    LevelDescriptions = new()
+                    {
+                        "No regeneration",
+                        $"+{STAMINA_REGENERATION[1]} per turn",
+                        $"+{STAMINA_REGENERATION[2]} per turn",
+                        $"+{STAMINA_REGENERATION[3]} per turn",
                     },
                 },
 
@@ -76,21 +76,6 @@ namespace CaptureTheFlag
                 // Movement
                 new SkillDef()
                 {
-                    DefName = "Climbing",
-                    Label = "climbing",
-                    Description = "What this character can climb and how many action points it costs.",
-                    Group = SkillGroup.Movement,
-                    LevelDescriptions = new()
-                    {
-                        "Unable to climb",
-                        "Only easy things like ladders",
-                        $"Up to medium difficulty, {CLIMBING_APTITUDE[2]}x as fast",
-                        $"Everything climbable, {CLIMBING_APTITUDE[3]}x as fast",
-                    },
-                },
-
-                new SkillDef()
-                {
                     DefName = "Swimming",
                     Label = "swimming",
                     Description = "If this character can swim and how many action points it costs.",
@@ -101,6 +86,21 @@ namespace CaptureTheFlag
                         "Normal speed",
                         $"{SWIMMING_APTITUDE[2]}x speed",
                         $"{SWIMMING_APTITUDE[3]}x speed",
+                    },
+                },
+
+                new SkillDef()
+                {
+                    DefName = "Climbing",
+                    Label = "climbing",
+                    Description = "What this character can climb and how many action points it costs.",
+                    Group = SkillGroup.Movement,
+                    LevelDescriptions = new()
+                    {
+                        "Unable to climb",
+                        "Only easy things like ladders",
+                        $"Up to medium difficulty, {CLIMBING_APTITUDE[2]}x as fast",
+                        $"Everything climbable, {CLIMBING_APTITUDE[3]}x as fast",
                     },
                 },
 
