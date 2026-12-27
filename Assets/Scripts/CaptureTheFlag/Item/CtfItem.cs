@@ -49,9 +49,9 @@ namespace CaptureTheFlag
         #region Actions
 
         /// <summary>
-        /// The effect that gets triggered when this item is consumed.
+        /// The effect that gets triggered when this item is used.
         /// </summary>
-        public virtual void TriggerConsumeEffect()
+        public virtual void TriggerUseEffect()
         {
             Holder.AddStamina(ItemComp.StaminaRestored);
             if (ItemComp.GivenModifier != null) Holder.AddModifier(ItemComp.GivenModifier, ItemComp.ModifierTurns);

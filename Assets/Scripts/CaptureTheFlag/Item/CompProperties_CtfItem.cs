@@ -16,17 +16,22 @@ namespace CaptureTheFlag
         public ItemRarityDef Rarity { get; init; } = null;
 
         /// <summary>
-        /// The amount of stamina the holder gets when consuming this item.
+        /// The amount of action points and stamina it costs to use this item.
+        /// </summary>
+        public float UseCost { get; init; } = 0f;
+
+        /// <summary>
+        /// The amount of stamina the holder gets when using this item.
         /// </summary>
         public float StaminaRestored { get; init; } = 0f;
 
         /// <summary>
-        /// The modifier this item gives to its holder. Passive items give it while being held, consumables when they get consumed.
+        /// The modifier this item gives to its holder. Passive items give it while being held, all others when they get used.
         /// </summary>
         public ModifierDef GivenModifier { get; init; } = null;
 
         /// <summary>
-        /// For how many turns a consumable gives its modifier.
+        /// For how many turns the modifier lasts. Not needed for passive items.
         /// </summary>
         public int ModifierTurns { get; init; } = Modifier.NO_LIMIT;
 
@@ -34,7 +39,7 @@ namespace CaptureTheFlag
         {
             if (Category == null) parent.ThrowValidationError("Items must have a Category.");
             if (Rarity == null) parent.ThrowValidationError("Items must have a Rarity.");
-            if (Category == ItemCategoryDefOf.Consumable && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Consumables with a GivenModifier must have ModifierTurns.");
+            if (Category != ItemCategoryDefOf.Passive && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Items with a GivenModifier must have ModifierTurns, unless they are passive.");
             if (Category == ItemCategoryDefOf.Passive && ModifierTurns != Modifier.NO_LIMIT) parent.ThrowValidationError("Passive items can't have ModifierTurns because their modifier lasts as long as they are held.");
 
             return base.Validate(parent);
@@ -47,6 +52,7 @@ namespace CaptureTheFlag
                 CompClass = this.CompClass,
                 Category = this.Category,
                 Rarity = this.Rarity,
+                UseCost = this.UseCost,
                 StaminaRestored = this.StaminaRestored,
                 GivenModifier = this.GivenModifier,
                 ModifierTurns = this.ModifierTurns,

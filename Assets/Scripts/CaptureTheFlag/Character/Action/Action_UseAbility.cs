@@ -20,6 +20,7 @@ namespace CaptureTheFlag
         public int TargetId => Target == null ? -1 : Target.Id;
 
         public string Label { get; private set; }
+        public Sprite Icon { get; private set; }
 
         private BlockmapNode targetNode;
         public override BlockmapNode TargetNode => targetNode;
@@ -29,6 +30,7 @@ namespace CaptureTheFlag
             Def = def;
             Target = target;
             Label = def.Ability.GetLabel(c, target);
+            Icon = def.Ability.GetIcon(c, target);
             targetNode = def.Ability.GetTargetNode(c, target);
         }
 
@@ -37,8 +39,8 @@ namespace CaptureTheFlag
             if (!Character.IsInAction)
             {
                 // Interaction skill
-                int interaction = Character.GetSkillLevel(SkillDefOf.Interaction);
-                if (interaction < Def.RequiredInteraction) return $"Needs {SkillDefOf.Interaction.Label} {Def.RequiredInteraction}";
+                int requiredInteraction = Def.Ability.GetRequiredInteraction(Character, Target);
+                if (Character.GetSkillLevel(SkillDefOf.Interaction) < requiredInteraction) return $"Needs {SkillDefOf.Interaction.Label} {requiredInteraction}";
 
                 // Ability-specific
                 string reason = Def.Ability.GetUnavailableReason(Character, Target);

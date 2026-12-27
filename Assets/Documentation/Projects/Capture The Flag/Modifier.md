@@ -1,6 +1,6 @@
 A modifier is an effect on a character in [[Capture The Flag]], shown next to the character panel.
 
-- It can add or remove stars of [[Skills]], or prevent the character from doing anything (jail).
+- It can add or remove stars of [[Skills]], prevent the character from doing anything (jail), or make them invisible to the opponent.
 - It lasts for some turns or until it is removed. Turns are counted down at the start of the own turn.
 - Getting the same modifier again only restarts its duration. Different ones add up.
 

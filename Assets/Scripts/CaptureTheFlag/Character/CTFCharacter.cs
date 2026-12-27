@@ -23,6 +23,7 @@ namespace CaptureTheFlag
         public List<Modifier> Modifiers { get; private set; } = new();
         public int JailTime => IsInJail ? GetModifier(ModifierDefOf.Jailed).TurnsLeft : 0;
         public bool IsInJail => HasModifier(ModifierDefOf.Jailed);
+        public bool IsInvisible { get; private set; } // Not calculated from the modifiers each time because vision checks it very often
         public Dictionary<BlockmapNode, Action_Movement> PossibleMoves { get; private set; }
         public List<Action_UseAbility> ShownAbilities { get; private set; } // Abilities that have a button right now, also the ones that are not available
         public CharacterAction CurrentAction { get; private set; }
@@ -31,6 +32,9 @@ namespace CaptureTheFlag
         private const float MOVEMENT_SPEED = 2f;
         private const float FAST_FORWARD_MOVEMENT_SPEED = 25f;
         private bool IsFastForwarded;
+
+        // How transparent invisible characters are for their owner
+        private const float INVISIBLE_TRANSPARENCY = 0.5f;
 
         // Item
         public CtfItem HeldItem => Inventory.Count == 0 ? null : (CtfItem)Inventory[0];
@@ -170,10 +174,38 @@ namespace CaptureTheFlag
         /// </summary>
         private void OnModifiersChanged(float previousVisionRange)
         {
+            // Vision
             if (VisionRange != previousVisionRange) UpdateVision();
+
+            // Invisibility
+            bool isInvisible = Modifiers.Any(m => m.Def.MakesInvisible);
+            if (isInvisible != IsInvisible)
+            {
+                IsInvisible = isInvisible;
+                OnHiddenChanged();
+            }
+
+            // Actions and UI
             UpdatePossibleActions();
             RefreshLabelText();
             Match.UI.CharacterInfo.OnModifiersChanged(this);
+        }
+
+        #endregion
+
+        #region Visibility
+
+        protected override bool IsHiddenFrom(Actor actor) => IsInvisible && actor == Opponent.Actor;
+
+        public override void SetVisibility(Actor player)
+        {
+            base.SetVisibility(player);
+
+            // Show to the owner that this character is invisible
+            if (IsInvisible && IsVisibleBy(player))
+            {
+                foreach (Material m in MeshRenderer.materials) m.SetFloat("_Transparency", INVISIBLE_TRANSPARENCY);
+            }
         }
 
         #endregion

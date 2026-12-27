@@ -559,7 +559,7 @@ namespace BlockmapFramework
 
         public bool IsVisibleBy(Entity e)
         {
-            return SeenBy.Contains(e);
+            return SeenBy.Contains(e) && !IsHiddenFrom(e.Actor);
         }
         public bool IsVisibleBy(Actor actor)
         {
@@ -567,11 +567,27 @@ namespace BlockmapFramework
 
             if (actor == null) return true; // Everything is visible
             if (Actor == actor) return true; // This entity belongs to the given actor
+            if (IsHiddenFrom(actor)) return false; // Entity is invisible for the given actor
             if (SeenBy.FirstOrDefault(x => x.Actor == actor) != null) return true; // Entity is seen by an entity of given actor
             if (OccupiedNodes.Any(n => n.Zones.Any(z => z.ProvidesVision && z.Actor == actor))) return true; // Entity is inside a zone of actor that provides vision
             if (actor.Entities.Any(e => e.OriginNode == OriginNode)) return true; // Entity of given actor is on the same node as this
 
             return false;
+        }
+
+        /// <summary>
+        /// Returns if the given actor can't see this entity, even if it is within the vision of their entities.
+        /// <br/>OnHiddenChanged needs to be called whenever the result of this changes.
+        /// </summary>
+        protected virtual bool IsHiddenFrom(Actor actor) => false;
+
+        /// <summary>
+        /// Updates everything that depends on IsHiddenFrom.
+        /// </summary>
+        protected void OnHiddenChanged()
+        {
+            foreach (Entity e in SeenBy) UpdateLastSeenInformationFor(e.Actor);
+            UpdateVisibility();
         }
 
         public bool IsExploredBy(Actor actor)
@@ -1545,6 +1561,7 @@ namespace BlockmapFramework
         public void UpdateLastSeenInformationFor(Actor actor)
         {
             if (ExploredBehaviour == ExploredBehaviour.None) return; // Don't save last known positions for entities that can't be explored (They are either visible or not)
+            if (IsHiddenFrom(actor)) return;
 
             LastSeenInfo[actor] = new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes);
         }

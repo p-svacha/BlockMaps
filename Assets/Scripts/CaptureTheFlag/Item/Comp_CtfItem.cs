@@ -11,6 +11,7 @@ namespace CaptureTheFlag
 
         public ItemCategoryDef Category => Props.Category;
         public ItemRarityDef Rarity => Props.Rarity;
+        public float UseCost => Props.UseCost;
         public float StaminaRestored => Props.StaminaRestored;
         public ModifierDef GivenModifier => Props.GivenModifier;
         public int ModifierTurns => Props.ModifierTurns;

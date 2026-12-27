@@ -22,7 +22,7 @@ namespace CaptureTheFlag
         public float Cost { get; init; } = 0f;
 
         /// <summary>
-        /// The level of the interaction skill (0-3) a character needs to use this ability.
+        /// The level of the interaction skill (0-3) a character needs to use this ability, unless the ability class calculates it.
         /// </summary>
         public int RequiredInteraction { get; init; } = 0;
 

@@ -31,7 +31,9 @@ namespace CaptureTheFlag
         public virtual string GetUnavailableReason(CtfCharacter character, Entity target) => null;
 
         public virtual string GetLabel(CtfCharacter character, Entity target) => Def.LabelCap;
+        public virtual Sprite GetIcon(CtfCharacter character, Entity target) => Def.UiSprite;
         public virtual float GetCost(CtfCharacter character, Entity target) => Def.Cost;
+        public virtual int GetRequiredInteraction(CtfCharacter character, Entity target) => Def.RequiredInteraction;
 
         /// <summary>
         /// Returns the node the character will be on after using this ability, or null if it doesn't move them.

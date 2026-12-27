@@ -4929,6 +4929,7 @@ MonoBehaviour:
   StaminaBar: {fileID: 1365506729}
   ItemIcon: {fileID: 1512764192}
   ItemButton: {fileID: 1312077826}
+  ItemFrame: {fileID: 21346885}
   GeneralSkillsContainer: {fileID: 2009379684}
   MovementSkillsContainer: {fileID: 1295994233}
   ModifierContainer: {fileID: 1185868}

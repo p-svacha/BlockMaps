@@ -25,6 +25,11 @@ namespace CaptureTheFlag
         /// </summary>
         public bool PreventsActing { get; init; } = false;
 
+        /// <summary>
+        /// If true, the opponent can't see the character. They can still be tagged when an opponent ends up on the same tile.
+        /// </summary>
+        public bool MakesInvisible { get; init; } = false;
+
         public int GetSkillChange(SkillDef skill) => SkillChanges.TryGetValue(skill, out int change) ? change : 0;
     }
 
@@ -63,6 +68,15 @@ namespace CaptureTheFlag
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "RunningShoes"),
                     SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Speed, 1 } },
                 },
+
+                new ModifierDef()
+                {
+                    DefName = "Invisible",
+                    Label = "invisible",
+                    Description = "Can't be seen by the opponent, but still gets tagged when they end up on the same tile.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "CamouflageCloak"),
+                    MakesInvisible = true,
+                },
             };
         }
     }
@@ -73,5 +87,6 @@ namespace CaptureTheFlag
         public static ModifierDef Jailed;
         public static ModifierDef Carrot;
         public static ModifierDef RunningShoes;
+        public static ModifierDef Invisible;
     }
 }

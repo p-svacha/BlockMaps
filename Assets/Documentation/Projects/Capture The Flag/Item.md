@@ -1,10 +1,10 @@
-Characters in [[Capture The Flag]] can hold one item in their [[Inventory]]. Picking up, swapping, dropping and consuming items are [[Ability|abilities]] and free.
+Characters in [[Capture The Flag]] can hold one item in their [[Inventory]]. Picking up, swapping, dropping and using items are [[Ability|abilities]]. They are free, except that using some items has a cost.
 
 The category decides how an item is used and which level of the interaction [[Skills|skill]] is needed.
 
 - **Passive** (1): gives a [[Modifier]] while being held (running shoes).
 - **Consumable** (1): consumed once by the holder, for stamina and/or a [[Modifier]] (apple, carrot).
-- **Simple** (2): can be used for any effect.
+- **Simple** (2): used once for any effect (camouflage cloak).
 - **Complex** (3): same, but needs full interaction.
 
 The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%).

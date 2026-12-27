@@ -65,12 +65,11 @@ namespace CaptureTheFlag
 
                 new AbilityDef()
                 {
-                    DefName = "ConsumeItem",
-                    Label = "consume item",
-                    Description = "Consume the held item to get its effect.",
+                    DefName = "UseItem",
+                    Label = "use item",
+                    Description = "Use the held item to get its effect. The item is gone afterwards.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
-                    AbilityClass = typeof(Ability_ConsumeItem),
-                    RequiredInteraction = 1,
+                    AbilityClass = typeof(Ability_UseItem),
                 },
 
                 new AbilityDef()
@@ -94,6 +93,6 @@ namespace CaptureTheFlag
         public static AbilityDef PickUpItem;
         public static AbilityDef SwapItem;
         public static AbilityDef DropItem;
-        public static AbilityDef ConsumeItem;
+        public static AbilityDef UseItem;
     }
 }

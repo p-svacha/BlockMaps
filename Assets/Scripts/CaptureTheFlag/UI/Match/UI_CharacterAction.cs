@@ -35,7 +35,7 @@ namespace CaptureTheFlag
             Button.colors = buttonColors;
 
             TitleText.text = action.Label;
-            Icon.sprite = action.Def.UiSprite;
+            Icon.sprite = action.Icon;
             CostText.text = $"Cost: {action.Cost.ToString("0.#")}";
 
             GetComponent<TooltipTarget>().Type = Tooltip.TooltipType.TitleAndText;

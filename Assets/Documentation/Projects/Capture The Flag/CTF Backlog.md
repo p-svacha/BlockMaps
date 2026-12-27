@@ -1,20 +1,17 @@
 Todo's for [[Capture The Flag]].
 
 ## Items
-- Ability to use simple and complex items
 - Abilities where a target has to be chosen (tag gun, whistle, traps)
-- Modifiers "Invisible", "Visible" and "Immobilized", with the items that need them
+- Modifiers "Visible" and "Immobilized", with the items that need them
 
 ### List of items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
-		- Cheese: +40 stamina
-		- Energy-Drink: +10 AP, +10 stamina
-		- Dog treat: usable by dogs only, +20 stamina, "Motivated" for 5 turns (speed +1, stamina +1)
+		- Energy-Drink: +10 AP
+		- Dog treat: usable by dogs only, +5 stamina, "Motivated" for 5 turns (speed +1, stamina +1)
 	- **Utility**: Items with a unique effect, cost AP to use
 		- Recall-Whistle: Usable only by humans. Choose a friendly dog to instanly teleport nearby.
 		- Tag-Gun: Tag any opponent in your territory with direct line of sight
-		- Camouflage cloak: Get "Invisible" for 2 turns
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
 		- Spyglass: vision +2
@@ -31,6 +28,16 @@ Todo's for [[Capture The Flag]].
 - **Companion**: Neutral characters that can be activated to become part of your Temperature
 	- **Robots**: Characters with battery life (BL) instead of stamina, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
+
+## Items
+- give items a visual effect
+	- consumable effect (maybe throw item in air and then back on to character)
+	- passive effect (visual permanent effect on character)
+		- here generally it probably makes more sense to bind a visual effect to a modifier and give modifiers visual effects too
+	- use effects based on item
+- make items work in multiplayer
+- make items work with bots
+- In menu when clicking on item slot, make sure the item name is capitalized (CapitalizeFirst())
 
 ## Readability
 - make it clearer when a character was "last seen" as opposed to currently visible
@@ -50,6 +57,8 @@ Todo's for [[Capture The Flag]].
 		- you stood on enemy trap
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile?
+- Movement: no longer allow movement through flag zone. Also pathfinding should no longer see the flag zone as valid tiles.
+	- This should be a general framework change for zones. Zones should have an attribute if they allow movement on/through by its actor.
 
 ## Multiplayer
 - Once playtested it a long time ago, and it surprisingly worked for a full game
@@ -178,6 +187,7 @@ Todo's for [[Capture The Flag]].
 - Hide movement skills when speed = 0
 - Vaulting: jump over gaps (needs new jumping transition, pathfinding support)
 - Characters can additionally have passives with any effect
+- Rename "Stamina" skill to "Endurance"
 
 ## Bot AI
 - When trying to tag an enemy inside the own territory, currently the characters just chase the tag target, which makes it kind of easy to get away by just running away.
@@ -192,3 +202,4 @@ Todo's for [[Capture The Flag]].
 
 ## Remove Game Setup "Character Spawns"
 - Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.
+	- Also port desert gen to this system

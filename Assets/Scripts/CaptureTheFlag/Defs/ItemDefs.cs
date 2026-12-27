@@ -82,6 +82,25 @@ namespace CaptureTheFlag
                         },
                     },
                 },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_CamouflageCloak",
+                    Label = "camouflage cloak",
+                    Description = "Makes the character invisible for 2 turns.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "CamouflageCloak"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Simple,
+                            Rarity = ItemRarityDefOf.Epic,
+                            UseCost = 2f,
+                            GivenModifier = ModifierDefOf.Invisible,
+                            ModifierTurns = 2,
+                        },
+                    },
+                },
             };
         }
     }
@@ -91,5 +110,6 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_Apple;
         public static EntityDef CtfItem_Carrot;
         public static EntityDef CtfItem_RunningShoes;
+        public static EntityDef CtfItem_CamouflageCloak;
     }
 }
