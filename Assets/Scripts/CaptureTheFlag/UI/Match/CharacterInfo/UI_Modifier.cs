@@ -38,7 +38,7 @@ namespace CaptureTheFlag.UI
 
             // Skill changes
             if (modifier.Def.SkillChanges.Count > 0) text += "\n";
-            foreach (KeyValuePair<SkillDef, int> change in modifier.Def.SkillChanges) text += $"\n{UiColors.Highlight(change.Value.ToString("+0;-0"))} {change.Key.Label}";
+            foreach (KeyValuePair<SkillDef, int> change in modifier.Def.SkillChanges) text += $"\n{UiColors.Highlight(change.Value.ToString("+0;-0"))} {change.Key.LabelCap}";
 
             // Duration
             if (modifier.HasLimit) text += $"\n\n{UiColors.Highlight(modifier.TurnsLeft.ToString())} {(modifier.TurnsLeft == 1 ? "turn" : "turns")} left";

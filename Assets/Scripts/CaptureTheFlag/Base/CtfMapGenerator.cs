@@ -34,8 +34,8 @@ namespace CaptureTheFlag
         public const float FLAG_ZONE_RADIUS = 7.5f;  // Amount of tiles around flag that can't be entered by own team
 
         // Items
-        private const float MIN_ITEM_DENSITY = 0.5f; // per chunk
-        private const float MAX_ITEM_DENSITY = 2f; // per chunk
+        private const float MIN_ITEM_DENSITY = 1.4f; // per chunk
+        private const float MAX_ITEM_DENSITY = 1.6f; // per chunk
 
         /// <summary>
         /// List containing all EntityDefs of the characters that each player gets.

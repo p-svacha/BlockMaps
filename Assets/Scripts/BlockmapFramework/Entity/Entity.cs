@@ -168,9 +168,13 @@ namespace BlockmapFramework
         private Projector SelectionIndicator;
 
         /// <summary>
-        /// How transparent invisible entities are drawn for those who can see them.
+        /// How transparent invisible moving entities are drawn for those who can see them.
         /// </summary>
         private const float INVISIBLE_TRANSPARENCY = 0.5f;
+        /// <summary>
+        /// How transparent moving entities are drawn where they were last seen.
+        /// </summary>
+        private const float LAST_SEEN_TRANSPARENCY = 0.7f;
 
         // Performance Profilers
         static readonly ProfilerMarker pm_SetOriginNode = new ProfilerMarker("SetOriginNode");
@@ -664,11 +668,11 @@ namespace BlockmapFramework
                 // Update transform where the entity gets rendered
                 UpdateMeshObjectTransform();
 
-                // Entity is currently visible => fully opaque, or slightly transparent if it is invisible for others
+                // Entity is currently visible => fully opaque, or slightly transparent if it can move and is invisible for others
                 if (IsVisibleBy(player))
                 {
                     // Set transparency (will only have an effect on materials with EntityShaderTransparent, not EntityShaderOpaque
-                    float transparency = VisibilityMode == VisibilityMode.Invisible ? INVISIBLE_TRANSPARENCY : 0f;
+                    float transparency = CanBeTransparent && VisibilityMode == VisibilityMode.Invisible ? INVISIBLE_TRANSPARENCY : 0f;
                     foreach (Material m in MeshRenderer.materials) m.SetFloat("_Transparency", transparency);
 
                     // Remove fog of war tint
@@ -686,13 +690,18 @@ namespace BlockmapFramework
                     }
                 }
 
-                // Entity was explored before but not currently visible => transparent
+                // Entity was explored before but not currently visible => tinted, and transparent if it can move
                 else if (IsExploredBy(player))
                 {
                     SetFogOfWarTintAndTransparency();
                 }
             }
         }
+
+        /// <summary>
+        /// Only entities that can move are drawn transparent, because they may already be somewhere else. Checks the def because ghost markers have no components.
+        /// </summary>
+        private bool CanBeTransparent => Def.HasCompProperties<CompProperties_Movement>();
 
         /// <summary>
         /// Adjusts the shaders to render the entity as being in fog of war.
@@ -703,7 +712,8 @@ namespace BlockmapFramework
             if (!IsStandaloneEntity) throw new System.Exception($"Can't render as in fog of war for not standalone entity: {LabelCap}");
 
             // Render entity transparent (will only have an effect on materials with EntityShaderTransparent, not EntityShaderOpaque
-            foreach (Material m in MeshRenderer.materials) m.SetFloat("_Transparency", 0.7f);
+            float transparency = CanBeTransparent ? LAST_SEEN_TRANSPARENCY : 0f;
+            foreach (Material m in MeshRenderer.materials) m.SetFloat("_Transparency", transparency);
 
             // Add fog of war tint
             for (int i = 0; i < MeshRenderer.materials.Length; i++)

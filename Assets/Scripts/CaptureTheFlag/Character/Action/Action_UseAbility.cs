@@ -28,6 +28,9 @@ namespace CaptureTheFlag
         public string Label { get; private set; }
         public Sprite Icon { get; private set; }
 
+        private float staminaCost;
+        public override float StaminaCost => staminaCost;
+
         private BlockmapNode targetNode;
         public override BlockmapNode TargetNode => targetNode;
 
@@ -37,6 +40,7 @@ namespace CaptureTheFlag
             Target = target;
             Label = def.Ability.GetLabel(c, target);
             Icon = def.Ability.GetIcon(c, target);
+            staminaCost = def.Ability.GetStaminaCost(c, target);
             targetNode = def.Ability.GetTargetNode(c, target);
         }
 

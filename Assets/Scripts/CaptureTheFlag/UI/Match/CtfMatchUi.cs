@@ -1,3 +1,4 @@
+using BlockmapFramework;
 using CaptureTheFlag.AI;
 using System.Collections;
 using System.Collections.Generic;
@@ -123,6 +124,11 @@ namespace CaptureTheFlag.UI
                     text = $"{Match.World.HoveredNode.SurfaceDef.LabelCap} ({Match.World.HoveredNode.SurfaceDef.MovementSpeedModifier.ToString("P0")} speed)";
                 }
             }
+
+            // Add item or trap
+            Entity hoveredEntity = Match.World?.HoveredEntity;
+            if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCap, item.Rarity.Color);
+            else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Trap>()) text += "\n" + hoveredEntity.LabelCap;
 
             TileInfoText.text = text;
         }

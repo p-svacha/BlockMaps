@@ -18,7 +18,7 @@ namespace CaptureTheFlag
             return character.ItemsOnNode.ToList<Entity>();
         }
 
-        public override string GetLabel(CtfCharacter character, Entity target) => $"Swap {character.HeldItem.Label} for {target.Label}";
+        public override string GetLabel(CtfCharacter character, Entity target) => $"Swap {character.HeldItem.LabelCap} for {target.LabelCap}";
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {

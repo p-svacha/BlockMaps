@@ -93,10 +93,10 @@ namespace CaptureTheFlag
             ShownAbilities = GetShownAbilities();
         }
 
-        public void ReduceActionAndStamina(float amount)
+        public void ReduceActionAndStamina(float actionPoints, float stamina)
         {
-            ActionPoints -= amount;
-            Stamina -= amount;
+            ActionPoints -= actionPoints;
+            Stamina -= stamina;
         }
 
         /// <summary>

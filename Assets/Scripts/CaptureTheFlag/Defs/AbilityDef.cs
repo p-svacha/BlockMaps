@@ -17,7 +17,7 @@ namespace CaptureTheFlag
         public System.Type AbilityClass { get; init; } = null;
 
         /// <summary>
-        /// The amount of action points and stamina this ability costs, unless the ability class calculates it.
+        /// The amount of action points and stamina this ability costs, unless the ability class calculates them.
         /// </summary>
         public float Cost { get; init; } = 0f;
 
@@ -25,6 +25,11 @@ namespace CaptureTheFlag
         /// The level of the interaction skill (0-3) a character needs to use this ability, unless the ability class calculates it.
         /// </summary>
         public int RequiredInteraction { get; init; } = 0;
+
+        /// <summary>
+        /// If true, the player has to confirm after clicking the button, so that this ability doesn't get used by accident.
+        /// </summary>
+        public bool NeedsConfirmation { get; init; } = false;
 
         /// <summary>
         /// The logic of this ability. There is only one instance per def, shared by all characters.

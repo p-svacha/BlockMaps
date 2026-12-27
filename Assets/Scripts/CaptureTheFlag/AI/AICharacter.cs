@@ -131,7 +131,7 @@ namespace CaptureTheFlag.AI
         /// </summary>
         public CharacterAction GetNextAction()
         {
-            if (Character.PossibleMoves.Count == 0) return null;
+            if (Character.PossibleMoves.Count == 0) return GetRestAction();
             if (Job is AIJob_SingleAction singleAction) Job = singleAction.InterruptedJob; // Continue what we did before
             if (!HasStartedTurn) OnCharacterStartsTurn();
 
@@ -214,6 +214,14 @@ namespace CaptureTheFlag.AI
         public Action_Movement GetCaptureFlagMove()
         {
             return Character.PossibleMoves.TryGetValue(Opponent.Flag.OriginNode, out Action_Movement move) && move.CanPerformNow() ? move : null;
+        }
+
+        /// <summary>
+        /// Returns the action to rest, or null if this character can't rest right now.
+        /// </summary>
+        public Action_UseAbility GetRestAction()
+        {
+            return Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.Rest && a.CanPerformNow());
         }
 
         /// <summary>

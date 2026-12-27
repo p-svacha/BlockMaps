@@ -19,9 +19,14 @@ namespace CaptureTheFlag
         public CtfCharacter Character { get; private set; }
 
         /// <summary>
-        /// The amount of action points and stamina that get reduced when performing this action.
+        /// The amount of action points that get reduced when performing this action.
         /// </summary>
         public float Cost { get; protected set; }
+
+        /// <summary>
+        /// The amount of stamina that gets reduced when performing this action, which is usually the same as the action points. Negative if it restores stamina.
+        /// </summary>
+        public virtual float StaminaCost => Cost;
 
         /// <summary>
         /// The node the character will be on after this action, or null if it doesn't move them.
@@ -53,7 +58,7 @@ namespace CaptureTheFlag
 
             // Check if character has enough action points and stamina remaining
             if (Character.ActionPoints < Cost) return "Not enough action points";
-            if (Character.Stamina < Cost) return "Not enough stamina";
+            if (Character.Stamina < StaminaCost) return "Not enough stamina";
 
             return null;
         }

@@ -74,11 +74,23 @@ namespace CaptureTheFlag
 
                 new AbilityDef()
                 {
+                    DefName = "Rest",
+                    Label = "rest",
+                    Description = "Do nothing for the whole turn to regain double stamina.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Rest"),
+                    AbilityClass = typeof(Ability_Rest),
+                    Cost = 10f,
+                },
+
+                // Always last, new abilities go above
+                new AbilityDef()
+                {
                     DefName = "GoToJail",
                     Label = "go to jail",
                     Description = "Give up and go to your own jail.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Jail"),
                     AbilityClass = typeof(Ability_GoToJail),
+                    NeedsConfirmation = true,
                 },
             };
         }
@@ -94,5 +106,6 @@ namespace CaptureTheFlag
         public static AbilityDef SwapItem;
         public static AbilityDef DropItem;
         public static AbilityDef UseItem;
+        public static AbilityDef Rest;
     }
 }

@@ -39,15 +39,6 @@ Todo's for [[Capture The Flag]].
 		- here generally it probably makes more sense to bind a visual effect to a modifier and give modifiers visual effects too
 	- use effects based on item
 - make items work in multiplayer
-- In menu when clicking on item slot, make sure the item name is capitalized (CapitalizeFirst())
-- increase default spawn rate a bit
-
-## Abilities
-- Jail icon should always be last, and be smaller than the others (so not clicked accidentally)
-- "Rest" should be an ability.
-	- Cost 10 AP
-	- Basically trading a full turn for more stamina regen.
-	- Regains double stamina
 
 ## Readability / Feedback
 - make it clearer when a character was "last seen" as opposed to currently visible
@@ -65,10 +56,6 @@ Todo's for [[Capture The Flag]].
 		- you stood on enemy trap
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile
-- Hover info should show item name when hovering an item (both in item form and placed like armed traps)
-- Own placed traps should not be transparent
-- Only characters should be transparent to display "last seen"
-	- Currently some neutral entities (like the log) are also transparent to indicate last seen which makes no sense.
 
 ## Jail
 - Some ideas for how jail could work differently, experiment with what feels best:
@@ -139,7 +126,6 @@ Todo's for [[Capture The Flag]].
 	- flag zone moves with character holding flag
 	- character holding flag can be tagged by enemy to win the game
 	- flag can be dropped whenever by character for a cost
-- Rest ability (costs 10 AP, restores 10 stamina)
 - Neutral items that refresh stamina or give modifiers
 - Neutral items that can be picked up (requires inventory system)
 - New game option with flag amount (up to 3). All need to be caught to win
@@ -174,7 +160,6 @@ Todo's for [[Capture The Flag]].
 	- interactable to move camera
 - Add (last seen x turns ago) to entities not visible but explored
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass)
-- in modifier tooltip, skills should be capitalized +1 Speed, not +1 speed
 
 ## Maps
 - Forest Generator:

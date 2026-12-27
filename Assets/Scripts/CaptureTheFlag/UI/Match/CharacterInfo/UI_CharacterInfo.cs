@@ -90,7 +90,7 @@ namespace CaptureTheFlag.UI
                 {
                     if (Match.HoveredAction.CanPerformNow() || c.CurrentAction == Match.HoveredAction)
                     {
-                        ShowActionPreview(c, Match.HoveredAction.Cost);
+                        ShowActionPreview(c, Match.HoveredAction);
                     }
                 }
             }
@@ -147,7 +147,7 @@ namespace CaptureTheFlag.UI
             {
                 foreach (EntityDef itemDef in DefDatabase<EntityDef>.AllDefs.Where(d => d.HasCompProperties<CompProperties_CtfItem>()))
                 {
-                    options.Add(new ContextMenuOption($"Add {itemDef.Label}", () => AddItem(character, itemDef)));
+                    options.Add(new ContextMenuOption($"Add {itemDef.LabelCap}", () => AddItem(character, itemDef)));
                 }
             }
             if (options.Count > 0) ContextMenu.Instance.Show(options);
@@ -195,10 +195,10 @@ namespace CaptureTheFlag.UI
             if (c == displayedCharacter) displayedCharacter = null; // Redraws everything in the next update
         }
 
-        private void ShowActionPreview(CtfCharacter c, float cost)
+        private void ShowActionPreview(CtfCharacter c, CharacterAction action)
         {
-            ActionBar.SetPendingValue(c.ActionPoints, c.ActionPoints - cost, c.MaxActionPoints, valueFormat: "0.#", ActionBar.ProgressBar.GetComponent<Image>().color, Color.black);
-            StaminaBar.SetPendingValue(c.Stamina, c.Stamina - cost, c.MaxStamina, valueFormat: "0.#", StaminaBar.ProgressBar.GetComponent<Image>().color, Color.black);
+            ActionBar.SetPendingValue(c.ActionPoints, c.ActionPoints - action.Cost, c.MaxActionPoints, valueFormat: "0.#", ActionBar.ProgressBar.GetComponent<Image>().color, Color.black);
+            StaminaBar.SetPendingValue(c.Stamina, c.Stamina - action.StaminaCost, c.MaxStamina, valueFormat: "0.#", StaminaBar.ProgressBar.GetComponent<Image>().color, Color.black);
         }
     }
 }

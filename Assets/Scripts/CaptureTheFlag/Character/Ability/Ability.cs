@@ -33,6 +33,10 @@ namespace CaptureTheFlag
         public virtual string GetLabel(CtfCharacter character, Entity target) => Def.LabelCap;
         public virtual Sprite GetIcon(CtfCharacter character, Entity target) => Def.UiSprite;
         public virtual float GetCost(CtfCharacter character, Entity target) => Def.Cost;
+        /// <summary>
+        /// Returns how much stamina this ability costs, which is usually the same as the action points. Negative if it restores stamina.
+        /// </summary>
+        public virtual float GetStaminaCost(CtfCharacter character, Entity target) => GetCost(character, target);
         public virtual int GetRequiredInteraction(CtfCharacter character, Entity target) => Def.RequiredInteraction;
 
         /// <summary>

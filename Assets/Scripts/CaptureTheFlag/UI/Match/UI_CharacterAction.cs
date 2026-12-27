@@ -67,7 +67,23 @@ namespace CaptureTheFlag
             if (!Action.CanPerformNow()) return;
 
             GetComponent<TooltipTarget>().HideTooltip();
-            Action.Match.UseAbility(Action);
+
+            if (Action.Def.NeedsConfirmation) AskForConfirmation();
+            else UseAbility();
+        }
+
+        private void AskForConfirmation()
+        {
+            ContextMenu.Instance.Show(new List<ContextMenuOption>()
+            {
+                new ContextMenuOption($"Yes, {Action.Def.Label}", UseAbility),
+                new ContextMenuOption("Cancel", () => { }),
+            });
+        }
+
+        private void UseAbility()
+        {
+            if (Action.CanPerformNow()) Action.Match.UseAbility(Action);
         }
 
         public void OnPointerEnter(PointerEventData eventData)

@@ -234,7 +234,7 @@ namespace CaptureTheFlag
             if (IsGameOver(out Player winner)) EndGame(won: winner == LocalPlayer);
 
             // Reduce action/stamina based on action cost
-            action.Character.ReduceActionAndStamina(action.Cost);
+            action.Character.ReduceActionAndStamina(action.Cost, action.StaminaCost);
 
             // Send all colliding characters to jail (depending on map half)
             BlockmapNode node = action.Character.OriginNode;

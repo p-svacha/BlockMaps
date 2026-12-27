@@ -22,9 +22,9 @@ namespace CaptureTheFlag
 
         public override string GetLabel(CtfCharacter character, Entity target)
         {
-            if (IsConsumable(target)) return $"Consume {target.Label}";
-            if (GetPlacedEntity(target) != null) return $"Place {target.Label}";
-            return $"Use {target.Label}";
+            if (IsConsumable(target)) return $"Consume {target.LabelCap}";
+            if (GetPlacedEntity(target) != null) return $"Place {target.LabelCap}";
+            return $"Use {target.LabelCap}";
         }
         public override Sprite GetIcon(CtfCharacter character, Entity target) => IsConsumable(target) ? Def.UiSprite : target.UiSprite;
         public override float GetCost(CtfCharacter character, Entity target) => ((CtfItem)target).ItemComp.UseCost;
