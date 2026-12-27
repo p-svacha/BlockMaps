@@ -40,7 +40,7 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 - `World.SpawnEntity(...)`: `OnCreate` (creates comps, calls `OnCompInitialized` per comp), `OnCreated`, `preInit` callback, `Init` (`OnStartInitialization` ... `OnInitialized`), register (`OnRegister`). On load: `ExposeDataForSaveAndLoad`, `PostLoad` (`OnRegister`, `OnPostLoad`), `Init`.
 - Subclasses override these hooks plus `OnTick()` and `Render(alpha)`, and cache their comps in `OnCompInitialized`.
 - To randomly place entities use `EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(world) { Def, PositionProperties, Actor, ... })`.
-- To place entities with the mouse use the same with `EntitySpawnPositionProperties_CenteredOnPosition`, and `EntityPlacementPreview` for the green/red model. `SpawnObjectTool` is the example.
+- To place entities with the mouse use the same with `EntitySpawnPositionProperties_CenteredOnPosition`, and `EntityPlacementPreview` for the green/red model. Entities hidden from the placing actor (`Entity.IsHiddenFrom()`) never block. `SpawnObjectTool` is the example.
 - To remove an entity during a tick use `World.MarkEntityToBeRemovedThisTick(e)`.
 - `WorldPosition`/`WorldRotation` are the simulation state. Rendering interpolates from the `Prev` values.
 - Render types: `NoRender`, `StandaloneModel`, `StandaloneGenerated` (function building a mesh), `Batch` (1x1, merged per chunk).
@@ -74,6 +74,7 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 - Walls are seen per `WallColumn`: seeing one wall reveals the whole column, which also has the vision collider. The vision state itself is stored in the walls, so it survives rebuilding the columns. Block walls are also revealed by the node on top and the node in front of them, and seeing one explores these nodes. Nodes hit from below are only explored and end the ray, so nothing on them is revealed (`Entity.Look` orders nodes before things starting at the same height).
 - Vision cutoff also cuts solid bodies (`DynamicNode.IsHiddenByVisionCutoff`), `WallMeshGenerator` closes them with a flat face.
 - `World.ActiveVisionActor` is whose view is rendered; null means everything is shown.
+- `Entity.VisibilityMode` (starting value from the `EntityDef`, changed with `SetVisibilityMode()`): `Normal`, `Invisible` (only seen by its own actor, drawn transparent) or `Revealed` (seen by everyone). Ask with `IsVisibleBy(actor)` / `IsHiddenFrom(actor)`.
 - Removed entities leave ghost markers for actors that had explored them.
 
 ## Rendering

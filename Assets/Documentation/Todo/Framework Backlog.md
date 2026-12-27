@@ -23,6 +23,7 @@
 	- When thinking about it, checking vision on a vision-blocking object, Raycast should be enough. Either you hit the desired object and it is visible, or you don't and it is not.
 		- This would go hand in hand with changing the vision system, so that vision is really checked for individual objects, and Look could no longer give vision to a random other thing when actually checking for a different thing. Because currently you might get vision to something, just because another thing is where it is and the ray to there hits the first thing. Or that was the case, not sure if it still is.
 	- RaycastAll is still needed for see-through things ofc.
+	- Also because vision updates can be kinda slow at times right now with many elements in range
 
 ## Performance
 - Increase performance of detecting climb transitions on empty perlin map

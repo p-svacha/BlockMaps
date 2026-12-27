@@ -74,6 +74,12 @@ namespace BlockmapFramework
         public int Variant;
 
         /// <summary>
+        /// How other actors can see this entity at the moment. Starts with the value of the Def.
+        /// </summary>
+        public VisibilityMode VisibilityMode => visibilityMode;
+        private VisibilityMode visibilityMode;
+
+        /// <summary>
         /// The exact world position this entity is at the moment.
         /// <br/> Equals transform.position when the entity is visible (in vision system).
         /// </summary>
@@ -161,6 +167,11 @@ namespace BlockmapFramework
         /// </summary>
         private Projector SelectionIndicator;
 
+        /// <summary>
+        /// How transparent invisible entities are drawn for those who can see them.
+        /// </summary>
+        private const float INVISIBLE_TRANSPARENCY = 0.5f;
+
         // Performance Profilers
         static readonly ProfilerMarker pm_SetOriginNode = new ProfilerMarker("SetOriginNode");
         static readonly ProfilerMarker pm_UpdateVision = new ProfilerMarker("UpdateVision");
@@ -194,6 +205,7 @@ namespace BlockmapFramework
             Actor = owner;
             IsMirrored = isMirrored;
             Variant = variant;
+            visibilityMode = Def.VisibilityMode;
             PlacementType = EntityPlacementType.AttachedToNode;
 
             // Initialize components
@@ -568,6 +580,7 @@ namespace BlockmapFramework
             if (actor == null) return true; // Everything is visible
             if (Actor == actor) return true; // This entity belongs to the given actor
             if (IsHiddenFrom(actor)) return false; // Entity is invisible for the given actor
+            if (VisibilityMode == VisibilityMode.Revealed) return true; // Entity is always visible for everyone
             if (SeenBy.FirstOrDefault(x => x.Actor == actor) != null) return true; // Entity is seen by an entity of given actor
             if (OccupiedNodes.Any(n => n.Zones.Any(z => z.ProvidesVision && z.Actor == actor))) return true; // Entity is inside a zone of actor that provides vision
             if (actor.Entities.Any(e => e.OriginNode == OriginNode)) return true; // Entity of given actor is on the same node as this
@@ -577,16 +590,20 @@ namespace BlockmapFramework
 
         /// <summary>
         /// Returns if the given actor can't see this entity, even if it is within the vision of their entities.
-        /// <br/>OnHiddenChanged needs to be called whenever the result of this changes.
         /// </summary>
-        protected virtual bool IsHiddenFrom(Actor actor) => false;
+        public bool IsHiddenFrom(Actor actor) => VisibilityMode == VisibilityMode.Invisible && actor != Actor;
 
         /// <summary>
-        /// Updates everything that depends on IsHiddenFrom.
+        /// Changes how other actors can see this entity and updates everything that depends on it.
         /// </summary>
-        protected void OnHiddenChanged()
+        public void SetVisibilityMode(VisibilityMode mode)
         {
-            foreach (Entity e in SeenBy) UpdateLastSeenInformationFor(e.Actor);
+            if (mode == VisibilityMode) return;
+
+            UpdateLastSeenInformation(); // For actors that may not see it anymore afterwards
+            visibilityMode = mode;
+            UpdateLastSeenInformation(); // For actors that may see it now
+
             UpdateVisibility();
         }
 
@@ -639,11 +656,12 @@ namespace BlockmapFramework
                 // Update transform where the entity gets rendered
                 UpdateMeshObjectTransform();
 
-                // Entity is currently visible => fully opaque
+                // Entity is currently visible => fully opaque, or slightly transparent if it is invisible for others
                 if (IsVisibleBy(player))
                 {
-                    // Render entity fully opaque (will only have an effect on materials with EntityShaderTransparent, not EntityShaderOpaque
-                    foreach (Material m in MeshRenderer.materials) m.SetFloat("_Transparency", 0);
+                    // Set transparency (will only have an effect on materials with EntityShaderTransparent, not EntityShaderOpaque
+                    float transparency = VisibilityMode == VisibilityMode.Invisible ? INVISIBLE_TRANSPARENCY : 0f;
+                    foreach (Material m in MeshRenderer.materials) m.SetFloat("_Transparency", transparency);
 
                     // Remove fog of war tint
                     for (int i = 0; i < MeshRenderer.materials.Length; i++)
@@ -1415,13 +1433,7 @@ namespace BlockmapFramework
             if (PlacementType != EntityPlacementType.AttachedToNode) throw new System.Exception($"Can't set origin node of {LabelCap} because its placement type is not 'AttachedToNode'.");
 
             // Before setting new origin, update last known position for all players seeing this entity
-            if (OriginNode != null) // Only if it had an origin node before
-            {
-                foreach (Actor p in World.GetAllActors())
-                {
-                    if (IsVisibleBy(p)) UpdateLastSeenInformationFor(p);
-                }
-            }
+            if (OriginNode != null) UpdateLastSeenInformation(); // Only if it had an origin node before
 
             // Set new origin
             OriginNode = node;
@@ -1556,6 +1568,17 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Sets the "last seen information" to the entity's current state for all actors that see it right now.
+        /// </summary>
+        private void UpdateLastSeenInformation()
+        {
+            foreach (Actor actor in World.GetAllActors())
+            {
+                if (IsVisibleBy(actor)) UpdateLastSeenInformationFor(actor);
+            }
+        }
+
+        /// <summary>
         /// Sets the "last seen information" for the given actor to the entity's current state.
         /// </summary>
         public void UpdateLastSeenInformationFor(Actor actor)
@@ -1589,6 +1612,7 @@ namespace BlockmapFramework
             SaveLoadManager.SaveOrLoadPrimitive(ref overrideHeight, "overrideHeight");
             SaveLoadManager.SaveOrLoadPrimitive(ref IsMirrored, "isMirrored");
             SaveLoadManager.SaveOrLoadPrimitive(ref Variant, "variant");
+            SaveLoadManager.SaveOrLoadPrimitive(ref visibilityMode, "visibilityMode");
             SaveLoadManager.SaveOrLoadPrimitive(ref Rotation, "rotation");
             SaveLoadManager.SaveOrLoadReference(ref Actor, "owner");
 

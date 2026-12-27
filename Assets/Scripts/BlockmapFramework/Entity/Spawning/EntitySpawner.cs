@@ -79,8 +79,8 @@ namespace BlockmapFramework
                     return false;
                 }
 
-                // Check if node already has an entity
-                if (!spawnProps.AllowCollisionWithOtherEntities && occupiedNode.Entities.Count > 0)
+                // Check if node already has an entity. Hidden ones are ignored, else the actor would find out about them
+                if (!spawnProps.AllowCollisionWithOtherEntities && occupiedNode.Entities.Any(e => !e.IsHiddenFrom(spawnProps.ResolvedActor)))
                 {
                     failReason = "Something is in the way";
                     return false;

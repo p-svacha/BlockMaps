@@ -26,9 +26,9 @@ namespace CaptureTheFlag
         public bool PreventsActing { get; init; } = false;
 
         /// <summary>
-        /// If true, the opponent can't see the character. They can still be tagged when an opponent ends up on the same tile.
+        /// How the opponent can see the character. Invisible characters can still be tagged when an opponent ends up on the same tile.
         /// </summary>
-        public bool MakesInvisible { get; init; } = false;
+        public VisibilityMode VisibilityMode { get; init; } = VisibilityMode.Normal;
 
         public int GetSkillChange(SkillDef skill) => SkillChanges.TryGetValue(skill, out int change) ? change : 0;
     }
@@ -75,7 +75,7 @@ namespace CaptureTheFlag
                     Label = "invisible",
                     Description = "Can't be seen by the opponent, but still gets tagged when they end up on the same tile.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "CamouflageCloak"),
-                    MakesInvisible = true,
+                    VisibilityMode = VisibilityMode.Invisible,
                 },
             };
         }

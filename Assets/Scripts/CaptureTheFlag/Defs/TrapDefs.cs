@@ -20,6 +20,7 @@ namespace CaptureTheFlag
             Dimensions = new Vector3Int(2, 1, 2),
             Impassable = false,
             BlocksVision = false,
+            VisibilityMode = VisibilityMode.Invisible,
             RequiresFlatTerrain = true,
             RenderProperties = new EntityRenderProperties()
             {

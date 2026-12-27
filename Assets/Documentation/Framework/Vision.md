@@ -13,4 +13,9 @@ Some things get explored without being visible, because a ray hit something atta
 
 For entities, each actor remembers where it last saw them. If a known entity disappears unseen, a **ghost marker** stays until the actor looks there again.
 
-Code: `Entity.GetCurrentVision()`, `Entity.Look()`
+The **visibility mode** of an entity decides how other actors can see it. Its own actor always sees it.
+- **Normal**: when it is in their vision.
+- **Invisible**: never. Drawn slightly transparent for its own actor.
+- **Revealed**: always, no matter where it is.
+
+Code: `Entity.SetVisibilityMode()`, `Entity.GetCurrentVision()`, `Entity.Look()`

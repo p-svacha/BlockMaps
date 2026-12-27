@@ -65,6 +65,11 @@ namespace BlockmapFramework
         public VisionColliderType VisionColliderType { get; init; } = VisionColliderType.EntityShape;
 
         /// <summary>
+        /// How other actors can see this entity. Can be changed for a single entity with Entity.SetVisibilityMode().
+        /// </summary>
+        public VisibilityMode VisibilityMode { get; init; } = VisibilityMode.Normal;
+
+        /// <summary>
         /// Flag if entity can only be placed when the whole footprint is flat.
         /// </summary>
         public bool RequiresFlatTerrain { get; init; } = false;
@@ -110,6 +115,7 @@ namespace BlockmapFramework
             RenderProperties = new EntityRenderProperties(orig.RenderProperties);
             BlocksVision = orig.BlocksVision;
             VisionColliderType = orig.VisionColliderType;
+            VisibilityMode = orig.VisibilityMode;
             VisionRange = orig.VisionRange;
             Dimensions = new Vector3Int(orig.Dimensions.x, orig.Dimensions.y, orig.Dimensions.z);
             OverrideHeights = orig.OverrideHeights.ToDictionary(x => new Vector2Int(x.Key.x, x.Key.y), x => x.Value);
