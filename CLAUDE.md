@@ -10,7 +10,7 @@ All code is in `Assets/Scripts` (one assembly, no asmdefs, no tests):
 
 | Folder | Namespace | What |
 |---|---|---|
-| `BlockmapFramework/` | `BlockmapFramework` (+ `.Defs`, `.WorldGeneration`) | The framework |
+| `BlockmapFramework/` | `BlockmapFramework` (+ `.WorldGeneration`) | The framework |
 | `BlockEditor/` | `WorldEditor` | World editor, also the testbed for the framework |
 | `CaptureTheFlag/` | `CaptureTheFlag` (+ `.AI`, `.UI`, `.Network`) | Turn-based 1v1 tactics game, SP + P2P multiplayer |
 | `TheThoriumChallenge/` | `TheThoriumChallenge` | Early-stage creature roguelike |
@@ -27,13 +27,13 @@ Owner's docs: `README.md` (public overview) and the Obsidian vault `Assets/Docum
 - **Dependency direction**: games and editor use the framework, never the reverse. (The editor also uses both games.)
 - **Plain C# simulation**: `World`, nodes, entities, comps are not MonoBehaviours. MonoBehaviours are only for the `GameLoop` subclass per project, UI, editor tools, camera, chunk meshes/renderers, network.
 - **GameLoop**: `Tick()` (fixed 60 TPS) holds all simulation and state. `HandleInputs()`, `OnFrame()`, `Render(alpha)` run per frame. World system updates run in `FixedUpdate` on purpose, do not move them.
-- **Defs** (inspired by RimWorld): all content is defined in C# as `Def` subclasses, no ScriptableObjects. Look up with `XDefOf.Name` or `DefDatabase<T>`.
+- **Defs** (inspired by RimWorld): all content is defined in C# as `Def` subclasses, no ScriptableObjects. Look up with `XDefOf.Name` or `DefDatabase<T>`. `XDefs` and `XDefOf` share the file `XDefs.cs`. If `XDef` itself is small (a few attributes, no real logic), all three are in `XDef.cs`. The order is always Def, Defs, DefOf. If the defs of a type are split over several files, `XDef` has its own file and each file ends with the DefOf of its defs (own class like `RetroSurfaceDefOf`, or `partial` like `EntityDefOf`, with `[DefOf]` only on the main part).
 - **Entities are composed**: `EntityDef.Components` (`CompProperties_X`) creates `Comp_X : EntityComp`. Subclass `Entity`/`MovingEntity` only for behaviour that doesn't fit a comp.
 - **All world changes go through `World`** (`CanBuildX` / `BuildX` / `RemoveX`, documented in `IWorld`), with `updateWorld: true` at runtime and `false` in world generation.
 
 ## Code style
 
-- Allman braces, 4 spaces, block-scoped namespaces, one type per file named after it (small related enums may share the file). C# 9.
+- Allman braces, 4 spaces, block-scoped namespaces, one type per file named after it (small related enums may share the file, `Def` classes are grouped, see Defs above). C# 9.
 - PascalCase for types, methods, properties and fields, **including private fields** (`private HashSet<BlockmapNode> HighlightedNodes`). camelCase for locals and parameters, and for private backing fields of a property (`private int id; public override int Id => id;`). Constants mostly `UPPER_SNAKE_CASE`.
 - Underscore names mark the variant of a concept: `Comp_Movement`, `CompProperties_Movement`, `Action_Movement`, `AIJob_Flee`, `Ability_Bite`, `WorldGenerator_Forest`, `UI_Lobby`.
 - Explicit types over `var`. Target-typed `new()` only for fields and defaults.

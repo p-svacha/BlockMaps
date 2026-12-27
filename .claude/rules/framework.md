@@ -50,10 +50,10 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 - A Def that reads `XDefOf.Y` in its initializer needs Y to be loaded earlier. Use a `GetDefs()` method rather than a static list in that case.
 - `[DefOf]` classes are bound by reflection: field name must equal `DefName`, and there is one per Def type and project.
 - Domain reload is off when entering play mode, so static fields keep their value while project defs are created again. Never store defs from a `GetDefs()` method in a static field, use a getter (`=>`) instead.
-- Shared content goes in `Defs/Global*Defs.cs`, project content in that project.
+- `Base/Def` is the def system, `Defs/` has all framework def types and the shared content (`Global*Defs` classes). Project content goes in that project.
 - `Label` is lowercase (`LabelCap` for display).
 - Variants use the copy constructor: `new EntityDef(HumanBase) { ... }`. **When adding a property to `EntityDef`, `EntityRenderProperties` or a `CompProperties`, also add it to the copy constructor / `Clone()`**, else it is silently lost in derived defs.
-- New Def type: `XDef : Def`, `XDefOf`, `XDefs`, and `AddDefs` in the project's start (or `AddAllGlobalDefs`).
+- New Def type: `XDef : Def`, `XDefOf`, `XDefs` (files: see `CLAUDE.md`), and `AddDefs` in the project's start (or `AddAllGlobalDefs`).
 
 ## Movement attributes
 

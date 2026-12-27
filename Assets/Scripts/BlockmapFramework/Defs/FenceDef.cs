@@ -50,4 +50,28 @@ namespace BlockmapFramework
         /// </summary>
         public System.Action<MeshBuilder, BlockmapNode, Direction, int, bool> GenerateMeshFunction = null;
     }
+
+    /// <summary>
+    /// The collection of all FenceDefs that are useful globally for all projects.
+    /// </summary>
+    public static class GlobalFenceDefs
+    {
+        public static List<FenceDef> Defs => new List<FenceDef>()
+        {
+            new FenceDef()
+            {
+                DefName = "WoodenFence",
+                Label = "wooden Fence",
+                Description = "A simple wooden fence.",
+                UiSprite = HelperFunctions.TextureToSprite(GlobalEntityDefs.ThumbnailPath + "Fences/WoodenFence"),
+                GenerateMeshFunction = MeshGen_WoodenFence.DrawMesh,
+            }
+        };
+    }
+
+    [DefOf]
+    public static class FenceDefOf
+    {
+        public static FenceDef WoodenFence;
+    }
 }

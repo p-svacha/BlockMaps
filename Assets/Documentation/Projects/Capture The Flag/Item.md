@@ -9,4 +9,4 @@ The category decides how an item is used and which level of the interaction [[Sk
 
 A character that goes to jail drops their item where they were.
 
-Code: `Defs/ItemDefs.cs` (all items), `Defs/ItemCategoryDefs.cs`
+Code: `Defs/ItemDefs.cs` (all items), `Defs/ItemCategoryDef.cs`

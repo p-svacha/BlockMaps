@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
+using UnityEditor;
 
-namespace BlockmapFramework.Defs
+namespace BlockmapFramework
 {
     public static class GlobalEntityDefs
     {
@@ -205,5 +205,20 @@ namespace BlockmapFramework.Defs
 
             return Defs;
         }
+    }
+
+    [DefOf]
+    public static partial class EntityDefOf
+    {
+        public static EntityDef Door;
+        public static EntityDef ProcHedge;
+        public static EntityDef Ladder;
+
+        // Cactus
+        public static EntityDef Saguaro_01_Small;
+        public static EntityDef Saguaro_01_Medium;
+        public static EntityDef Saguaro_01_Big;
+
+        public static EntityDef Log_01_Small;
     }
 }

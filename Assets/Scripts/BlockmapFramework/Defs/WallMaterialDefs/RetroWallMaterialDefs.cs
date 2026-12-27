@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace BlockmapFramework.Defs
+namespace BlockmapFramework
 {
     /// <summary>
     /// WallMaterialDefs for simple textures extracted from old games.
@@ -50,5 +50,15 @@ namespace BlockmapFramework.Defs
                 MaterialName = "fy_pool_day/tile_blue_mini",
             },
         };
+    }
+
+    [DefOf]
+    public static class RetroWallMaterialDefOf
+    {
+        public static WallMaterialDef fy_pool_day_TileWhite;
+        public static WallMaterialDef fy_pool_day_TileRed;
+        public static WallMaterialDef fy_pool_day_TileBlue;
+        public static WallMaterialDef fy_pool_day_TileMiniRed;
+        public static WallMaterialDef fy_pool_day_TileMiniBlue;
     }
 }

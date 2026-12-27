@@ -7,7 +7,6 @@ using UnityEngine.EventSystems;
 using BlockmapFramework;
 using TMPro;
 using BlockmapFramework.WorldGeneration;
-using BlockmapFramework.Defs;
 using TheThoriumChallenge.WorldGeneration;
 using TheThoriumChallenge;
 
@@ -68,8 +67,8 @@ namespace WorldEditor
 
             // Load defs
             DefDatabaseRegistry.AddAllGlobalDefs();
-            DefDatabase<WorldModifierDef>.AddDefs(EditorDefs.WorldModifierDefs);
-            DefDatabase<EntityDef>.AddDefs(EditorDefs.EntityDefs);
+            DefDatabase<WorldModifierDef>.AddDefs(WorldModifierDefs.Defs);
+            DefDatabase<EntityDef>.AddDefs(EntityDefs.Defs);
             DefDatabase<CaptureTheFlag.SkillDef>.AddDefs(CaptureTheFlag.SkillDefs.GetDefs());
             DefDatabase<EntityDef>.AddDefs(CaptureTheFlag.EntityDefs.GetObjectDefs());
             DefDatabase<EntityDef>.AddDefs(CaptureTheFlag.EntityDefs.GetCharacterDefs());

@@ -4,4 +4,4 @@ A modifier is an effect on a character in [[Capture The Flag]], shown next to th
 - It lasts for some turns or until it is removed. Turns are counted down at the start of the own turn.
 - Getting the same modifier again only restarts its duration. Different ones add up.
 
-Code: `Defs/ModifierDefs.cs` (all modifiers), `CtfCharacter.AddModifier()`
+Code: `Defs/ModifierDef.cs` (all modifiers), `CtfCharacter.AddModifier()`

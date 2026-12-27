@@ -12,4 +12,31 @@ namespace TheThoriumChallenge
         /// </summary>
         public Dictionary<CreatureClassDef, Effectiveness> Effectivess { get; init; }
     }
+
+    public static class DamageTypeDefs
+    {
+        public static List<DamageTypeDef> GetDefs()
+        {
+            return new List<DamageTypeDef>()
+            {
+                new DamageTypeDef()
+                {
+                    DefName = "Pierce",
+                    Label = "pierce",
+                    Description = "Damage that punctures the target.",
+                    Effectivess = new Dictionary<CreatureClassDef, Effectiveness>()
+                    {
+                        { CreatureClassDefOf.Squishy, Effectiveness.Normal },
+                        { CreatureClassDefOf.Insect, Effectiveness.Normal },
+                    }
+                }
+            };
+        }
+    }
+
+    [DefOf]
+    public static class DamageTypeDefOf
+    {
+        public static DamageTypeDef Pierce;
+    }
 }

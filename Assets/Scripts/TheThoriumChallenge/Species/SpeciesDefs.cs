@@ -93,4 +93,11 @@ namespace TheThoriumChallenge
             };
         }
     }
+
+    [DefOf]
+    public class SpeciesDefOf
+    {
+        public static EntityDef Squishgrub;
+        public static EntityDef Snapper;
+    }
 }

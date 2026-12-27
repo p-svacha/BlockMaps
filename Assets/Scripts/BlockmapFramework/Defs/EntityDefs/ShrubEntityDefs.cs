@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static BlockmapFramework.Defs.GlobalEntityDefs;
+using static BlockmapFramework.GlobalEntityDefs;
 
-namespace BlockmapFramework.Defs
+namespace BlockmapFramework
 {
     public static class ShrubEntityDefs
     {
@@ -122,5 +122,15 @@ namespace BlockmapFramework.Defs
                 },
             };
         }
+    }
+
+    public static partial class EntityDefOf
+    {
+        public static EntityDef Shrub_01;
+        public static EntityDef Shrub_02_Small;
+        public static EntityDef Shrub_02_Medium;
+        public static EntityDef Shrub_Tall_01;
+        public static EntityDef Shrub_Wide_01;
+        public static EntityDef Grass_01;
     }
 }

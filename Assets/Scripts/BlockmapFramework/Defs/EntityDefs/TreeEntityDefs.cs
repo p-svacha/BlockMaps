@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static BlockmapFramework.Defs.GlobalEntityDefs;
+using static BlockmapFramework.GlobalEntityDefs;
 
-namespace BlockmapFramework.Defs
+namespace BlockmapFramework
 {
     public static class TreeEntityDefs
     {
@@ -163,5 +163,22 @@ namespace BlockmapFramework.Defs
                 },
             };
         }
+    }
+
+    public static partial class EntityDefOf
+    {
+        public static EntityDef Pine_01_Tiny;
+        public static EntityDef Pine_01_Small;
+        public static EntityDef Pine_01_Medium;
+        public static EntityDef Pine_01_Big;
+
+        public static EntityDef Palm_Tree_01;
+        public static EntityDef Palm_Tree_02;
+
+        public static EntityDef Dead_Tree_01;
+        public static EntityDef Dead_Tree_02;
+        public static EntityDef Dead_Tree_03;
+        public static EntityDef Dead_Tree_04;
+        public static EntityDef Dead_Tree_05;
     }
 }

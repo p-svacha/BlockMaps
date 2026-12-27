@@ -14,4 +14,21 @@ namespace BlockmapFramework.WorldGeneration
         /// </summary>
         public System.Action<World, Parcel, BlockmapNode, bool> GenerateAction { get; init; } = (world, parcel, node, updateWorld) => throw new System.Exception("GenerateAction not defined");
     }
+
+    /// <summary>
+    /// The collection of all MapGenFeatureDefs that are useful globally for all projects.
+    /// </summary>
+    public static class GlobalMapGenFeatureDefs
+    {
+        public static List<MapGenFeatureDef> Defs = new List<MapGenFeatureDef>()
+        {
+            new MapGenFeatureDef()
+            {
+                DefName = "Shack",
+                Label = "shack",
+                Description = "A one-story shack.",
+                GenerateAction = ShackGenerator.GenerateShack
+            },
+        };
+    }
 }

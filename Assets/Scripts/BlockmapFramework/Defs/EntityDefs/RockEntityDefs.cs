@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static BlockmapFramework.Defs.GlobalEntityDefs;
+using static BlockmapFramework.GlobalEntityDefs;
 
-namespace BlockmapFramework.Defs
+namespace BlockmapFramework
 {
     public static class RockEntityDefs
     {
@@ -168,5 +168,18 @@ namespace BlockmapFramework.Defs
                 },
             };
         }
+    }
+
+    public static partial class EntityDefOf
+    {
+        public static EntityDef Rock_01_Small;
+        public static EntityDef Rock_01_Medium;
+        public static EntityDef Rock_01_Big;
+        public static EntityDef Rock_01_Large;
+        public static EntityDef Rock_02_Small;
+        public static EntityDef Rock_03_Small;
+        public static EntityDef Rock_04_Small;
+        public static EntityDef Rock_05_Small;
+        public static EntityDef Rock_06_Small;
     }
 }

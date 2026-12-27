@@ -2,7 +2,7 @@ using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static BlockmapFramework.Defs.GlobalEntityDefs;
+using static BlockmapFramework.GlobalEntityDefs;
 
 namespace TheThoriumChallenge
 {

@@ -2,7 +2,7 @@ using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static BlockmapFramework.Defs.GlobalEntityDefs;
+using static BlockmapFramework.GlobalEntityDefs;
 
 namespace CaptureTheFlag
 {
@@ -43,5 +43,10 @@ namespace CaptureTheFlag
                 }
             };
         }
+    }
+
+    public static partial class EntityDefOf
+    {
+        public static EntityDef CtfItem_Apple;
     }
 }

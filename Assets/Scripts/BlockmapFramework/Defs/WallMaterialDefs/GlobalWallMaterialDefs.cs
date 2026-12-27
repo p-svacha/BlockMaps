@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace BlockmapFramework.Defs
+namespace BlockmapFramework
 {
     /// <summary>
     /// The collection of all WallMaterialDefs that are useful globally for all projects.
@@ -75,5 +75,16 @@ namespace BlockmapFramework.Defs
                 ClimbSkillRequirement = ClimbingCategory.Advanced,
             },
         };
+    }
+
+    [DefOf]
+    public static class WallMaterialDefOf
+    {
+        public static WallMaterialDef Brick;
+        public static WallMaterialDef Cliff;
+        public static WallMaterialDef Cliff_Desert;
+        public static WallMaterialDef CorrugatedSteel;
+        public static WallMaterialDef MetalDark;
+        public static WallMaterialDef WoodPlanks;
     }
 }

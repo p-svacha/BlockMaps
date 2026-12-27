@@ -27,4 +27,29 @@ namespace CaptureTheFlag
 
         public int GetSkillChange(SkillDef skill) => SkillChanges.TryGetValue(skill, out int change) ? change : 0;
     }
+
+    public static class ModifierDefs
+    {
+        public static List<ModifierDef> GetDefs()
+        {
+            return new List<ModifierDef>()
+            {
+                new ModifierDef()
+                {
+                    DefName = "Jailed",
+                    Label = "jailed",
+                    Description = "Unable to do anything.",
+                    UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
+                    IsGood = false,
+                    PreventsActing = true,
+                },
+            };
+        }
+    }
+
+    [DefOf]
+    public static class ModifierDefOf
+    {
+        public static ModifierDef Jailed;
+    }
 }

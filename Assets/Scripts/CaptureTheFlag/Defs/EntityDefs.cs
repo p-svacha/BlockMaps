@@ -1,9 +1,9 @@
 using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
-using static BlockmapFramework.Defs.GlobalEntityDefs;
+using System.Linq;
+using static BlockmapFramework.GlobalEntityDefs;
 
 namespace CaptureTheFlag
 {
@@ -186,5 +186,21 @@ namespace CaptureTheFlag
                 },
             };
         }
+    }
+
+    [DefOf]
+    public static partial class EntityDefOf
+    {
+        public static EntityDef Flag;
+        public static EntityDef ProcHedge;
+
+        public static EntityDef Human1;
+        public static EntityDef Human2;
+        public static EntityDef Human3;
+        public static EntityDef Human4;
+        public static EntityDef Human5;
+        public static EntityDef Human6;
+        public static EntityDef Dog1;
+        public static EntityDef Dog2;
     }
 }
