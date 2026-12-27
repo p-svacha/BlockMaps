@@ -14,7 +14,6 @@ namespace BlockmapFramework
         {
             Instance = this;
             gameObject.SetActive(false);
-            StatDetailsText.color = UiColors.STANDARD;
             CloseButton.onClick.AddListener(() => gameObject.SetActive(false));
         }
 
@@ -47,7 +46,7 @@ namespace BlockmapFramework
 
         public void ShowDetails(EntityInfoEntry entry)
         {
-            StatDetailsText.text = $"{UiColors.Highlight(entry.Label)}\n\n{entry.Details}";
+            StatDetailsText.text = $"{entry.Label}\n\n{entry.Details}";
         }
     }
 }

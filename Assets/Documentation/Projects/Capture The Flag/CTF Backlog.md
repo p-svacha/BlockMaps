@@ -37,6 +37,11 @@ Todo's for [[Capture The Flag]].
 	- **Robots**: Characters with battery life (BL) instead of stamina, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
 
+## Readability
+- make it clearer when a character was "last seen" as opposed to currently visible
+	- currently displayed by transparency
+	- maybe add additional effect (maybe "(last seen") behind name or so)
+
 ## Misc Other
 - More walls should be climbable
 - Notifications:
@@ -70,7 +75,6 @@ Todo's for [[Capture The Flag]].
 - if that works, try hosting the game on a website
 
 ## From playtest
-- dropping an item makes color weird on nodes you can go on
 - moving characters should have indicator on top rowd
 - enemies disappear for a second when moving through own character
 - make flag pole be in center of tile
@@ -79,7 +83,6 @@ Todo's for [[Capture The Flag]].
 - mark nodes in neutral territory with enemies on them not as passable/green
 
 ## Unsorted
-- give everyone names
 - turn counter and display
 - Improve performance for far away pathfinding or disable, just find a solution for the lag spikes
 - Lobby: Back to Menu Button
@@ -149,6 +152,7 @@ Todo's for [[Capture The Flag]].
 	- shows character positions
 	- interactable to move camera
 - Add (last seen x turns ago) to entities not visible but explored
+- The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass)
 
 ## Maps
 - Forest Generator:
@@ -189,6 +193,7 @@ Todo's for [[Capture The Flag]].
 	- It would make sense to have a job/rule, that defenders that are currently closer the own flag than the tag target, (may) try to instead go in between the flag and the tag target.
 	- Alternatively, or additionally, there could also be a job/rule, that if multiple characters are assigned to tag someone, only 1 is a chaser, and the other ones try to block path / surround somehow, instead of all blindly chasing.
 - Bots should be able to use doors. Characters that can interact with doors should not see doors as an obstacle, and simply use the door ability on their way.
+- Bots should be able to use more abilities (not just jail), goes hand in hand with other to-do's
 - Bots should be able to use items.
 	- If they are not doing something important and see an item, they should go pick it up.
 	- They should also use items when it makes sense.

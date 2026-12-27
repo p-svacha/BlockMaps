@@ -13,10 +13,6 @@ public class Tooltip : MonoBehaviour
     {
         Instance = this;
         gameObject.SetActive(false);
-
-        Title.color = UiColors.IMPORTANT;
-        Title.fontStyle = FontStyles.Bold;
-        Text.color = UiColors.STANDARD;
     }
 
     [Header("Elements")]

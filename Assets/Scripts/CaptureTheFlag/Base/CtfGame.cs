@@ -56,6 +56,11 @@ namespace CaptureTheFlag
             // Init materials
             MaterialManager.InitializeBlendableSurfaceMaterial();
 
+            // Tooltip style
+            Tooltip.Instance.Title.color = UiColors.IMPORTANT;
+            Tooltip.Instance.Title.fontStyle = FontStyles.Bold;
+            Tooltip.Instance.Text.color = UiColors.STANDARD;
+
             // Menu UIs
             MainMenuUI.Init(this);
             LobbyUI.Init(this);
