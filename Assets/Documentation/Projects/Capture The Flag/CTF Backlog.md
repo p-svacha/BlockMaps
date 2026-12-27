@@ -14,8 +14,10 @@ Todo's for [[Capture The Flag]].
 		- Tag-Gun: Tag any opponent in your territory with direct line of sight
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
-		- Spyglass: vision +2
+		- Spyglass: vision +1, see invisible entities
 		- Water helmet: stamina +1
+		- X-Ray: see EVERYTHING in vision range (through entities, through walls)
+			- This should go with a framework change. The framework should offer a VisionMode for entities. Either "Raycast" or "Full". Raycast is the current system. Full would just make everything in range visible (aoe2 style). The item modifier would then simply change the vision mode of the character.
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- Jail trap: Victim gets sent to jail immediately

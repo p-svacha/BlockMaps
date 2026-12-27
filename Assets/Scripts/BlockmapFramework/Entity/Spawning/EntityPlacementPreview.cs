@@ -1,0 +1,74 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace BlockmapFramework
+{
+    /// <summary>
+    /// A colored model showing where an entity would be placed, green if it can be placed there and red if not.
+    /// <br/>Only works for entities that are rendered as a standalone model.
+    /// </summary>
+    public class EntityPlacementPreview
+    {
+        private GameObject PreviewObject;
+        private MeshFilter MeshFilter;
+        private MeshRenderer MeshRenderer;
+
+        public EntityPlacementPreview(EntityDef def)
+        {
+            PreviewObject = new GameObject("EntityPlacementPreview");
+            MeshFilter = PreviewObject.AddComponent<MeshFilter>();
+            MeshRenderer = PreviewObject.AddComponent<MeshRenderer>();
+
+            SetDef(def);
+        }
+
+        /// <summary>
+        /// Changes the entity that is shown. Stays hidden until the next Show().
+        /// </summary>
+        public void SetDef(EntityDef def)
+        {
+            // Get the mesh and materials from the prefab
+            MeshFilter prefabMeshFilter = def.RenderProperties.Model.GetComponent<MeshFilter>();
+            MeshRenderer prefabMeshRenderer = def.RenderProperties.Model.GetComponent<MeshRenderer>();
+
+            if (prefabMeshFilter != null && prefabMeshRenderer != null)
+            {
+                MeshFilter.mesh = prefabMeshFilter.sharedMesh;
+                MeshRenderer.sharedMaterials = prefabMeshRenderer.sharedMaterials;
+                foreach (Material mat in MeshRenderer.materials) mat.SetFloat("_UseTextures", 0);
+            }
+
+            Hide();
+        }
+
+        /// <summary>
+        /// Shows the preview where the entity would be spawned with the given (resolved) spawn properties.
+        /// </summary>
+        public void Show(EntitySpawnProperties spawnProps, EntitySpawnPositionProperties_CenteredOnPosition positionProps, bool canPlace)
+        {
+            EntityDef def = spawnProps.ResolvedDef;
+            PreviewObject.SetActive(true);
+
+            // Transform
+            if (spawnProps.ResolvedTargetNode == null) PreviewObject.transform.position = positionProps.GetFootprintCenter(spawnProps);
+            else PreviewObject.transform.position = def.RenderProperties.GetWorldPositionFunction(def, spawnProps.World, spawnProps.ResolvedTargetNode, spawnProps.ResolvedRotation, spawnProps.ResolvedHeight, spawnProps.ResolvedMirrored);
+            PreviewObject.transform.rotation = HelperFunctions.Get2dRotationByDirection(spawnProps.ResolvedRotation);
+            PreviewObject.transform.localScale = def.RenderProperties.ModelScale;
+            if (spawnProps.ResolvedMirrored) HelperFunctions.SetAsMirrored(PreviewObject);
+
+            // Color
+            foreach (Material mat in MeshRenderer.materials) mat.color = canPlace ? Color.green : Color.red;
+        }
+
+        public void Hide()
+        {
+            PreviewObject.SetActive(false);
+        }
+
+        public void Destroy()
+        {
+            GameObject.Destroy(PreviewObject);
+        }
+    }
+}

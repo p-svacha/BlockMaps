@@ -35,7 +35,7 @@ namespace BlockmapFramework
             }
 
             // Get which nodes would be occupied when spawning the entity
-            HashSet<BlockmapNode> occupiedNodes = EntityManager.GetOccupiedNodes(spawnProps);
+            HashSet<BlockmapNode> occupiedNodes = spawnProps.ResolvedTargetNode == null ? null : EntityManager.GetOccupiedNodes(spawnProps);
 
             // Terrain below entity is not fully connected and therefore occupiedNodes is null
             if (occupiedNodes == null)

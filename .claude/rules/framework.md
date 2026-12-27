@@ -40,6 +40,7 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 - `World.SpawnEntity(...)`: `OnCreate` (creates comps, calls `OnCompInitialized` per comp), `OnCreated`, `preInit` callback, `Init` (`OnStartInitialization` ... `OnInitialized`), register (`OnRegister`). On load: `ExposeDataForSaveAndLoad`, `PostLoad` (`OnRegister`, `OnPostLoad`), `Init`.
 - Subclasses override these hooks plus `OnTick()` and `Render(alpha)`, and cache their comps in `OnCompInitialized`.
 - To randomly place entities use `EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(world) { Def, PositionProperties, Actor, ... })`.
+- To place entities with the mouse use the same with `EntitySpawnPositionProperties_CenteredOnPosition`, and `EntityPlacementPreview` for the green/red model. `SpawnObjectTool` is the example.
 - To remove an entity during a tick use `World.MarkEntityToBeRemovedThisTick(e)`.
 - `WorldPosition`/`WorldRotation` are the simulation state. Rendering interpolates from the `Prev` values.
 - Render types: `NoRender`, `StandaloneModel`, `StandaloneGenerated` (function building a mesh), `Batch` (1x1, merged per chunk).

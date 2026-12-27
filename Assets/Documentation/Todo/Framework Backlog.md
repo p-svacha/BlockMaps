@@ -39,13 +39,11 @@
 	- examples are AutumnLeaves, Snow, Moss
 - dig/tunnel?
 
-## Entity pivot
-- entities have an additional PivotDirection (SW, SE, NW, NE). Default is SW
-	- it defines what corner of the entity OriginNode represents
-	- adapt GetOccupiednodes and GetWorldPosition to support this new system
-	- when implemented, remove/make optional requirement that footprint needs to be fully connected. If it's not, then these just don't get added to occupied nodes
-		- i need this i.e. so that rocks can clip into cliffs
-		- THEN ALSO CHECK in blockmapnode.isImpassable if another nearby entity blocks this node according to its pivot, size and shape
+## Entities clipping into terrain
+- remove/make optional requirement that footprint needs to be fully connected. If it's not, then these just don't get added to occupied nodes
+	- i need this i.e. so that rocks can clip into cliffs
+	- THEN ALSO CHECK in blockmapnode.isImpassable if another nearby entity blocks this node according to its origin, size and shape
+- Maybe this can also be solved by simply finally using the EntityPlacementType.FreeFloating, where entities float in 3D space and pathfinding impact gets resolved from there. Needs some analysis for sure how to best tackle this issue.
 
 ## Entity nodes
 - make it possible to define invisible EntityNodes per entity

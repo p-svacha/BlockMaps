@@ -15,7 +15,7 @@ namespace WorldEditor
         public override string Name => "Spawn Object";
         public override Sprite Icon => ResourceManager.LoadSprite(IconBasePath + "SpawnObject");
 
-        private GameObject BuildPreview;
+        private EntityPlacementPreview BuildPreview;
 
         private EntityDef SelectedEntity;
         private Direction CurrentRotation;
@@ -58,11 +58,12 @@ namespace WorldEditor
             {
                 // Generate spawn properties
                 Actor owner = World.GetActor(PlayerDropdown.options[PlayerDropdown.value].text);
+                EntitySpawnPositionProperties_CenteredOnPosition positionProperties = new EntitySpawnPositionProperties_CenteredOnPosition(World.HoveredNode, World.HoveredWorldPosition);
                 SpawnProperties = new EntitySpawnProperties(World)
                 {
                     Def = SelectedEntity,
                     Actor = owner,
-                    PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(World.HoveredNode),
+                    PositionProperties = positionProperties,
                     Rotation = CurrentRotation,
                     Mirrored = MirrorToggle.isOn,
                     VariantName = VariantDropdown.options[VariantDropdown.value].text,
@@ -74,27 +75,11 @@ namespace WorldEditor
                 // Check if entity can be placed
                 bool canPlace = EntitySpawner.CanSpawnEntity(SpawnProperties, inWorldGen: false, out string failReason);
 
-                BuildPreview.gameObject.SetActive(true);
-                BuildPreview.transform.position = SelectedEntity.RenderProperties.GetWorldPositionFunction(SelectedEntity, World, World.HoveredNode, CurrentRotation, SelectedEntity.Dimensions.y, false);
-                BuildPreview.transform.rotation = HelperFunctions.Get2dRotationByDirection(CurrentRotation);
-                BuildPreview.transform.localScale = SelectedEntity.RenderProperties.ModelScale;
-                if (MirrorToggle.isOn) HelperFunctions.SetAsMirrored(BuildPreview);
-
-                if(canPlace)
-                {
-                    foreach (Material mat in BuildPreview.GetComponent<MeshRenderer>().materials)
-                        mat.color = Color.green;
-                    Tooltip.Instance.gameObject.SetActive(false);
-                }
-                else
-                {
-                    foreach (Material mat in BuildPreview.GetComponent<MeshRenderer>().materials)
-                        mat.color = Color.red;
-                    Tooltip.Instance.Init(Tooltip.TooltipType.TextOnly, "", failReason);
-                }
-                
+                BuildPreview.Show(SpawnProperties, positionProperties, canPlace);
+                if (canPlace) Tooltip.Instance.gameObject.SetActive(false);
+                else Tooltip.Instance.Init(Tooltip.TooltipType.TextOnly, "", failReason);
             }
-            else BuildPreview.gameObject.SetActive(false);
+            else BuildPreview.Hide();
         }
 
         public override void HandleKeyboardInputs()
@@ -121,6 +106,7 @@ namespace WorldEditor
 
         public override void HandleLeftClick()
         {
+            if (World.HoveredNode == null) return;
             EntitySpawner.TrySpawnEntity(SpawnProperties, inWorldGen: false, updateWorld: true);
         }
 
@@ -137,25 +123,7 @@ namespace WorldEditor
             SelectedEntity = def;
 
             // Update preview
-            if (BuildPreview != null)
-            {
-                // Get the mesh and materials from the prefab
-                MeshFilter prefabMeshFilter = def.RenderProperties.Model.GetComponent<MeshFilter>();
-                MeshRenderer prefabMeshRenderer = def.RenderProperties.Model.GetComponent<MeshRenderer>();
-
-                if (prefabMeshFilter != null && prefabMeshRenderer != null)
-                {
-                    // Apply mesh
-                    BuildPreview.GetComponent<MeshFilter>().mesh = prefabMeshFilter.sharedMesh;
-
-                    // Apply materials
-                    MeshRenderer previewRenderer = BuildPreview.GetComponent<MeshRenderer>();
-                    previewRenderer.sharedMaterials = prefabMeshRenderer.sharedMaterials;
-                    foreach (Material mat in previewRenderer.materials) mat.SetFloat("_UseTextures", 0);
-                }
-
-                BuildPreview.gameObject.SetActive(false);
-            }
+            if (BuildPreview != null) BuildPreview.SetDef(def);
 
             // Update variant dropdown
             string prevSelectedOption = VariantDropdown.options.Count == 0 ? "" : VariantDropdown.options[VariantDropdown.value].text;
@@ -178,15 +146,11 @@ namespace WorldEditor
 
         public override void OnSelect()
         {
-            BuildPreview = new GameObject("BuildPreview");
-            BuildPreview.AddComponent<MeshFilter>();
-            BuildPreview.AddComponent<MeshRenderer>();
-
-            SelectEntity(SelectedEntity);
+            BuildPreview = new EntityPlacementPreview(SelectedEntity);
         }
         public override void OnDeselect()
         {
-            if (BuildPreview != null) GameObject.Destroy(BuildPreview.gameObject);
+            if (BuildPreview != null) BuildPreview.Destroy();
             BuildPreview = null;
         }
     }

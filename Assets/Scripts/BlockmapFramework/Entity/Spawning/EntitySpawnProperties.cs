@@ -253,9 +253,6 @@ namespace BlockmapFramework
             if (Actor == null) ResolvedActor = World.Gaia;
             else ResolvedActor = Actor;
 
-            // Target node
-            ResolvedTargetNode = PositionProperties.GetNewTargetNode(this);
-
             // Rotation
             if (RandomRotation) ResolvedRotation = HelperFunctions.GetRandomSide();
             else ResolvedRotation = Rotation;
@@ -267,6 +264,9 @@ namespace BlockmapFramework
             // Height
             if (ResolvedDef.VariableHeight) ResolvedHeight = CustomHeight;
             else ResolvedHeight = ResolvedDef.Dimensions.y;
+
+            // Target node (after rotation, because it can depend on the footprint)
+            ResolvedTargetNode = PositionProperties.GetNewTargetNode(this);
 
             // Variant
             if (VariantName != "")

@@ -14,5 +14,6 @@ Every object in the world that isn't terrain, [[Wall]] or [[Fence]]: rocks, tree
 Entities attached to nodes:
 - **Origin node**: the south-west corner of its footprint. **Occupied nodes**: all nodes it stands on.
 - All occupied nodes must be connected without height gaps. If the terrain changes and they aren't anymore, the entity is removed.
+- When placing with the mouse, the footprint is centered on the mouse. With an even size (2x2) it depends on the hovered part of the node to which side it extends.
 
 Code: `Entity.cs`, `EntityDef.cs`, `EntitySpawner.cs` (random placement)
