@@ -8,9 +8,9 @@ Characters that can tag someone right now always go first. If no rule fits at al
 
 Random things, like resting or changing the role, are decided once per turn and not with every step.
 
-**Courage** decides how close an opponent must be to count as a threat. Characters who feel threatened wait in neutral, flee, or make a run for it: the bolder they are, the more often they run to a spot in opponent territory where nobody they see can get them next turn. Courage grows while waiting in neutral and sometimes changes completely, so nobody can rely on it.
+**Courage** decides how close an opponent must be to count as a threat. Characters who feel threatened look for a gap along the border, flee, or make a run for it: the bolder they are, the more often they run to a spot in opponent territory where nobody they see can get them next turn. Courage grows while staying in neutral and sometimes changes completely, so nobody can rely on it.
 
-When going to a random place, characters prefer places away from their teammates, so they spread out.
+When going to a random place, characters prefer places away from their teammates, so they spread out. Attackers also prefer places away from opponents they see. That's how they find gaps, and pull away opponents who follow them.
 
 In dev mode, the label shows role and job of each character. Hovering a character shows how they decided last: which rules didn't fit and why, and which one did. The console shows every new job.
 

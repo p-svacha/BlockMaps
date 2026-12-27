@@ -287,17 +287,17 @@ namespace CaptureTheFlag.AI
 
         /// <summary>
         /// Returns a path to a random one of the given nodes, or null if none that can be reached was found after some attempts.
-        /// <br/>Nodes far away from where teammates are going are more likely, so that the team spreads out.
+        /// <br/>Nodes far away from others are more likely, see GetNodeFurthestFromOthers().
         /// </summary>
         public NavigationPath GetPathToRandomNode(List<BlockmapNode> candidates)
         {
             const int MAX_ATTEMPTS = 15;
-            const int NODES_PER_ATTEMPT = 3;
+            const int NODES_PER_ATTEMPT = 5; // The higher, the more characters spread out, but the more predictable they are
 
             for (int i = 0; i < MAX_ATTEMPTS && candidates.Count > 0; i++)
             {
                 List<BlockmapNode> randomNodes = Enumerable.Range(0, NODES_PER_ATTEMPT).Select(x => candidates.RandomElement()).ToList();
-                NavigationPath path = GetPath(GetNodeFurthestFromTeammates(randomNodes));
+                NavigationPath path = GetPath(GetNodeFurthestFromOthers(randomNodes));
                 if (path != null) return path;
             }
 
@@ -305,14 +305,16 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns the node with the biggest distance to where the closest teammate is or wants to go.
+        /// Returns the node with the biggest distance to where the closest teammate is or wants to go, so that the team spreads out.
+        /// <br/>Attackers also stay away from all opponents they see. That way they look for gaps and pull away opponents that follow them.
         /// </summary>
-        public BlockmapNode GetNodeFurthestFromTeammates(List<BlockmapNode> nodes)
+        public BlockmapNode GetNodeFurthestFromOthers(List<BlockmapNode> nodes)
         {
-            List<BlockmapNode> teammateNodes = Player.GetTeammates(this).Select(t => t.Destination).ToList();
-            if (teammateNodes.Count == 0) return nodes.RandomElement();
+            List<BlockmapNode> otherNodes = Player.GetTeammates(this).Select(t => t.Destination).ToList();
+            if (Role == AICharacterRole.Attacker) otherNodes.AddRange(Player.VisibleOpponentCharactersNotInJail.Select(o => o.OriginNode));
+            if (otherNodes.Count == 0) return nodes.RandomElement();
 
-            return nodes.OrderByDescending(n => teammateNodes.Min(t => Vector2Int.Distance(n.WorldCoordinates, t.WorldCoordinates))).First();
+            return nodes.OrderByDescending(n => otherNodes.Min(o => Vector2Int.Distance(n.WorldCoordinates, o.WorldCoordinates))).First();
         }
 
         /// <summary>

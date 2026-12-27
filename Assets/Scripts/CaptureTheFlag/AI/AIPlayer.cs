@@ -12,6 +12,7 @@ namespace CaptureTheFlag.AI
 
         // AI Behaviour
         private const float DEFEND_PERIMETER_RADIUS = 60; // Transition cost
+        private const int BORDER_WIDTH = 10; // Tiles
 
         private List<CtfCharacter> ShuffledCharacters;
         private int CurrentCharacterIndex; // Resets each turn - each character performs all actions before the next one starts (except for direct tags, which always go first)
@@ -35,6 +36,11 @@ namespace CaptureTheFlag.AI
         public Dictionary<CtfCharacter, BlockmapNode> OpponentPositionsToCheckForDefense = new Dictionary<CtfCharacter, BlockmapNode>();
 
         public List<BlockmapNode> DefendPerimeterNodes;
+
+        /// <summary>
+        /// All neutral nodes that are close to the opponent territory.
+        /// </summary>
+        public List<BlockmapNode> OpponentBorderNodes;
 
         // Camera follow
         private CharacterAction CurrentFollowedAction; // which action is currently being followed with the camera
@@ -64,6 +70,7 @@ namespace CaptureTheFlag.AI
 
             // Calculate some important things once that will be used for the whole game
             DefendPerimeterNodes = Flag.OriginNode.GetNodesInRange(DEFEND_PERIMETER_RADIUS).Where(n => !FlagZone.ContainsNode(n) && !Opponent.Territory.ContainsNode(n)).ToList();
+            OpponentBorderNodes = Match.NeutralZone.Nodes.Where(n => HelperFunctions.GetSides().Any(d => Opponent.Territory.WorldCoordinates.Contains(n.WorldCoordinates + HelperFunctions.GetDirectionVectorInt(d, BORDER_WIDTH)))).ToList();
         }
 
         public void StartTurn()

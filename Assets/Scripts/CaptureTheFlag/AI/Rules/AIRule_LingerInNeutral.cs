@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Wait in the neutral area instead of going into the opponent territory while opponents are close.
+    /// While opponents are close, look for a gap along the border instead of going into the opponent territory.
     /// </summary>
     public class AIRule_LingerInNeutral : AIRule
     {
@@ -25,10 +25,10 @@ namespace CaptureTheFlag.AI
             reason = threats.Count == 0 ? "no opponent is close" : $"{string.Join(", ", threats.Select(t => t.LabelCap))} is close";
             if (threats.Count == 0) return null;
 
-            // Find a node that can be reached without going through opponent territory
+            // Find a node close to the border that can be reached without going through opponent territory
             for (int i = 0; i < MAX_ATTEMPTS; i++)
             {
-                NavigationPath path = c.GetPathToRandomNode(c.Match.NeutralZone.Nodes);
+                NavigationPath path = c.GetPathToRandomNode(c.Player.OpponentBorderNodes);
                 if (path != null && !path.Nodes.Any(n => c.Opponent.Territory.ContainsNode(n))) return new AIJob_LingerInNeutral(c, path);
             }
 
