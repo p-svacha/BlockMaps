@@ -166,6 +166,14 @@ namespace CaptureTheFlag.UI
                 }
             }
 
+            // Add when the selected character can be there
+            if (Match.HoveredPath != null && !Match.IsHoveredPathBlocked)
+            {
+                int numTurns = Match.SelectedCharacter.GetNumTurns(Match.HoveredPath);
+                if (numTurns == 1) text += "\nReachable next turn";
+                if (numTurns > 1) text += $"\nReachable in {numTurns} turns";
+            }
+
             // Add item or trap
             Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
             if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCap, item.Rarity.Color);

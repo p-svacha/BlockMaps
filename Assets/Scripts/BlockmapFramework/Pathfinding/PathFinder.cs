@@ -218,25 +218,66 @@ namespace BlockmapFramework
 
         #region Preview
 
-        public static void ShowPathPreview(LineRenderer line, NavigationPath path, float width, Color color)
+        private const float PATH_PREVIEW_COLOR_CHANGE_LENGTH = 0.02f;
+        private static Material PathPreviewMaterial;
+
+        /// <summary>
+        /// Shows a path as a line in one color.
+        /// </summary>
+        public static void ShowPathPreview(LineRenderer line, NavigationPath path, float width, Color color) => ShowPathPreview(line, path, width, color, path.Target, color);
+
+        /// <summary>
+        /// Shows a path as a line that changes its color at the given node of the path.
+        /// </summary>
+        public static void ShowPathPreview(LineRenderer line, NavigationPath path, float width, Color color, BlockmapNode colorChangeNode, Color colorAfterChange)
         {
-            line.material = new Material(Shader.Find("Sprites/Default"));
+            if (PathPreviewMaterial == null) PathPreviewMaterial = new Material(Shader.Find("Sprites/Default"));
+            line.sharedMaterial = PathPreviewMaterial;
             line.startWidth = width;
             line.endWidth = width;
-            line.startColor = color;
-            line.endColor = color;
 
-            List<Vector3> completePathLine = new List<Vector3>();
-            foreach(Transition t in path.Transitions)
+            // Points
+            List<Vector3> points = new List<Vector3>() { path.Nodes[0].MeshCenterWorldPosition };
+            int colorChangeIndex = 0;
+            for (int i = 0; i < path.Transitions.Count; i++)
             {
-                completePathLine.AddRange(t.GetPreviewPath());
+                foreach (Vector3 point in path.Transitions[i].GetPreviewPath())
+                    if (point != points.Last()) points.Add(point); // Each transition starts where the last one ended
+
+                if (path.Transitions[i].To == colorChangeNode) colorChangeIndex = points.Count - 1;
             }
 
-            line.positionCount = completePathLine.Count;
-            for (int i = 0; i < completePathLine.Count; i++)
+            // Everything has the same color
+            if (colorChangeIndex == 0) color = colorAfterChange;
+            if (colorChangeIndex == points.Count - 1) colorAfterChange = color;
+
+            // Colors are only set at points and blend between them, so a second point right after the change is needed for a sharp edge
+            if (colorChangeIndex > 0 && colorChangeIndex < points.Count - 1)
+                points.Insert(colorChangeIndex + 1, Vector3.MoveTowards(points[colorChangeIndex], points[colorChangeIndex + 1], PATH_PREVIEW_COLOR_CHANGE_LENGTH));
+
+            line.positionCount = points.Count;
+            for (int i = 0; i < points.Count; i++) line.SetPosition(i, points[i] + new Vector3(0f, NavmeshVisualizer.TRANSITION_Y_OFFSET, 0f));
+
+            // Colors
+            line.colorGradient = GetPathPreviewGradient(points, colorChangeIndex, color, colorAfterChange);
+        }
+
+        private static Gradient GetPathPreviewGradient(List<Vector3> points, int colorChangeIndex, Color color, Color colorAfterChange)
+        {
+            float totalLength = 0f;
+            float colorChangeLength = 0f;
+            for (int i = 1; i < points.Count; i++)
             {
-                line.SetPosition(i, completePathLine[i] + new Vector3(0f, NavmeshVisualizer.TRANSITION_Y_OFFSET, 0f));
+                totalLength += Vector3.Distance(points[i - 1], points[i]);
+                if (i == colorChangeIndex) colorChangeLength = totalLength + PATH_PREVIEW_COLOR_CHANGE_LENGTH / 2f;
             }
+            float colorChangeTime = Mathf.Clamp01(colorChangeLength / totalLength);
+
+            Gradient gradient = new Gradient() { mode = GradientMode.Fixed };
+            gradient.SetKeys(
+                new GradientColorKey[] { new GradientColorKey(color, colorChangeTime), new GradientColorKey(colorAfterChange, 1f) },
+                new GradientAlphaKey[] { new GradientAlphaKey(color.a, colorChangeTime), new GradientAlphaKey(colorAfterChange.a, 1f) });
+            return gradient;
         }
 
         #endregion

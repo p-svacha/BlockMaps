@@ -87,9 +87,10 @@ namespace CaptureTheFlag.UI
                 StaminaBar.SetValue(c.Stamina, c.MaxStamina, showText: true, "0.#");
                 RefreshItemDisplay(c);
 
-                if (Match.HoveredAction != null)
+                if (Match.HoveredAction != null && Match.HoveredAction.Character == c)
                 {
-                    if (Match.HoveredAction.CanPerformNow() || c.CurrentAction == Match.HoveredAction)
+                    // Moves are also shown if they are not possible because of an opponent that the player can't see
+                    if (Match.HoveredAction is Action_Movement || Match.HoveredAction.CanPerformNow() || c.CurrentAction == Match.HoveredAction)
                     {
                         ShowActionPreview(c, Match.HoveredAction);
                     }

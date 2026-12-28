@@ -1200,51 +1200,13 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns a list with all nodes where a path to exists for the given entity with a cost less than the given limit.
+        /// Returns this node and all nodes that can be reached with a path that doesn't cost more than the given limit, from the closest to the furthest.
         /// </summary>
         public List<BlockmapNode> GetNodesInRange(float maxCost, MovingEntity entity = null)
         {
-            // Setup
-            Dictionary<BlockmapNode, float> priorityQueue = new Dictionary<BlockmapNode, float>();
-            HashSet<BlockmapNode> visited = new HashSet<BlockmapNode>();
-            Dictionary<BlockmapNode, float> nodeCosts = new Dictionary<BlockmapNode, float>();
-
-            // Start with origin node
-            priorityQueue.Add(this, 0f);
-            nodeCosts.Add(this, 0f);
-
-            while (priorityQueue.Count > 0)
-            {
-                BlockmapNode currentNode = priorityQueue.OrderBy(x => x.Value).First().Key;
-                priorityQueue.Remove(currentNode);
-
-                if (visited.Contains(currentNode)) continue;
-                visited.Add(currentNode);
-
-                foreach (Transition t in currentNode.Transitions)
-                {
-                    BlockmapNode toNode = t.To;
-                    float transitionCost = t.GetMovementCost(entity);
-                    float totalCost = nodeCosts[currentNode] + transitionCost;
-
-                    if (totalCost > maxCost) continue; // not within cost limit
-                    if (entity != null && !t.CanPass(entity)) continue;
-
-                    // Node has not yet been visited or cost is lower than previously lowest cost => Update
-                    if (!nodeCosts.ContainsKey(toNode) || totalCost < nodeCosts[toNode])
-                    {
-                        // Update cost to this node
-                        nodeCosts[toNode] = totalCost;
-
-                        // Add target node to queue to continue search
-                        if (!priorityQueue.ContainsKey(toNode) || priorityQueue[toNode] > totalCost)
-                            priorityQueue[toNode] = totalCost;
-                    }
-                }
-            }
-
-            // No more nodes to check -> target not in range
-            return nodeCosts.Keys.ToList();
+            PathSearch search = new PathSearch(this, entity);
+            search.Continue(maxCost);
+            return search.FoundNodes;
         }
 
         /// <summary>

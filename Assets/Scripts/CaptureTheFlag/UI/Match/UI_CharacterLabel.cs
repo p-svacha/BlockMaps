@@ -12,6 +12,9 @@ namespace CaptureTheFlag
         private CtfCharacter Character;
         private Vector3 WorldOffset;
         private bool IsSelected;
+        private string LabelText;
+
+        private const float NOT_VISIBLE_ALPHA = 0.3f;
 
         // Double click
         private float DoubleClickTimeThreshold = 0.5f;
@@ -25,7 +28,7 @@ namespace CaptureTheFlag
         public void Init(CtfCharacter c)
         {
             Character = c;
-            NameText.text = c.LabelCap;
+            SetLabelText(c.LabelCap);
             NameText.color = c.Actor.Color;
             SelectedFrame.color = c.Actor.Color;
             WorldOffset = new Vector3(0f, (c.Height / 2f) + 0.1f, 0f);
@@ -50,7 +53,7 @@ namespace CaptureTheFlag
 
         public void SetLabelText(string text)
         {
-            NameText.text = text;
+            LabelText = text;
         }
 
         public void SetSelected(bool value)
@@ -76,9 +79,9 @@ namespace CaptureTheFlag
                 Vector3 screenPosition = Character.Match.World.Camera.Camera.WorldToScreenPoint(targetWorldPosition);
                 transform.position = screenPosition;
 
-                // Transparent when not currently visible
-                if (Character.IsVisible && NameText.color.a != 1f) NameText.color = new Color(NameText.color.r, NameText.color.g, NameText.color.b, 1f);
-                else if (!Character.IsVisible && NameText.color.a != 0.5f) NameText.color = new Color(NameText.color.r, NameText.color.g, NameText.color.b, 0.3f);
+                // Transparent and with a * when not currently visible
+                NameText.text = Character.IsVisible ? LabelText : LabelText + "*";
+                NameText.alpha = Character.IsVisible ? 1f : NOT_VISIBLE_ALPHA;
             }
         }
     }

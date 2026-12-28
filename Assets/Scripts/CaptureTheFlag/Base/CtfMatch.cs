@@ -53,8 +53,18 @@ namespace CaptureTheFlag
         public List<CtfCharacter> Characters;
         public CtfCharacter SelectedCharacter { get; private set; }
         public CharacterAction HoveredAction { get; set; }
+        public NavigationPath HoveredPath { get; private set; } // Path of the selected character to the hovered node, null if there is none
+        public bool IsHoveredPathBlocked { get; private set; } // If a visible character is on the hovered node, so that the selected one can't go there
         private AbilityTargeting Targeting; // Only set while the player is choosing a node for an ability
+        public Action_UseAbility TargetingAction => Targeting?.Action;
         private HashSet<BlockmapNode> HighlightedNodes = new();
+
+        // Path preview
+        private const int PATH_SEARCH_NODES_PER_FRAME = 500;
+        private const float PATH_PREVIEW_WIDTH = 0.1f;
+        private readonly Color PATH_PREVIEW_COLOR = new Color(1f, 1f, 1f, 0.5f);
+        private readonly Color PATH_PREVIEW_COLOR_LATER = new Color(1f, 0.85f, 0f, 0.5f);
+        private readonly Color PATH_PREVIEW_COLOR_BLOCKED = new Color(1f, 0f, 0f, 0.5f);
 
         // Game attributes
         public Zone LocalPlayerZone => LocalPlayer.Territory;
@@ -747,60 +757,55 @@ namespace CaptureTheFlag
         /// </summary>
         private void HandlePlayerInputs()
         {
-            // Right click - Move
-            if(Targeting == null && Input.GetMouseButtonDown(1) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
+            // Right click - Move along the previewed path, as far as possible in this turn
+            if (Targeting == null && Input.GetMouseButtonDown(1) && HoveredPath != null && !IsHoveredPathBlocked && !SelectedCharacter.IsInAction)
             {
-                // Move
-                if(SelectedCharacter != null && 
-                    World.HoveredNode != null &&
-                    !SelectedCharacter.IsInAction &&
-                    SelectedCharacter.PossibleMoves.TryGetValue(World.HoveredNode, out Action_Movement move) &&
-                    move.CanPerformNow())
-                {
-                    PerformPlayerAction(move);
+                BlockmapNode targetNode = SelectedCharacter.GetFurthestPossibleNode(HoveredPath, onlyVisible: false);
+                if (targetNode == null) return;
 
-                    UnhighlightNodes(); // Unhighlight nodes
-                }
+                PerformPlayerAction(SelectedCharacter.PossibleMoves[targetNode]);
+                UnhighlightNodes();
             }
         }
 
         /// <summary>
         /// Shows the path preview line to the currently hovered node and shows the cost in the character info.
+        /// <br/>White is the part that the character would move with a right click, yellow the part that needs more turns. If the target is occupied, it is red.
         /// </summary>
         private void UpdateHoveredMove()
         {
+            HoveredPath = null;
             if (SelectedCharacter == null) return;
             if (SelectedCharacter.IsInAction) return;
 
             PathPreview.gameObject.SetActive(false);
 
+            // Search a bit further every frame, so that a big map never causes a lag
+            if (SelectedCharacter.IsInWorld) SelectedCharacter.PathSearch.Continue(maxNodes: PATH_SEARCH_NODES_PER_FRAME);
+
             if (HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer)) return;
             HoveredAction = null;
             if (!SelectedCharacter.IsInWorld) return;
 
-            // Check if we hover a possible move
+            // Check if there is a path to the hovered node
             BlockmapNode targetNode = World.HoveredNode;
-            if (targetNode == null) return;
-            if (!targetNode.IsExploredBy(LocalPlayer.Actor)) return;
+            if (targetNode == null || targetNode == SelectedCharacter.OriginNode) return;
+            if (!SelectedCharacter.PathSearch.HasPathTo(targetNode)) return;
 
-            // Can move there in this turn
-            if (SelectedCharacter.PossibleMoves.ContainsKey(targetNode))
-            {
-                PathPreview.gameObject.SetActive(true);
+            HoveredPath = SelectedCharacter.PathSearch.GetPath(targetNode);
+            IsHoveredPathBlocked = !CanCharacterMoveOn(SelectedCharacter, targetNode, onlyVisible: true);
+            PathPreview.gameObject.SetActive(true);
 
-                Action_Movement move = SelectedCharacter.PossibleMoves[targetNode];
-                HoveredAction = move;
-                Pathfinder.ShowPathPreview(PathPreview, move.Path, 0.1f, new Color(1f, 1f, 1f, 0.5f));
-            }
-            // Can not move there in this turn
-            else
+            // Someone is already there
+            if (IsHoveredPathBlocked)
             {
-                NavigationPath path = Pathfinder.GetPath(SelectedCharacter, SelectedCharacter.OriginNode, targetNode, considerUnexploredNodes: true);
-                if (path == null) return; // no viable path there
-                
-                PathPreview.gameObject.SetActive(true);
-                Pathfinder.ShowPathPreview(PathPreview, path, 0.1f, new Color(1f, 0f, 0f, 0.5f));
+                Pathfinder.ShowPathPreview(PathPreview, HoveredPath, PATH_PREVIEW_WIDTH, PATH_PREVIEW_COLOR_BLOCKED);
+                return;
             }
+
+            BlockmapNode reachableNode = SelectedCharacter.GetFurthestPossibleNode(HoveredPath, onlyVisible: true);
+            if (reachableNode != null) HoveredAction = SelectedCharacter.PossibleMoves[reachableNode];
+            Pathfinder.ShowPathPreview(PathPreview, HoveredPath, PATH_PREVIEW_WIDTH, PATH_PREVIEW_COLOR, reachableNode, PATH_PREVIEW_COLOR_LATER);
         }
 
         /// <summary>
@@ -915,6 +920,7 @@ namespace CaptureTheFlag
         {
             StopTargeting();
             UnhighlightNodes();
+            HoveredPath = null;
             PathPreview.gameObject.SetActive(false);
             if (IsVisionCutoffFromCharacter) SetVisionCutoff(false);
             CharacterCutoffAltitude = null;
@@ -989,6 +995,7 @@ namespace CaptureTheFlag
         private void StartTargeting(Action_UseAbility action)
         {
             Targeting = new AbilityTargeting(action);
+            HoveredPath = null;
             PathPreview.gameObject.SetActive(false);
             UnhighlightNodes();
             HighlightNodes(new HashSet<BlockmapNode>(Targeting.ChoosableNodes), MultiOverlayColor.Yellow);
@@ -1156,8 +1163,15 @@ namespace CaptureTheFlag
         public Player GetPlayerByClientId(string clientId) => Players.First(p => p.ClientId == clientId);
 
         /// <summary>
-        /// Checks and returns a character can move on a given node.
-        public bool CanCharacterMoveOn(CtfCharacter sourceCharacter, BlockmapNode target)
+        /// Returns if this character can still do something before the turn is over, now or in a later phase.
+        /// </summary>
+        public bool CanStillActThisTurn(CtfCharacter character) => State != MatchState.NpcTurn && Phases.IndexOf(character.Phase) >= Phases.IndexOf(CurrentPhase);
+
+        /// <summary>
+        /// Checks and returns if a character can stop on a given node.
+        /// </summary>
+        /// <param name="onlyVisible">If true, opponents that the player can't see right now are ignored.</param>
+        public bool CanCharacterMoveOn(CtfCharacter sourceCharacter, BlockmapNode target, bool onlyVisible = false)
         {
             // Can't be on same node as any other friendly character
             foreach (CtfCharacter otherCharacter in sourceCharacter.Owner.Characters)
@@ -1171,6 +1185,7 @@ namespace CaptureTheFlag
             {
                 foreach (CtfCharacter otherCharacter in sourceCharacter.Opponent.Characters)
                 {
+                    if (onlyVisible && !otherCharacter.IsVisibleBy(sourceCharacter.Actor)) continue;
                     if (IsCharacterOnOrMovingTowards(otherCharacter, target)) return false;
                 }
             }

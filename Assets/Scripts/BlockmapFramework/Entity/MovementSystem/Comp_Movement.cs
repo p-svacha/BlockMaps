@@ -226,60 +226,21 @@ namespace BlockmapFramework
         #region Getters
 
         /// <summary>
-        /// Returns if the target node is reachable with a path that costs less than the given limit.
+        /// Returns if the target node is reachable with a path that doesn't cost more than the given limit. The total cost is only set if it is.
         /// </summary>
         public bool IsInRange(BlockmapNode targetNode, float maxCost, out float totalCost)
         {
-            totalCost = 0;
+            totalCost = 0f;
 
             // First check if the target node is even close. If not: skip detailed check
             if (Pathfinder.GetMinCost(Entity, entity.OriginNode, targetNode) > maxCost) return false;
 
-            // Setup
-            Dictionary<BlockmapNode, float> priorityQueue = new Dictionary<BlockmapNode, float>();
-            HashSet<BlockmapNode> visited = new HashSet<BlockmapNode>();
-            Dictionary<BlockmapNode, float> nodeCosts = new Dictionary<BlockmapNode, float>();
+            PathSearch search = new PathSearch(entity.OriginNode, Entity);
+            search.Continue(maxCost, target: targetNode);
+            if (!search.HasPathTo(targetNode)) return false;
 
-            // Start with origin node
-            BlockmapNode sourceNode = entity.OriginNode;
-            priorityQueue.Add(sourceNode, 0f);
-            nodeCosts.Add(sourceNode, 0f);
-
-            while (priorityQueue.Count > 0)
-            {
-                BlockmapNode currentNode = priorityQueue.OrderBy(x => x.Value).First().Key;
-                priorityQueue.Remove(currentNode);
-
-                if (visited.Contains(currentNode)) continue;
-                visited.Add(currentNode);
-
-                foreach (Transition t in currentNode.Transitions)
-                {
-                    BlockmapNode toNode = t.To;
-                    float transitionCost = t.GetMovementCost(Entity);
-                    totalCost = nodeCosts[currentNode] + transitionCost;
-
-                    if (totalCost > maxCost) continue; // not in range
-                    if (!t.CanPass(Entity)) continue; // transition not passable for this character
-
-                    // Check if we reached target
-                    if (toNode == targetNode) return true;
-
-                    // Node has not yet been visited or cost is lower than previously lowest cost => Update
-                    if (!nodeCosts.ContainsKey(toNode) || totalCost < nodeCosts[toNode])
-                    {
-                        // Update cost to this node
-                        nodeCosts[toNode] = totalCost;
-
-                        // Add target node to queue to continue search
-                        if (!priorityQueue.ContainsKey(toNode) || priorityQueue[toNode] > totalCost)
-                            priorityQueue[toNode] = totalCost;
-                    }
-                }
-            }
-
-            // No more nodes to check -> target not in range
-            return false;
+            totalCost = search.GetCost(targetNode);
+            return true;
         }
 
         #endregion

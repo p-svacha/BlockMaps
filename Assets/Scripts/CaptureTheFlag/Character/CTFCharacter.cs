@@ -25,9 +25,12 @@ namespace CaptureTheFlag
         public int JailTime => IsInJail ? GetModifier(ModifierDefOf.Jailed).TurnsLeft : 0;
         public bool IsInJail => HasModifier(ModifierDefOf.Jailed);
         public bool NeedsToRespawn => !IsInWorld && !IsInJail; // Jail time is over, but no tile has been chosen yet
+        public PathSearch PathSearch { get; private set; } // All paths from the current node, null when not in the world
         public Dictionary<BlockmapNode, Action_Movement> PossibleMoves { get; private set; }
         public List<Action_UseAbility> ShownAbilities { get; private set; } // Abilities that have a button right now, also the ones that are not available
         public CharacterAction CurrentAction { get; private set; }
+
+        private const int MAX_PREVIEW_TURNS = 99;
 
         // Movement speed (only affects how fast it looks, not the cost)
         private const float MOVEMENT_SPEED = 2f;
@@ -102,6 +105,9 @@ namespace CaptureTheFlag
 
         public void UpdatePossibleActions()
         {
+            // A single step can never cost more than what is available in a turn
+            PathSearch = IsInWorld ? new PathSearch(OriginNode, this, onlyExploredNodes: true, maxTransitionCost: Mathf.Min(MaxActionPoints, MaxStamina)) : null;
+
             PossibleMoves = GetPossibleMoves();
             ShownAbilities = GetShownAbilities();
         }
@@ -317,7 +323,8 @@ namespace CaptureTheFlag
         public Modifier GetModifier(ModifierDef def) => Modifiers.First(m => m.Def == def);
         public bool CanAct => !Modifiers.Any(m => m.Def.PreventsActing);
         public bool CanTag => !Modifiers.Any(m => m.Def.PreventsTagging);
-        public bool CanActNextTurn => !Modifiers.Any(m => m.Def.PreventsActing && (!m.HasLimit || m.TurnsLeft > 1));
+        public bool CanActNextTurn => CanActInTurns(1);
+        public bool CanActInTurns(int numTurns) => !Modifiers.Any(m => m.Def.PreventsActing && (!m.HasLimit || m.TurnsLeft > numTurns));
 
         // Skills
         public int GetBaseSkillLevel(SkillDef def) => CtfComp.GetBaseSkillLevel(def);
@@ -373,65 +380,50 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Returns a list of possible moves that this character can undertake with default movement within this turn with their remaining action points.
+        /// Returns all moves that this character can do with their remaining action points and stamina.
         /// </summary>
         private Dictionary<BlockmapNode, Action_Movement> GetPossibleMoves()
         {
             if (!IsOurTurn || !IsInWorld) return new Dictionary<BlockmapNode, Action_Movement>();
 
-            Dictionary<BlockmapNode, Action_Movement> movements = new Dictionary<BlockmapNode, Action_Movement>();
+            PathSearch.Continue(Mathf.Min(ActionPoints, Stamina));
+            return PathSearch.FoundNodes.Where(n => n != OriginNode).ToDictionary(n => n, n => new Action_Movement(this, PathSearch.GetPath(n), PathSearch.GetCost(n)));
+        }
 
-            Dictionary<BlockmapNode, float> priorityQueue = new Dictionary<BlockmapNode, float>();
-            HashSet<BlockmapNode> visited = new HashSet<BlockmapNode>();
-            Dictionary<BlockmapNode, float> nodeCosts = new Dictionary<BlockmapNode, float>();
-            Dictionary<BlockmapNode, NavigationPath> nodePaths = new Dictionary<BlockmapNode, NavigationPath>();
+        /// <summary>
+        /// Returns the last node on a path that this character can reach and stop on right now, or null if there is none.
+        /// </summary>
+        /// <param name="onlyVisible">If true, opponents that the player can't see are ignored, so that nothing is given away.</param>
+        public BlockmapNode GetFurthestPossibleNode(NavigationPath path, bool onlyVisible)
+        {
+            return path.Nodes.LastOrDefault(n => PossibleMoves.ContainsKey(n) && Match.CanCharacterMoveOn(this, n, onlyVisible));
+        }
 
-            // Start with origin node
-            priorityQueue.Add(OriginNode, 0f);
-            nodeCosts.Add(OriginNode, 0f);
-            nodePaths.Add(OriginNode, new NavigationPath(OriginNode));
-
-            while(priorityQueue.Count > 0)
+        /// <summary>
+        /// Returns in how many turns this character can reach the end of a path. 0 is this turn.
+        /// </summary>
+        public int GetNumTurns(NavigationPath path)
+        {
+            int numTurns = 0;
+            float actionPoints = Match.CanStillActThisTurn(this) ? ActionPoints : 0f;
+            float stamina = Stamina;
+            foreach (Transition transition in path.Transitions)
             {
-                BlockmapNode currentNode = priorityQueue.OrderBy(x => x.Value).First().Key;
-                priorityQueue.Remove(currentNode);
+                float cost = transition.GetMovementCost(this);
 
-                if (visited.Contains(currentNode)) continue;
-                visited.Add(currentNode);
-
-                foreach(Transition t in currentNode.Transitions)
+                // Wait for next turn
+                while (cost > Mathf.Min(actionPoints, stamina))
                 {
-                    BlockmapNode targetNode = t.To;
-                    float transitionCost = t.GetMovementCost(this);
-                    float totalCost = nodeCosts[currentNode] + transitionCost;
-
-                    if (totalCost > ActionPoints) continue; // not reachable with current action points
-                    if (totalCost > Stamina) continue; // not reachable with current stamina
-                    if (!t.CanPass(this)) continue; // transition not passable for this character
-                    if (!t.To.IsExploredBy(Actor)) continue; // node not explored
-
-                    // Node has not yet been visited or cost is lower than previously lowest cost => Update
-                    if(!nodeCosts.ContainsKey(targetNode) || totalCost < nodeCosts[targetNode])
-                    {
-                        // Update cost to this node
-                        nodeCosts[targetNode] = totalCost;
-
-                        // Update path to this node.
-                        NavigationPath path = new NavigationPath(nodePaths[currentNode]);
-                        path.AddTransition(t);
-                        nodePaths[targetNode] = path;
-
-                        // Add target node to queue to continue search
-                        if(!priorityQueue.ContainsKey(targetNode) || priorityQueue[targetNode] > totalCost) 
-                            priorityQueue[targetNode] = totalCost;
-
-                        // Add target node to possible moves
-                        movements[targetNode] = new Action_Movement(this, nodePaths[targetNode], nodeCosts[targetNode]);
-                    }
+                    if (numTurns == MAX_PREVIEW_TURNS) return numTurns;
+                    numTurns++;
+                    actionPoints = CanActInTurns(numTurns) ? MaxActionPoints : 0f;
+                    stamina = Mathf.Min(stamina + StaminaRegeneration, MaxStamina);
                 }
-            }
 
-            return movements;
+                actionPoints -= cost;
+                stamina -= cost;
+            }
+            return numTurns;
         }
 
         /// <summary>

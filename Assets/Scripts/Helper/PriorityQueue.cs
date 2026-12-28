@@ -42,6 +42,17 @@ public class PriorityQueue<T>
         return result;
     }
 
+    /// <summary>
+    /// Returns the item with the smallest priority without removing it.
+    /// </summary>
+    public T Peek()
+    {
+        if (_elements.Count == 0)
+            throw new InvalidOperationException("PriorityQueue is empty.");
+
+        return _elements[0].Item;
+    }
+
     private void BubbleUp(int index)
     {
         while (index > 0)

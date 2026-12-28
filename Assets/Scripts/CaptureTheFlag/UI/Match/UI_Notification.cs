@@ -114,8 +114,15 @@ namespace CaptureTheFlag.UI
         /// </summary>
         private void ShowArrow()
         {
-            if (Positions.Count == 0) Match.UI.PositionArrow.Hide();
-            else Match.UI.PositionArrow.Show(Match.World.Camera.Camera, Positions[NextPositionIndex]);
+            if (Positions.Count == 0)
+            {
+                Match.UI.PositionArrow.Hide();
+                return;
+            }
+
+            Vector3 position = Positions[NextPositionIndex];
+            if (Notification.Entity != null) position += new Vector3(0f, Notification.Entity.WorldHeight, 0f); // Point at the top of it
+            Match.UI.PositionArrow.Show(Match.World.Camera.Camera, position);
         }
 
         public void OnPointerClick(PointerEventData eventData)

@@ -51,48 +51,20 @@ Done, except for things to check in the playtest:
 	- Or if you want that a specific node always has an item, just give it a unique groupid
 
 ## Readability / Feedback
-- make it clearer when a character was "last seen" as opposed to currently visible
-	- currently displayed by transparency
-	- maybe add additional effect (maybe "(last seen") behind name or so)
 - There needs to be more feedback when certain things happen
 - Sound when a new phase starts
 - [[Notification|Notifications]]:
 	- sound when a new one arrives
-- It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
-	- Maybe this already works with the pathfinding line that shows the path to the hovered tile
 - Hovering a character should highlight them in the top character panel and show the character name in the hover info
-- The character label (name above character) should have an outline to make it more readable
-- The notification arrow showing where the relevant thing is, if the thing is a character, should be above the character (so it points onto the character). Currently its on the character pointing downwards, whcih looks a bit weird.
-- While an ability is in targetting mode, that ability should be highlighted somehow
 
 ## Sound
 - Check if standard AudioManager template from other projects fits here
 	- Spatial sound might be relevant here (where does a sound come from)
 
 
-## Multiplayer
-- only needed for LAN atm
-- Once playtested it a long time ago with current code, and it surprisingly worked for a full LAN game
-- Add a desync-fixer (recognizing it already works)
-- Notifications probably don't need sync as they are player-situation specific and can run local
-- Semi-Simultaneous works very well. Playtest Simultaneous too, only add a "Turn-Based" mode if it is still needed
-
 ## From playtest
-- moving characters should have indicator on top rowd
-- enemies disappear for a second when moving through own character
-- give preview of where climbing is possible without needing ability to move there right now
-- mark nodes in neutral territory with enemies on them not as passable/green
-
-## Unsorted
-- Improve performance for far away pathfinding or disable, just find a solution for the lag spikes
-- Rework hover pathfinding
-	- Hover on unreachable node = no path preview
-	- Hover on node with !canStandOn = red path preview
-	- Hover on node within possible moves = green path preview
-	- Hover on reachable node outside possible moves = yellow path preview
-	- Cache paths (forever since they can never change atm)
-	- Path preview max distance: If distance is bigger take node in that direction that is at max distance and show path to there
-	- Clicking on yellow path moves as far as possible
+- moving characters should have indicator on top row that they are currently moving.
+- enemies disappear for a second when moving through own character (not sure if still the case)
 
 ## Gameplay
 - New game option with flag amount (up to 3). All need to be caught to win

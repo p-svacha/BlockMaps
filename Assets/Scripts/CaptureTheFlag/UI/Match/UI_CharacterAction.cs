@@ -58,6 +58,7 @@ namespace CaptureTheFlag
 
             Button.interactable = isAvailable;
             Background.color = isAvailable ? AvailableColor : UiColors.NOT_INTERACTABLE;
+            if (Action.Match.TargetingAction == Action) Background.color = UiColors.NEUTRAL; // Same as the nodes to choose from
 
             GetComponent<TooltipTarget>().Text = Action.Def.Description + (isAvailable ? "" : $"\n\n<color=red>{unavailableReason}</color>");
         }
