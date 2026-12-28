@@ -36,6 +36,12 @@ namespace BlockmapFramework
             return base.ShouldConnectToNodeDirectly(adjNode, dir);
         }
 
+        public override void AddExploredBy(Actor p)
+        {
+            base.AddExploredBy(p);
+            GroundNode.AddExploredBy(p); // Water is drawn according to the visibility of the ground below
+        }
+
         #region Getters
 
         protected override Vector3 GetMeshCenter()

@@ -9,7 +9,7 @@ namespace CaptureTheFlag.UI
 {
     /// <summary>
     /// A notification in the list on the right side of the screen. Slides in and flashes when it is new. Shows its text and an arrow to its position when hovered.
-    /// <br/>Left click moves the camera to its position, right click removes it from the list.
+    /// <br/>Left click moves the camera to its position and selects the own character it is about, right click removes it from the list.
     /// <br/>In the history, the text is always shown together with the turn, and it doesn't move and can't be removed.
     /// </summary>
     public class UI_Notification : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
@@ -66,6 +66,12 @@ namespace CaptureTheFlag.UI
             if (IsHovered) ShowArrow(); // The position can change
 
             if (IsInHistory) return;
+            if (Notification.Def.IsOutdated != null && Notification.Def.IsOutdated(Notification.Entity))
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             if (Age >= SLIDE_DURATION + FLASH_DURATION) return;
 
             Age += Time.deltaTime;
@@ -114,7 +120,11 @@ namespace CaptureTheFlag.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData.button == PointerEventData.InputButton.Left) MoveCameraToNextPosition();
+            if (eventData.button == PointerEventData.InputButton.Left)
+            {
+                if (Notification.Entity is CtfCharacter character) Match.SelectCharacter(character); // Only selects own ones
+                MoveCameraToNextPosition();
+            }
             if (eventData.button == PointerEventData.InputButton.Right && !IsInHistory) Destroy(gameObject);
         }
 

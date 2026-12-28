@@ -21,7 +21,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// The entity that this notification leads to, or null if it leads to where it happened.
         /// </summary>
-        private Entity Entity;
+        public Entity Entity { get; private set; }
 
         /// <summary>
         /// The turn in which it happened.

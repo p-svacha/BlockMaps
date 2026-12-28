@@ -1,9 +1,9 @@
 A notification tells the player in [[Capture The Flag]] that something happened. They are listed on the right side of the screen, the newest at the bottom.
 
 - The color shows if it is good (green), neutral (yellow) or bad (red), the icon what it is about.
-- **Hover** shows the text and an arrow to where it happened, **left click** moves the camera there, **right click** removes it.
+- **Hover** shows the text and an arrow to where it happened, **left click** moves the camera there (and selects the character if it is about an own one), **right click** removes it.
 - New ones slide in and flash. Bad ones also let the edges of the screen glow red.
-- They stay until the player removes them. Only when the list is full, the oldest one goes. The button "Notifications" shows all of the match.
+- They stay until the player removes them, except for the one about respawning: it goes when the character is back. Only when the list is full, the oldest one goes. The button "Notifications" shows all of the match.
 - "Enemy spotted" leads to where the opponent was last seen, so it follows them as long as they are visible, but never gives away where they went afterwards.
 - An opponent entering your flag zone or taking your flag is a red one, each time.
 - When your flag carrier is tagged, a red one says that you lost the enemy flag, instead of the normal one for tagged characters.

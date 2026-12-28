@@ -20,7 +20,7 @@ namespace BlockmapFramework
 
         // Hop path
         private List<Vector3> HopArc;
-        private const float HopSpeedModifier = 1.5f; // Hopping speed along the arc, relative to the movement speed of the entity
+        private const float HopSpeedModifier = 3f; // Hopping speed along the arc, relative to the movement speed of the entity
 
         /// <summary>
         /// The required distance an entity must be able to hop up to use this transition.
@@ -76,20 +76,26 @@ namespace BlockmapFramework
             finishedTransition = false;
             Comp_Movement moveComp = entity.GetComponent<Comp_Movement>();
 
-            // Calculate the current segment end point
-            Vector3 segmentEnd = HopArc[moveComp.TransitionPathIndex + 1];
-
-            // Move the entity based on the current speed
-            Vector3 newPosition = Vector3.MoveTowards(entity.WorldPosition, segmentEnd, entity.MovementSpeed * HopSpeedModifier * GameLoop.TickDeltaTime);
-
-            if (Vector3.Distance(segmentEnd, newPosition) < 0.01f) // reached segment end point
+            // Move the entity along the arc based on the current speed, which can be over several segments in one tick
+            Vector3 newPosition = entity.WorldPosition;
+            float remainingDistance = entity.MovementSpeed * HopSpeedModifier * GameLoop.TickDeltaTime;
+            while (remainingDistance > 0f && !finishedTransition)
             {
-                moveComp.TransitionPathIndex++;
-                if (moveComp.TransitionPathIndex == HopArc.Count - 1)
+                Vector3 segmentEnd = HopArc[moveComp.TransitionPathIndex + 1];
+                float segmentDistance = Vector3.Distance(newPosition, segmentEnd);
+
+                if (segmentDistance > remainingDistance) newPosition = Vector3.MoveTowards(newPosition, segmentEnd, remainingDistance);
+                else // reached segment end point
                 {
-                    finishedTransition = true;
-                    newPosition = To.MeshCenterWorldPosition;
+                    newPosition = segmentEnd;
+                    moveComp.TransitionPathIndex++;
+                    if (moveComp.TransitionPathIndex == HopArc.Count - 1)
+                    {
+                        finishedTransition = true;
+                        newPosition = To.MeshCenterWorldPosition;
+                    }
                 }
+                remainingDistance -= segmentDistance;
             }
             currentNode = moveComp.TransitionPathIndex > HopArc.Count / 2 ? To : From;
 

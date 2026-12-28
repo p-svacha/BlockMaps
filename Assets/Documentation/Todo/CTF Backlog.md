@@ -100,25 +100,6 @@ Done, except for things to check in the playtest:
 	- Flag or King
 	- If king is selected, both players have an additional "king" character who is very slow and cannot catch anyone. Goal is to move a character into enemy king.
 
-## Characters
-- Dogs need a nearby master to work
-- more logic for dogs
-	- dogs have a chance to not listen to commands and something else instead (random needs to be applied before sending to server so its synced)
-	- can get distracted
-- Jumping ability
-	- to hop over fences
-	- to hop over gaps
-	- jumping ability 1 = hop over 1 tile gap, hop over 1 tile fence
-- Horses
-	- Rideable by humans
-- Flying
-	- Hawk
-	- Can't tag or be tagged, fly at fixed height
-	- Only give vision
-- Neutral moving entities
-	- Wolves
-	- 1 sneaky wolf
-
 ## UI
 - Minimap
 	- shows tiles
@@ -165,9 +146,6 @@ Done, except for things to check in the playtest:
 - Vaulting: jump over gaps (needs new jumping transition, pathfinding support)
 - Characters can additionally have passives with any effect
 - Rename "Stamina" skill to "Endurance"
-
-## Movement
-- Hopping should be a bit quicker
 
 ## Bot AI
 - When trying to tag an enemy inside the own territory, currently the characters just chase the tag target, which makes it kind of easy to get away by just running away.

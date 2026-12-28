@@ -764,7 +764,7 @@ namespace BlockmapFramework
         {
             SeenBy.Remove(e);
         }
-        public void AddExploredBy(Actor p)
+        public virtual void AddExploredBy(Actor p)
         {
             ExploredBy.Add(p);
         }

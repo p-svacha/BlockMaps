@@ -26,6 +26,11 @@ namespace CaptureTheFlag
         /// </summary>
         public bool ReplacesOlder { get; init; } = false;
 
+        /// <summary>
+        /// Returns if a notification about the given entity is no longer relevant, so that it gets removed from the list. Null if it stays until the player removes it.
+        /// </summary>
+        public System.Func<Entity, bool> IsOutdated { get; init; } = null;
+
         public override bool Validate()
         {
             if (Text == "") ThrowValidationError("Notifications must have a Text.");
@@ -151,6 +156,7 @@ namespace CaptureTheFlag
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Unlocked"),
                     Sentiment = Sentiment.Good,
                     Text = "{0} is out of jail, choose where to respawn",
+                    IsOutdated = entity => entity.IsInWorld,
                 },
 
                 new NotificationDef()
