@@ -7,7 +7,7 @@ Mini-wiki for the BlockMaps framework and the projects using it. One page per te
 - [[Actor]] · [[Zone]] · [[Room]]
 
 ## Entities
-- [[Entity]] · [[Component]] · [[Inventory]]
+- [[Entity]] · [[Component]] · [[Inventory]] · [[Attachment]]
 - [[Moving Entity]] · [[Door]] · [[Ladder]]
 
 ## Pathfinding

@@ -29,12 +29,18 @@ namespace BlockmapFramework
         /// </summary>
         public HashSet<BlockmapNode> OccupiedNodes { get; private set; }
 
-        public LastSeenInfo(Vector3 position, Quaternion rotation, BlockmapNode node, HashSet<BlockmapNode> occupiedNodes)
+        /// <summary>
+        /// All models that were attached to the entity when it has last been seen.
+        /// </summary>
+        public List<Attachment> Attachments { get; private set; }
+
+        public LastSeenInfo(Vector3 position, Quaternion rotation, BlockmapNode node, HashSet<BlockmapNode> occupiedNodes, List<Attachment> attachments)
         {
             Position = position;
             Rotation = rotation;
             OriginNode = node;
             OccupiedNodes = new HashSet<BlockmapNode>(occupiedNodes);
+            Attachments = new List<Attachment>(attachments);
         }
     }
 }

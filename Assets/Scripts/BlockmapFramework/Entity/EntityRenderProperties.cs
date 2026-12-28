@@ -32,6 +32,11 @@ namespace BlockmapFramework
         public int PlayerColorMaterialIndex { get; init; } = -1;
 
         /// <summary>
+        /// The places on the model where other models can be attached with Entity.SetAttachments().
+        /// </summary>
+        public Dictionary<AttachmentPointType, AttachmentPoint> AttachmentPoints { get; init; } = new();
+
+        /// <summary>
         /// If an entity has multiple variants, this list contains them. If an entity has only a single variant, this list is empty and the materials defined in the Model are used.
         /// <br/>Each variant can define specific materials that overwritten with other materials.
         /// </summary>
@@ -73,6 +78,7 @@ namespace BlockmapFramework
             Model = orig.Model;
             ModelScale = new Vector3(orig.ModelScale.x, orig.ModelScale.y, orig.ModelScale.z);
             PlayerColorMaterialIndex = orig.PlayerColorMaterialIndex;
+            AttachmentPoints = orig.AttachmentPoints.ToDictionary(x => x.Key, x => new AttachmentPoint(x.Value));
             Variants = orig.Variants.Select(v => new EntityVariant(v)).ToList();
             BatchRenderFunction = orig.BatchRenderFunction;
             StandaloneRenderFunction = orig.StandaloneRenderFunction;

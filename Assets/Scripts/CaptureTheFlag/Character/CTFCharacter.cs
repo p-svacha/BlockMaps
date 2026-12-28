@@ -213,12 +213,18 @@ namespace CaptureTheFlag
             // Vision
             if (VisionRange != previousVisionRange) UpdateVision();
 
+            SetAttachments(GetAttachmentsFromModifiers());
             SetVisibilityMode(GetVisibilityModeFromModifiers());
 
             // Actions and UI
             UpdatePossibleActions();
             RefreshLabelText();
             Match.OnModifiersChanged(this);
+        }
+
+        private List<Attachment> GetAttachmentsFromModifiers()
+        {
+            return Modifiers.Where(m => m.Def.Attachment != null).Select(m => new Attachment(m.Def.Attachment, m.Def.AttachmentHasOpponentColor ? Opponent.Actor : Actor)).ToList();
         }
 
         private VisibilityMode GetVisibilityModeFromModifiers()

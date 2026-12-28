@@ -36,6 +36,16 @@ namespace CaptureTheFlag
         /// </summary>
         public VisibilityMode VisibilityMode { get; init; } = VisibilityMode.Normal;
 
+        /// <summary>
+        /// The model that is attached to the character while having this modifier.
+        /// </summary>
+        public AttachmentProperties Attachment { get; init; } = null;
+
+        /// <summary>
+        /// If true, the attached model has the color of the opponent, for things that belong to them.
+        /// </summary>
+        public bool AttachmentHasOpponentColor { get; init; } = false;
+
         public int GetSkillChange(SkillDef skill) => SkillChanges.TryGetValue(skill, out int change) ? change : 0;
     }
 
@@ -113,6 +123,27 @@ namespace CaptureTheFlag
                     ImmediateEffect = character => character.SetActionPointsToZero(),
                     PreventsActing = true,
                     VisibilityMode = VisibilityMode.Revealed,
+                    Attachment = new AttachmentProperties()
+                    {
+                        Model = Resources.Load<GameObject>("CaptureTheFlag/Models/Placeables/BearTrap"),
+                        Point = AttachmentPointType.Feet,
+                        PlayerColorMaterialIndex = 1,
+                    },
+                    AttachmentHasOpponentColor = true,
+                },
+
+                new ModifierDef()
+                {
+                    DefName = "CarryingFlag",
+                    Label = "carrying the flag",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
+                    Attachment = new AttachmentProperties()
+                    {
+                        Model = Resources.Load<GameObject>("Models/EntityModels/flag/flag_fbx"),
+                        Point = AttachmentPointType.Carry,
+                        PlayerColorMaterialIndex = 1,
+                    },
+                    AttachmentHasOpponentColor = true,
                 },
             };
         }
@@ -128,5 +159,6 @@ namespace CaptureTheFlag
         public static ModifierDef Invisible;
         public static ModifierDef Visible;
         public static ModifierDef Trapped;
+        public static ModifierDef CarryingFlag;
     }
 }

@@ -80,6 +80,11 @@ namespace BlockmapFramework
         private VisibilityMode visibilityMode;
 
         /// <summary>
+        /// All models that are attached to this entity at the moment. Only a visual effect and not saved, change with SetAttachments().
+        /// </summary>
+        public List<Attachment> Attachments { get; private set; } = new();
+
+        /// <summary>
         /// The exact world position this entity is at the moment.
         /// <br/> Equals transform.position when the entity is visible (in vision system).
         /// </summary>
@@ -144,6 +149,11 @@ namespace BlockmapFramework
         /// <br/>Null for entities that are not standalone.
         /// </summary>
         public MeshRenderer MeshRenderer { get; private set; }
+
+        /// <summary>
+        /// The MeshRenderers of all attached models that are currently drawn, which are the last seen ones when the entity is in fog of war.
+        /// </summary>
+        private Dictionary<Attachment, MeshRenderer> AttachmentRenderers = new();
 
         /// <summary>
         /// The BatchEntityMesh that this entity belongs to.
@@ -283,9 +293,10 @@ namespace BlockmapFramework
             foreach (Actor a in World.GetAllActors()) LastSeenInfo.Add(a, a == seenBy ? lastSeenInfo : null);
 
             InitializeGameObject();
-            SetFogOfWarTintAndTransparency();
             Wrapper.name = $"{Label}_ghost-marker";
             UpdateMeshObjectTransform();
+            DrawAttachments(lastSeenInfo.Attachments);
+            SetTintAndTransparency(isInFogOfWar: true);
         }
 
         /// <summary>
@@ -636,6 +647,21 @@ namespace BlockmapFramework
             UpdateVisibility();
         }
 
+        /// <summary>
+        /// Replaces all models that are attached to this entity. Actors that don't see it right now keep seeing the previous ones.
+        /// </summary>
+        public void SetAttachments(List<Attachment> attachments)
+        {
+            foreach (Attachment attachment in attachments)
+            {
+                if (!Def.RenderProperties.AttachmentPoints.ContainsKey(attachment.Properties.Point)) throw new System.Exception($"Can't attach a model to {LabelCap} because {Def.DefName} has no attachment point {attachment.Properties.Point}.");
+            }
+
+            Attachments = attachments;
+            UpdateLastSeenInformation();
+            UpdateVisibility();
+        }
+
         public bool IsExploredBy(Actor actor)
         {
             if (IsVisibleBy(actor)) return true; // Is currently visible by the given actor
@@ -688,30 +714,18 @@ namespace BlockmapFramework
                 // Entity is currently visible => fully opaque, or slightly transparent if it can move and is invisible for others
                 if (IsVisibleBy(player))
                 {
-                    // Set transparency (will only have an effect on materials with EntityShaderTransparent, not EntityShaderOpaque
-                    float transparency = CanBeTransparent && VisibilityMode == VisibilityMode.Invisible ? INVISIBLE_TRANSPARENCY : 0f;
-                    foreach (Material m in MeshRenderer.materials) m.SetFloat("_Transparency", transparency);
-
-                    // Remove fog of war tint
-                    for (int i = 0; i < MeshRenderer.materials.Length; i++)
-                    {
-                        Material m = MeshRenderer.materials[i];
-                        if(i == Def.RenderProperties.PlayerColorMaterialIndex)
-                        {
-                            m.SetColor("_TintColor", new Color(Actor.Color.r, Actor.Color.g, Actor.Color.b, 0.5f));
-                        }
-                        else
-                        {
-                            m.SetColor("_TintColor", Color.clear);
-                        }
-                    }
+                    DrawAttachments(Attachments);
+                    SetTintAndTransparency(isInFogOfWar: false);
                 }
 
                 // Entity was explored before but not currently visible => tinted, and transparent if it can move
                 else if (IsExploredBy(player))
                 {
-                    SetFogOfWarTintAndTransparency();
+                    DrawAttachments(LastSeenInfo[player].Attachments);
+                    SetTintAndTransparency(isInFogOfWar: true);
                 }
+
+                else DrawAttachments(new List<Attachment>());
             }
         }
 
@@ -721,30 +735,74 @@ namespace BlockmapFramework
         private bool CanBeTransparent => Def.HasCompProperties<CompProperties_Movement>();
 
         /// <summary>
-        /// Adjusts the shaders to render the entity as being in fog of war.
+        /// Adjusts the shaders to render the entity and everything attached to it as being visible or in fog of war.
         /// <br/>Can only be done for standalone entities.
         /// </summary>
-        private void SetFogOfWarTintAndTransparency()
+        private void SetTintAndTransparency(bool isInFogOfWar)
         {
-            if (!IsStandaloneEntity) throw new System.Exception($"Can't render as in fog of war for not standalone entity: {LabelCap}");
+            if (!IsStandaloneEntity) throw new System.Exception($"Can't set the tint and transparency of a not standalone entity: {LabelCap}");
 
-            // Render entity transparent (will only have an effect on materials with EntityShaderTransparent, not EntityShaderOpaque
-            float transparency = CanBeTransparent ? LAST_SEEN_TRANSPARENCY : 0f;
-            foreach (Material m in MeshRenderer.materials) m.SetFloat("_Transparency", transparency);
+            float transparency = 0f;
+            if (CanBeTransparent && isInFogOfWar) transparency = LAST_SEEN_TRANSPARENCY;
+            else if (CanBeTransparent && VisibilityMode == VisibilityMode.Invisible) transparency = INVISIBLE_TRANSPARENCY;
 
-            // Add fog of war tint
-            for (int i = 0; i < MeshRenderer.materials.Length; i++)
+            SetTintAndTransparency(MeshRenderer, Def.RenderProperties.PlayerColorMaterialIndex, Actor, isInFogOfWar, transparency);
+            foreach (var attached in AttachmentRenderers) SetTintAndTransparency(attached.Value, attached.Key.Properties.PlayerColorMaterialIndex, attached.Key.Actor, isInFogOfWar, transparency);
+        }
+
+        private void SetTintAndTransparency(MeshRenderer renderer, int playerColorMaterialIndex, Actor actor, bool isInFogOfWar, float transparency)
+        {
+            Material[] materials = renderer.materials;
+            for (int i = 0; i < materials.Length; i++)
             {
-                Material m = MeshRenderer.materials[i];
-                if (i == Def.RenderProperties.PlayerColorMaterialIndex)
+                // Transparency (will only have an effect on materials with EntityShaderTransparent, not EntityShaderOpaque)
+                materials[i].SetFloat("_Transparency", transparency);
+
+                // Player color and fog of war tint
+                Color tint = isInFogOfWar ? new Color(0f, 0f, 0f, 0.4f) : Color.clear;
+                if (i == playerColorMaterialIndex)
                 {
-                    m.SetColor("_TintColor", new Color(Actor.Color.r / 2f, Actor.Color.g / 2f, Actor.Color.b / 2f, 0.5f));
+                    float brightness = isInFogOfWar ? 0.5f : 1f;
+                    tint = new Color(actor.Color.r * brightness, actor.Color.g * brightness, actor.Color.b * brightness, 0.5f);
                 }
-                else
-                {
-                    m.SetColor("_TintColor", new Color(0f, 0f, 0f, 0.4f));
-                }
+                materials[i].SetColor("_TintColor", tint);
             }
+        }
+
+        /// <summary>
+        /// Creates the objects of the given attached models as children of the mesh object, so that they always move with it.
+        /// </summary>
+        private void DrawAttachments(List<Attachment> attachments)
+        {
+            if (!attachments.SequenceEqual(AttachmentRenderers.Keys))
+            {
+                foreach (MeshRenderer renderer in AttachmentRenderers.Values) GameObject.Destroy(renderer.gameObject);
+                AttachmentRenderers.Clear();
+                foreach (Attachment attachment in attachments) AttachmentRenderers.Add(attachment, CreateAttachmentObject(attachment));
+
+                ShowTextures(World.DisplaySettings.IsShowingTextures);
+            }
+
+            foreach (MeshRenderer renderer in AttachmentRenderers.Values) renderer.enabled = MeshRenderer.enabled;
+        }
+
+        private MeshRenderer CreateAttachmentObject(Attachment attachment)
+        {
+            AttachmentPoint point = Def.RenderProperties.AttachmentPoints[attachment.Properties.Point];
+
+            GameObject attachmentObject = new GameObject($"attachment_{attachment.Properties.Point}");
+            attachmentObject.layer = World.Layer_EntityMesh;
+            attachmentObject.transform.SetParent(MeshObject.transform, worldPositionStays: false);
+            attachmentObject.transform.localPosition = point.Position;
+            attachmentObject.transform.localRotation = Quaternion.Euler(point.Rotation);
+            attachmentObject.transform.localScale = point.Scale;
+
+            attachmentObject.AddComponent<MeshFilter>().sharedMesh = attachment.Properties.Model.GetComponent<MeshFilter>().sharedMesh;
+            MeshRenderer renderer = attachmentObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = attachment.Properties.Model.GetComponent<MeshRenderer>().sharedMaterials;
+            if (attachment.Properties.PlayerColorMaterialIndex != -1) renderer.materials[attachment.Properties.PlayerColorMaterialIndex].color = attachment.Actor.Color;
+
+            return renderer;
         }
 
         /// <summary>
@@ -847,8 +905,8 @@ namespace BlockmapFramework
         {
             if (!IsStandaloneEntity) throw new System.Exception($"Cannot set draw mode of an entity that's not drawn as a standalone object. ({Label} / DefName = {Def.DefName})");
 
-            for (int i = 0; i < MeshRenderer.materials.Length; i++)
-                MeshRenderer.materials[i].SetFloat("_UseTextures", show ? 1 : 0);
+            foreach (MeshRenderer renderer in AttachmentRenderers.Values.Prepend(MeshRenderer))
+                foreach (Material material in renderer.materials) material.SetFloat("_UseTextures", show ? 1 : 0);
         }
 
         public void SetBatchEntityMesh(BatchEntityMesh mesh)
@@ -975,7 +1033,7 @@ namespace BlockmapFramework
         /// </summary>
         public LastSeenInfo GetLastSeenInfo(Actor actor)
         {
-            if (IsVisibleBy(actor)) return new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes);
+            if (IsVisibleBy(actor)) return new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, Attachments);
             return LastSeenInfo[actor];
         }
 
@@ -1666,7 +1724,7 @@ namespace BlockmapFramework
             if (ExploredBehaviour == ExploredBehaviour.None) return; // Don't save last known positions for entities that can't be explored (They are either visible or not)
             if (IsHiddenFrom(actor) && !evenIfHidden) return;
 
-            LastSeenInfo[actor] = new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes);
+            LastSeenInfo[actor] = new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, Attachments);
         }
 
         /// <summary>

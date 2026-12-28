@@ -4,7 +4,7 @@ Todo's for [[Capture The Flag]].
 Reaching the flag is only the first part of winning, the second is bringing it home.
 - The flag is picked up like a normal item
 	- The flag zone disappears as soon as an enemy picks up the flag
-	- The flag is visible on the character that carries it (see visual effects in Items)
+	- The flag is visible on the character that carries it (see [[Attachment]], modifier `CarryingFlag` already exists)
 	- The owner of the flag gets a red notification
 - The game is won as soon as the carrier is back in neutral territory
 - When the carrier is tagged, the tagger gets the flag
@@ -57,8 +57,7 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 	- min, max is removed by a constant given by this frequency. current is medium
 - give items a visual effect
 	- consumable effect (maybe throw item in air and then back on to character)
-	- passive effect (visual permanent effect on character)
-		- here generally it probably makes more sense to bind a visual effect to a modifier and give modifiers visual effects too
+	- passive effect: add models to more modifiers, like shoes for Running Shoes (see [[Attachment]])
 	- use effects based on item
 - Node tag support
 	- Map generator can tag nodes as CTF_ITEMSPAWN_{groupid}
@@ -80,6 +79,7 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 - Hovering a character should highlight them in the top character panel and show the character name in the hover info
 - The character label (name above character) should have an outline to make it more readable
 - The notification arrow showing where the relevant thing is, if the thing is a character, should be above the character (so it points onto the character). Currently its on the character pointing downwards, whcih looks a bit weird.
+- While an ability is in targetting mode, that ability should be highlighted somehow
 
 ## Sound
 - Check if standard AudioManager template from other projects fits here
@@ -96,8 +96,6 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 ## From playtest
 - moving characters should have indicator on top rowd
 - enemies disappear for a second when moving through own character
-- make flag pole be in center of tile, maybe change it more to something like a banner
-	- Currently its not always clear which the flag is on because pole is in the corner
 - give preview of where climbing is possible without needing ability to move there right now
 - mark nodes in neutral territory with enemies on them not as passable/green
 

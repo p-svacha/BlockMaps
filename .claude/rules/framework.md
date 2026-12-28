@@ -44,6 +44,7 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 - To place entities with the mouse use the same with `EntitySpawnPositionProperties_CenteredOnPosition`, and `EntityPlacementPreview` for the green/red model. Entities hidden from the placing actor (`Entity.IsHiddenFrom()`) never block. `SpawnObjectTool` is the example.
 - To remove an entity during a tick use `World.MarkEntityToBeRemovedThisTick(e)`.
 - `WorldPosition`/`WorldRotation` are the simulation state. Rendering interpolates from the `Prev` values.
+- Attachments: `Entity.SetAttachments()` draws models on the `AttachmentPoints` of the entity's `EntityRenderProperties` (models look towards -z). Purely visual and not saved. `LastSeenInfo` remembers them for actors that don't see the entity anymore.
 - Render types: `NoRender`, `StandaloneModel`, `StandaloneGenerated` (function building a mesh), `Batch` (1x1, merged per chunk).
 
 ## Defs
