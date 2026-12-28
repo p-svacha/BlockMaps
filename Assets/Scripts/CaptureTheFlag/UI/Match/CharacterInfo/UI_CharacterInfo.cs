@@ -121,13 +121,23 @@ namespace CaptureTheFlag.UI
             if (item != null)
             {
                 ItemTooltip.Title = item.LabelCap;
-                ItemTooltip.Text = $"{UiColors.SetColor(item.Rarity.LabelCap, item.Rarity.Color)}\n{item.Description}\n\n{UiColors.Highlight(item.Category.LabelCap)}: {item.Category.Description} Needs {SkillDefOf.Interaction.Label} {item.Category.RequiredInteraction}.";
+                ItemTooltip.Text = $"{UiColors.SetColor(item.Rarity.LabelCap, item.Rarity.Color)}\n{item.Description}\n\n{GetCategoryText(item.Category)}";
             }
             else
             {
                 ItemTooltip.Title = "No item";
                 ItemTooltip.Text = c.CanHoldItems ? "This character isn't holding an item." : "This character can't hold items.";
             }
+        }
+
+        /// <summary>
+        /// The required interaction is only shown if it is more than what is needed to hold the item.
+        /// </summary>
+        private string GetCategoryText(ItemCategoryDef category)
+        {
+            string text = UiColors.Highlight(category.LabelCap);
+            if (category.RequiredInteraction > SkillValues.INTERACTION_HOLD_ITEMS) text += UiColors.SetColor($" (requires {SkillDefOf.Interaction.LabelCap} {category.RequiredInteraction})", UiColors.NOT_INTERACTABLE);
+            return text;
         }
 
         /// <summary>

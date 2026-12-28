@@ -26,6 +26,9 @@ namespace CaptureTheFlag.UI
         public TextMeshProUGUI TileInfoText;
         public UI_ToggleButton ToggleGridButton;
         public UI_ToggleButton VisionCutoffButton;
+        public GameObject VisionCutoffAltitudeButtons;
+        public Button VisionCutoffUpButton;
+        public Button VisionCutoffDownButton;
         public UI_ToggleButton StopOnSightButton;
         public Button EndTurnButton;
 
@@ -59,6 +62,8 @@ namespace CaptureTheFlag.UI
             ToggleGridButton.Button.onClick.AddListener(() => { Match.World.ToggleGridOverlay(); ToggleGridButton.SetToggle(Match.World.DisplaySettings.IsShowingGrid); });
             NotificationHistoryButton.Button.onClick.AddListener(() => ShowNotificationHistory(!NotificationHistory.IsShown));
             VisionCutoffButton.Button.onClick.AddListener(() => Match.ToggleVisionCutoff());
+            VisionCutoffUpButton.onClick.AddListener(() => Match.ChangeVisionCutoffAltitude(1));
+            VisionCutoffDownButton.onClick.AddListener(() => Match.ChangeVisionCutoffAltitude(-1));
             StopOnSightButton.Button.onClick.AddListener(() => Match.ToggleStopOnSight());
             EndTurnButton.onClick.AddListener(() => Match.EndPlayerTurn());
         }
@@ -105,19 +110,18 @@ namespace CaptureTheFlag.UI
             if (Match == null) return;
 
             CharacterInfo.UpdateCharacterInfo();
-            UpdateCharacterOptionButtons();
+            UpdateOptionButtons();
             UpdateHoverInfoText();
             UpdateBotDecisionTooltip();
         }
 
-        /// <summary>
-        /// The vision cutoff depends on the position of the selected character and stopping on sight is about moving them, so the buttons are only shown if there is one.
-        /// </summary>
-        private void UpdateCharacterOptionButtons()
+        private void UpdateOptionButtons()
         {
-            VisionCutoffButton.gameObject.SetActive(Match.SelectedCharacter != null);
+            // Vision cutoff
             VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled);
+            VisionCutoffAltitudeButtons.SetActive(Match.IsVisionCutoffEnabled);
 
+            // Stop on sight is about moving the selected character, so the button is only shown if there is one
             StopOnSightButton.gameObject.SetActive(Match.SelectedCharacter != null && Match.CanStopOnSight);
             StopOnSightButton.SetToggle(Match.IsStopOnSightEnabled);
         }

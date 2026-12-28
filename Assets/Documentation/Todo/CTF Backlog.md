@@ -1,9 +1,5 @@
 Todo's for [[Capture The Flag]].
 
-## Features
-- Vision cutoff toggle should always be available, together with small ^ and v buttons to change altitude (also alt+scroll should change altitude). When active while character is selected, it is still automatic (just like now). But could be useful to also see inside buildings without having to have a character nearby or in it.
-	- Exact altitude doesnt need be shown as number
-
 ## List of items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use

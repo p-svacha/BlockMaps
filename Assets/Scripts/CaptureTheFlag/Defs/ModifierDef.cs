@@ -7,6 +7,7 @@ namespace CaptureTheFlag
 {
     /// <summary>
     /// Defines a temporary or permanent effect on a character.
+    /// <br/>The description should be as short as possible, and empty if there are only skill changes (the UI already lists them).
     /// </summary>
     public class ModifierDef : Def
     {
@@ -50,7 +51,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Jailed",
                     Label = "jailed",
-                    Description = "Unable to do anything.",
+                    Description = "Can't do anything.",
                     UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
                     Sentiment = Sentiment.Bad,
                     ImmediateEffect = character => character.MoveToJail(),
@@ -60,8 +61,7 @@ namespace CaptureTheFlag
                 new ModifierDef()
                 {
                     DefName = "Carrot",
-                    Label = "carrot",
-                    Description = "Sees further after eating a carrot.",
+                    Label = "Carrot",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Carrot"),
                     SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Vision, 1 } },
                 },
@@ -69,8 +69,7 @@ namespace CaptureTheFlag
                 new ModifierDef()
                 {
                     DefName = "RunningShoes",
-                    Label = "running shoes",
-                    Description = "Moves faster while holding running shoes.",
+                    Label = "Running Shoes",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "RunningShoes"),
                     SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Speed, 1 } },
                 },
@@ -79,7 +78,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Invisible",
                     Label = "invisible",
-                    Description = "Can't be seen by the opponent, but still gets tagged when they end up on the same tile.",
+                    Description = "Can't be seen by the opponent.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "CamouflageCloak"),
                     VisibilityMode = VisibilityMode.Invisible,
                 },
@@ -88,7 +87,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Visible",
                     Label = "visible",
-                    Description = "Covered in color. Can be seen by the opponent everywhere, even when invisible.",
+                    Description = "Always seen by the opponent.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "ColorTrap"),
                     Sentiment = Sentiment.Bad,
                     VisibilityMode = VisibilityMode.Revealed,
@@ -98,7 +97,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Trapped",
                     Label = "trapped",
-                    Description = "Unable to do anything. Can be seen by the opponent everywhere, even when invisible.",
+                    Description = "Can't do anything. Always seen by the opponent.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "BearTrap"),
                     Sentiment = Sentiment.Bad,
                     ImmediateEffect = character => character.SetActionPointsToZero(),

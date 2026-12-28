@@ -50,7 +50,7 @@ namespace CaptureTheFlag
             {
                 // Interaction skill
                 int requiredInteraction = Def.Ability.GetRequiredInteraction(Character, Target);
-                if (Character.GetSkillLevel(SkillDefOf.Interaction) < requiredInteraction) return $"Needs {SkillDefOf.Interaction.Label} {requiredInteraction}";
+                if (Character.GetSkillLevel(SkillDefOf.Interaction) < requiredInteraction) return $"Needs {SkillDefOf.Interaction.LabelCap} {requiredInteraction}";
 
                 // Ability-specific
                 string reason = Def.Ability.GetUnavailableReason(Character, Target);

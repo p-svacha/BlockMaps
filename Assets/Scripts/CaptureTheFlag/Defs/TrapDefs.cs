@@ -29,7 +29,7 @@ namespace CaptureTheFlag
                 new EntityDef(TrapBaseDef)
                 {
                     DefName = "ColorTrap",
-                    Label = "armed color trap",
+                    Label = "armed Color Trap",
                     Description = "A trap that covers its victim in color.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Items/ColorTrap"),
                     RenderProperties = new EntityRenderProperties()
@@ -50,7 +50,7 @@ namespace CaptureTheFlag
                 new EntityDef(TrapBaseDef)
                 {
                     DefName = "BearTrap",
-                    Label = "armed bear trap",
+                    Label = "armed Bear Trap",
                     Description = "A trap that holds its victim in place.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Items/BearTrap"),
                     RenderProperties = new EntityRenderProperties()
@@ -71,7 +71,7 @@ namespace CaptureTheFlag
                 new EntityDef(TrapBaseDef)
                 {
                     DefName = "JailTrap",
-                    Label = "armed jail trap",
+                    Label = "armed Jail Trap",
                     Description = "A trap that sends its victim to jail.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Items/JailTrap"),
                     RenderProperties = new EntityRenderProperties()

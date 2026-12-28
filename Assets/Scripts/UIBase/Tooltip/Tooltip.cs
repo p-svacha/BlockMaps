@@ -79,9 +79,9 @@ public class Tooltip : MonoBehaviour
         RectTransform rect = GetComponent<RectTransform>();
         Vector3 position = Input.mousePosition + new Vector3(MOUSE_OFFSET, MOUSE_OFFSET, 0);
 
-        // Fit on screen
-        Width = rect.rect.width;
-        Height = rect.rect.height;
+        // Fit on screen (the mouse position is in screen pixels, the rect in canvas units)
+        Width = rect.rect.width * rect.lossyScale.x;
+        Height = rect.rect.height * rect.lossyScale.y;
 
         // If tooltip would go off the right edge, nudge left
         if (position.x + Width > Screen.width - SCREEN_EDGE_OFFSET)

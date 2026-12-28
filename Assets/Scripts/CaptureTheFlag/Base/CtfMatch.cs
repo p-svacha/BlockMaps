@@ -79,6 +79,9 @@ namespace CaptureTheFlag
 
         // Display options
         public bool IsVisionCutoffEnabled { get; private set; }
+        private bool IsVisionCutoffFromCharacter; // If it was enabled because the selected character is below a roof, and not by the player
+        private int VisionCutoffAltitude;
+        private int? CharacterCutoffAltitude; // The last altitude that was set because of the position of the selected character
 
         // Movement options
         public bool IsStopOnSightEnabled { get; private set; } = true; // If own characters stop moving when they spot an opponent
@@ -411,6 +414,8 @@ namespace CaptureTheFlag
                 else World.SetActiveVisionActor(LocalPlayer.Actor);
             }
 
+            if (IsMatchRunning) HandleVisionCutoffInputs();
+
             switch(State)
             {
                 case MatchState.PlayerTurn:
@@ -547,9 +552,6 @@ namespace CaptureTheFlag
         /// </summary>
         private void HandlePlayerInputs()
         {
-            // Vision cutoff
-            UpdateVisionCutoff();
-
             // Right click - Move
             if(Targeting == null && Input.GetMouseButtonDown(1) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
             {
@@ -644,39 +646,52 @@ namespace CaptureTheFlag
             }
         }
 
-        private void UpdateVisionCutoff()
+        /// <summary>
+        /// Gets called every frame while a match is running.
+        /// </summary>
+        private void HandleVisionCutoffInputs()
         {
-            if(SelectedCharacter == null)
+            // Alt + Scroll - Change altitude
+            if (Input.GetKey(KeyCode.LeftAlt) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
             {
-                if (World.DisplaySettings.IsVisionCutoffEnabled) World.SetVisionCutoffMode(VisionCutoffMode.Off);
+                if (Input.mouseScrollDelta.y < 0) ChangeVisionCutoffAltitude(-1);
+                if (Input.mouseScrollDelta.y > 0) ChangeVisionCutoffAltitude(1);
             }
 
-            else
+            UpdateVisionCutoff();
+        }
+
+        private void UpdateVisionCutoff()
+        {
+            // Disabled
+            if (!IsVisionCutoffEnabled)
             {
-                if (!IsVisionCutoffEnabled && World.DisplaySettings.IsVisionCutoffEnabled) World.SetVisionCutoffMode(VisionCutoffMode.Off);
-                else if (IsVisionCutoffEnabled)
-                {
-                    int currentCutoffAltitude = World.DisplaySettings.VisionCutoffAltitude;
-                    int targetCutoffAltitude = GetVisionCutoffAltitude(SelectedCharacter);
-                    if (currentCutoffAltitude != targetCutoffAltitude || !World.DisplaySettings.IsVisionCutoffEnabled)
-                    {
-                        World.EnableAbsoluteVisionCutoffAt(targetCutoffAltitude);
-                    }
-                }
+                if (World.DisplaySettings.IsVisionCutoffEnabled) World.SetVisionCutoffMode(VisionCutoffMode.Off);
+                return;
             }
+
+            // Follow the selected character. Only when their altitude changes, so that the player can still change it.
+            if (SelectedCharacter != null)
+            {
+                int characterCutoffAltitude = GetVisionCutoffAltitude(SelectedCharacter.OriginNode);
+                if (characterCutoffAltitude != CharacterCutoffAltitude) VisionCutoffAltitude = characterCutoffAltitude;
+                CharacterCutoffAltitude = characterCutoffAltitude;
+            }
+
+            // Only update the world if something changed
+            if (!World.DisplaySettings.IsVisionCutoffEnabled || World.DisplaySettings.VisionCutoffAltitude != VisionCutoffAltitude) World.EnableAbsoluteVisionCutoffAt(VisionCutoffAltitude);
         }
 
         /// <summary>
-        /// Returns the altitude at which the world gets cut off to be able to see the given character when it is below a roof.
+        /// Returns the altitude at which the world gets cut off to be able to see what is on the given node when it is below a roof.
         /// </summary>
-        private int GetVisionCutoffAltitude(CtfCharacter character)
+        private int GetVisionCutoffAltitude(BlockmapNode targetNode)
         {
-            BlockmapNode characterNode = character.OriginNode;
-            int cutoffAltitude = characterNode.MaxAltitude + 3;
+            int cutoffAltitude = targetNode.MaxAltitude + 3;
 
             // Cut lower if there is a low ceiling
-            foreach (DynamicNode node in World.GetDynamicNodes(characterNode.WorldCoordinates))
-                if (node.BaseAltitude > characterNode.MaxAltitude)
+            foreach (DynamicNode node in World.GetDynamicNodes(targetNode.WorldCoordinates))
+                if (node.BaseAltitude > targetNode.MaxAltitude)
                     cutoffAltitude = Mathf.Min(cutoffAltitude, node.MinUndersideAltitude - 1);
 
             return cutoffAltitude;
@@ -705,7 +720,8 @@ namespace CaptureTheFlag
             StopTargeting();
             UnhighlightNodes();
             PathPreview.gameObject.SetActive(false);
-            IsVisionCutoffEnabled = false;
+            if (IsVisionCutoffFromCharacter) SetVisionCutoff(false);
+            CharacterCutoffAltitude = null;
             if (SelectedCharacter != null)
             {
                 UI.DeselectCharacter(SelectedCharacter);
@@ -724,9 +740,10 @@ namespace CaptureTheFlag
             UI.SelectCharacter(SelectedCharacter);
             SelectedCharacter.ShowSelectionIndicator(true);
 
-            // Enable vision cutoff if below air node, else disable it
+            // Enable vision cutoff if below air node, else disable it (except if the player enabled it)
             bool isBelowRoof = (World.GetNodes(SelectedCharacter.OriginNode.WorldCoordinates).Any(n => n.BaseAltitude > SelectedCharacter.OriginNode.MaxAltitude));
-            IsVisionCutoffEnabled = isBelowRoof;
+            if (isBelowRoof && !IsVisionCutoffEnabled) SetVisionCutoff(true, isFromCharacter: true);
+            else if (!isBelowRoof && IsVisionCutoffFromCharacter) SetVisionCutoff(false);
 
             HighlightPossibleMoves();
         }
@@ -862,9 +879,30 @@ namespace CaptureTheFlag
             if (SelectedCharacter == character) RefreshSelectedCharacter();
         }
 
+        /// <summary>
+        /// Without a selected character, the cutoff starts slightly above the ground that the camera is looking at.
+        /// </summary>
         public void ToggleVisionCutoff()
         {
-            IsVisionCutoffEnabled = !IsVisionCutoffEnabled;
+            SetVisionCutoff(!IsVisionCutoffEnabled);
+
+            if (IsVisionCutoffEnabled && SelectedCharacter == null)
+            {
+                BlockmapNode node = World.GetGroundNode(World.GetWorldCoordinates(World.Camera.CurrentPosition));
+                VisionCutoffAltitude = GetVisionCutoffAltitude(node ?? LocalPlayer.Flag.OriginNode); // The camera can also look outside of the world
+            }
+        }
+        private void SetVisionCutoff(bool enabled, bool isFromCharacter = false)
+        {
+            IsVisionCutoffEnabled = enabled;
+            IsVisionCutoffFromCharacter = isFromCharacter;
+            CharacterCutoffAltitude = null;
+        }
+
+        public void ChangeVisionCutoffAltitude(int change)
+        {
+            if (!IsVisionCutoffEnabled) return;
+            VisionCutoffAltitude = Mathf.Clamp(VisionCutoffAltitude + change, 0, World.MAX_ALTITUDE);
         }
 
         public void ToggleStopOnSight()

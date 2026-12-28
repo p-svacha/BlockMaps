@@ -6,6 +6,9 @@ using static BlockmapFramework.GlobalEntityDefs;
 
 namespace CaptureTheFlag
 {
+    /// <summary>
+    /// Labels of items are names, so every word is capitalized. Descriptions should be as short as possible.
+    /// </summary>
     public static class ItemDefs
     {
         private const string ItemTexturePath = "CaptureTheFlag/Items/";
@@ -33,8 +36,8 @@ namespace CaptureTheFlag
                 new EntityDef(ItemBaseDef)
                 {
                     DefName = "CtfItem_Apple",
-                    Label = "apple",
-                    Description = "Restores 20 stamina.",
+                    Label = "Apple",
+                    Description = "+20 Stamina",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Apple"),
                     Components = new List<CompProperties>()
                     {
@@ -50,8 +53,8 @@ namespace CaptureTheFlag
                 new EntityDef(ItemBaseDef)
                 {
                     DefName = "CtfItem_Carrot",
-                    Label = "carrot",
-                    Description = "Restores 10 stamina and gives +1 vision for 5 turns.",
+                    Label = "Carrot",
+                    Description = "+10 Stamina, +1 Vision for 5 turns",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Carrot"),
                     Components = new List<CompProperties>()
                     {
@@ -69,8 +72,8 @@ namespace CaptureTheFlag
                 new EntityDef(ItemBaseDef)
                 {
                     DefName = "CtfItem_RunningShoes",
-                    Label = "running shoes",
-                    Description = "Gives +1 speed.",
+                    Label = "Running Shoes",
+                    Description = "+1 Speed",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "RunningShoes"),
                     Components = new List<CompProperties>()
                     {
@@ -86,8 +89,8 @@ namespace CaptureTheFlag
                 new EntityDef(ItemBaseDef)
                 {
                     DefName = "CtfItem_CamouflageCloak",
-                    Label = "camouflage cloak",
-                    Description = "Makes the character invisible for 2 turns.",
+                    Label = "Camouflage Cloak",
+                    Description = "Invisible for 2 turns.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "CamouflageCloak"),
                     Components = new List<CompProperties>()
                     {
@@ -105,8 +108,8 @@ namespace CaptureTheFlag
                 new EntityDef(ItemBaseDef)
                 {
                     DefName = "CtfItem_ColorTrap",
-                    Label = "color trap",
-                    Description = "Can be placed up to 4 tiles away. An opponent who walks onto it stops there and stays visible for 5 turns.",
+                    Label = "Color Trap",
+                    Description = "Stops an opponent and makes them visible for 5 turns.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "ColorTrap"),
                     Components = new List<CompProperties>()
                     {
@@ -123,8 +126,8 @@ namespace CaptureTheFlag
                 new EntityDef(ItemBaseDef)
                 {
                     DefName = "CtfItem_BearTrap",
-                    Label = "bear trap",
-                    Description = "Can be placed up to 4 tiles away. An opponent who walks onto it can't do anything for the rest of this turn and the next 3, and is visible during that time.",
+                    Label = "Bear Trap",
+                    Description = "Holds an opponent for 3 turns and makes them visible.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "BearTrap"),
                     Components = new List<CompProperties>()
                     {
@@ -141,8 +144,8 @@ namespace CaptureTheFlag
                 new EntityDef(ItemBaseDef)
                 {
                     DefName = "CtfItem_JailTrap",
-                    Label = "jail trap",
-                    Description = "Can be placed up to 4 tiles away. An opponent who walks onto it goes to jail.",
+                    Label = "Jail Trap",
+                    Description = "Sends an opponent to jail.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "JailTrap"),
                     Components = new List<CompProperties>()
                     {
