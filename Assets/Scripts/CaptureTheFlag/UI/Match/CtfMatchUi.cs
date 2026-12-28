@@ -121,8 +121,8 @@ namespace CaptureTheFlag.UI
             VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled);
             VisionCutoffAltitudeButtons.SetActive(Match.IsVisionCutoffEnabled);
 
-            // Stop on sight is about moving the selected character, so the button is only shown if there is one
-            StopOnSightButton.gameObject.SetActive(Match.SelectedCharacter != null && Match.CanStopOnSight);
+            // Stop on sight
+            StopOnSightButton.gameObject.SetActive(Match.CanStopOnSight);
             StopOnSightButton.SetToggle(Match.IsStopOnSightEnabled);
         }
 
