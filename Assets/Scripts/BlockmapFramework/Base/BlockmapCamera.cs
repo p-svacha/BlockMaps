@@ -278,6 +278,10 @@ namespace BlockmapFramework
         {
             FollowedEntity = null;
             InUnbreakableFollow = false;
+
+            // Also don't start following when the current pan is done
+            PostPanFollowEntity = null;
+            EnableUnbreakableFollowAfterPan = false;
         }
 
         public void SetZoom(float height)

@@ -61,7 +61,7 @@ namespace CaptureTheFlag
 
         public override NetworkMessage_CharacterAction GetNetworkAction()
         {
-            return new NetworkMessage_CharacterAction("CharacterAction_MoveCharacter", Character.Id, Target.Id);
+            return new NetworkMessage_MoveCharacter(Character, Path);
         }
     }
 }

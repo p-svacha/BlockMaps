@@ -1,20 +1,20 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Net.Sockets;
 using UnityEngine;
+using CaptureTheFlag.Network;
 
 namespace CaptureTheFlag
 {
     public class ClientInfo
     {
-        public TcpClient TcpClient { get; private set; }
+        public NetworkConnection Connection { get; private set; } // Only set on the server
         public string ClientId { get; private set; }
         public string DisplayName { get; private set; }
 
-        public ClientInfo(TcpClient client, string displayName)
+        public ClientInfo(NetworkConnection connection, string displayName)
         {
-            TcpClient = client;
-            ClientId = (client.Client.RemoteEndPoint != null) ? client.Client.RemoteEndPoint.ToString() : "UnknownSender";
+            Connection = connection;
+            ClientId = connection.RemoteId;
             DisplayName = displayName;
         }
 

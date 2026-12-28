@@ -10,6 +10,11 @@ namespace CaptureTheFlag.Network
         public string SenderId;
         public string MessageType;
 
+        /// <summary>
+        /// The tick of the match at which all clients have to handle this message. Gets set by the server.
+        /// </summary>
+        public int Tick;
+
         public NetworkMessage(string messageType)
         {
             MessageType = messageType;

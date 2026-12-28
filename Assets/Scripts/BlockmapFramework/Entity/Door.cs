@@ -120,7 +120,7 @@ namespace BlockmapFramework
                 isRotating = false; // Rotation is complete
                 WorldRotation = targetRotation;
                 UpdateVisibility();
-                World.UpdateVisionOfNearbyEntitiesDelayed(OriginNode.MeshCenterWorldPosition, callback: ToggleCallback);
+                World.UpdateVisionOfNearbyEntitiesDelayed(OriginNode.MeshCenterWorldPosition, callback: ToggleCallback, isAwaited: true);
             }
         }
 

@@ -101,6 +101,16 @@ namespace CaptureTheFlag
                     Sentiment = Sentiment.Good,
                     Text = "{0} is out of jail",
                 },
+
+                new NotificationDef()
+                {
+                    DefName = "Desync",
+                    Label = "desync",
+                    Description = "The games of the players are no longer the same in multiplayer.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Cross"),
+                    Sentiment = Sentiment.Bad,
+                    Text = "The games are out of sync",
+                },
             };
         }
     }
@@ -114,5 +124,6 @@ namespace CaptureTheFlag
         public static NotificationDef OpponentTrapped;
         public static NotificationDef OwnCharacterTrapped;
         public static NotificationDef ReleasedFromJail;
+        public static NotificationDef Desync;
     }
 }

@@ -31,10 +31,6 @@ namespace CaptureTheFlag
 
         // Multiplayer
         public List<ClientInfo> ServerClientInfos = new List<ClientInfo>(); // Infos of all clients connected to the CaptureTheFlag server.
-        private bool ClientUpdateReceived;
-        private bool WeJustConnectedToServer;
-        private CtfMatchLobby UpdatedLobbyInfo;
-        private bool IsMultiplayerMatchReady;
 
         private void Start()
         {
@@ -82,38 +78,7 @@ namespace CaptureTheFlag
         {
             ActiveMatch?.Tick();
         }
-        protected override void OnFrame()
-        {
-            // The list of connected clients (ClientInfos) changed since last update
-            if (ClientUpdateReceived)
-            {
-                ClientUpdateReceived = false;
-
-                // We ourselves joined a server
-                if (WeJustConnectedToServer)
-                {
-                    WeJustConnectedToServer = false;
-                    NetworkClient.Instance.SendMessage(new NetworkMessage("RequestJoinLobby")); // Remove this once a lobby browser is implemented and instead show that browser
-                }
-
-                // Another client joined the server
-                else { }
-            }
-
-            else if (UpdatedLobbyInfo != null)
-            {
-                if (ActiveLobby == null) GoToLobby();
-                SetLobbyData(UpdatedLobbyInfo);
-
-                UpdatedLobbyInfo = null;
-            }
-
-            if (IsMultiplayerMatchReady)
-            {
-                IsMultiplayerMatchReady = false;
-                StartMatch();
-            }
-        }
+        protected override void OnFrame() { }
         protected override void Render(float alpha)
         {
             ActiveMatch?.Render(alpha);
@@ -150,6 +115,9 @@ namespace CaptureTheFlag
         {
             ActiveMatch.Destroy();
             ActiveMatch = null;
+            ActiveLobby = null;
+            NetworkClient.Instance.Disconnect();
+            NetworkServer.Instance.StopServer();
             SwitchWindow(MainMenuUI.gameObject);
         }
 
@@ -167,23 +135,21 @@ namespace CaptureTheFlag
         public void HostAndConnectToServer()
         {
             NetworkServer.Instance.StartServer();
-            ConnectToServer(isHost: true);
+            ConnectToServer();
         }
 
         /// <summary>
         /// ----- Process of connecting to server and joining a lobby -----
         /// 1. ConnectToServer
         /// 2. OnConnectionToServerEstablished: Send NetworkMessage_ClientConnected
-        /// 3. Receive NetworkMessage_ConnectedClientsInfo: Set WeJustConnectedToServer = true
-        /// 4. Send NetworkMessage with Type ("RequestJoinLobby")
-        /// 5. Receive NetworkMessage_LobbyInfo: Go to Lobby
+        /// 3. Receive NetworkMessage_ConnectedClientsInfo: Send NetworkMessage with Type ("RequestJoinLobby")
+        /// 4. Receive NetworkMessage_LobbyState: Go to Lobby
         /// </summary>
-        public void ConnectToServer(bool isHost)
+        public void ConnectToServer()
         {
             NetworkClient.Instance.Game = this;
             NetworkClient.Instance.ServerIP = MainMenuUI.MultiplayerIpInput.text;
             NetworkClient.Instance.ConnectToServer(callback: OnConnectionToServerEstablished);
-            if (isHost) NetworkClient.Instance.SetAsHost();
         }
 
         private void OnConnectionToServerEstablished()
@@ -194,33 +160,23 @@ namespace CaptureTheFlag
 
 
         /// <summary>
-        /// Gets called on seperate thread when a new client has connected to the server.
+        /// Gets called when a new client has connected to the server.
         /// <br/>Contains information about all currently connected clients and if the newly connected client was ourselves.
         /// </summary>
         public void OnNewClientConnected(List<ClientInfo> infos, bool isSelf)
         {
             ServerClientInfos = infos;
-            ClientUpdateReceived = true;
-            if (isSelf) WeJustConnectedToServer = true;
+            if (isSelf) NetworkClient.Instance.SendMessage(new NetworkMessage("RequestJoinLobby")); // Remove this once a lobby browser is implemented and instead show that browser
         }
 
         /// <summary>
-        /// Gets called on seperate thread when receiving the information about the lobby we want to join / we are in.
+        /// Gets called when receiving the information about the lobby we want to join / we are in.
         /// </summary>
-        public void SetUpdatedLobbyInfo(CtfMatchLobby lobbyInfo)
+        public void SetLobbyData(CtfMatchLobby lobby)
         {
-            UpdatedLobbyInfo = lobbyInfo;
-        }
-
-        private void SetLobbyData(CtfMatchLobby lobby)
-        {
+            if (ActiveLobby == null) GoToLobby();
             ActiveLobby = lobby;
             LobbyUI.SetData(ActiveLobby);
-        }
-
-        public void SetMultiplayerMatchAsReady()
-        {
-            IsMultiplayerMatchReady = true;
         }
 
         #endregion

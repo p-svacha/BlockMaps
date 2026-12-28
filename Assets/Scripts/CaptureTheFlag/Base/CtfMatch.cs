@@ -94,8 +94,12 @@ namespace CaptureTheFlag
         private Texture2D ReachableTileOverlay;
 
         // Multiplayer
-        protected const int MultiplayerActionTickOffset = 10;
-        List<System.Tuple<CharacterAction, int>> QueuedCharacterActions = new List<System.Tuple<CharacterAction, int>>(); // Stores which actions should be performed at what tick
+        private const int MAX_TICKS_BEHIND = 10; // Runs faster when the clock of the server is more than this ahead
+        private int ServerTick; // Everything that happens until this tick has already arrived
+        private Queue<NetworkMessage> QueuedNetworkMessages = new(); // In the order of their ticks
+        private bool IsWaitingForServer; // Or for the world to be updated
+        private bool HasOpponentLeft;
+        private DesyncChecker DesyncChecker;
 
         // Double click
         private float DoubleClickTimeThreshold = 0.5f;
@@ -117,7 +121,11 @@ namespace CaptureTheFlag
             LocalPlayerIsPlayer1 = (MatchType == CtfMatchType.Singleplayer) || (matchInfo.Clients[0].ClientId == NetworkClient.Instance.ClientId);
 
             // Network
-            if (MatchType == CtfMatchType.Multiplayer) NetworkClient.Instance.Match = this;
+            if (MatchType == CtfMatchType.Multiplayer)
+            {
+                NetworkClient.Instance.Match = this;
+                DesyncChecker = new DesyncChecker(this);
+            }
 
             // Create players
             Players = new List<Player>();
@@ -233,7 +241,6 @@ namespace CaptureTheFlag
         {
             UI.HideCenterNotification();
             CurrentTick = 0;
-            if (MatchType == CtfMatchType.Multiplayer && LocalPlayerIsPlayer1) CurrentTick = -30; // Offset for server host to counteract ping
             StartPlayerTurn();
         }
 
@@ -363,13 +370,14 @@ namespace CaptureTheFlag
             if (MatchType == CtfMatchType.Multiplayer) StartCountdownToStartPlayerTurn();
         }
 
-        public void EndGame(bool won)
+        public void EndGame(bool won) => EndGame(won ? "You won!" : "You lost.");
+        private void EndGame(string text)
         {
             StopTargeting();
             State = MatchState.GameFinished;
             World.Camera.Unfollow();
             World.SetActiveVisionActor(null);
-            UI.ShowEndGameScreen(won ? "You won!" : "You lost.");
+            UI.ShowEndGameScreen(text);
         }
 
         /// <summary>
@@ -424,7 +432,35 @@ namespace CaptureTheFlag
             }
         }
 
+        /// <summary>
+        /// In multiplayer, the clock of the server decides how many ticks are simulated.
+        /// </summary>
         public void Tick()
+        {
+            if (HasOpponentLeft && (IsMatchRunning || State == MatchState.MatchReadyToStart))
+            {
+                UI.HideCenterNotification();
+                EndGame("Your opponent left.");
+            }
+
+            if (MatchType == CtfMatchType.Singleplayer || !IsMatchRunning)
+            {
+                IsWaitingForServer = false;
+                SimulateTick();
+                return;
+            }
+
+            int numTicks = 1 + Mathf.Max(0, ServerTick - CurrentTick) / MAX_TICKS_BEHIND;
+            IsWaitingForServer = true;
+            for (int i = 0; i < numTicks && IsMatchRunning; i++)
+            {
+                if (CurrentTick >= ServerTick || World.IsUpdating) break;
+                IsWaitingForServer = false;
+                SimulateTick();
+            }
+        }
+
+        private void SimulateTick()
         {
             World?.Tick();
 
@@ -434,14 +470,8 @@ namespace CaptureTheFlag
 
                 if (MatchType == CtfMatchType.Multiplayer)
                 {
-                    foreach (System.Tuple<CharacterAction, int> queuedAction in QueuedCharacterActions)
-                    {
-                        if (queuedAction.Item2 == CurrentTick)
-                        {
-                            queuedAction.Item1.Perform();
-                        }
-                    }
-                    QueuedCharacterActions = QueuedCharacterActions.Where(x => x.Item2 > CurrentTick).ToList(); // Remove actions that were performed this tick
+                    while (IsMatchRunning && QueuedNetworkMessages.Count > 0 && QueuedNetworkMessages.Peek().Tick <= CurrentTick) HandleNetworkMessage(QueuedNetworkMessages.Dequeue());
+                    if (IsMatchRunning) DesyncChecker.Tick();
                 }
             }
 
@@ -457,12 +487,12 @@ namespace CaptureTheFlag
                     // Handled in World.Tick()
                     break;
 
-                case MatchState.MatchReadyToStart: // Multiplayer only
-                    if (Players.All(p => p.ReadyToStartMultiplayerMatch)) StartGame();
+                case MatchState.CountdownBeforePlayerTurn: // Multiplayer only
+                    UpdateCountdownBeforePlayerTurn();
                     break;
 
                 case MatchState.WaitingForOtherPlayerTurn: // Multiplayer only
-                    if (Players.All(p => p.TurnEnded)) StartNpcTurn();
+                    if (Players.All(p => p.TurnEnded) && !Characters.Any(c => c.IsInAction)) StartNpcTurn();
                     break;
 
                 case MatchState.NpcTurn:
@@ -504,7 +534,7 @@ namespace CaptureTheFlag
 
         public void Render(float alpha)
         {
-            World?.Render(alpha);
+            World?.Render(IsWaitingForServer ? 1f : alpha); // Without new ticks, there is nothing to interpolate to
 
             if (IsMatchRunning)
             {
@@ -521,10 +551,6 @@ namespace CaptureTheFlag
                 case MatchState.PlayerTurn:
                     if (Opponent.TurnEnded && !LocalPlayer.TurnEnded) UI.ShowCenterNotification("Opponent has ended their turn", Color.cyan); // Notifications UI
                     break;
-
-                case MatchState.CountdownBeforePlayerTurn: // Multiplayer only
-                    UpdateCountdownBeforePlayerTurn();
-                    break;
             }
         }
 
@@ -535,7 +561,7 @@ namespace CaptureTheFlag
 
         private void UpdateCountdownBeforePlayerTurn()
         {
-            CountdownBeforePlayerTurn -= Time.deltaTime;
+            CountdownBeforePlayerTurn -= GameLoop.TickDeltaTime;
             if (CountdownBeforePlayerTurn <= 0)
             {
                 UI.HideCenterNotification();
@@ -959,68 +985,87 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// All actions that players take in a multiplayer game need to be sent to this function.
+        /// <br/>They only get performed once they come back from the server, at the same tick for everyone.
         /// </summary>
         private void PerformMultiplayerAction(CharacterAction action)
         {
-            NetworkMessage_CharacterAction characterActionMessage = action.GetNetworkAction();
-            //characterActionMessage.Tick = CurrentTick + MultiplayerActionTickOffset; // seems to work better without
-
-            NetworkClient.Instance.SendMessage(characterActionMessage);
+            if (State != MatchState.PlayerTurn) return;
+            NetworkClient.Instance.SendMessage(action.GetNetworkAction());
         }
 
         /// <summary>
-        /// Gets called by the NetworkClient when actions come in through the network.
-        /// <br/>THIS RUNS IN ANOTHER THREAD, do not directly call game simulation logic from here, but set flags so that the main thread can then handle it.
+        /// Gets called by the NetworkClient when a message about this match arrives.
+        /// <br/>Everything that belongs to a tick must not be handled here, but in HandleNetworkMessage.
         /// </summary>
-        /// <param name="baseMessage"></param>
-        public void OnNetworkMessageReceived(NetworkMessage baseMessage)
+        public void OnNetworkMessageReceived(NetworkMessage message)
         {
-            try
+            switch (message.MessageType)
             {
-                switch (baseMessage.MessageType)
-                {
-                    // Game loop
-                    case "PlayerReadyToStartMatch":
-                        GetPlayerByClientId(baseMessage.SenderId).ReadyToStartMultiplayerMatch = true;
-                        Debug.Log($"Player with clientId {baseMessage.SenderId} is ready. {Players.Count(x => x.ReadyToStartMultiplayerMatch)}/{Players.Count} players are ready now.");
-                        break;
+                case "StartMatch":
+                    StartGame();
+                    break;
 
-                    case "TurnEnded":
-                        GetPlayerByClientId(baseMessage.SenderId).TurnEnded = true;
-                        Debug.Log($"Player with clientId {baseMessage.SenderId} has ended their turn. {Players.Count(x => x.TurnEnded)}/{Players.Count} players have ended their now.");
-                        break;
+                case "MatchClock":
+                    ServerTick = message.Tick;
+                    break;
 
-                    // Character actions
-                    case "CharacterAction_MoveCharacter":
-                        var moveMessage = (NetworkMessage_CharacterAction)baseMessage;
-                        Action_Movement move = GetCharacterById(moveMessage.CharacterId).PossibleMoves.First(m => m.Key.Id == moveMessage.TargetId).Value;
-                        QueueActionToPerform(move, moveMessage.Tick);
-                        break;
+                case "ClientLeftMatch":
+                    OnOpponentLeft();
+                    break;
 
-                    case "CharacterAction_UseAbility":
-                        var abilityMessage = (NetworkMessage_CharacterAction)baseMessage;
-                        Action_UseAbility ability = GetCharacterById(abilityMessage.CharacterId).ShownAbilities.First(a => a.Def.DefName == abilityMessage.AbilityDefName && a.TargetId == abilityMessage.TargetId);
-                        QueueActionToPerform(ability, abilityMessage.Tick);
-                        break;
-
-                    default:
-                        throw new System.Exception($"NetworkMessage type '{baseMessage.MessageType}' not handled.");
-                }
-            }
-            catch (System.Exception e)
-            {
-                Debug.Log($"[Client] Error in OnNetworkMessageReceived(): {e.Message}");
+                default:
+                    QueuedNetworkMessages.Enqueue(message);
+                    break;
             }
         }
 
-        private void QueueActionToPerform(CharacterAction action, int tick)
+        /// <summary>
+        /// Gets called at the tick of the message, which is the same for all clients.
+        /// </summary>
+        private void HandleNetworkMessage(NetworkMessage message)
         {
-            if (tick <= CurrentTick)
+            switch (message.MessageType)
             {
-                Debug.Log($"Delaying action from tick {tick} to {CurrentTick + 1} because else it would be in the past.");
-                tick = CurrentTick + 1; // Ensure that action comes through
+                case "CharacterAction":
+                    PerformActionFromNetwork((NetworkMessage_CharacterAction)message);
+                    break;
+
+                case "TurnEnded":
+                    Player player = GetPlayerByClientId(message.SenderId);
+                    player.TurnEnded = true;
+                    foreach (CtfCharacter c in player.Characters) c.UpdatePossibleActions();
+                    break;
+
+                case "MatchSummary":
+                    DesyncChecker.OnSummaryReceived((NetworkMessage_MatchSummary)message);
+                    break;
+
+                default:
+                    throw new System.Exception($"NetworkMessage type '{message.MessageType}' not handled.");
             }
-            QueuedCharacterActions.Add(new System.Tuple<CharacterAction, int>(action, tick));
+        }
+
+        /// <summary>
+        /// Performs the action if it's still possible, because something else can have happened first.
+        /// </summary>
+        private void PerformActionFromNetwork(NetworkMessage_CharacterAction message)
+        {
+            CtfCharacter character = GetCharacterById(message.CharacterId);
+            if (!character.Owner.IsOurTurn) return;
+
+            CharacterAction action = message.CreateAction(character);
+            if (action != null && action.CanPerformNow()) action.Perform();
+            else if (character == SelectedCharacter) RefreshSelectedCharacter();
+        }
+
+        public void OnOpponentLeft()
+        {
+            HasOpponentLeft = true;
+        }
+
+        public void OnDesync()
+        {
+            AddNotification(NotificationDefOf.Desync, LocalPlayer.Flag.WorldPosition);
         }
 
         #endregion

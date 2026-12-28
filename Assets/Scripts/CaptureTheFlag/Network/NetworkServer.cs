@@ -1,26 +1,41 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using BlockmapFramework;
 using UnityEngine;
 
 namespace CaptureTheFlag.Network
 {
+    /// <summary>
+    /// Forwards messages between all clients and owns the clock of the match, that all clients follow.
+    /// <br/>Doesn't know anything about what happens in a match.
+    /// </summary>
     public class NetworkServer : MonoBehaviour
     {
         public static NetworkServer Instance { get; private set; }
 
         public int Port = 7777;
         private TcpListener ServerListener;
+        private ConcurrentQueue<TcpClient> NewClients = new ConcurrentQueue<TcpClient>(); // Gets filled on another thread
+        private List<NetworkConnection> Connections = new List<NetworkConnection>();
 
         /// <summary>
         /// Dictionary holding all information of connected clients that have confirmed their connection by sending a NetworkMessage_ClientConnected.
         /// </summary>
-        public Dictionary<TcpClient, ClientInfo> ConnectedClients = new Dictionary<TcpClient, ClientInfo>();
+        public Dictionary<NetworkConnection, ClientInfo> ConnectedClients = new Dictionary<NetworkConnection, ClientInfo>();
 
         public CtfMatchLobby Lobby; // Currently only one lobby supported
+
+        // Match
+        private bool IsInMatch; // Starts when the match gets loaded
+        private HashSet<NetworkConnection> ClientsReadyForMatch = new HashSet<NetworkConnection>();
+        private bool IsMatchClockRunning;
+        private int MatchTick;
+        private float MatchClockAccumulator;
 
         private void Awake()
         {
@@ -29,11 +44,15 @@ namespace CaptureTheFlag.Network
             else Destroy(gameObject);
         }
 
+        #region Start / Stop
+
         /// <summary>
         /// Starts the server listening for incoming clients.
         /// </summary>
         public void StartServer()
         {
+            StopServer();
+
             try
             {
                 ServerListener = new TcpListener(IPAddress.Any, Port);
@@ -41,7 +60,7 @@ namespace CaptureTheFlag.Network
                 Debug.Log("[Server] Server started. Listening on port " + Port);
 
                 // Begin listening asynchronously
-                ServerListener.BeginAcceptTcpClient(OnClientConnect, null);
+                ServerListener.BeginAcceptTcpClient(OnClientConnect, ServerListener);
             }
             catch (Exception e)
             {
@@ -51,205 +70,36 @@ namespace CaptureTheFlag.Network
 
         /// <summary>
         /// Callback for when a new client connects.
+        /// <br/>THIS RUNS IN ANOTHER THREAD.
         /// </summary>
         private void OnClientConnect(IAsyncResult ar)
         {
+            TcpListener listener = (TcpListener)ar.AsyncState;
             try
             {
-                TcpClient newClient = ServerListener.EndAcceptTcpClient(ar);
-                Debug.Log("[Server] Client connected: " + newClient.Client.RemoteEndPoint);
-
-                // Start receiving data from this client
-                ReceiveDataFromClient(newClient);
+                NewClients.Enqueue(listener.EndAcceptTcpClient(ar));
 
                 // Continue listening for more clients
-                ServerListener.BeginAcceptTcpClient(OnClientConnect, null);
+                listener.BeginAcceptTcpClient(OnClientConnect, listener);
             }
+            catch (ObjectDisposedException) { } // Server was stopped
             catch (Exception e)
             {
                 Debug.LogError("[Server] Error accepting client: " + e.Message);
             }
         }
 
-        private void ReceiveDataFromClient(TcpClient tcpClient)
+        public void StopServer()
         {
-            NetworkStream stream = tcpClient.GetStream();
+            if (ServerListener != null) ServerListener.Stop();
+            ServerListener = null;
 
-            // Read length
-            byte[] lengthBuffer = new byte[4];
-            stream.BeginRead(lengthBuffer, 0, lengthBuffer.Length, ar =>
-            {
-                try
-                {
-                    int bytesRead = stream.EndRead(ar);
-                    if (bytesRead <= 0)
-                    {
-                        Debug.Log("[Server] Client disconnected.");
-                        ConnectedClients.Remove(tcpClient);
-                        return;
-                    }
-
-                    int dataLength = BitConverter.ToInt32(lengthBuffer, 0);
-                    byte[] dataBuffer = new byte[dataLength];
-
-                    // Read the actual message
-                    stream.BeginRead(dataBuffer, 0, dataLength, ar2 =>
-                    {
-                        int bytesReadData = stream.EndRead(ar2);
-                        if (bytesReadData <= 0)
-                        {
-                            Debug.Log("[Server] Client disconnected while reading data.");
-                            ConnectedClients.Remove(tcpClient);
-                            return;
-                        }
-
-                        // (1) Convert bytes to string
-                        string finalJson = System.Text.Encoding.UTF8.GetString(dataBuffer);
-
-                        // (2) Deserialize the "wrapper"
-                        NetworkMessageWrapper incomingWrapper = JsonUtility.FromJson<NetworkMessageWrapper>(finalJson);
-                        if (incomingWrapper == null)
-                        {
-                            Debug.LogWarning("[Server] Failed to parse NetworkMessageWrapper!");
-                            return;
-                        }
-
-                        // (3) Look up the real System.Type
-                        System.Type realType = System.Type.GetType(incomingWrapper.TypeName);
-                        if (realType == null)
-                        {
-                            Debug.LogWarning($"[Server] Unknown type: {incomingWrapper.TypeName}");
-                            return;
-                        }
-
-                        // (4) Deserialize the *actual subclass* from wrapper.Json
-                        NetworkMessage realMessage = (NetworkMessage)JsonUtility.FromJson(incomingWrapper.Json, realType);
-                        if (realMessage == null)
-                        {
-                            Debug.LogWarning("[Server] Failed to deserialize realMessage from wrapper.Json");
-                            return;
-                        }
-
-                        // Append sender id
-                        realMessage.SenderId = tcpClient.Client.RemoteEndPoint.ToString();
-
-                        // Log
-                        Debug.Log($"[Server] Received message '{realMessage.MessageType}' from client with id {tcpClient.Client.RemoteEndPoint}:\n{finalJson}");
-
-                        // If it's a client connect message:
-                        //  - Register it as a connected client
-                        //  - Boradcast the info of all currently connected clients to all clients
-                        if (realMessage.MessageType == "ClientConnected")
-                        {
-                            NetworkMessage_ClientConnected connectMessage = (NetworkMessage_ClientConnected)realMessage;
-                            Debug.Log($"[Server] Client with id {connectMessage.SenderId} has confirmed connection with display name {connectMessage.DisplayName}");
-                            ConnectedClients.Add(tcpClient, new ClientInfo(tcpClient, connectMessage.DisplayName));
-                            BroadcastMessageToAllClients(new NetworkMessage_ConnectedClientsInfo(ConnectedClients.Values.Select(c => c.ClientId).ToArray(), ConnectedClients.Values.Select(c => c.DisplayName).ToArray(), connectMessage.SenderId));
-                        }
-
-                        // If it's a request join lobby message, add the requester to the lobby and send lobby state with the new player list to all players in the lobby
-                        else if(realMessage.MessageType == "RequestJoinLobby")
-                        {
-                            Debug.Log($"[Server] Client {ConnectedClients[tcpClient].DisplayName} requests to join lobby, sending lobby state.");
-                            if (Lobby == null) Lobby = new CtfMatchLobby(ConnectedClients[tcpClient]);
-                            else Lobby.Clients.Add(ConnectedClients[tcpClient]);
-                            BroadcastMessageToLobby(Lobby, Lobby.ToNetworkMessage());
-                        }
-
-                        // If it's a lobby state update, update the cached lobby state on the server and also forward it to the clients
-                        else if(realMessage.MessageType == "LobbyState")
-                        {
-                            var lobbyStateMessage = (NetworkMessage_LobbyState)realMessage;
-                            Lobby = new CtfMatchLobby(ConnectedClients.Values.ToList(), lobbyStateMessage);
-                            BroadcastMessageToLobby(Lobby, realMessage);
-                        }
-
-                        // Else broadcast/forwards the received message to all clients of a lobby (including the sender)
-                        else BroadcastMessageToLobby(Lobby, realMessage);
-
-                        // Keep listening
-                        ReceiveDataFromClient(tcpClient);
-
-                    }, null);
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning("[Server] ReceiveDataFromClient failed: " + e.Message);
-                    ConnectedClients.Remove(tcpClient);
-                }
-            }, null);
-        }
-
-        /// <summary>
-        /// Broadcast the given message to all connected clients.
-        /// </summary>
-        private void BroadcastMessageToAllClients(NetworkMessage message)
-        {
-            ConvertNetworkMessageToBytes(message, out byte[] data, out byte[] lengthPrefix);
-
-            foreach (var client in ConnectedClients.Keys)
-            {
-                SendDataToClient(client, data, lengthPrefix);
-            }
-        }
-
-        /// <summary>
-        /// Broadcast the given message to all clients in a specific lobby.
-        /// </summary>
-        private void BroadcastMessageToLobby(CtfMatchLobby lobby, NetworkMessage message)
-        {
-            try
-            {
-                ConvertNetworkMessageToBytes(message, out byte[] data, out byte[] lengthPrefix);
-                List<TcpClient> targetClients = lobby.Clients.Select(c => c.TcpClient).ToList();
-
-                Debug.Log($"[Server] Sending '{message.MessageType}' message to {targetClients.Count} clients in the lobby.");
-
-                foreach (var client in targetClients)
-                {
-                    SendDataToClient(client, data, lengthPrefix);
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[Server] BroadcastMessageToLobby failed: " + e.Message);
-            }
-        }
-
-        private void SendMessageToClient(TcpClient client, NetworkMessage message)
-        {
-            ConvertNetworkMessageToBytes(message, out byte[] data, out byte[] lengthPrefix);
-            SendDataToClient(client, data, lengthPrefix);
-        }
-        private void SendDataToClient(TcpClient client, byte[] data, byte[] lengthPrefix)
-        {
-            try
-            {
-                NetworkStream stream = client.GetStream();
-                stream.Write(lengthPrefix, 0, lengthPrefix.Length);
-                stream.Write(data, 0, data.Length);
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[Server] SendDataToClient failed: " + e.Message);
-            }
-        }
-
-        private void ConvertNetworkMessageToBytes(NetworkMessage message, out byte[] data, out byte[] lengthPrefix)
-        {
-            // 1) Build a new wrapper for the actual subclass
-            var wrapper = new NetworkMessageWrapper
-            {
-                TypeName = message.GetType().AssemblyQualifiedName,
-                Json = JsonUtility.ToJson(message)
-            };
-
-            // 2) Serialize the wrapper itself
-            string finalJson = JsonUtility.ToJson(wrapper);
-
-            // 3) Convert to bytes and broadcast
-            data = System.Text.Encoding.UTF8.GetBytes(finalJson);
-            lengthPrefix = BitConverter.GetBytes(data.Length);
+            foreach (NetworkConnection connection in Connections) connection.Close();
+            Connections.Clear();
+            ConnectedClients.Clear();
+            NewClients.Clear();
+            Lobby = null;
+            EndMatch();
         }
 
         private void OnDestroy()
@@ -257,18 +107,129 @@ namespace CaptureTheFlag.Network
             StopServer();
         }
 
-        public void StopServer()
+        #endregion
+
+        #region Update
+
+        private void Update()
         {
-            // Clean up
-            if (ServerListener != null)
+            while (NewClients.TryDequeue(out TcpClient newClient))
             {
-                ServerListener.Stop();
+                NetworkConnection connection = new NetworkConnection(newClient);
+                Connections.Add(connection);
+                Debug.Log("[Server] Client connected: " + connection.RemoteId);
             }
-            foreach (var client in ConnectedClients.Keys)
+
+            foreach (NetworkConnection connection in Connections.ToList())
             {
-                client.Close();
+                bool isClosed = connection.IsClosed; // Check first, so that nothing that arrived before gets lost
+                while (connection.TryReceive(out NetworkMessage message)) HandleMessage(connection, message);
+                if (isClosed) OnClientDisconnected(connection);
             }
-            ConnectedClients.Clear();
+
+            if (IsMatchClockRunning) UpdateMatchClock();
+        }
+
+        /// <summary>
+        /// Tells all clients how far they may simulate the match.
+        /// <br/>Since messages arrive in the order they were sent, clients then already have everything that happens until that tick.
+        /// </summary>
+        private void UpdateMatchClock()
+        {
+            MatchClockAccumulator += Time.unscaledDeltaTime;
+            int numTicks = (int)(MatchClockAccumulator / GameLoop.TickDeltaTime);
+            if (numTicks == 0) return;
+
+            MatchClockAccumulator -= numTicks * GameLoop.TickDeltaTime;
+            MatchTick += numTicks;
+            BroadcastMessageToLobby(new NetworkMessage("MatchClock") { Tick = MatchTick });
+        }
+
+        private void HandleMessage(NetworkConnection sender, NetworkMessage message)
+        {
+            message.SenderId = sender.RemoteId;
+            if (message.MessageType != "MatchSummary") Debug.Log($"[Server] Received message '{message.MessageType}' from {message.SenderId}."); // Sent all the time
+
+            switch (message.MessageType)
+            {
+                // Register the client and send the info of all currently connected clients to everyone
+                case "ClientConnected":
+                    ConnectedClients.Add(sender, new ClientInfo(sender, ((NetworkMessage_ClientConnected)message).DisplayName));
+                    NetworkMessage clientsInfo = new NetworkMessage_ConnectedClientsInfo(ConnectedClients.Values.Select(c => c.ClientId).ToArray(), ConnectedClients.Values.Select(c => c.DisplayName).ToArray(), message.SenderId);
+                    foreach (NetworkConnection client in ConnectedClients.Keys) client.Send(clientsInfo);
+                    break;
+
+                // Add the client to the lobby and send the new lobby state to everyone in it
+                case "RequestJoinLobby":
+                    if (Lobby == null) Lobby = new CtfMatchLobby(ConnectedClients[sender]);
+                    else Lobby.Clients.Add(ConnectedClients[sender]);
+                    BroadcastMessageToLobby(Lobby.ToNetworkMessage());
+                    break;
+
+                case "LobbyState":
+                    Lobby = new CtfMatchLobby(ConnectedClients.Values.ToList(), (NetworkMessage_LobbyState)message);
+                    BroadcastMessageToLobby(message);
+                    break;
+
+                case "InitializeMultiplayerMatch":
+                    IsInMatch = true;
+                    BroadcastMessageToLobby(message);
+                    break;
+
+                // Start the match as soon as everyone has loaded it
+                case "PlayerReadyToStartMatch":
+                    ClientsReadyForMatch.Add(sender);
+                    if (Lobby.Clients.All(c => ClientsReadyForMatch.Contains(c.Connection))) StartMatch();
+                    break;
+
+                // Everything else happens within the match, at a tick that no client has simulated yet
+                default:
+                    message.Tick = MatchTick + 1;
+                    BroadcastMessageToLobby(message);
+                    break;
+            }
+        }
+
+        #endregion
+
+        #region Match
+
+        private void StartMatch()
+        {
+            BroadcastMessageToLobby(new NetworkMessage("StartMatch"));
+            MatchTick = 0;
+            MatchClockAccumulator = 0f;
+            IsMatchClockRunning = true;
+        }
+
+        private void EndMatch()
+        {
+            IsInMatch = false;
+            IsMatchClockRunning = false;
+            ClientsReadyForMatch.Clear();
+        }
+
+        #endregion
+
+        private void OnClientDisconnected(NetworkConnection connection)
+        {
+            Debug.Log("[Server] Client disconnected: " + connection.RemoteId);
+            connection.Close();
+            Connections.Remove(connection);
+
+            if (!ConnectedClients.Remove(connection, out ClientInfo client)) return;
+            if (Lobby == null || !Lobby.Clients.Remove(client)) return;
+
+            // Inform the others in the lobby
+            if (Lobby.Clients.Count == 0) Lobby = null;
+            else if (IsInMatch) BroadcastMessageToLobby(new NetworkMessage("ClientLeftMatch"));
+            else BroadcastMessageToLobby(Lobby.ToNetworkMessage());
+            EndMatch();
+        }
+
+        private void BroadcastMessageToLobby(NetworkMessage message)
+        {
+            foreach (ClientInfo client in Lobby.Clients) client.Connection.Send(message);
         }
     }
 }

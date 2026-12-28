@@ -44,7 +44,7 @@ namespace CaptureTheFlag.UI
 
         private void MpConnectBtn_OnClick()
         {
-            Game.ConnectToServer(isHost: false);
+            Game.ConnectToServer();
         }
 
         private void QuitBtn_OnClick()

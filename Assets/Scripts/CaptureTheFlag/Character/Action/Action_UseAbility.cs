@@ -17,7 +17,6 @@ namespace CaptureTheFlag
         /// The entity this ability is used on. Null for abilities that don't need a target.
         /// </summary>
         public Entity Target { get; private set; }
-        public int TargetId => Target == null ? -1 : Target.Id;
 
         /// <summary>
         /// The node the player chose for this ability. Needs to be set before performing it if NeedsChosenNode is true.
@@ -70,7 +69,7 @@ namespace CaptureTheFlag
 
         public override NetworkMessage_CharacterAction GetNetworkAction()
         {
-            return new NetworkMessage_CharacterAction("CharacterAction_UseAbility", Character.Id, TargetId, Def.DefName);
+            return new NetworkMessage_UseAbility(this);
         }
     }
 }

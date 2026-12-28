@@ -51,6 +51,8 @@ namespace CaptureTheFlag.AI
 
         public AIPlayer(ClientInfo info) : base(info) { }
 
+        public override bool IsOurTurn => base.IsOurTurn || Match.State == MatchState.NpcTurn;
+
         #region Game Loop
 
         public override void OnMatchReady(CtfMatch game)

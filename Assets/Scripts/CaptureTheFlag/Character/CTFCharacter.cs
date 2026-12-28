@@ -320,8 +320,7 @@ namespace CaptureTheFlag
         /// </summary>
         private Dictionary<BlockmapNode, Action_Movement> GetPossibleMoves()
         {
-            bool isOurTurn = (Match.State == MatchState.PlayerTurn || (Owner is AIPlayer && Match.State == MatchState.NpcTurn));
-            if (!isOurTurn) return new Dictionary<BlockmapNode, Action_Movement>();
+            if (!Owner.IsOurTurn) return new Dictionary<BlockmapNode, Action_Movement>();
 
             Dictionary<BlockmapNode, Action_Movement> movements = new Dictionary<BlockmapNode, Action_Movement>();
 
@@ -383,8 +382,7 @@ namespace CaptureTheFlag
         /// </summary>
         private List<Action_UseAbility> GetShownAbilities()
         {
-            bool isOurTurn = (Match.State == MatchState.PlayerTurn || (Owner is AIPlayer && Match.State == MatchState.NpcTurn));
-            if (!isOurTurn || !CanAct) return new List<Action_UseAbility>();
+            if (!Owner.IsOurTurn || !CanAct) return new List<Action_UseAbility>();
 
             List<Action_UseAbility> abilities = new List<Action_UseAbility>();
             foreach (AbilityDef def in DefDatabase<AbilityDef>.AllDefs)

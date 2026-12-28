@@ -29,7 +29,7 @@ Paths are relative to `Assets/Scripts/BlockmapFramework`.
 
 ## Updating the world
 
-`UpdateWorldSystems(parcel, callback)` queues an update that runs over 3 fixed updates: 1) remove entities whose footprint is no longer connected, rebuild block walls and wall columns, redraw meshes, 2) node centers, navmesh, reposition entities, 3) entity vision, then callback. Results are therefore not available immediately, use the callback. `null` area = full world.
+`UpdateWorldSystems(parcel, callback)` queues an update that runs over 3 fixed updates: 1) remove entities whose footprint is no longer connected, rebuild block walls and wall columns, redraw meshes, 2) node centers, navmesh, reposition entities, 3) entity vision, then callback. Results are therefore not available immediately, use the callback. `null` area = full world. `World.IsUpdating` is true meanwhile, multiplayer games must not tick then.
 
 `World.Initialize(callback)` does this once for the full world after generating or loading. Before that there is no navmesh, vision or passability (`EntitySpawner` handles this with `inWorldGen`).
 

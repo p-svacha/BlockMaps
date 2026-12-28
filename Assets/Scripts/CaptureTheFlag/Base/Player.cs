@@ -28,7 +28,6 @@ namespace CaptureTheFlag
 
         // Multiplayer
         public string ClientId => ClientInfo.ClientId;
-        public bool ReadyToStartMultiplayerMatch;
         public bool TurnEnded;
 
         public Player(ClientInfo info)
@@ -98,6 +97,11 @@ namespace CaptureTheFlag
         #region Getters
 
         public World World => Actor.World;
+
+        /// <summary>
+        /// If the characters of this player may act right now.
+        /// </summary>
+        public virtual bool IsOurTurn => (Match.State == MatchState.PlayerTurn || Match.State == MatchState.WaitingForOtherPlayerTurn) && !TurnEnded;
 
         /// <summary>
         /// Gets called when dev mode gets activated or deactivated.

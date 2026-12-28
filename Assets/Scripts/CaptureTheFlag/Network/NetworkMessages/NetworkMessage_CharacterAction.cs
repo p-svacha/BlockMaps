@@ -5,20 +5,22 @@ using UnityEngine;
 namespace CaptureTheFlag.Network
 {
     /// <summary>
-    /// Base class for network messages that are used to inform the server that a character has issued a CharacterAction on the given tick.
+    /// Base class for messages that a player wants a character to do something.
     /// </summary>
-    public class NetworkMessage_CharacterAction : NetworkMessage
+    [System.Serializable]
+    public abstract class NetworkMessage_CharacterAction : NetworkMessage
     {
-        public int Tick;
         public int CharacterId;
-        public int TargetId;
-        public string AbilityDefName;
 
-        public NetworkMessage_CharacterAction(string messageType, int characterId, int targetId, string abilityDefName = "") : base(messageType)
+        public NetworkMessage_CharacterAction(CtfCharacter character) : base("CharacterAction")
         {
-            CharacterId = characterId;
-            TargetId = targetId;
-            AbilityDefName = abilityDefName;
+            CharacterId = character.Id;
         }
+
+        /// <summary>
+        /// Creates the action for the given character, or returns null if it's no longer possible.
+        /// <br/>Must only depend on things that are the same for all clients, so not on what a player has explored.
+        /// </summary>
+        public abstract CharacterAction CreateAction(CtfCharacter character);
     }
 }

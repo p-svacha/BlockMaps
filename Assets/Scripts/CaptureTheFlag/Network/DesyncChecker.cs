@@ -1,0 +1,89 @@
+using BlockmapFramework;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using UnityEngine;
+
+namespace CaptureTheFlag.Network
+{
+    /// <summary>
+    /// Regularly compares a short summary of the match with the other clients, to recognize when their simulation is no longer the same.
+    /// </summary>
+    public class DesyncChecker
+    {
+        private const int CHECK_INTERVAL = 60; // Ticks
+
+        private CtfMatch Match;
+        private Dictionary<int, List<string>> OwnSummaries = new Dictionary<int, List<string>>(); // By tick, until compared
+
+        /// <summary>
+        /// Describes the first difference that was found, or null if everything is in sync.
+        /// </summary>
+        public string FirstDifference { get; private set; }
+
+        public DesyncChecker(CtfMatch match)
+        {
+            Match = match;
+        }
+
+        public void Tick()
+        {
+            if (FirstDifference != null) return; // Everything after the first difference is not helpful
+            if (Match.CurrentTick % CHECK_INTERVAL != 0) return;
+
+            List<string> summary = GetSummary();
+            OwnSummaries.Add(Match.CurrentTick, summary);
+            NetworkClient.Instance.SendMessage(new NetworkMessage_MatchSummary(Match.CurrentTick, summary));
+        }
+
+        /// <summary>
+        /// The own summary of that tick always exists already, because no client can be ahead of the tick at which a message gets handled.
+        /// </summary>
+        public void OnSummaryReceived(NetworkMessage_MatchSummary message)
+        {
+            if (message.IsSentBySelf || FirstDifference != null) return;
+
+            List<string> ownSummary = OwnSummaries[message.SummaryTick];
+            OwnSummaries.Remove(message.SummaryTick);
+
+            for (int i = 0; i < Mathf.Max(ownSummary.Count, message.Summary.Length); i++)
+            {
+                string own = i < ownSummary.Count ? ownSummary[i] : "nothing";
+                string other = i < message.Summary.Length ? message.Summary[i] : "nothing";
+                if (own == other) continue;
+
+                FirstDifference = $"Turn {Match.Turn}, tick {message.SummaryTick}\nHere: {own}\nOther: {other}";
+                Debug.LogError($"[Desync] The games are no longer in sync. {FirstDifference}");
+                Match.OnDesync();
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Returns everything that has to be the same for all clients, with one line for each thing.
+        /// </summary>
+        private List<string> GetSummary()
+        {
+            List<string> summary = new List<string>() { $"Turn {Match.Turn}" };
+
+            foreach (CtfCharacter c in Match.Characters)
+            {
+                string modifiers = string.Join(", ", c.Modifiers.Select(m => $"{m.Def.DefName} {m.TurnsLeft}"));
+                string item = c.HeldItem == null ? "no item" : $"{c.HeldItem.Def.DefName} {c.HeldItem.Id}";
+                summary.Add($"{c.LabelCap} of {c.Owner.Name}: node {c.OriginNode.Id}, AP {ToText(c.ActionPoints)}, stamina {ToText(c.Stamina)}, {item}, modifiers ({modifiers}), {(c.IsInAction ? "in action" : "idle")}");
+            }
+
+            foreach (Entity e in Match.World.GetAllEntities())
+            {
+                if (e is Door door) summary.Add($"Door {door.Id}: {(door.IsOpen ? "open" : "closed")}");
+                if (e is CtfItem || e.HasComponent<Comp_Trap>()) summary.Add($"{e.Def.DefName} {e.Id}: node {(e.OriginNode == null ? "none" : e.OriginNode.Id.ToString())}");
+            }
+            summary.Add($"{Match.World.GetAllEntities().Count} entities");
+
+            return summary;
+        }
+
+        private string ToText(float value) => value.ToString("F3", CultureInfo.InvariantCulture); // Computers can have different number formats
+    }
+}

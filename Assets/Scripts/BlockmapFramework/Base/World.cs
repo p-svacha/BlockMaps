@@ -101,6 +101,13 @@ namespace BlockmapFramework
         private int UpdateEntityVisionIn;
         private HashSet<Entity> VisionUpdateEntities = new();
         private System.Action EntityVisionUpdateCallback;
+        private bool IsEntityVisionUpdateAwaited;
+
+        /// <summary>
+        /// If there are updates running over several frames that something in the simulation waits for.
+        /// <br/>Their duration differs, so if the simulation has to be exactly the same on several computers, it must not tick meanwhile.
+        /// </summary>
+        public bool IsUpdating => CurrentWorldSystemUpdate != null || PendingWorldUpdates.Count > 0 || IsEntityVisionUpdateAwaited;
 
         private List<Entity> EntitiesToRemoveThisTick = new();
 
@@ -405,6 +412,7 @@ namespace BlockmapFramework
                     System.Action callback = EntityVisionUpdateCallback;
                     VisionUpdateEntities.Clear();
                     EntityVisionUpdateCallback = null;
+                    IsEntityVisionUpdateAwaited = false;
 
                     UpdateEntityVision(entities);
                     callback?.Invoke();
@@ -1031,18 +1039,20 @@ namespace BlockmapFramework
         }
 
 
-        public void UpdateVisionOfNearbyEntitiesDelayed(Vector3 position, int rangeEast = 1, int rangeNorth = 1, Actor excludeActor = null, System.Action callback = null)
+        public void UpdateVisionOfNearbyEntitiesDelayed(Vector3 position, int rangeEast = 1, int rangeNorth = 1, Actor excludeActor = null, System.Action callback = null, bool isAwaited = false)
         {
             List<Entity> entities = GetNearbyEntities(position, rangeEast, rangeNorth);
             if (excludeActor != null) entities = entities.Where(x => x.Actor != excludeActor).ToList();
-            UpdateEntityVisionDelayed(entities, callback);
+            UpdateEntityVisionDelayed(entities, callback, isAwaited);
         }
 
         /// <summary>
         /// Queues a vision update for the given entities. If another one is already queued, they get combined and done together.
+        /// <br/>Set isAwaited if the callback does something in the simulation, and doesn't only update what is displayed.
         /// </summary>
-        public void UpdateEntityVisionDelayed(List<Entity> entities, System.Action callback)
+        public void UpdateEntityVisionDelayed(List<Entity> entities, System.Action callback, bool isAwaited = false)
         {
+            if (isAwaited) IsEntityVisionUpdateAwaited = true;
             UpdateEntityVisionIn = 2;
             VisionUpdateEntities.UnionWith(entities);
             EntityVisionUpdateCallback += callback;
