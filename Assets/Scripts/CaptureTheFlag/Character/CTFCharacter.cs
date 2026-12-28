@@ -12,6 +12,7 @@ namespace CaptureTheFlag
         public CtfMatch Match;
         public Player Owner { get; private set; }
         public Player Opponent { get; private set; }
+        public int Phase { get; private set; } // The phase of the current turn in which this character can act
 
         // Components
         public Comp_CtfCharacter CtfComp { get; private set; }
@@ -75,7 +76,14 @@ namespace CaptureTheFlag
             if (Stamina > MaxStamina) Stamina = MaxStamina;
 
             RefreshLabelText();
-            UpdatePossibleActions();
+        }
+
+        /// <summary>
+        /// Sets in which phase of this turn this character can act.
+        /// </summary>
+        public void SetPhase(int phase)
+        {
+            Phase = phase;
         }
 
         public void SetCurrentAction(CharacterAction action)
@@ -242,6 +250,7 @@ namespace CaptureTheFlag
 
         public Vector2Int WorldCoordinates => OriginNode.WorldCoordinates;
         public bool IsInAction => CurrentAction != null;
+        public bool IsOurTurn => Owner.IsOurTurn && Phase == Match.CurrentPhase;
         public override bool CanStopOn(BlockmapNode node) => Match.CanCharacterMoveOn(this, node);
         public BlockmapNode Node => OriginNode;
         public bool IsVisibleByOpponent => IsVisibleBy(Owner.Opponent.Actor);
@@ -320,7 +329,7 @@ namespace CaptureTheFlag
         /// </summary>
         private Dictionary<BlockmapNode, Action_Movement> GetPossibleMoves()
         {
-            if (!Owner.IsOurTurn) return new Dictionary<BlockmapNode, Action_Movement>();
+            if (!IsOurTurn) return new Dictionary<BlockmapNode, Action_Movement>();
 
             Dictionary<BlockmapNode, Action_Movement> movements = new Dictionary<BlockmapNode, Action_Movement>();
 
@@ -382,7 +391,7 @@ namespace CaptureTheFlag
         /// </summary>
         private List<Action_UseAbility> GetShownAbilities()
         {
-            if (!Owner.IsOurTurn || !CanAct) return new List<Action_UseAbility>();
+            if (!IsOurTurn || !CanAct) return new List<Action_UseAbility>();
 
             List<Action_UseAbility> abilities = new List<Action_UseAbility>();
             foreach (AbilityDef def in DefDatabase<AbilityDef>.AllDefs)

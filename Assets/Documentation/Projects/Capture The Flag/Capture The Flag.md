@@ -4,7 +4,7 @@ Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 o
 - **Flag zone**: a [[Zone]] around each flag. The own team can't enter it.
 - **Characters**: humans and dogs with different [[Skills]].
 - **Action points**: 10 per turn. Each spent point also costs stamina, which regenerates slowly.
-- **Stop On Sight**: a button. While it is on, a moving character stops at the next [[Node]] when they spot a new opponent (exactly when the [[Notification]] comes). The rest of the way costs nothing. Only in singleplayer.
+- **Stop On Sight**: a button. While it is on, a moving character stops at the next [[Node]] when they spot a new opponent (exactly when the [[Notification]] comes). The rest of the way costs nothing.
 - **[[Ability|Abilities]]**: everything a character can do besides moving, like opening doors.
 - **[[Modifier|Modifiers]]**: temporary effects on characters, like being in jail.
 - **[[Item|Items]]**: each character can carry one.

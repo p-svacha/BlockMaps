@@ -33,7 +33,7 @@ namespace CaptureTheFlag
                 foreach (KeyValuePair<ModifierDef, int> modifier in Props.GivenModifiers) victim.AddModifier(modifier.Key, modifier.Value);
             }
 
-            World.MarkEntityToBeRemovedThisTick(entity);
+            World.MarkEntityToBeRemovedThisTick(entity, updateWorld: false); // Nothing around it depends on a trap
         }
     }
 }

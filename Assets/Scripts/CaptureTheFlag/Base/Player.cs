@@ -16,6 +16,7 @@ namespace CaptureTheFlag
         public Entity Flag;
         public List<CtfCharacter> Characters;
         public Zone Territory;
+        public Zone MapHalf; // Territory and half of the neutral zone
         public Zone JailZone;
         public Zone FlagZone;
         public Player Opponent;
@@ -28,14 +29,14 @@ namespace CaptureTheFlag
 
         // Multiplayer
         public string ClientId => ClientInfo.ClientId;
-        public bool TurnEnded;
+        public bool TurnEnded; // Only the current phase of it, if the turn has several
 
         public Player(ClientInfo info)
         {
             ClientInfo = info;
             Debug.Log($"Adding player with Name {Name} and ClientId {ClientId}.");
         }
-        public void InitializePlayer(Actor actor, Zone territory, Zone jailZone, Zone flagZone)
+        public void InitializePlayer(Actor actor, Zone territory, Zone jailZone, Zone flagZone, Zone mapHalf)
         {
             Actor = actor;
 
@@ -49,6 +50,7 @@ namespace CaptureTheFlag
             Territory = territory;
             JailZone = jailZone;
             FlagZone = flagZone;
+            MapHalf = mapHalf;
         }
 
         public virtual void OnMatchReady(CtfMatch match)
@@ -75,7 +77,6 @@ namespace CaptureTheFlag
 
         public virtual void OnStartTurn()
         {
-            TurnEnded = false;
             foreach (CtfCharacter c in Characters) c.OnStartTurn();
         }
 

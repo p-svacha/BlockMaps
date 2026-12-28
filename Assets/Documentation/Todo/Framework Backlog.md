@@ -36,6 +36,13 @@
 - When standing on a rooftop at the very edge, inner walls below you on the same coordinate aren't visible currently. This feels wrong. Standing at an edge with a wall underneath you, that wall should be visible.
 	- Also the node adjacent below should be visible for climb down (already is if right adjacent, so is ok)
 
+## World update
+- Look at the whole [[World Update]]: why it needs FixedUpdate and several steps, and if there is a simpler way
+	- A lot of time was already invested in this, it never worked without FixedUpdate and the steps
+	- It is a long chain where each step needs the one before: meshes change, new colliders get created from them, entities get moved on top of the new colliders, then vision rays need all colliders to be up to date
+	- First write down the full chain (what needs what), then decide
+	- Goal would be an update that is done within one tick. Then the match in [[Multiplayer]] would no longer have to pause for doors and traps
+
 ## Performance
 - Increase performance of detecting climb transitions on empty perlin map
 	- maybe also other steps

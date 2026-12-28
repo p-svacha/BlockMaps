@@ -101,15 +101,14 @@ namespace BlockmapFramework
         private int UpdateEntityVisionIn;
         private HashSet<Entity> VisionUpdateEntities = new();
         private System.Action EntityVisionUpdateCallback;
-        private bool IsEntityVisionUpdateAwaited;
 
         /// <summary>
-        /// If there are updates running over several frames that something in the simulation waits for.
+        /// If there are world system updates running or waiting, which take several frames.
         /// <br/>Their duration differs, so if the simulation has to be exactly the same on several computers, it must not tick meanwhile.
         /// </summary>
-        public bool IsUpdating => CurrentWorldSystemUpdate != null || PendingWorldUpdates.Count > 0 || IsEntityVisionUpdateAwaited;
+        public bool IsUpdating => CurrentWorldSystemUpdate != null || PendingWorldUpdates.Count > 0;
 
-        private List<Entity> EntitiesToRemoveThisTick = new();
+        private Dictionary<Entity, bool> EntitiesToRemoveThisTick = new(); // Value is if the world gets updated
 
         // Database
         private Dictionary<int, BlockmapNode> Nodes = new Dictionary<int, BlockmapNode>();
@@ -390,7 +389,7 @@ namespace BlockmapFramework
             foreach (Entity e in Entities.Values) e.Tick();
 
             // Remove entities that are marked to be removed
-            foreach (Entity e in EntitiesToRemoveThisTick) RemoveEntity(e, updateWorld: true);
+            foreach (KeyValuePair<Entity, bool> e in EntitiesToRemoveThisTick) RemoveEntity(e.Key, updateWorld: e.Value);
             EntitiesToRemoveThisTick.Clear();
         }
 
@@ -412,7 +411,6 @@ namespace BlockmapFramework
                     System.Action callback = EntityVisionUpdateCallback;
                     VisionUpdateEntities.Clear();
                     EntityVisionUpdateCallback = null;
-                    IsEntityVisionUpdateAwaited = false;
 
                     UpdateEntityVision(entities);
                     callback?.Invoke();
@@ -1039,20 +1037,18 @@ namespace BlockmapFramework
         }
 
 
-        public void UpdateVisionOfNearbyEntitiesDelayed(Vector3 position, int rangeEast = 1, int rangeNorth = 1, Actor excludeActor = null, System.Action callback = null, bool isAwaited = false)
+        public void UpdateVisionOfNearbyEntitiesDelayed(Vector3 position, int rangeEast = 1, int rangeNorth = 1, Actor excludeActor = null, System.Action callback = null)
         {
             List<Entity> entities = GetNearbyEntities(position, rangeEast, rangeNorth);
             if (excludeActor != null) entities = entities.Where(x => x.Actor != excludeActor).ToList();
-            UpdateEntityVisionDelayed(entities, callback, isAwaited);
+            UpdateEntityVisionDelayed(entities, callback);
         }
 
         /// <summary>
         /// Queues a vision update for the given entities. If another one is already queued, they get combined and done together.
-        /// <br/>Set isAwaited if the callback does something in the simulation, and doesn't only update what is displayed.
         /// </summary>
-        public void UpdateEntityVisionDelayed(List<Entity> entities, System.Action callback, bool isAwaited = false)
+        public void UpdateEntityVisionDelayed(List<Entity> entities, System.Action callback)
         {
-            if (isAwaited) IsEntityVisionUpdateAwaited = true;
             UpdateEntityVisionIn = 2;
             VisionUpdateEntities.UnionWith(entities);
             EntityVisionUpdateCallback += callback;
@@ -1551,7 +1547,7 @@ namespace BlockmapFramework
             // Return new instance
             return newEntity;
         }
-        public void MarkEntityToBeRemovedThisTick(Entity e) => EntitiesToRemoveThisTick.Add(e);
+        public void MarkEntityToBeRemovedThisTick(Entity e, bool updateWorld) => EntitiesToRemoveThisTick[e] = updateWorld;
         public void RemoveEntity(Entity entityToRemove, bool updateWorld)
         {
             // De-register entity
@@ -1644,6 +1640,7 @@ namespace BlockmapFramework
         {
             Entities.Remove(entity.Id);
             entity.Actor.Entities.Remove(entity);
+            VisionUpdateEntities.Remove(entity);
             if (entity.Def.RenderProperties.RenderType == EntityRenderType.Batch) entity.Chunk.DeregisterBatchEntity(entity);
 
             entity.OnDeregister();

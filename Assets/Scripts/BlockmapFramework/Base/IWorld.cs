@@ -214,7 +214,7 @@ namespace BlockmapFramework
         /// Marks an entity for removal at the end of the current tick.
         /// </summary>
         /// <param name="e">Entity to remove.</param>
-        void MarkEntityToBeRemovedThisTick(Entity e);
+        void MarkEntityToBeRemovedThisTick(Entity e, bool updateWorld);
 
         /// <summary>
         /// Removes an entity immediately, updates visibility/ghosts, and optionally updates nearby systems.

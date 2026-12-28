@@ -77,6 +77,7 @@ namespace CaptureTheFlag
 
             CreateMapZones();
             CreatePlayerBases();
+            CreateMapHalves();
             AddItems();
 
             // Recalculate vision
@@ -228,6 +229,20 @@ namespace CaptureTheFlag
             World.AddZone(ownZoneNodes, P1Actor, providesVision: false, ZoneVisibility.VisibleForEveryone); // id = 0: Blue player territory
             World.AddZone(neutralZoneNodes, World.Gaia, providesVision: false, ZoneVisibility.VisibleForEveryone); // id = 1: Neutral territory
             World.AddZone(opponentZoneNodes, P2Actor, providesVision: false, ZoneVisibility.VisibleForEveryone);// id = 2: Red player territory
+        }
+
+        /// <summary>
+        /// Creates a zone for the half of each player. The only border inside of the world is the line in the middle, which is only shown if it matters.
+        /// </summary>
+        private static void CreateMapHalves()
+        {
+            ZoneVisibility visibility = Match.MultiplayerMode == MultiplayerMode.SemiSimultaneous ? ZoneVisibility.VisibleForEveryone : ZoneVisibility.Invisible;
+
+            HashSet<Vector2Int> allCoordinates = World.GetAllGroundNodes().Select(n => n.WorldCoordinates).ToHashSet();
+            HashSet<Vector2Int> p1Half = allCoordinates.Where(c => c.x < World.NumNodesPerSide / 2).ToHashSet();
+            HashSet<Vector2Int> p2Half = allCoordinates.Where(c => c.x >= World.NumNodesPerSide / 2).ToHashSet();
+            World.AddZone(p1Half, World.Gaia, providesVision: false, visibility); // id = 7: Half of blue player
+            World.AddZone(p2Half, World.Gaia, providesVision: false, visibility); // id = 8: Half of red player
         }
 
         private static void AddItems()

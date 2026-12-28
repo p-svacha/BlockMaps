@@ -177,7 +177,7 @@ namespace TheThoriumChallenge
             GameObject.Destroy(OverheadLabel.gameObject);
             OverheadLabel = null;
 
-            World.MarkEntityToBeRemovedThisTick(this);
+            World.MarkEntityToBeRemovedThisTick(this, updateWorld: true);
         }
 
         #endregion

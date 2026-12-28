@@ -37,6 +37,7 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// The entity that gets placed in the world when using this item. It belongs to the actor of the holder.
+        /// <br/>Must be passable and not block vision, because placing it doesn't update the world.
         /// </summary>
         public EntityDef PlacedEntity { get; init; } = null;
 
@@ -46,6 +47,7 @@ namespace CaptureTheFlag
             if (Rarity == null) parent.ThrowValidationError("Items must have a Rarity.");
             if (Category != ItemCategoryDefOf.Passive && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Items with a GivenModifier must have ModifierTurns, unless they are passive.");
             if (Category == ItemCategoryDefOf.Passive && ModifierTurns != Modifier.NO_LIMIT) parent.ThrowValidationError("Passive items can't have ModifierTurns because their modifier lasts as long as they are held.");
+            if (PlacedEntity != null && (PlacedEntity.Impassable || PlacedEntity.BlocksVision)) parent.ThrowValidationError("The PlacedEntity of an item must be passable and not block vision.");
             if (Category == ItemCategoryDefOf.Passive && PlacedEntity != null) parent.ThrowValidationError("Passive items can't have a PlacedEntity because they can't be used.");
 
             return base.Validate(parent);

@@ -51,6 +51,9 @@ namespace CaptureTheFlag.UI
         private Dictionary<CtfCharacter, UI_CharacterSelectionPanel> CharacterSelection = new();
         float deltaTime; // for fps
 
+        private float CenterNotificationTimeLeft; // Seconds, negative if it is shown without a limit
+        public bool IsShowingTimedCenterNotification => CenterNotificationTimeLeft > 0f;
+
         private const int MAX_NOTIFICATIONS = 14; // As many as fit on the screen
 
         private const int BOT_DECISION_TOOLTIP_WIDTH = 420; // px
@@ -113,6 +116,14 @@ namespace CaptureTheFlag.UI
             UpdateOptionButtons();
             UpdateHoverInfoText();
             UpdateBotDecisionTooltip();
+            UpdateCenterNotification();
+        }
+
+        private void UpdateCenterNotification()
+        {
+            if (!IsShowingTimedCenterNotification) return;
+            CenterNotificationTimeLeft -= Time.deltaTime;
+            if (CenterNotificationTimeLeft <= 0f) HideCenterNotification();
         }
 
         private void UpdateOptionButtons()
@@ -122,7 +133,6 @@ namespace CaptureTheFlag.UI
             VisionCutoffAltitudeButtons.SetActive(Match.IsVisionCutoffEnabled);
 
             // Stop on sight
-            StopOnSightButton.gameObject.SetActive(Match.CanStopOnSight);
             StopOnSightButton.SetToggle(Match.IsStopOnSightEnabled);
         }
 
@@ -218,9 +228,10 @@ namespace CaptureTheFlag.UI
             c.UI_Label.SetSelected(false);
         }
 
-        public void SetTurn(int turn)
+        public void SetTurn(int turn, int phase, int numPhases)
         {
-            TurnText.text = $"Turn {turn}";
+            TurnText.text = numPhases > 1 ? $"Turn {turn} - Phase {phase}" : $"Turn {turn}";
+            EndTurnButton.GetComponentInChildren<TextMeshProUGUI>().text = phase < numPhases ? "End Phase" : "End Turn";
         }
 
         /// <summary>
@@ -253,14 +264,19 @@ namespace CaptureTheFlag.UI
             NotificationHistoryButton.SetToggle(show);
         }
 
-        public void ShowCenterNotification(string text, Color color)
+        /// <summary>
+        /// Shows a text until it gets hidden or replaced, or only for the given amount of seconds.
+        /// </summary>
+        public void ShowCenterNotification(string text, Color color, float duration = -1f)
         {
+            CenterNotificationTimeLeft = duration;
             CenterNotificationContainer.SetActive(true);
             CenterNotificationText.text = text;
             CenterNotificationText.color = color;
         }
         public void HideCenterNotification()
         {
+            CenterNotificationTimeLeft = -1f;
             CenterNotificationContainer.SetActive(false);
         }
 

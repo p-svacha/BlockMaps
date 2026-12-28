@@ -72,18 +72,16 @@ namespace CaptureTheFlag
             ((CtfItem)target).TriggerUseEffect();
             character.World.RemoveEntity(target, updateWorld: false);
 
-            if (GetPlacedEntity(target) != null) PlaceEntity(character, target, chosenNode, callback);
-            else callback();
+            if (GetPlacedEntity(target) != null) PlaceEntity(character, target, chosenNode);
+            callback();
         }
 
-        private void PlaceEntity(CtfCharacter character, Entity item, BlockmapNode originNode, System.Action callback)
+        private void PlaceEntity(CtfCharacter character, Entity item, BlockmapNode originNode)
         {
             Entity entity = EntitySpawner.TrySpawnEntity(GetPlacement(character, item, new EntitySpawnPositionProperties_ExactlyOnNode(originNode)), inWorldGen: false);
             if (entity == null) throw new System.Exception($"{item.LabelCap} can't be placed on {originNode}.");
 
-            // The action is done as soon as the world is updated
-            Vector3Int dimensions = entity.GetTranslatedDimensions();
-            character.World.UpdateWorldSystems(new Parcel(originNode.WorldCoordinates, new Vector2Int(dimensions.x, dimensions.z)), callback);
+            character.World.UpdateVisionOfNearbyEntitiesDelayed(originNode.MeshCenterWorldPosition, callback: () => { if (originNode.Entities.Contains(entity)) entity.UpdateVisibility(); }); // Someone can already have stepped on it
         }
     }
 }

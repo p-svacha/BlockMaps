@@ -23,6 +23,7 @@ namespace CaptureTheFlag
         public int WorldGeneratorIndex { get; private set; }
         public int WorldSize { get; private set; }
         public CharacterSpawnType SpawnType { get; private set; }
+        public MultiplayerMode MultiplayerMode { get; private set; } // Has no effect in singleplayer
 
         public MatchSettings()
         {
@@ -42,6 +43,7 @@ namespace CaptureTheFlag
             WorldSize = settings[4];
             SpawnTypeDropdownIndex = settings[5];
             SpawnType = (CharacterSpawnType)settings[6];
+            MultiplayerMode = (MultiplayerMode)settings[7];
 
             WorldGeneratorDropdownOption = WorldGeneratorDropdownIndex == 0 ? "Random" : CtfMatch.WorldGenerators[WorldGeneratorDropdownIndex - 1].Label;
             WorldSizeDropdownOption = WorldSizeDropdownIndex == 0 ? "Random" : CtfMatch.MapSizes.Keys.ToList()[WorldSizeDropdownIndex - 1];
@@ -88,6 +90,11 @@ namespace CaptureTheFlag
             }
         }
 
+        public void SetMultiplayerMode(MultiplayerMode mode)
+        {
+            MultiplayerMode = mode;
+        }
+
         public int[] ToIntArray()
         {
             return new int[]
@@ -99,6 +106,7 @@ namespace CaptureTheFlag
                 WorldSize,
                 SpawnTypeDropdownIndex,
                 (int)SpawnType,
+                (int)MultiplayerMode,
             };
         }
     }

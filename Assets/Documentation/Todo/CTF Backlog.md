@@ -66,19 +66,8 @@ Todo's for [[Capture The Flag]].
 - Once playtested it a long time ago with current code, and it surprisingly worked for a full LAN game
 - Add a desync-fixer (recognizing it already works)
 - Test multiplayer again with new netcode
-- Sync abilities and item actions (use, drop, swap, pick up, effects, etc.)
-- Sync stopping on sight, then it can also be used in multiplayer
 - Notifications probably don't need sync as they are player-situation specific and can run local
-- Change how multiplayer works
-	- Currently its fully simultaneous, which means that it often matters who is quicker to move characters, and that there can be "races", which doesn't feel right for a turn based tactics game. But I still want some kind of simulatenous turns to minimize time, where one player simply has to wait for the other.
-	- New proposal: 2-phase simulatenous turns:
-		- 1. phase. Both players can act with all defensive characters (characters in own half (real half, including half of neutral territory))
-		- 2. phase: Both players can act with all offensive characters (in enemy map half)
-		- Decided: where a character starts the turn decides in which phase they act, races around the middle are fine
-		- Like this there should be almost no "race" conflicts while still having simultenous turns, since both players move characters in opposing halfs.
-		- If that mode is active, there would also probably need to be a visible middle line (could be done by having 2 additional zones with white or gray color, 1 for each half) with visible borders
-- Dropdown for the multiplayer mode in the multiplayer lobby: "Simultaneous" (like now) and "Semi-Simultaneous" (the 2 phases)
-	- Must stay easy to add more modes, maybe "Turn-Based" later if the others feel bad
+- Playtest both multiplayer modes. If they feel bad, add a "Turn-Based" mode
 
 ## From playtest
 - moving characters should have indicator on top rowd

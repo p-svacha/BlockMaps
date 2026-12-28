@@ -19,6 +19,8 @@ namespace CaptureTheFlag.UI
         public TMP_Dropdown MapDropdown;
         public TMP_Dropdown MapSizeDropdown;
         public TMP_Dropdown SpawnTypeDropdown;
+        public GameObject MultiplayerModeRow;
+        public TMP_Dropdown MultiplayerModeDropdown;
         public Image MapPreviewImage;
         public TextMeshProUGUI MapPreviewMapName;
         public TextMeshProUGUI MapPreviewMapDescription;
@@ -68,11 +70,19 @@ namespace CaptureTheFlag.UI
             SpawnTypeDropdown.AddOptions(spawnTypeOptions);
             SpawnTypeDropdown.value = 0;
 
+            // Multiplayer mode
+            MultiplayerModeDropdown.ClearOptions();
+            List<string> modeOptions = new List<string>();
+            foreach (var value in System.Enum.GetValues(typeof(MultiplayerMode))) modeOptions.Add(HelperFunctions.GetEnumDescription((MultiplayerMode)value));
+            MultiplayerModeDropdown.AddOptions(modeOptions);
+            MultiplayerModeDropdown.value = 0;
+
             // Listeners
             StartGameButton.onClick.AddListener(StartBtn_OnClick);
             MapDropdown.onValueChanged.AddListener(MapDropdown_OnValueChanged);
             MapSizeDropdown.onValueChanged.AddListener(MapSizeDropdown_OnValueChanged);
             SpawnTypeDropdown.onValueChanged.AddListener(SpawnTypeDropdown_OnValueChanged);
+            MultiplayerModeDropdown.onValueChanged.AddListener(MultiplayerModeDropdown_OnValueChanged);
         }
 
 
@@ -90,10 +100,12 @@ namespace CaptureTheFlag.UI
                 index++;
             }
 
-            // Game settings
-            MapDropdown.value = data.Settings.WorldGeneratorDropdownIndex;
-            MapSizeDropdown.value = data.Settings.WorldSizeDropdownIndex;
-            SpawnTypeDropdown.value = data.Settings.SpawnTypeDropdownIndex;
+            // Game settings (without notify, because they were not changed by us)
+            MapDropdown.SetValueWithoutNotify(data.Settings.WorldGeneratorDropdownIndex);
+            MapSizeDropdown.SetValueWithoutNotify(data.Settings.WorldSizeDropdownIndex);
+            SpawnTypeDropdown.SetValueWithoutNotify(data.Settings.SpawnTypeDropdownIndex);
+            MultiplayerModeRow.SetActive(data.MatchType == CtfMatchType.Multiplayer);
+            MultiplayerModeDropdown.SetValueWithoutNotify((int)data.Settings.MultiplayerMode);
 
             // Map preview
             MapPreviewImage.sprite = MapPreviewSprites[data.Settings.WorldGeneratorDropdownIndex];
@@ -114,6 +126,12 @@ namespace CaptureTheFlag.UI
         private void SpawnTypeDropdown_OnValueChanged(int value)
         {
             LobbyData.Settings.SetSpawnTypeDropdownIndex(value);
+            OnMatchSettingChanged();
+        }
+
+        private void MultiplayerModeDropdown_OnValueChanged(int value)
+        {
+            LobbyData.Settings.SetMultiplayerMode((MultiplayerMode)value);
             OnMatchSettingChanged();
         }
 

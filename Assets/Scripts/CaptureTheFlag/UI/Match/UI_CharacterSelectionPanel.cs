@@ -24,12 +24,15 @@ namespace CaptureTheFlag
         private float DoubleClickTimeThreshold = 0.5f;
         private float LastClickTime = 0f;
 
+        private Color TitleColor;
+
         public void Init(CtfMatch match, CtfCharacter character)
         {
             Match = match;
             Character = character;
 
             TitleText.text = character.LabelCap;
+            TitleColor = TitleText.color;
             PreviewImage.sprite = character.Avatar;
             SelectionButton.onClick.AddListener(SelectionButton_OnClick);
             Refresh();
@@ -39,6 +42,7 @@ namespace CaptureTheFlag
 
         public void Refresh()
         {
+            TitleText.color = Match.NumPhases == 1 || Character.Phase == Match.CurrentPhase ? TitleColor : UiColors.NOT_INTERACTABLE;
             JailTimeText.gameObject.SetActive(Character.JailTime > 0);
             JailTimeText.text = Character.JailTime.ToString();
             ActionBar.SetValue(Character.ActionPoints, Character.MaxActionPoints);

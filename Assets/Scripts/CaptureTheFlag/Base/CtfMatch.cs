@@ -16,6 +16,7 @@ namespace CaptureTheFlag
         public World World { get; private set; }
         public CtfMatchLobby MatchInfo { get; private set; }
         public CtfMatchType MatchType => MatchInfo.MatchType;
+        public MultiplayerMode MultiplayerMode => MatchType == CtfMatchType.Multiplayer ? MatchInfo.Settings.MultiplayerMode : MultiplayerMode.Simultaneous;
 
         // Rules
         public const int JAIL_TIME = 6; // Amount of turns a character spends in jail after being tagged
@@ -26,6 +27,7 @@ namespace CaptureTheFlag
         };
 
         private const float COUNTDOWN_LENGTH_BEFORE_PLAYER_TURN = 3f;
+        private const float PHASE_MESSAGE_DURATION = 2f;
 
         // Match setting option
         public static List<WorldGenerator> WorldGenerators = new List<WorldGenerator>()
@@ -70,6 +72,8 @@ namespace CaptureTheFlag
         public bool IsMatchRunning => (State == MatchState.CountdownBeforePlayerTurn || State == MatchState.PlayerTurn || State == MatchState.WaitingForOtherPlayerTurn || State == MatchState.NpcTurn);
         public int CurrentTick { get; private set; }
         public int Turn { get; private set; } // Starts at 1. A turn consists of the player turn and the NPC turn after it.
+        public int CurrentPhase { get; private set; } // Starts at 1 each turn. Characters can only act in their own phase of the player turn.
+        public int NumPhases => MultiplayerMode == MultiplayerMode.SemiSimultaneous ? 2 : 1;
         private float CountdownBeforePlayerTurn;
 
         // Notifications
@@ -85,7 +89,6 @@ namespace CaptureTheFlag
 
         // Movement options
         public bool IsStopOnSightEnabled { get; private set; } = true; // If own characters stop moving when they spot an opponent
-        public bool CanStopOnSight => MatchType == CtfMatchType.Singleplayer; // Stopping early is not synced in multiplayer
 
         // Options
         public bool DevMode { get; private set; }
@@ -183,8 +186,8 @@ namespace CaptureTheFlag
             NeutralZone = World.GetZone(id: 1);
 
             // Initialize players
-            Players[0].InitializePlayer(World.GetActor(id: 1), World.GetZone(id: 0), World.GetZone(id: 3), World.GetZone(id: 4));
-            Players[1].InitializePlayer(World.GetActor(id: 2), World.GetZone(id: 2), World.GetZone(id: 5), World.GetZone(id: 6));
+            Players[0].InitializePlayer(World.GetActor(id: 1), World.GetZone(id: 0), World.GetZone(id: 3), World.GetZone(id: 4), World.GetZone(id: 7));
+            Players[1].InitializePlayer(World.GetActor(id: 2), World.GetZone(id: 2), World.GetZone(id: 5), World.GetZone(id: 6), World.GetZone(id: 8));
 
             if (LocalPlayerIsPlayer1)
             {
@@ -319,11 +322,39 @@ namespace CaptureTheFlag
 
         private void StartPlayerTurn()
         {
-            State = MatchState.PlayerTurn;
             Turn++;
-            UI.SetTurn(Turn);
-            OpponentsSpottedThisPhase.Clear();
+            foreach (CtfCharacter c in Characters) c.SetPhase(GetPhase(c));
             foreach (Player p in Players) p.OnStartTurn();
+            StartPhase(1);
+        }
+
+        /// <summary>
+        /// Returns in which phase of the turn a character can act. Gets decided once at the start of the turn.
+        /// </summary>
+        private int GetPhase(CtfCharacter character)
+        {
+            return MultiplayerMode switch
+            {
+                MultiplayerMode.Simultaneous => 1,
+                MultiplayerMode.SemiSimultaneous => character.Owner.MapHalf.ContainsNode(character.OriginNode) ? 1 : 2,
+                _ => throw new System.Exception($"Multiplayer mode {MultiplayerMode} not handled.")
+            };
+        }
+
+        private void StartPhase(int phase)
+        {
+            CurrentPhase = phase;
+            OpponentsSpottedThisPhase.Clear();
+
+            // Players that can't do anything in this phase don't have to end it
+            foreach (Player p in Players) p.TurnEnded = MatchType == CtfMatchType.Multiplayer && !p.Characters.Any(c => c.Phase == phase && c.CanAct);
+            State = LocalPlayer.TurnEnded ? MatchState.WaitingForOtherPlayerTurn : MatchState.PlayerTurn;
+            foreach (CtfCharacter c in Characters) c.UpdatePossibleActions();
+
+            // Update UI
+            UI.HideCenterNotification();
+            if (NumPhases > 1) UI.ShowCenterNotification($"Phase {phase}: {(phase == 1 ? "Own Half" : "Enemy Half")}", Color.cyan, PHASE_MESSAGE_DURATION);
+            UI.SetTurn(Turn, phase, NumPhases);
             UI.UpdateSelectionPanels();
             if (SelectedCharacter != null) RefreshSelectedCharacter();
         }
@@ -338,7 +369,6 @@ namespace CaptureTheFlag
             if (MatchType == CtfMatchType.Multiplayer)
             {
                 NetworkClient.Instance.SendMessage(new NetworkMessage("TurnEnded"));
-                UI.ShowCenterNotification("Waiting for other player", Color.cyan);
                 State = MatchState.WaitingForOtherPlayerTurn;
             }
 
@@ -367,7 +397,11 @@ namespace CaptureTheFlag
             UI.HideCenterNotification();
 
             if (MatchType == CtfMatchType.Singleplayer) StartPlayerTurn();
-            if (MatchType == CtfMatchType.Multiplayer) StartCountdownToStartPlayerTurn();
+            if (MatchType == CtfMatchType.Multiplayer)
+            {
+                if (MultiplayerMode == MultiplayerMode.Simultaneous) StartCountdownToStartPlayerTurn(); // Being the first to act matters
+                else StartPlayerTurn();
+            }
         }
 
         public void EndGame(bool won) => EndGame(won ? "You won!" : "You lost.");
@@ -492,7 +526,11 @@ namespace CaptureTheFlag
                     break;
 
                 case MatchState.WaitingForOtherPlayerTurn: // Multiplayer only
-                    if (Players.All(p => p.TurnEnded) && !Characters.Any(c => c.IsInAction)) StartNpcTurn();
+                    if (Players.All(p => p.TurnEnded) && !Characters.Any(c => c.IsInAction))
+                    {
+                        if (CurrentPhase < NumPhases) StartPhase(CurrentPhase + 1);
+                        else StartNpcTurn();
+                    }
                     break;
 
                 case MatchState.NpcTurn:
@@ -525,11 +563,19 @@ namespace CaptureTheFlag
             AddNotification(NotificationDefOf.OpponentSpotted, opponent, opponent.LabelCap);
 
             // Stop everyone who sees them, so that the player can react
-            if (!CanStopOnSight || !IsStopOnSightEnabled) return;
+            if (!IsStopOnSightEnabled) return;
             foreach (CtfCharacter c in LocalPlayer.Characters)
             {
-                if (c.CurrentAction is Action_Movement && opponent.IsVisibleBy(c)) c.MovementComp.StopAtNextNode();
+                if (c.CurrentAction is not Action_Movement || !opponent.IsVisibleBy(c)) continue;
+
+                if (MatchType == CtfMatchType.Singleplayer) StopCharacter(c);
+                else NetworkClient.Instance.SendMessage(new NetworkMessage_StopCharacter(c));
             }
+        }
+
+        private void StopCharacter(CtfCharacter character)
+        {
+            if (character.CurrentAction is Action_Movement) character.MovementComp.StopAtNextNode();
         }
 
         public void Render(float alpha)
@@ -549,7 +595,11 @@ namespace CaptureTheFlag
             switch(State)
             {
                 case MatchState.PlayerTurn:
-                    if (Opponent.TurnEnded && !LocalPlayer.TurnEnded) UI.ShowCenterNotification("Opponent has ended their turn", Color.cyan); // Notifications UI
+                    if (Opponent.TurnEnded && !UI.IsShowingTimedCenterNotification) UI.ShowCenterNotification(CurrentPhase < NumPhases ? "Opponent has ended this phase" : "Opponent has ended their turn", Color.cyan);
+                    break;
+
+                case MatchState.WaitingForOtherPlayerTurn: // Multiplayer only
+                    if (!UI.IsShowingTimedCenterNotification) UI.ShowCenterNotification("Waiting for other player", Color.cyan);
                     break;
             }
         }
@@ -1030,6 +1080,10 @@ namespace CaptureTheFlag
                     PerformActionFromNetwork((NetworkMessage_CharacterAction)message);
                     break;
 
+                case "StopCharacter":
+                    StopCharacter(GetCharacterById(((NetworkMessage_StopCharacter)message).CharacterId));
+                    break;
+
                 case "TurnEnded":
                     Player player = GetPlayerByClientId(message.SenderId);
                     player.TurnEnded = true;
@@ -1051,7 +1105,7 @@ namespace CaptureTheFlag
         private void PerformActionFromNetwork(NetworkMessage_CharacterAction message)
         {
             CtfCharacter character = GetCharacterById(message.CharacterId);
-            if (!character.Owner.IsOurTurn) return;
+            if (!character.IsOurTurn) return;
 
             CharacterAction action = message.CreateAction(character);
             if (action != null && action.CanPerformNow()) action.Perform();

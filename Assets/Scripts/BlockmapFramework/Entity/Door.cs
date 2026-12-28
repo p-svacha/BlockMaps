@@ -26,9 +26,10 @@ namespace BlockmapFramework
         private Quaternion targetRotation;
         private Quaternion startingRotation;
         private float elapsedTime;
-        private float rotationDuration = 1f; // Duration for the full rotation in seconds
+        private float rotationDuration = 0.5f; // Duration for the full rotation in seconds
+        private const float VISION_UPDATE_DURATION = 0.15f; // Always wait this long after the rotation, so that the duration doesn't depend on the computer
         private bool isRotating;
-        public bool IsRotating => isRotating;
+        public bool IsRotating => isRotating; // Including the vision update afterwards
         private System.Action ToggleCallback;
 
         #region Init
@@ -109,7 +110,18 @@ namespace BlockmapFramework
         {
             if (!isRotating) return;
 
+            bool isRotationComplete = elapsedTime >= rotationDuration;
             elapsedTime += GameLoop.TickDeltaTime;
+
+            if (isRotationComplete)
+            {
+                if (elapsedTime < rotationDuration + VISION_UPDATE_DURATION) return;
+
+                isRotating = false;
+                ToggleCallback?.Invoke();
+                return;
+            }
+
             float progress = Mathf.Clamp01(elapsedTime / rotationDuration);
             WorldRotation = Quaternion.Slerp(startingRotation, targetRotation, progress);
 
@@ -117,10 +129,9 @@ namespace BlockmapFramework
 
             if (progress >= 1f)
             {
-                isRotating = false; // Rotation is complete
                 WorldRotation = targetRotation;
                 UpdateVisibility();
-                World.UpdateVisionOfNearbyEntitiesDelayed(OriginNode.MeshCenterWorldPosition, callback: ToggleCallback, isAwaited: true);
+                World.UpdateVisionOfNearbyEntitiesDelayed(OriginNode.MeshCenterWorldPosition);
             }
         }
 

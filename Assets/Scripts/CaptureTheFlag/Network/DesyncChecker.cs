@@ -65,7 +65,7 @@ namespace CaptureTheFlag.Network
         /// </summary>
         private List<string> GetSummary()
         {
-            List<string> summary = new List<string>() { $"Turn {Match.Turn}" };
+            List<string> summary = new List<string>() { $"Turn {Match.Turn}, phase {Match.CurrentPhase}" };
 
             foreach (CtfCharacter c in Match.Characters)
             {
