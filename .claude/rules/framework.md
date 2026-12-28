@@ -66,7 +66,7 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 - Each node holds `Transitions` to other nodes: `AdjacentWalkTransition`, `HopTransition`, `SingleClimbTransition`, `DoubleClimbTransition`. Each implements passability, cost and the per-tick entity movement.
 - Transitions are recreated on navmesh updates, so never keep references to them long-term.
 - Walls (including block walls), fences and ladders implement `IClimbable`.
-- `Pathfinder.GetPath(entity, from, to, ...)` returns a `NavigationPath` or null. Move entities with `Comp_Movement.MoveTo(node)` / `MoveAlong(path)` and the event `OnStopMoving` (also fired when stopped before the target). `Stop()` ends a movement early, clean only when a node is reached.
+- `Pathfinder.GetPath(entity, from, to, ...)` returns a `NavigationPath` or null. Move entities with `Comp_Movement.MoveTo(node)` / `MoveAlong(path)` and the event `OnStopMoving` (also fired when stopped before the target). `Stop()` ends a movement immediately, clean only when a node is reached. `StopAtNextNode()` can be called anytime (`MovingEntity.CanStopOn()` decides which nodes are allowed).
 - Surface speed modifiers must be in (0, 1], otherwise A* breaks.
 
 ## Vision

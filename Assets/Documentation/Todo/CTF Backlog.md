@@ -1,9 +1,6 @@
 Todo's for [[Capture The Flag]].
 
 ## Features
-- A new toggle (in the button group bottom right) that is shown when a character is selected.
-	- When toggled on, it the movement of a character should stop when an opponent enters their vision (only opponents that haven't been visible by actor before, so actor-wide, not character-specific).
-	- Reason is, that currently optimal play is moving node by node. But that is also very cumbersome and unfun.
 - Vision cutoff toggle should always be available, together with small ^ and v buttons to change altitude (also alt+scroll should change altitude). When active while character is selected, it is still automatic (just like now). But could be useful to also see inside buildings without having to have a character nearby or in it.
 	- Exact altitude doesnt need be shown as number
 
@@ -75,6 +72,7 @@ Todo's for [[Capture The Flag]].
 - Add a desync-recognizer and desync-fixer
 - Test multiplayer again with new netcode
 - Sync abilities and item actions (use, drop, swap, pick up, effects, etc.)
+- Sync stopping on sight, then it can also be used in multiplayer
 - Notifications probably don't need sync as they are player-situation specific and can run local
 - Change how multiplayer works
 	- Currently its fully simultaneous, which means that it often matters who is quicker to move characters, and that there can be "races", which doesn't feel right for a turn based tactics game. But I still want some kind of simulatenous turns to minimize time, where one player simply has to wait for the other.

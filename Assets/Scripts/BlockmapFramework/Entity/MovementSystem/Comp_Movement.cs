@@ -34,6 +34,7 @@ namespace BlockmapFramework
         // Current movement
         public bool IsMoving { get; private set; }
         public bool IsMovementPaused { get; private set; }
+        private bool IsStopRequested;
         public ClimbPhase ClimbPhase { get; set; }
         public int ClimbIndex { get; set; }
         public int TransitionPathIndex { get; set; }
@@ -162,8 +163,8 @@ namespace BlockmapFramework
             foreach (Entity e in reachedNode.Entities.Where(e => e != entity).ToList()) e.OnEntityEntered(Entity);
             if (!IsMoving) return; // One of them stopped the movement
 
-            // Target reached
-            if(reachedNode == Target)
+            // Target reached or stopping early
+            if(reachedNode == Target || (IsStopRequested && Entity.CanStopOn(reachedNode)))
             {
                 Stop();
             }
@@ -204,9 +205,18 @@ namespace BlockmapFramework
         public void Stop()
         {
             IsMoving = false;
+            IsStopRequested = false;
             CurrentTransition = null;
             TargetPath = null;
             OnStopMoving?.Invoke();
+        }
+
+        /// <summary>
+        /// Stops the current movement as soon as the entity reaches a node it can stay on.
+        /// </summary>
+        public void StopAtNextNode()
+        {
+            if (IsMoving) IsStopRequested = true;
         }
 
         #endregion

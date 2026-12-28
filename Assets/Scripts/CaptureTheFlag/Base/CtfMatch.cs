@@ -80,6 +80,10 @@ namespace CaptureTheFlag
         // Display options
         public bool IsVisionCutoffEnabled { get; private set; }
 
+        // Movement options
+        public bool IsStopOnSightEnabled { get; private set; } = true; // If own characters stop moving when they spot an opponent
+        public bool CanStopOnSight => MatchType == CtfMatchType.Singleplayer; // Stopping early is not synced in multiplayer
+
         // Options
         public bool DevMode { get; private set; }
 
@@ -477,7 +481,19 @@ namespace CaptureTheFlag
             {
                 bool isVisible = !opponent.IsInJail && opponent.IsVisibleBy(LocalPlayer.Actor);
                 if (!isVisible) VisibleOpponents.Remove(opponent);
-                else if (VisibleOpponents.Add(opponent) && OpponentsSpottedThisPhase.Add(opponent)) AddNotification(NotificationDefOf.OpponentSpotted, opponent, opponent.LabelCap);
+                else if (VisibleOpponents.Add(opponent) && OpponentsSpottedThisPhase.Add(opponent)) OnOpponentSpotted(opponent);
+            }
+        }
+
+        private void OnOpponentSpotted(CtfCharacter opponent)
+        {
+            AddNotification(NotificationDefOf.OpponentSpotted, opponent, opponent.LabelCap);
+
+            // Stop everyone who sees them, so that the player can react
+            if (!CanStopOnSight || !IsStopOnSightEnabled) return;
+            foreach (CtfCharacter c in LocalPlayer.Characters)
+            {
+                if (c.CurrentAction is Action_Movement && opponent.IsVisibleBy(c)) c.MovementComp.StopAtNextNode();
             }
         }
 
@@ -851,6 +867,11 @@ namespace CaptureTheFlag
             IsVisionCutoffEnabled = !IsVisionCutoffEnabled;
         }
 
+        public void ToggleStopOnSight()
+        {
+            IsStopOnSightEnabled = !IsStopOnSightEnabled;
+        }
+
         #endregion
 
         #region Getters
@@ -871,6 +892,7 @@ namespace CaptureTheFlag
             // Can't be on same node as any other friendly character
             foreach (CtfCharacter otherCharacter in sourceCharacter.Owner.Characters)
             {
+                if (otherCharacter == sourceCharacter) continue;
                 if (IsCharacterOnOrMovingTowards(otherCharacter, target)) return false;
             }
 

@@ -72,6 +72,11 @@ namespace BlockmapFramework
         public virtual float HoppingAptitude => MovementComp.Props.HoppingAptitude;
 
         /// <summary>
+        /// Returns if this entity can end a movement early on the given node, or if it can only pass through.
+        /// </summary>
+        public virtual bool CanStopOn(BlockmapNode node) => true;
+
+        /// <summary>
         /// Returns how well this entity moves on the given surface. The higher the value, the lower the cost.
         /// </summary>
         public float GetSurfaceAptitude(SurfaceDef def) => def == SurfaceDefOf.Water ? SwimmingAptitude : WalkingAptitude;

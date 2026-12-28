@@ -26,6 +26,7 @@ namespace CaptureTheFlag.UI
         public TextMeshProUGUI TileInfoText;
         public UI_ToggleButton ToggleGridButton;
         public UI_ToggleButton VisionCutoffButton;
+        public UI_ToggleButton StopOnSightButton;
         public Button EndTurnButton;
 
         public GameObject CharacterSelectionContainer;
@@ -58,6 +59,7 @@ namespace CaptureTheFlag.UI
             ToggleGridButton.Button.onClick.AddListener(() => { Match.World.ToggleGridOverlay(); ToggleGridButton.SetToggle(Match.World.DisplaySettings.IsShowingGrid); });
             NotificationHistoryButton.Button.onClick.AddListener(() => ShowNotificationHistory(!NotificationHistory.IsShown));
             VisionCutoffButton.Button.onClick.AddListener(() => Match.ToggleVisionCutoff());
+            StopOnSightButton.Button.onClick.AddListener(() => Match.ToggleStopOnSight());
             EndTurnButton.onClick.AddListener(() => Match.EndPlayerTurn());
         }
 
@@ -103,18 +105,21 @@ namespace CaptureTheFlag.UI
             if (Match == null) return;
 
             CharacterInfo.UpdateCharacterInfo();
-            UpdateVisionCutoffButton();
+            UpdateCharacterOptionButtons();
             UpdateHoverInfoText();
             UpdateBotDecisionTooltip();
         }
 
         /// <summary>
-        /// The vision cutoff depends on the position of the selected character, so the button is only shown if there is one.
+        /// The vision cutoff depends on the position of the selected character and stopping on sight is about moving them, so the buttons are only shown if there is one.
         /// </summary>
-        private void UpdateVisionCutoffButton()
+        private void UpdateCharacterOptionButtons()
         {
             VisionCutoffButton.gameObject.SetActive(Match.SelectedCharacter != null);
             VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled);
+
+            StopOnSightButton.gameObject.SetActive(Match.SelectedCharacter != null && Match.CanStopOnSight);
+            StopOnSightButton.SetToggle(Match.IsStopOnSightEnabled);
         }
 
         private void UpdateHoverInfoText()
