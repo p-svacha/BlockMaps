@@ -10,7 +10,7 @@ namespace CaptureTheFlag.UI
     /// <summary>
     /// A notification in the list on the right side of the screen. Slides in and flashes when it is new. Shows its text and an arrow to its position when hovered.
     /// <br/>Left click moves the camera to its position, right click removes it from the list.
-    /// <br/>In the history, the text is always shown, and it doesn't move and can't be removed.
+    /// <br/>In the history, the text is always shown together with the turn, and it doesn't move and can't be removed.
     /// </summary>
     public class UI_Notification : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
@@ -55,7 +55,8 @@ namespace CaptureTheFlag.UI
             TextFrame.color = Color;
 
             Icon.sprite = notification.Def.UiSprite;
-            Text.text = $"{notification.Text} {UiColors.SetColor($"(turn {notification.Turn})", UiColors.NOT_INTERACTABLE)}";
+            Text.text = notification.Text;
+            if (IsInHistory) Text.text += UiColors.SetColor($" (turn {notification.Turn})", UiColors.NOT_INTERACTABLE);
             TextContainer.SetActive(IsInHistory);
             if (!IsInHistory) UpdateAnimation();
         }

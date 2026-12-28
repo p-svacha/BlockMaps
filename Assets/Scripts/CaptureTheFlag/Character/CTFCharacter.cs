@@ -12,7 +12,7 @@ namespace CaptureTheFlag
         public CtfMatch Match;
         public Player Owner { get; private set; }
         public Player Opponent { get; private set; }
-        public int Phase { get; private set; } // The phase of the current turn in which this character can act
+        public TurnPhase Phase { get; private set; } // The phase of the current turn in which this character can act
 
         // Components
         public Comp_CtfCharacter CtfComp { get; private set; }
@@ -81,7 +81,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// Sets in which phase of this turn this character can act.
         /// </summary>
-        public void SetPhase(int phase)
+        public void SetPhase(TurnPhase phase)
         {
             Phase = phase;
         }

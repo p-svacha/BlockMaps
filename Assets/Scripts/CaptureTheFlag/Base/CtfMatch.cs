@@ -72,8 +72,8 @@ namespace CaptureTheFlag
         public bool IsMatchRunning => (State == MatchState.CountdownBeforePlayerTurn || State == MatchState.PlayerTurn || State == MatchState.WaitingForOtherPlayerTurn || State == MatchState.NpcTurn);
         public int CurrentTick { get; private set; }
         public int Turn { get; private set; } // Starts at 1. A turn consists of the player turn and the NPC turn after it.
-        public int CurrentPhase { get; private set; } // Starts at 1 each turn. Characters can only act in their own phase of the player turn.
-        public int NumPhases => MultiplayerMode == MultiplayerMode.SemiSimultaneous ? 2 : 1;
+        public TurnPhase CurrentPhase { get; private set; } // Characters can only act in their own phase of the player turn
+        public string TurnLabel => CurrentPhase == TurnPhase.All ? $"Turn {Turn}" : $"Turn {Turn} - {CurrentPhase}";
         private float CountdownBeforePlayerTurn;
 
         // Notifications
@@ -329,23 +329,33 @@ namespace CaptureTheFlag
             Turn++;
             foreach (CtfCharacter c in Characters) c.SetPhase(GetPhase(c));
             foreach (Player p in Players) p.OnStartTurn();
-            StartPhase(1);
+            StartPhase(Phases[0]);
         }
+
+        /// <summary>
+        /// All phases of a player turn in their order.
+        /// </summary>
+        private List<TurnPhase> Phases => MultiplayerMode switch
+        {
+            MultiplayerMode.Simultaneous => new List<TurnPhase>() { TurnPhase.All },
+            MultiplayerMode.SemiSimultaneous => new List<TurnPhase>() { TurnPhase.Defend, TurnPhase.Attack },
+            _ => throw new System.Exception($"Multiplayer mode {MultiplayerMode} not handled.")
+        };
 
         /// <summary>
         /// Returns in which phase of the turn a character can act. Gets decided once at the start of the turn.
         /// </summary>
-        private int GetPhase(CtfCharacter character)
+        private TurnPhase GetPhase(CtfCharacter character)
         {
             return MultiplayerMode switch
             {
-                MultiplayerMode.Simultaneous => 1,
-                MultiplayerMode.SemiSimultaneous => character.Owner.MapHalf.ContainsNode(character.OriginNode) ? 1 : 2,
+                MultiplayerMode.Simultaneous => TurnPhase.All,
+                MultiplayerMode.SemiSimultaneous => character.Owner.MapHalf.ContainsNode(character.OriginNode) ? TurnPhase.Defend : TurnPhase.Attack,
                 _ => throw new System.Exception($"Multiplayer mode {MultiplayerMode} not handled.")
             };
         }
 
-        private void StartPhase(int phase)
+        private void StartPhase(TurnPhase phase)
         {
             CurrentPhase = phase;
             OpponentsSpottedThisPhase.Clear();
@@ -358,8 +368,8 @@ namespace CaptureTheFlag
 
             // Update UI
             UI.HideCenterNotification();
-            if (NumPhases > 1) UI.ShowCenterNotification($"Phase {phase}: {(phase == 1 ? "Defend" : "Attack")}", Color.cyan, PHASE_MESSAGE_DURATION);
-            UI.SetTurn(Turn, phase, NumPhases);
+            if (phase != TurnPhase.All) UI.ShowCenterNotification(TurnLabel, Color.cyan, PHASE_MESSAGE_DURATION);
+            UI.UpdateTurn();
             UI.UpdateSelectionPanels();
             if (SelectedCharacter != null) RefreshSelectedCharacter();
         }
@@ -551,7 +561,8 @@ namespace CaptureTheFlag
                 case MatchState.WaitingForOtherPlayerTurn: // Multiplayer only
                     if (Players.All(p => p.TurnEnded) && !Characters.Any(c => c.IsInAction))
                     {
-                        if (CurrentPhase < NumPhases) StartPhase(CurrentPhase + 1);
+                        int nextPhaseIndex = Phases.IndexOf(CurrentPhase) + 1;
+                        if (nextPhaseIndex < Phases.Count) StartPhase(Phases[nextPhaseIndex]);
                         else StartNpcTurn();
                     }
                     break;
@@ -630,7 +641,7 @@ namespace CaptureTheFlag
             switch(State)
             {
                 case MatchState.PlayerTurn:
-                    if (Opponent.TurnEnded && !UI.IsShowingTimedCenterNotification) UI.ShowCenterNotification(CurrentPhase < NumPhases ? "Opponent has ended this phase" : "Opponent has ended their turn", Color.cyan);
+                    if (Opponent.TurnEnded && !UI.IsShowingTimedCenterNotification) UI.ShowCenterNotification(CurrentPhase == TurnPhase.All ? "Opponent has ended their turn" : $"Opponent has ended their {CurrentPhase} phase", Color.cyan);
                     break;
 
                 case MatchState.WaitingForOtherPlayerTurn: // Multiplayer only

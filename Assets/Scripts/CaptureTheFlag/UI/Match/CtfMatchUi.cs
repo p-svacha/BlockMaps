@@ -228,10 +228,13 @@ namespace CaptureTheFlag.UI
             c.UI_Label.SetSelected(false);
         }
 
-        public void SetTurn(int turn, int phase, int numPhases)
+        /// <summary>
+        /// Gets called every time a new turn or phase starts.
+        /// </summary>
+        public void UpdateTurn()
         {
-            TurnText.text = numPhases > 1 ? $"Turn {turn} - Phase {phase}" : $"Turn {turn}";
-            EndTurnButton.GetComponentInChildren<TextMeshProUGUI>().text = phase < numPhases ? "End Phase" : "End Turn";
+            TurnText.text = Match.TurnLabel;
+            EndTurnButton.GetComponentInChildren<TextMeshProUGUI>().text = Match.CurrentPhase == TurnPhase.All ? "End Turn" : $"End {Match.CurrentPhase}";
         }
 
         /// <summary>
