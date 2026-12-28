@@ -1,11 +1,6 @@
 Todo's for [[Capture The Flag]].
 
-## Flag rework
-Done, except for things to check in the playtest:
-- The carrier is not slower and not always visible for the enemy
-- 2 turns to place the flag, and 2 turns to leave the new flag zone
-
-## List of items
+## List of planned items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
 		- Energy-Drink: +10 AP
@@ -50,44 +45,38 @@ Done, except for things to check in the playtest:
 	- For example if you want a room to always spawn an item, tag all nodes in the room with CTF_ITEMSPAWN_room05
 	- Or if you want that a specific node always has an item, just give it a unique groupid
 
-## Readability / Feedback
-- There needs to be more feedback when certain things happen
-- Sound when a new phase starts
-- [[Notification|Notifications]]:
-	- sound when a new one arrives
-- Hovering a character should highlight them in the top character panel and show the character name in the hover info
-
-## Sound
-- Check if standard AudioManager template from other projects fits here
-	- Spatial sound might be relevant here (where does a sound come from)
-
-
-## From playtest
-- moving characters should have indicator on top row that they are currently moving.
-- enemies disappear for a second when moving through own character (not sure if still the case)
-
-## Gameplay
-- New game option with flag amount (up to 3). All need to be caught to win
-- New game option capture target
-	- Flag or King
-	- If king is selected, both players have an additional "king" character who is very slow and cannot catch anyone. Goal is to move a character into enemy king.
-
 ## UI
-- Minimap
-	- shows tiles
-	- shows current camera position
-	- shows character positions
-	- interactable to move camera
-- Add (last seen x turns ago) to entities not visible but explored
-- The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass)
+- Add (last seen x turns ago) to characters not visible but explored in hover info.
+- The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
+
+## Movement
+- Hide movement skills when speed = 0
+- Vaulting: jump over gaps (needs new jumping transition type in framework, pathfinding support)
+- Rename "Stamina" skill to "Endurance"
+- remove special handling for stairs in hiking skill, just slopes for 1 2 3 difference is good.
+
 
 ## Maps
 - Make the maps more interesting in general, with more work on the map generators
 - Buildings should have more than one room
 - Forest Generator:
-	- elevated path towards building door (with stairs if necessary)
+	- shack improvements
+		- elevated path towards building door (with stairs if necessary)
+		- remove elevated part of roofs
+		- shacks with multiple rooms
+		- more logical doors in shacks (not just 1 door, either 0 or >2)
 	- bridges when paths go over water
-	- remove elevated part of roofs
+		- high enough so small characters can swim below
+		- fences on side
+	- remove logs (ugly model)
+	- hedges should generally be a bit straighter (natural walls)
+	- terrain should have some spots with higher
+- Port
+	- many containers
+	- water part
+	- bigger halls
+	- open spaces
+	- reference: PUBG Erangel - Georgepol container port
 - Caste ruins:
 	- inspired by ruine farnsburg
 	- Mix of inside and outside areas
@@ -113,12 +102,6 @@ Done, except for things to check in the playtest:
 	- just repeats different world modifiers from other generators
 	- some restrctions (i.e. in first step just terrain modifiers, then entity modifiers, then buildings, etc.)
 
-## Skills
-- Hide movement skills when speed = 0
-- Vaulting: jump over gaps (needs new jumping transition, pathfinding support)
-- Characters can additionally have passives with any effect
-- Rename "Stamina" skill to "Endurance"
-
 ## Bot AI
 - When trying to tag an enemy inside the own territory, currently the characters just chase the tag target, which makes it kind of easy to get away by just running away.
 	- It would make sense to have a job/rule, that defenders that are currently closer the own flag than the tag target, (may) try to instead go in between the flag and the tag target.
@@ -128,7 +111,7 @@ Done, except for things to check in the playtest:
 - Dogs currently pick up items they will never use, clogging up their item space.
 	- Maybe characters should ignore items they can not use because of interaction skill
 
-## Remove Game Setup "Character Spawns"
+## Change Game Setup "Character Spawns"
 - Add 2 new options to game setup option "character spawns":
 	- By Map: 
 		- Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.
@@ -136,3 +119,17 @@ Done, except for things to check in the playtest:
 		- Every map gen for CTF needs to support this
 	- Back row:
 		  Each character starts on a random node in the backmost row (jail zone)
+
+## Possible Future Ideas (not strictly planned)
+- New game option with flag amount (up to 3). All need to be caught to win
+- New game option capture target
+	- Flag or King
+	- If king is selected, both players have an additional "king" character who is very slow and cannot catch anyone. Goal is to move a character into enemy king.
+- Minimap
+	- shows tiles
+	- shows current camera position
+	- shows character positions
+	- interactable to move camera
+- Sound
+	- Check if standard AudioManager template from other projects fits here
+		- Spatial sound might be relevant here (where does a sound come from)

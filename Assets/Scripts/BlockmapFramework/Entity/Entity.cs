@@ -1262,6 +1262,12 @@ namespace BlockmapFramework
                 finalVision.AddVisibleNode(reachableNode);
             }
 
+            // Add all entities on the same node. The rays never hit them because they start inside of them.
+            foreach (Entity e in OriginNode.Entities)
+            {
+                if (e != this && e.OccupiedNodes.Contains(OriginNode)) finalVision.AddVisibleEntity(e); // Entities moving towards this node are already in the list too
+            }
+
             // Return final vision
             return finalVision;
         }

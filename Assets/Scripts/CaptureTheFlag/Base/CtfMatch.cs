@@ -52,6 +52,7 @@ namespace CaptureTheFlag
 
         public List<CtfCharacter> Characters;
         public CtfCharacter SelectedCharacter { get; private set; }
+        public CtfCharacter HoveredCharacter => HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer) ? null : World?.HoveredEntity as CtfCharacter;
         public CharacterAction HoveredAction { get; set; }
         public NavigationPath HoveredPath { get; private set; } // Path of the selected character to the hovered node, null if there is none
         public bool IsHoveredPathBlocked { get; private set; } // If a visible character is on the hovered node, so that the selected one can't go there
@@ -826,11 +827,10 @@ namespace CaptureTheFlag
 
         private void UpdateCharacterSelection()
         {
-            CtfCharacter hoveredCharacter = null;
-            if (World.HoveredEntity != null && World.HoveredEntity is CtfCharacter c) hoveredCharacter = c;
-
             if (Input.GetMouseButtonDown(0) && !HelperFunctions.IsMouseOverUi())
             {
+                CtfCharacter hoveredCharacter = HoveredCharacter;
+
                 // Deselect character
                 if (hoveredCharacter == null) DeselectCharacter();
 

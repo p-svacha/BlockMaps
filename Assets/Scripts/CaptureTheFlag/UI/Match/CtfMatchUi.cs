@@ -120,8 +120,7 @@ namespace CaptureTheFlag.UI
 
             CharacterInfo.UpdateCharacterInfo();
             UpdateOptionButtons();
-            UpdateHoverInfoText();
-            UpdateBotDecisionTooltip();
+            UpdateHoveredCharacter();
             UpdateCenterNotification();
         }
 
@@ -142,7 +141,16 @@ namespace CaptureTheFlag.UI
             StopOnSightButton.SetToggle(Match.IsStopOnSightEnabled);
         }
 
-        private void UpdateHoverInfoText()
+        private void UpdateHoveredCharacter()
+        {
+            CtfCharacter hoveredCharacter = Match.HoveredCharacter;
+            foreach (KeyValuePair<CtfCharacter, UI_CharacterSelectionPanel> panel in CharacterSelection) panel.Value.SetHighlighted(panel.Key == hoveredCharacter);
+
+            UpdateHoverInfoText(hoveredCharacter);
+            UpdateBotDecisionTooltip(hoveredCharacter);
+        }
+
+        private void UpdateHoverInfoText(CtfCharacter hoveredCharacter)
         {
             string text = "";
 
@@ -174,6 +182,9 @@ namespace CaptureTheFlag.UI
                 if (numTurns > 1) text += $"\nReachable in {numTurns} turns";
             }
 
+            // Add character
+            if (hoveredCharacter != null) text += "\n" + UiColors.Highlight((hoveredCharacter.Owner == Match.LocalPlayer ? "" : "Enemy ") + hoveredCharacter.LabelCap);
+
             // Add item or trap
             Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
             if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCap, item.Rarity.Color);
@@ -185,14 +196,14 @@ namespace CaptureTheFlag.UI
         /// <summary>
         /// In dev mode, hovering a character of a bot shows how they decided what to do.
         /// </summary>
-        private void UpdateBotDecisionTooltip()
+        private void UpdateBotDecisionTooltip(CtfCharacter hoveredCharacter)
         {
             string title = "";
             string text = "";
-            if (Match.DevMode && Match.World != null && Match.World.HoveredEntity is CtfCharacter c && c.Owner is AIPlayer bot && !HelperFunctions.IsMouseOverUiExcept(CharacterLabelsContainer))
+            if (Match.DevMode && hoveredCharacter != null && hoveredCharacter.Owner is AIPlayer bot)
             {
-                title = bot.GetDevModeLabel(c);
-                text = bot.GetDecisionText(c);
+                title = bot.GetDevModeLabel(hoveredCharacter);
+                text = bot.GetDecisionText(hoveredCharacter);
             }
 
             if (title + text == DisplayedBotDecision) return;

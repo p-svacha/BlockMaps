@@ -131,12 +131,6 @@
 - Water flowing in one direction
 - Waterfall
 
-## World generation
-- mapgen forest: don't replace concrete with dirt path
-- mapgen forest: wide road with cars
-- mapgen forest: river
-- mapgen forest: hedges should be straighter
-
 ## Other
 - Sounds
 - Weather / Temperature (Snow/Mud)

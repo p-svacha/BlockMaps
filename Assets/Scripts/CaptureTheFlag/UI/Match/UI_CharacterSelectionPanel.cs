@@ -26,6 +26,11 @@ namespace CaptureTheFlag
 
         private Color TitleColor;
         private Color JailTimeColor;
+        private Color BackgroundColor;
+
+        // Moving animation
+        private const float MOVING_TILT_ANGLE = 5f; // degrees
+        private const float MOVING_TILT_SPEED = 8f;
 
         public void Init(CtfMatch match, CtfCharacter character)
         {
@@ -35,11 +40,21 @@ namespace CaptureTheFlag
             TitleText.text = character.LabelCap;
             TitleColor = TitleText.color;
             JailTimeColor = JailTimeText.color;
+            BackgroundColor = SelectionButton.image.color;
             PreviewImage.sprite = character.Avatar;
             SelectionButton.onClick.AddListener(SelectionButton_OnClick);
             Refresh();
 
             SetSelected(false);
+        }
+
+        /// <summary>
+        /// The avatar tilts from side to side while the character is moving.
+        /// </summary>
+        private void Update()
+        {
+            float angle = Character.CurrentAction is Action_Movement ? Mathf.Sin(Time.time * MOVING_TILT_SPEED) * MOVING_TILT_ANGLE : 0f;
+            PreviewImage.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
         }
 
         public void Refresh()
@@ -64,6 +79,14 @@ namespace CaptureTheFlag
             }
             
             LastClickTime = Time.time;
+        }
+
+        /// <summary>
+        /// Makes the background brighter while the character is hovered in the world.
+        /// </summary>
+        public void SetHighlighted(bool value)
+        {
+            SelectionButton.image.color = value ? Color.Lerp(BackgroundColor, Color.white, 0.12f) : BackgroundColor;
         }
 
         public void SetSelected(bool value)
