@@ -74,6 +74,8 @@ namespace CaptureTheFlag.Network
                 summary.Add($"{c.LabelCap} of {c.Owner.Name}: node {GetNodeText(c)}, AP {ToText(c.ActionPoints)}, stamina {ToText(c.Stamina)}, {item}, modifiers ({modifiers}), {(c.IsInAction ? "in action" : "idle")}");
             }
 
+            foreach (Player p in Match.Players) summary.Add($"Flag zone of {p.Name}: {(p.FlagZone == null ? "none" : $"{p.FlagZone.MinX}/{p.FlagZone.MinY}, {p.FlagZone.WorldCoordinates.Count} tiles")}");
+
             foreach (Entity e in Match.World.GetAllEntities())
             {
                 if (e is Door door) summary.Add($"Door {door.Id}: {(door.IsOpen ? "open" : "closed")}");

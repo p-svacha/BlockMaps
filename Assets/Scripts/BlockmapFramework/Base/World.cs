@@ -2094,6 +2094,12 @@ namespace BlockmapFramework
             int id = ZoneIdCounter++;
             Zone newZone = new Zone(this, id, actor, coordinates, providesVision, visibility, forbidsOwnEntities);
             Zones.Add(id, newZone);
+
+            if (IsInitialized)
+            {
+                foreach (Chunk chunk in newZone.AffectedChunks) UpdateVisibility(chunk);
+            }
+
             return newZone;
         }
         public void RemoveZone(Zone zone)

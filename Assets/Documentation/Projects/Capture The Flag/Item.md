@@ -17,7 +17,7 @@ The owner of the trap then knows where the victim is, except if they go to jail.
 
 The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%). The flag is unique and never spawns randomly.
 
-**Flag**: a passive item that belongs to a player, who always sees it while it lies on the map. It can be dropped for a teammate. A tagged carrier loses it to the tagger, who leaves their own item behind. Taggers that can't hold items leave the flag where it is.
+**Flag**: a passive item that belongs to a player, who always sees it while it lies on the map. It can be dropped for a teammate. The own team can only place it (see [[Capture The Flag]]), not drop or swap it. A tagged carrier loses it to the tagger, who leaves their own item behind. Taggers that can't hold items leave the flag where it is.
 
 A character that goes to jail drops their item where they were, or on the closest tile without an item.
 

@@ -12,7 +12,7 @@ namespace CaptureTheFlag
         {
             if (character.HeldItem != null) return new List<Entity>();
 
-            return character.ItemsOnNode.ToList<Entity>();
+            return character.ItemsToPickUp.ToList<Entity>();
         }
 
         public override string GetLabel(CtfCharacter character, Entity target) => $"Pick up {target.LabelCap}";

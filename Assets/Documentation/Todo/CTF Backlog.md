@@ -1,17 +1,9 @@
 Todo's for [[Capture The Flag]].
 
 ## Flag rework
-Reaching the flag is only the first part of winning, the second is bringing it home.
-- When a character holds their own flag, a countdown of 2 turns starts (modifier `HoldingOwnFlag` already exists, without an effect)
-	- Until then, they can place it anywhere in their own territory. When the countdown runs out, it is placed automatically
-	- This creates a new flag zone
-	- The own flag can't be dropped or swapped, only placed (else the countdown could be restarted forever)
-- New modifier for all allied characters that are inside of the new flag zone: can't tag enemies
-	- They can still move inside of the zone (else they would be stuck)
-	- Removed after 2 turns, or when leaving the zone
-	- If still in the zone after that, they are teleported to the closest passable tile outside
-- Bots: pick up and place the own flag. At the moment they just drop it (`AIRule_DropOwnFlag`)
-- The carrier is not slower and not always visible for the enemy. Check in the playtest if that feels right
+Done, except for things to check in the playtest:
+- The carrier is not slower and not always visible for the enemy
+- 2 turns to place the flag, and 2 turns to leave the new flag zone
 
 ## List of items
 - **Active**: Items that can be activated any time

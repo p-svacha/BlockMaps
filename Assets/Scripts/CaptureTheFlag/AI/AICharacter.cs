@@ -263,12 +263,12 @@ namespace CaptureTheFlag.AI
 
         /// <summary>
         /// Returns the action to pick up an item from the node this character is on, or null if that's not possible right now.
-        /// <br/>For the opponent flag, the held item gets left behind. The own flag stays where it is.
+        /// <br/>For flags, the held item gets left behind.
         /// </summary>
         public Action_UseAbility GetPickUpAction()
         {
-            Action_UseAbility flagAction = Character.ShownAbilities.FirstOrDefault(a => (a.Def == AbilityDefOf.PickUpItem || a.Def == AbilityDefOf.SwapItem) && a.Target == Opponent.Flag && a.CanPerformNow());
-            return flagAction ?? Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.PickUpItem && a.Target != Player.Flag && a.CanPerformNow());
+            Action_UseAbility flagAction = Character.ShownAbilities.FirstOrDefault(a => (a.Def == AbilityDefOf.PickUpItem || a.Def == AbilityDefOf.SwapItem) && a.Target is CtfFlag && a.CanPerformNow());
+            return flagAction ?? Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.PickUpItem && a.CanPerformNow());
         }
 
         /// <summary>
@@ -283,6 +283,7 @@ namespace CaptureTheFlag.AI
             {
                 if (!opponentCharacter.IsInOpponentTerritory) continue;
                 if (!opponentCharacter.IsVisibleByOpponent) continue;
+                if (IsInOwnFlagZone(opponentCharacter.Node)) continue;
                 if (!Character.PossibleMoves.TryGetValue(opponentCharacter.Node, out Action_Movement move)) continue;
                 if (!move.CanPerformNow()) continue;
 
@@ -301,6 +302,11 @@ namespace CaptureTheFlag.AI
 
             return cheapestMove;
         }
+
+        /// <summary>
+        /// Returns if a node is in the own flag zone, where nobody of us can tag, not even those who are still inside of it.
+        /// </summary>
+        private bool IsInOwnFlagZone(BlockmapNode node) => Player.FlagZone != null && Player.FlagZone.ContainsNode(node);
 
         /// <summary>
         /// The path cost up to which this character goes after opponents in the own territory.
@@ -329,7 +335,7 @@ namespace CaptureTheFlag.AI
             foreach (CtfCharacter opponentCharacter in Player.VisibleOpponentCharacters)
             {
                 if (!opponentCharacter.IsInOpponentTerritory) continue;
-                if (!opponentCharacter.Node.IsPassable(Character)) continue; // Don't chase if we can't go where the opponent is (i.e. in own flag zone)
+                if (IsInOwnFlagZone(opponentCharacter.Node) || !opponentCharacter.Node.IsPassable(Character)) continue; // Don't chase if we can't go or tag where the opponent is
 
                 if (Character.IsInRange(opponentCharacter.Node, distance, out float cost) && (closestOpponent == null || cost < distance))
                 {

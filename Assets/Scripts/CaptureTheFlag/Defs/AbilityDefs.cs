@@ -65,6 +65,16 @@ namespace CaptureTheFlag
 
                 new AbilityDef()
                 {
+                    DefName = "PlaceFlag",
+                    Label = "place flag",
+                    Description = "Put your flag on this tile, with a new flag zone around it.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
+                    AbilityClass = typeof(Ability_PlaceFlag),
+                    RequiredInteraction = 1,
+                },
+
+                new AbilityDef()
+                {
                     DefName = "UseItem",
                     Label = "use item",
                     Description = "Use the held item to get its effect. The item is gone afterwards.",
@@ -115,6 +125,7 @@ namespace CaptureTheFlag
         public static AbilityDef PickUpItem;
         public static AbilityDef SwapItem;
         public static AbilityDef DropItem;
+        public static AbilityDef PlaceFlag;
         public static AbilityDef UseItem;
         public static AbilityDef Rest;
         public static AbilityDef Respawn;

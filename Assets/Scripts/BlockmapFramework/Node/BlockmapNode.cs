@@ -1106,10 +1106,20 @@ namespace BlockmapFramework
 
             return false;
         }
+        /// <summary>
+        /// Returns if this node is in a zone that doesn't allow the given entity. Zones that the entity is already in don't count.
+        /// </summary>
+        public bool IsForbiddenFor(Entity e)
+        {
+            foreach (Zone zone in Zones)
+                if (zone.ForbidsOwnEntities && zone.Actor == e.Actor && !(e.IsInWorld && zone.ContainsNode(e.OriginNode))) return true;
+
+            return false;
+        }
 
         public bool IsPassable() => !IsImpassable() && IsPassable(Direction.None);
         public bool IsPassable(Direction dir) => !IsImpassable() && MaxPassableHeight[dir] > 0;
-        public bool IsPassable(Entity e) => !IsImpassable() && !IsForbiddenFor(e.Actor) && IsPassable(Direction.None, e);
+        public bool IsPassable(Entity e) => !IsImpassable() && !IsForbiddenFor(e) && IsPassable(Direction.None, e);
         public bool IsPassable(Direction dir, Entity e) => !IsImpassable() && MaxPassableHeight[dir] >= e.Height && CanEntityStandHere(e);
 
         /// <summary>

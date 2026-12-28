@@ -17,10 +17,16 @@ namespace CaptureTheFlag
             return holder.Actor == Actor ? ModifierDefOf.HoldingOwnFlag : base.GetModifierWhileHeld(holder);
         }
 
+        protected override int GetModifierTurnsWhileHeld(CtfCharacter holder)
+        {
+            return holder.Actor == Actor ? CtfMatch.OWN_FLAG_TIME : base.GetModifierTurnsWhileHeld(holder);
+        }
+
         public override void OnPickedUp(CtfCharacter character)
         {
             base.OnPickedUp(character);
-            if (character.Actor != Actor) Match.OnFlagTaken(character);
+            if (character.Actor == Actor) Match.OnFlagRecovered(character);
+            else Match.OnFlagTaken(character);
         }
 
         protected override void SetMeshObjectTransform(Vector3 position, Quaternion rotation) // Stands still

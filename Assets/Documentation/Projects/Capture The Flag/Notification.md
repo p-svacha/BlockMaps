@@ -6,6 +6,8 @@ A notification tells the player in [[Capture The Flag]] that something happened.
 - They stay until the player removes them. Only when the list is full, the oldest one goes. The button "Notifications" shows all of the match.
 - "Enemy spotted" leads to where the opponent was last seen, so it follows them as long as they are visible, but never gives away where they went afterwards.
 - An opponent entering your flag zone or taking your flag is a red one, each time.
+- When your flag carrier is tagged, a red one says that you lost the enemy flag, instead of the normal one for tagged characters.
+- Getting your flag back is a green one. If it is placed automatically, there is a yellow one.
 - "Enemy spotted" comes once in the player turn and once in the NPC turn for each opponent, and replaces the older one of the same opponent.
 
 Code: `Defs/NotificationDef.cs` (all kinds), `CtfMatch.AddNotification()`, `UI/Match/UI_Notification.cs`

@@ -27,9 +27,19 @@ namespace CaptureTheFlag
         public System.Action<CtfCharacter> ImmediateEffect { get; init; } = null;
 
         /// <summary>
+        /// Something that happens when the turns of this modifier run out, but not when it gets removed before.
+        /// </summary>
+        public System.Action<CtfCharacter> EndEffect { get; init; } = null;
+
+        /// <summary>
         /// If true, the character gets no action points at the start of the turn and can't use any abilities, not even free ones.
         /// </summary>
         public bool PreventsActing { get; init; } = false;
+
+        /// <summary>
+        /// If true, nothing happens when the character is on the same tile as an opponent in the own territory.
+        /// </summary>
+        public bool PreventsTagging { get; init; } = false;
 
         /// <summary>
         /// How the opponent can see the character. Invisible characters can still be tagged when an opponent ends up on the same tile.
@@ -72,6 +82,7 @@ namespace CaptureTheFlag
                     UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
                     Sentiment = Sentiment.Bad,
                     ImmediateEffect = character => character.MoveToJail(),
+                    EndEffect = character => character.Owner.OnCharacterGotReleasedFromJail(character),
                     PreventsActing = true,
                 },
 
@@ -153,9 +164,22 @@ namespace CaptureTheFlag
                 {
                     DefName = "HoldingOwnFlag",
                     Label = "holding own flag",
+                    Description = "The flag is placed when this ends.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     Sentiment = Sentiment.Neutral,
+                    EndEffect = character => character.Match.PlaceOwnFlagAutomatically(character),
                     Attachment = flagAttachment,
+                },
+
+                new ModifierDef()
+                {
+                    DefName = "InOwnFlagZone",
+                    Label = "in own flag zone",
+                    Description = "Can't tag opponents. Gets moved out of the zone when this ends.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
+                    Sentiment = Sentiment.Bad,
+                    EndEffect = character => character.MoveOutOfOwnFlagZone(),
+                    PreventsTagging = true,
                 },
             };
         }
@@ -173,5 +197,6 @@ namespace CaptureTheFlag
         public static ModifierDef Trapped;
         public static ModifierDef CarryingFlag;
         public static ModifierDef HoldingOwnFlag;
+        public static ModifierDef InOwnFlagZone;
     }
 }

@@ -57,7 +57,7 @@ namespace CaptureTheFlag
                     DefName = "OpponentInFlagZone",
                     Label = "opponent in flag zone",
                     Description = "A visible opponent entered the own flag zone.",
-                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "FlagVision"),
                     Sentiment = Sentiment.Bad,
                     Text = "Enemy {0} entered your flag zone",
                     ReplacesOlder = true,
@@ -72,6 +72,35 @@ namespace CaptureTheFlag
                     Sentiment = Sentiment.Bad,
                     Text = "The enemy took your flag",
                     ReplacesOlder = true,
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "OpponentFlagLost",
+                    Label = "enemy flag lost",
+                    Description = "An own character was tagged while carrying the flag of the opponent.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "FlagLost"),
+                    Sentiment = Sentiment.Bad,
+                    Text = "You lost the enemy flag, {0} was tagged by enemy {1}",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "FlagRecovered",
+                    Label = "flag recovered",
+                    Description = "An own character got the own flag back.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
+                    Sentiment = Sentiment.Good,
+                    Text = "{0} got your flag back",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "FlagPlaced",
+                    Label = "flag placed",
+                    Description = "The own flag was placed without the player choosing where.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
+                    Text = "Your flag was placed automatically",
                 },
 
                 new NotificationDef()
@@ -143,6 +172,9 @@ namespace CaptureTheFlag
         public static NotificationDef OpponentSpotted;
         public static NotificationDef OpponentInFlagZone;
         public static NotificationDef FlagTaken;
+        public static NotificationDef OpponentFlagLost;
+        public static NotificationDef FlagRecovered;
+        public static NotificationDef FlagPlaced;
         public static NotificationDef OpponentTagged;
         public static NotificationDef OwnCharacterTagged;
         public static NotificationDef OpponentTrapped;

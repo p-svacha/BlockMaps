@@ -124,20 +124,7 @@ namespace CaptureTheFlag
             Match.RegisterItem(spawnedFlag);
 
             // Flag zone
-            HashSet<Vector2Int> flagZoneCoords = new HashSet<Vector2Int>();
-            for(int x = -(int)(FLAG_ZONE_RADIUS + 1); x <= FLAG_ZONE_RADIUS + 1; x++)
-            {
-                for (int y = -(int)(FLAG_ZONE_RADIUS + 1); y <= FLAG_ZONE_RADIUS + 1; y++)
-                {
-                    Vector2Int offsetCoords = new Vector2Int(x, y);
-                    float distance = offsetCoords.magnitude;
-                    if(distance <= FLAG_ZONE_RADIUS)
-                    {
-                        flagZoneCoords.Add(spawnedFlag.OriginNode.WorldCoordinates + offsetCoords);
-                    }
-                }
-            }
-            World.AddZone(flagZoneCoords, player, providesVision: true, ZoneVisibility.VisibleForOwner, forbidsOwnEntities: true);
+            AddFlagZone(World, spawnedFlag, territory: World.GetZone(id: isPlayer1 ? 0 : 2));
 
             // Character roster
             foreach(EntityDef characterDef in CharacterRoster)
@@ -182,6 +169,16 @@ namespace CaptureTheFlag
                 }
             }
         }
+
+        /// <summary>
+        /// Creates the zone around a flag that its own team can't enter. It never goes beyond their territory.
+        /// </summary>
+        public static Zone AddFlagZone(World world, CtfFlag flag, Zone territory)
+        {
+            HashSet<Vector2Int> flagZoneCoords = territory.WorldCoordinates.Where(c => Vector2Int.Distance(c, flag.OriginNode.WorldCoordinates) <= FLAG_ZONE_RADIUS).ToHashSet();
+            return world.AddZone(flagZoneCoords, flag.Actor, providesVision: true, ZoneVisibility.VisibleForOwner, forbidsOwnEntities: true);
+        }
+
         /// <summary>
         /// Creates both player zones and the neutral zone in between.
         /// </summary>

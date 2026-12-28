@@ -15,7 +15,7 @@ namespace CaptureTheFlag.AI
         public static readonly List<AIRule> Rules = new List<AIRule>()
         {
             // Flag
-            new AIRule_DropOwnFlag(),
+            new AIRule_PlaceOwnFlag(),
             new AIRule_BringFlagHome(),
 
             // Instant opportunities
@@ -23,6 +23,7 @@ namespace CaptureTheFlag.AI
             new AIRule_PickUpItemNow(),
             new AIRule_TagNow(),
             new AIRule_UseItem(),
+            new AIRule_GetOwnFlagBack(),
 
             // Danger
             new AIRule_MakeARun(),

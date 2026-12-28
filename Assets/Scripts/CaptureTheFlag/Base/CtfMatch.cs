@@ -20,6 +20,8 @@ namespace CaptureTheFlag
 
         // Rules
         public const int JAIL_TIME = 5; // Amount of turns a character spends in jail after being tagged
+        public const int OWN_FLAG_TIME = 2; // Amount of turns a character can hold their own flag before it gets placed automatically
+        public const int OWN_FLAG_ZONE_TIME = 2; // Amount of turns characters can stay in their own flag zone if they were inside when it was created
         public static List<Color> PlayerColors = new List<Color>()
         {
             Color.blue,
@@ -263,6 +265,8 @@ namespace CaptureTheFlag
             // Reduce action/stamina based on action cost
             action.Character.ReduceActionAndStamina(action.Cost, action.StaminaCost);
 
+            action.Character.UpdateOwnFlagZoneModifier();
+
             // Characters that are on the same node as an opponent in their territory get tagged
             if (action.Character.IsInWorld) TagCharactersOn(action.Character.OriginNode);
 
@@ -280,7 +284,7 @@ namespace CaptureTheFlag
             List<CtfCharacter> characters = GetCharacters(node);
             foreach (Player player in Players)
             {
-                CtfCharacter tagger = characters.FirstOrDefault(c => c.Owner == player);
+                CtfCharacter tagger = characters.FirstOrDefault(c => c.Owner == player && c.CanTag);
                 if (tagger == null || !player.Territory.ContainsNode(node)) continue;
 
                 foreach (CtfCharacter opponentCharacter in characters.Where(c => c.Owner == player.Opponent)) TagCharacter(opponentCharacter, tagger);
@@ -292,7 +296,7 @@ namespace CaptureTheFlag
             if (character.IsInJail) return; // Already happening right now, their movement just got stopped by it
 
             // Notification first, because the character is not on the map anymore afterwards
-            if (character.Owner == LocalPlayer) AddNotification(NotificationDefOf.OwnCharacterTagged, character.WorldPosition, character.LabelCap, tagger.LabelCap);
+            if (character.Owner == LocalPlayer) AddNotification(character.IsCarryingOpponentFlag ? NotificationDefOf.OpponentFlagLost : NotificationDefOf.OwnCharacterTagged, character.WorldPosition, character.LabelCap, tagger.LabelCap);
             else AddNotification(NotificationDefOf.OpponentTagged, character.WorldPosition, tagger.LabelCap, character.LabelCap);
 
             if (character.IsCarryingOpponentFlag && tagger.CanHoldItems) TakeBackFlag(character, tagger);
@@ -321,6 +325,34 @@ namespace CaptureTheFlag
             if (flagOwner.FlagZone == null) return; // Already taken before
             World.RemoveZone(flagOwner.FlagZone);
             flagOwner.FlagZone = null;
+            foreach (CtfCharacter c in flagOwner.Characters) c.UpdateOwnFlagZoneModifier();
+        }
+
+        /// <summary>
+        /// Gets called when a character picked up their own flag.
+        /// </summary>
+        public void OnFlagRecovered(CtfCharacter holder)
+        {
+            if (holder.Owner == LocalPlayer) AddNotification(NotificationDefOf.FlagRecovered, holder, holder.LabelCap);
+        }
+
+        /// <summary>
+        /// Gives the flag that is held by one of its own characters a new place with a new flag zone. That's where they are, or else the closest possible node in their territory.
+        /// </summary>
+        public void PlaceOwnFlag(CtfCharacter holder)
+        {
+            Player player = holder.Owner;
+            BlockmapNode node = holder.OriginNode;
+            if (!CanPlaceFlagOn(player, node)) node = player.Territory.Nodes.OrderBy(n => Vector3.Distance(n.MeshCenterWorldPosition, holder.WorldPosition)).First(n => CanPlaceFlagOn(player, n) && Pathfinder.HasRoamingArea(n, CtfMapGenerator.REQUIRED_SPAWN_ROAMING_AREA, holder));
+
+            holder.DropHeldItem(node);
+            player.FlagZone = CtfMapGenerator.AddFlagZone(World, player.Flag, player.Territory);
+            foreach (CtfCharacter c in player.Characters) c.UpdateOwnFlagZoneModifier();
+        }
+        public void PlaceOwnFlagAutomatically(CtfCharacter holder)
+        {
+            PlaceOwnFlag(holder);
+            if (holder.Owner == LocalPlayer) AddNotification(NotificationDefOf.FlagPlaced, LocalPlayer.Flag.WorldPosition);
         }
 
         /// <summary>
@@ -1113,6 +1145,11 @@ namespace CaptureTheFlag
 
             return startNode; // Everything around is full
         }
+
+        /// <summary>
+        /// Returns if the flag of a player can get a new place on the given node. Not in water, because not everyone can swim.
+        /// </summary>
+        public bool CanPlaceFlagOn(Player player, BlockmapNode node) => player.Territory.ContainsNode(node) && node is not WaterNode && node.IsPassable() && !node.Entities.Any(e => e is CtfItem);
 
         public CtfCharacter GetCharacterById(int id) => Characters.First(c => c.Id == id);
 

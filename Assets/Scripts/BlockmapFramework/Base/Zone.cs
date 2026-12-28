@@ -22,6 +22,7 @@ namespace BlockmapFramework
         public bool ProvidesVision;
         /// <summary>
         /// If true, entities of the actor owning this zone can't be placed in it and can't move into it.
+        /// <br/>If they were already inside when the zone was added, they can still move in it until they leave.
         /// </summary>
         public bool ForbidsOwnEntities;
 

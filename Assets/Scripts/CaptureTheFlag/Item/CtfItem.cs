@@ -63,12 +63,17 @@ namespace CaptureTheFlag
         protected virtual ModifierDef GetModifierWhileHeld(CtfCharacter holder) => Category == ItemCategoryDefOf.Passive ? ItemComp.GivenModifier : null;
 
         /// <summary>
+        /// The amount of turns that the modifier lasts while holding this item.
+        /// </summary>
+        protected virtual int GetModifierTurnsWhileHeld(CtfCharacter holder) => Modifier.NO_LIMIT;
+
+        /// <summary>
         /// Gets called when a character starts holding this item.
         /// </summary>
         public virtual void OnPickedUp(CtfCharacter character)
         {
             ModifierDef modifier = GetModifierWhileHeld(character);
-            if (modifier != null) character.AddModifier(modifier, Modifier.NO_LIMIT);
+            if (modifier != null) character.AddModifier(modifier, GetModifierTurnsWhileHeld(character));
         }
 
         /// <summary>
@@ -77,7 +82,7 @@ namespace CaptureTheFlag
         public void OnDropped(CtfCharacter character)
         {
             ModifierDef modifier = GetModifierWhileHeld(character);
-            if (modifier != null) character.RemoveModifier(modifier);
+            if (modifier != null && character.HasModifier(modifier)) character.RemoveModifier(modifier); // Can already have ended
         }
 
         #endregion

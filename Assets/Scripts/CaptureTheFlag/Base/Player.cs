@@ -17,7 +17,7 @@ namespace CaptureTheFlag
         public List<CtfCharacter> Characters;
         public Zone Territory;
         public Zone MapHalf; // Territory and half of the neutral zone
-        public Zone FlagZone; // Null after the opponent took the flag
+        public Zone FlagZone; // Null from when the opponent took the flag until it has a new place
         public Player Opponent;
 
         // Multiplayer
@@ -60,6 +60,13 @@ namespace CaptureTheFlag
 
         public virtual void OnStartTurn()
         {
+            // End effects can give modifiers to other characters, so count down all of them first
+            Dictionary<CtfCharacter, List<Modifier>> endedModifiers = Characters.ToDictionary(c => c, c => c.CountDownModifiers());
+            foreach (CtfCharacter c in Characters)
+            {
+                foreach (Modifier modifier in endedModifiers[c]) modifier.Def.EndEffect?.Invoke(c);
+            }
+
             foreach (CtfCharacter c in Characters) c.OnStartTurn();
         }
 
@@ -89,7 +96,7 @@ namespace CaptureTheFlag
             for (int i = 0; i <= Territory.MaxX - Territory.MinX; i++)
             {
                 int x = isInWest ? Territory.MinX + i : Territory.MaxX - i;
-                List<BlockmapNode> nodes = Territory.Nodes.Where(n => n.WorldCoordinates.x == x && n.IsPassable(c) && c.CanStopOn(n) && Pathfinder.HasRoamingArea(n, CtfMapGenerator.REQUIRED_SPAWN_ROAMING_AREA, c)).ToList();
+                List<BlockmapNode> nodes = Territory.Nodes.Where(n => n.WorldCoordinates.x == x && c.CanBePutOn(n)).ToList();
                 if (nodes.Count > 0) return nodes;
             }
 

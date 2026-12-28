@@ -39,6 +39,7 @@ namespace CaptureTheFlag
         public bool IsCarryingOpponentFlag => HeldItem == Opponent.Flag;
         public bool IsHoldingOwnFlag => HeldItem == Owner.Flag;
         public List<CtfItem> ItemsOnNode => OriginNode.Entities.OfType<CtfItem>().ToList();
+        public List<CtfItem> ItemsToPickUp => ItemsOnNode.Where(i => i != Owner.Flag || Owner.FlagZone == null).ToList(); // Once the own flag has a zone, it stays there
 
         // UI
         public UI_CharacterLabel UI_Label;
@@ -69,10 +70,11 @@ namespace CaptureTheFlag
             UI_Label.Init(this);
         }
 
+        /// <summary>
+        /// Gets called after the modifiers of all characters have been counted down.
+        /// </summary>
         public void OnStartTurn()
         {
-            CountDownModifiers();
-
             // Base action point and stamina regeneration
             ActionPoints = ActionPointsPerTurn;
             Stamina += StaminaRegeneration;
@@ -140,7 +142,8 @@ namespace CaptureTheFlag
             SetActionPointsToZero();
 
             // Leave held item behind
-            if (HeldItem != null) DropHeldItem(Match.GetClosestNodeWithoutItem(OriginNode));
+            if (IsHoldingOwnFlag) Match.PlaceOwnFlagAutomatically(this);
+            else if (HeldItem != null) DropHeldItem(Match.GetClosestNodeWithoutItem(OriginNode));
 
             World.TakeOutOfWorld(this, updateWorld: false);
 
@@ -155,6 +158,26 @@ namespace CaptureTheFlag
         {
             World.PutIntoWorld(this, node, updateWorld: false);
             AddModifier(ModifierDefOf.Respawned, turns: 1);
+        }
+
+        /// <summary>
+        /// Adds the modifier for being in the own flag zone if this character was inside when it was created, and removes it as soon as they are not in it anymore.
+        /// </summary>
+        public void UpdateOwnFlagZoneModifier()
+        {
+            bool hasModifier = HasModifier(ModifierDefOf.InOwnFlagZone);
+            if (IsInOwnFlagZone && !hasModifier) AddModifier(ModifierDefOf.InOwnFlagZone, CtfMatch.OWN_FLAG_ZONE_TIME);
+            if (!IsInOwnFlagZone && hasModifier) RemoveModifier(ModifierDefOf.InOwnFlagZone);
+        }
+
+        /// <summary>
+        /// Teleports this character to the closest node outside of the own flag zone.
+        /// </summary>
+        public void MoveOutOfOwnFlagZone()
+        {
+            if (!IsInOwnFlagZone) return;
+
+            Teleport(Owner.Territory.Nodes.OrderBy(n => Vector3.Distance(n.MeshCenterWorldPosition, WorldPosition)).First(n => !Owner.FlagZone.ContainsNode(n) && Match.GetCharacters(n).Count == 0 && CanBePutOn(n)));
         }
 
         public void RefreshLabelText()
@@ -192,19 +215,19 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Reduces the remaining turns of all modifiers by 1 and removes the ones that have ended.
+        /// Reduces the remaining turns of all modifiers by 1 and removes the ones that have ended, which are returned.
         /// </summary>
-        private void CountDownModifiers()
+        public List<Modifier> CountDownModifiers()
         {
-            if (Modifiers.Count == 0) return;
+            if (Modifiers.Count == 0) return new List<Modifier>();
 
             float previousVisionRange = VisionRange;
 
-            bool wasInJail = IsInJail;
-            Modifiers = Modifiers.Where(m => !m.CountDown()).ToList();
-            if (wasInJail && !IsInJail) Owner.OnCharacterGotReleasedFromJail(this);
+            List<Modifier> endedModifiers = Modifiers.Where(m => m.CountDown()).ToList();
+            Modifiers = Modifiers.Except(endedModifiers).ToList();
 
             OnModifiersChanged(previousVisionRange);
+            return endedModifiers;
         }
 
         /// <summary>
@@ -271,9 +294,14 @@ namespace CaptureTheFlag
         public bool IsInCurrentPhase => Phase == Match.CurrentPhase;
         public bool IsOurTurn => Owner.IsOurTurn && IsInCurrentPhase;
         public override bool CanStopOn(BlockmapNode node) => Match.CanCharacterMoveOn(this, node);
+        /// <summary>
+        /// Returns if this character can be placed on a node without walking there and without getting stuck.
+        /// </summary>
+        public bool CanBePutOn(BlockmapNode node) => node.IsPassable(this) && CanStopOn(node) && Pathfinder.HasRoamingArea(node, CtfMapGenerator.REQUIRED_SPAWN_ROAMING_AREA, this);
         public BlockmapNode Node => OriginNode;
         public bool IsVisibleByOpponent => IsVisibleBy(Owner.Opponent.Actor);
         public bool IsInOwnTerritory => IsInWorld && Owner.Territory.ContainsNode(OriginNode);
+        public bool IsInOwnFlagZone => IsInWorld && Owner.FlagZone != null && Owner.FlagZone.ContainsNode(OriginNode);
         public bool IsInNeutralTerritory => IsInWorld && Match.NeutralZone.ContainsNode(OriginNode);
         public bool IsInOpponentTerritory => IsInWorld && Owner.Opponent.Territory.ContainsNode(OriginNode);
 
@@ -288,6 +316,7 @@ namespace CaptureTheFlag
         public bool HasModifier(ModifierDef def) => Modifiers.Any(m => m.Def == def);
         public Modifier GetModifier(ModifierDef def) => Modifiers.First(m => m.Def == def);
         public bool CanAct => !Modifiers.Any(m => m.Def.PreventsActing);
+        public bool CanTag => !Modifiers.Any(m => m.Def.PreventsTagging);
         public bool CanActNextTurn => !Modifiers.Any(m => m.Def.PreventsActing && (!m.HasLimit || m.TurnsLeft > 1));
 
         // Skills

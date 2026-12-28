@@ -9,6 +9,8 @@ namespace CaptureTheFlag
     {
         public override List<Entity> GetTargets(CtfCharacter character)
         {
+            if (character.IsHoldingOwnFlag) return new List<Entity>(); // Can only be placed
+
             // When standing on another item, they can be swapped instead
             if (character.HeldItem == null || character.ItemsOnNode.Count > 0) return new List<Entity>();
 

@@ -13,9 +13,9 @@ namespace CaptureTheFlag
     {
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            if (character.HeldItem == null) return new List<Entity>();
+            if (character.HeldItem == null || character.IsHoldingOwnFlag) return new List<Entity>();
 
-            return character.ItemsOnNode.ToList<Entity>();
+            return character.ItemsToPickUp.ToList<Entity>();
         }
 
         public override string GetLabel(CtfCharacter character, Entity target) => $"Swap {character.HeldItem.LabelCap} for {target.LabelCap}";
