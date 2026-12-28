@@ -5,6 +5,7 @@ A notification tells the player in [[Capture The Flag]] that something happened.
 - New ones slide in and flash. Bad ones also let the edges of the screen glow red.
 - They stay until the player removes them. Only when the list is full, the oldest one goes. The button "Notifications" shows all of the match.
 - "Enemy spotted" leads to where the opponent was last seen, so it follows them as long as they are visible, but never gives away where they went afterwards.
-- It comes once in the player turn and once in the NPC turn for each opponent, and replaces the older one of the same opponent.
+- An opponent entering your flag zone is a red one, each time.
+- "Enemy spotted" comes once in the player turn and once in the NPC turn for each opponent, and replaces the older one of the same opponent.
 
 Code: `Defs/NotificationDef.cs` (all kinds), `CtfMatch.AddNotification()`, `UI/Match/UI_Notification.cs`

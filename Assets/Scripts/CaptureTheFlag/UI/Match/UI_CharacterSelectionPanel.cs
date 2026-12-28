@@ -42,7 +42,7 @@ namespace CaptureTheFlag
 
         public void Refresh()
         {
-            TitleText.color = Match.NumPhases == 1 || Character.Phase == Match.CurrentPhase ? TitleColor : UiColors.NOT_INTERACTABLE;
+            TitleText.color = Character.IsInCurrentPhase ? TitleColor : UiColors.NOT_INTERACTABLE;
             JailTimeText.gameObject.SetActive(Character.JailTime > 0);
             JailTimeText.text = Character.JailTime.ToString();
             ActionBar.SetValue(Character.ActionPoints, Character.MaxActionPoints);

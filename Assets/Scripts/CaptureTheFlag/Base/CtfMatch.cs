@@ -79,6 +79,7 @@ namespace CaptureTheFlag
         // Notifications
         public List<Notification> Notifications { get; private set; } = new(); // All of this match, also the ones that the player removed from the list
         private HashSet<CtfCharacter> VisibleOpponents = new(); // Opponents that the local player saw in the last tick
+        private HashSet<CtfCharacter> VisibleOpponentsInFlagZone = new();
         private HashSet<CtfCharacter> OpponentsSpottedThisPhase = new(); // Gets cleared at the start of the player turn and the NPC turn
 
         // Display options
@@ -97,8 +98,11 @@ namespace CaptureTheFlag
         private Texture2D ReachableTileOverlay;
 
         // Multiplayer
-        private const int MAX_TICKS_BEHIND = 10; // Runs faster when the clock of the server is more than this ahead
+        private const int DELAY_CHECK_INTERVAL = 30; // ticks
         private int ServerTick; // Everything that happens until this tick has already arrived
+        private int TicksUntilDelayCheck = DELAY_CHECK_INTERVAL;
+        private int LowestTicksBehind = int.MaxValue; // Since the last delay check
+        private int TicksToCatchUp;
         private Queue<NetworkMessage> QueuedNetworkMessages = new(); // In the order of their ticks
         private bool IsWaitingForServer; // Or for the world to be updated
         private bool HasOpponentLeft;
@@ -346,14 +350,15 @@ namespace CaptureTheFlag
             CurrentPhase = phase;
             OpponentsSpottedThisPhase.Clear();
 
-            // Players that can't do anything in this phase don't have to end it
-            foreach (Player p in Players) p.TurnEnded = MatchType == CtfMatchType.Multiplayer && !p.Characters.Any(c => c.Phase == phase && c.CanAct);
+            // Skip the phase if nobody can do anything. If only one player can't, they still have to end it, because skipping it would tell the opponent.
+            bool isSkipped = MatchType == CtfMatchType.Multiplayer && !Characters.Any(c => c.Phase == phase && c.CanAct);
+            foreach (Player p in Players) p.TurnEnded = isSkipped;
             State = LocalPlayer.TurnEnded ? MatchState.WaitingForOtherPlayerTurn : MatchState.PlayerTurn;
             foreach (CtfCharacter c in Characters) c.UpdatePossibleActions();
 
             // Update UI
             UI.HideCenterNotification();
-            if (NumPhases > 1) UI.ShowCenterNotification($"Phase {phase}: {(phase == 1 ? "Own Half" : "Enemy Half")}", Color.cyan, PHASE_MESSAGE_DURATION);
+            if (NumPhases > 1) UI.ShowCenterNotification($"Phase {phase}: {(phase == 1 ? "Defend" : "Attack")}", Color.cyan, PHASE_MESSAGE_DURATION);
             UI.SetTurn(Turn, phase, NumPhases);
             UI.UpdateSelectionPanels();
             if (SelectedCharacter != null) RefreshSelectedCharacter();
@@ -411,6 +416,7 @@ namespace CaptureTheFlag
             State = MatchState.GameFinished;
             World.Camera.Unfollow();
             World.SetActiveVisionActor(null);
+            UI.HideCenterNotification();
             UI.ShowEndGameScreen(text);
         }
 
@@ -471,11 +477,7 @@ namespace CaptureTheFlag
         /// </summary>
         public void Tick()
         {
-            if (HasOpponentLeft && (IsMatchRunning || State == MatchState.MatchReadyToStart))
-            {
-                UI.HideCenterNotification();
-                EndGame("Your opponent left.");
-            }
+            if (HasOpponentLeft && (IsMatchRunning || State == MatchState.MatchReadyToStart)) EndGame("Your opponent left.");
 
             if (MatchType == CtfMatchType.Singleplayer || !IsMatchRunning)
             {
@@ -484,7 +486,10 @@ namespace CaptureTheFlag
                 return;
             }
 
-            int numTicks = 1 + Mathf.Max(0, ServerTick - CurrentTick) / MAX_TICKS_BEHIND;
+            int numExtraTicks = Mathf.CeilToInt(TicksToCatchUp / 10f);
+            TicksToCatchUp -= numExtraTicks;
+
+            int numTicks = 1 + numExtraTicks;
             IsWaitingForServer = true;
             for (int i = 0; i < numTicks && IsMatchRunning; i++)
             {
@@ -492,6 +497,24 @@ namespace CaptureTheFlag
                 IsWaitingForServer = false;
                 SimulateTick();
             }
+
+            UpdateDelay();
+        }
+
+        /// <summary>
+        /// Keeps the match as close to the clock of the server as the connection allows, so that actions happen as soon as possible.
+        /// <br/>Ticks that were never needed to bridge a gap between two messages of the server are only a delay, so they get caught up.
+        /// </summary>
+        private void UpdateDelay()
+        {
+            LowestTicksBehind = Mathf.Min(LowestTicksBehind, ServerTick - CurrentTick);
+
+            TicksUntilDelayCheck--;
+            if (TicksUntilDelayCheck > 0) return;
+
+            TicksToCatchUp = LowestTicksBehind;
+            LowestTicksBehind = int.MaxValue;
+            TicksUntilDelayCheck = DELAY_CHECK_INTERVAL;
         }
 
         private void SimulateTick()
@@ -547,20 +570,32 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// Tells the local player about opponents that just became visible, but only once per player turn and NPC turn for each.
+        /// <br/>Entering the flag zone is always told.
         /// </summary>
         private void UpdateVisibleOpponents()
         {
             foreach (CtfCharacter opponent in Opponent.Characters)
             {
                 bool isVisible = !opponent.IsInJail && opponent.IsVisibleBy(LocalPlayer.Actor);
+                bool isNewlyVisible = isVisible && VisibleOpponents.Add(opponent);
                 if (!isVisible) VisibleOpponents.Remove(opponent);
-                else if (VisibleOpponents.Add(opponent) && OpponentsSpottedThisPhase.Add(opponent)) OnOpponentSpotted(opponent);
+
+                bool isInFlagZone = isVisible && LocalPlayer.FlagZone.ContainsNode(opponent.OriginNode);
+                bool isNewlyInFlagZone = isInFlagZone && VisibleOpponentsInFlagZone.Add(opponent);
+                if (!isInFlagZone) VisibleOpponentsInFlagZone.Remove(opponent);
+
+                if (isNewlyInFlagZone)
+                {
+                    OpponentsSpottedThisPhase.Add(opponent); // One notification is enough
+                    OnOpponentSpotted(opponent, NotificationDefOf.OpponentInFlagZone);
+                }
+                else if (isNewlyVisible && OpponentsSpottedThisPhase.Add(opponent)) OnOpponentSpotted(opponent, NotificationDefOf.OpponentSpotted);
             }
         }
 
-        private void OnOpponentSpotted(CtfCharacter opponent)
+        private void OnOpponentSpotted(CtfCharacter opponent, NotificationDef notification)
         {
-            AddNotification(NotificationDefOf.OpponentSpotted, opponent, opponent.LabelCap);
+            AddNotification(notification, opponent, opponent.LabelCap);
 
             // Stop everyone who sees them, so that the player can react
             if (!IsStopOnSightEnabled) return;

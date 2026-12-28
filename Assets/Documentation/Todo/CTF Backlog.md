@@ -49,6 +49,9 @@ Todo's for [[Capture The Flag]].
 	- sound when a new one arrives
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile
+- Hovering a character should highlight them in the top character panel and show the character name in the hover info
+- The character label (name above character) should have an outline to make it more readable
+- The notification arrow showing where the relevant thing is, if the thing is a character, should be above the character (so it points onto the character). Currently its on the character pointing downwards, whcih looks a bit weird.
 
 ## Jail
 - Some ideas for how jail could work differently, experiment with what feels best:
@@ -65,7 +68,6 @@ Todo's for [[Capture The Flag]].
 - only needed for LAN atm
 - Once playtested it a long time ago with current code, and it surprisingly worked for a full LAN game
 - Add a desync-fixer (recognizing it already works)
-- Test multiplayer again with new netcode
 - Notifications probably don't need sync as they are player-situation specific and can run local
 - Playtest both multiplayer modes. If they feel bad, add a "Turn-Based" mode
 

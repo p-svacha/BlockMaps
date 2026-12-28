@@ -215,8 +215,9 @@ namespace CaptureTheFlag
         /// </summary>
         private static void CreateMapZones()
         {
-            int neutralZoneSize = (int)(World.NumNodesPerSide * NEUTRAL_ZONE_SIZE);
-            int playerZoneSize = (World.NumNodesPerSide / 2) - (neutralZoneSize / 2);
+            int neutralZoneHalfSize = (int)(World.NumNodesPerSide / 2 * NEUTRAL_ZONE_SIZE); // So that both sides are always the same size
+            int neutralZoneSize = 2 * neutralZoneHalfSize;
+            int playerZoneSize = (World.NumNodesPerSide / 2) - neutralZoneHalfSize;
             HashSet<Vector2Int> ownZoneNodes = new HashSet<Vector2Int>();
             HashSet<Vector2Int> neutralZoneNodes = new HashSet<Vector2Int>();
             HashSet<Vector2Int> opponentZoneNodes = new HashSet<Vector2Int>();

@@ -72,7 +72,6 @@ namespace CaptureTheFlag.UI
                 // Some elements only need to be redrawn when the selected character or their modifiers change
                 if (c != displayedCharacter)
                 {
-                    TitleText.text = c.LabelCap;
                     RefreshSkills(c);
                     RefreshModifiers(c);
                     ActionPointsPerTurnText.text = $"+{c.ActionPointsPerTurn} / turn";
@@ -82,6 +81,8 @@ namespace CaptureTheFlag.UI
                 }
 
                 // Some elements need to be redrawn every frame
+                TitleText.text = c.LabelCap;
+                if (!c.IsInCurrentPhase) TitleText.text += $"  <size=70%>{UiColors.SetColor($"Acts in Phase {c.Phase}", UiColors.BAD)}</size>";
                 ActionBar.SetValue(c.ActionPoints, c.MaxActionPoints, showText: true, "0.#");
                 StaminaBar.SetValue(c.Stamina, c.MaxStamina, showText: true, "0.#");
                 RefreshItemDisplay(c);

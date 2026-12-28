@@ -54,6 +54,17 @@ namespace CaptureTheFlag
 
                 new NotificationDef()
                 {
+                    DefName = "OpponentInFlagZone",
+                    Label = "opponent in flag zone",
+                    Description = "A visible opponent entered the own flag zone.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
+                    Sentiment = Sentiment.Bad,
+                    Text = "Enemy {0} entered your flag zone",
+                    ReplacesOlder = true,
+                },
+
+                new NotificationDef()
+                {
                     DefName = "OpponentTagged",
                     Label = "opponent tagged",
                     Description = "An opponent was tagged.",
@@ -119,6 +130,7 @@ namespace CaptureTheFlag
     public static class NotificationDefOf
     {
         public static NotificationDef OpponentSpotted;
+        public static NotificationDef OpponentInFlagZone;
         public static NotificationDef OpponentTagged;
         public static NotificationDef OwnCharacterTagged;
         public static NotificationDef OpponentTrapped;

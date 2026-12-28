@@ -250,7 +250,8 @@ namespace CaptureTheFlag
 
         public Vector2Int WorldCoordinates => OriginNode.WorldCoordinates;
         public bool IsInAction => CurrentAction != null;
-        public bool IsOurTurn => Owner.IsOurTurn && Phase == Match.CurrentPhase;
+        public bool IsInCurrentPhase => Phase == Match.CurrentPhase;
+        public bool IsOurTurn => Owner.IsOurTurn && IsInCurrentPhase;
         public override bool CanStopOn(BlockmapNode node) => Match.CanCharacterMoveOn(this, node);
         public BlockmapNode Node => OriginNode;
         public bool IsVisibleByOpponent => IsVisibleBy(Owner.Opponent.Actor);
