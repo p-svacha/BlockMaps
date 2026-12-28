@@ -11,6 +11,7 @@ namespace CaptureTheFlag
     {
         private CtfCharacter Character;
         private Vector3 WorldOffset;
+        private bool IsSelected;
 
         // Double click
         private float DoubleClickTimeThreshold = 0.5f;
@@ -54,7 +55,7 @@ namespace CaptureTheFlag
 
         public void SetSelected(bool value)
         {
-            SelectedFrame.gameObject.SetActive(value);
+            IsSelected = value;
         }
 
         private void Update()
@@ -64,10 +65,11 @@ namespace CaptureTheFlag
             Actor activeVisionActor = Character.World.ActiveVisionActor; // Not always the local player, can be changed in dev mode (null = full vision)
             bool showLabel = Character.IsExploredBy(activeVisionActor);
 
+            NameText.gameObject.SetActive(showLabel);
+            SelectedFrame.gameObject.SetActive(showLabel && IsSelected);
+
             if (showLabel)
             {
-                NameText.gameObject.SetActive(true);
-
                 // Show label at real position if currently visible, else at last known position
                 Vector3 characterPosition = Character.IsVisible ? Character.WorldPosition : Character.GetLastSeenInfo(activeVisionActor).Position;
                 Vector3 targetWorldPosition = characterPosition + WorldOffset;
@@ -77,11 +79,6 @@ namespace CaptureTheFlag
                 // Transparent when not currently visible
                 if (Character.IsVisible && NameText.color.a != 1f) NameText.color = new Color(NameText.color.r, NameText.color.g, NameText.color.b, 1f);
                 else if (!Character.IsVisible && NameText.color.a != 0.5f) NameText.color = new Color(NameText.color.r, NameText.color.g, NameText.color.b, 0.3f);
-            }
-
-            else
-            {
-                NameText.gameObject.SetActive(false);
             }
         }
     }

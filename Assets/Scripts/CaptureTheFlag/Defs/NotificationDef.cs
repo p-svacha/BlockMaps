@@ -110,7 +110,7 @@ namespace CaptureTheFlag
                     Description = "An own character is no longer in jail.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Unlocked"),
                     Sentiment = Sentiment.Good,
-                    Text = "{0} is out of jail",
+                    Text = "{0} is out of jail, choose where to respawn",
                 },
 
                 new NotificationDef()

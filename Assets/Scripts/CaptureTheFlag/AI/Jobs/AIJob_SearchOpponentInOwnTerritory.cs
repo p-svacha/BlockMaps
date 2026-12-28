@@ -29,7 +29,7 @@ namespace CaptureTheFlag.AI
             if (TargetCharacter.IsVisibleByOpponent) return true;
 
             reason = "they are in jail";
-            return TargetCharacter.IsInJail;
+            return !TargetCharacter.IsInWorld;
         }
     }
 }

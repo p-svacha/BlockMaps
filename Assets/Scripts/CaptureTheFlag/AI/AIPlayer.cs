@@ -223,6 +223,7 @@ namespace CaptureTheFlag.AI
 
         public override void OnCharacterGotReleasedFromJail(CtfCharacter c)
         {
+            base.OnCharacterGotReleasedFromJail(c);
             AICharacters[c].OnReleasedFromJail();
         }
 
@@ -235,7 +236,7 @@ namespace CaptureTheFlag.AI
         /// </summary>
         private void MakeSureThereAreEnoughDefenders()
         {
-            List<AICharacter> freeCharacters = AICharacters.Values.Where(c => !c.Character.IsInJail).ToList();
+            List<AICharacter> freeCharacters = AICharacters.Values.Where(c => c.Character.IsInWorld).ToList();
             int numMissing = MIN_DEFENDERS - freeCharacters.Count(c => c.Role == AICharacterRole.Defender);
             if (numMissing <= 0) return;
 
@@ -273,12 +274,12 @@ namespace CaptureTheFlag.AI
         }
 
         public List<CtfCharacter> OpponentCharacters => Opponent.Characters;
-        public List<CtfCharacter> VisibleOpponentCharactersNotInJail => Opponent.Characters.Where(c => c.IsVisibleByOpponent && c.JailTime <= 1).ToList();
+        public List<CtfCharacter> VisibleOpponentCharacters => Opponent.Characters.Where(c => c.IsVisibleByOpponent).ToList();
 
         /// <summary>
-        /// Returns all other characters that are not in jail.
+        /// Returns all other characters that are on the map.
         /// </summary>
-        public List<AICharacter> GetTeammates(AICharacter c) => AICharacters.Values.Where(t => t != c && !t.Character.IsInJail).ToList();
+        public List<AICharacter> GetTeammates(AICharacter c) => AICharacters.Values.Where(t => t != c && t.Character.IsInWorld).ToList();
 
         public string GetDevModeLabel(CtfCharacter c)
         {

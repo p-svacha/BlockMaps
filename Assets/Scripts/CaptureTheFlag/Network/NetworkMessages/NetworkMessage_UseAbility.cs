@@ -27,16 +27,14 @@ namespace CaptureTheFlag.Network
 
         public override CharacterAction CreateAction(CtfCharacter character)
         {
-            if (!character.CanAct) return null;
-
             AbilityDef def = DefDatabase<AbilityDef>.GetNamed(AbilityDefName);
-            List<Entity> targets = def.Ability.GetTargets(character).Where(t => (t == null ? NONE : t.Id) == TargetId).ToList();
+            List<Entity> targets = character.GetAbilityTargets(def).Where(t => (t == null ? NONE : t.Id) == TargetId).ToList();
             if (targets.Count == 0) return null;
 
-            return new Action_UseAbility(character, def, targets[0])
-            {
-                ChosenNode = ChosenNodeId == NONE ? null : character.World.GetNode(ChosenNodeId)
-            };
+            BlockmapNode chosenNode = ChosenNodeId == NONE ? null : character.World.GetNode(ChosenNodeId);
+            if (chosenNode != null && !def.Ability.GetChoosableNodes(character, targets[0]).Contains(chosenNode)) return null;
+
+            return new Action_UseAbility(character, def, targets[0]) { ChosenNode = chosenNode };
         }
     }
 }

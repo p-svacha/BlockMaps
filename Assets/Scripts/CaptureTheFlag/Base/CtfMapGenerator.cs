@@ -25,12 +25,9 @@ namespace CaptureTheFlag
         private const int CHARACTER_SPAWN_VARIATION_AROUND_FLAG = 10; // When placed around flag
         private const float MIN_CHARACTER_SPAWN_X_RELATIVE = 0f; // How much backwards characters can spawn when spawned along full map width
         private const float MAX_CHARACTER_SPAWN_X_RELATIVE = 0.4f; // How much forwards characters can spawn when spawned along full map width
-        private const int REQUIRED_SPAWN_ROAMING_AREA = 100; // Spawned characters need this many nodes to move around near them to be a valid spawn
+        public const int REQUIRED_SPAWN_ROAMING_AREA = 100; // Characters need this many nodes to move around near them to (re)spawn somewhere
 
         public const float NEUTRAL_ZONE_SIZE = 0.1f; // size of neutral zone strip in %
-        public const int JAIL_ZONE_RADIUS = 3;
-        public const int JAIL_ZONE_MIN_FLAG_DISTANCE = 9; // minimum distance from jail zone center to flag
-        public const int JAIL_ZONE_MAX_FLAG_DISTANCE = 11; // maximum distance from jail zone center to flag
         public const float FLAG_ZONE_RADIUS = 7.5f;  // Amount of tiles around flag that can't be entered by own team
 
         // Items
@@ -103,7 +100,7 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Spawns the flag, characters and jail zone for a player.
+        /// Spawns the flag, flag zone and characters for a player.
         /// </summary>
         private static void CreatePlayerSpawn(Actor player, bool isPlayer1)
         {
@@ -124,32 +121,6 @@ namespace CaptureTheFlag
                 ForbiddenNodeTags = forbiddenTags
             }, inWorldGen: false, maxAttempts: 50);
             CreatedEntities.Add(spawnedFlag);
-            
-            // Jail zone
-            HashSet<Vector2Int> jailZoneCoords = new HashSet<Vector2Int>();
-            int flagDistanceX, flagDistanceY;
-            int numAttempts = 0;
-            do
-            {
-                flagDistanceX = Random.Range(JAIL_ZONE_MIN_FLAG_DISTANCE, JAIL_ZONE_MAX_FLAG_DISTANCE + 1);
-                flagDistanceY = Random.Range(JAIL_ZONE_MIN_FLAG_DISTANCE, JAIL_ZONE_MAX_FLAG_DISTANCE + 1);
-                if (Random.value < 0.5f) flagDistanceX *= -1;
-                if (Random.value < 0.5f) flagDistanceY *= -1;
-            }
-            while (numAttempts++ < 10 && (spawnedFlag.OriginNode.WorldCoordinates.x + flagDistanceX < World.MinX + JAIL_ZONE_RADIUS ||
-                spawnedFlag.OriginNode.WorldCoordinates.x + flagDistanceX > World.MaxX - JAIL_ZONE_RADIUS - 1 ||
-                spawnedFlag.OriginNode.WorldCoordinates.y + flagDistanceY < World.MinY + JAIL_ZONE_RADIUS ||
-                spawnedFlag.OriginNode.WorldCoordinates.y + flagDistanceY > World.MaxY - JAIL_ZONE_RADIUS - 1));
-
-            Vector2Int jailZoneCenter = spawnedFlag.OriginNode.WorldCoordinates + new Vector2Int(flagDistanceX, flagDistanceY);
-            for (int x = -(JAIL_ZONE_RADIUS - 1); x < JAIL_ZONE_RADIUS; x++)
-            {
-                for (int y = -(JAIL_ZONE_RADIUS - 1); y < JAIL_ZONE_RADIUS; y++)
-                {
-                    jailZoneCoords.Add(jailZoneCenter + new Vector2Int(x, y));
-                }
-            }
-            World.AddZone(jailZoneCoords, player, providesVision: false, ZoneVisibility.VisibleForOwner);
 
             // Flag zone
             HashSet<Vector2Int> flagZoneCoords = new HashSet<Vector2Int>();
@@ -242,8 +213,8 @@ namespace CaptureTheFlag
             HashSet<Vector2Int> allCoordinates = World.GetAllGroundNodes().Select(n => n.WorldCoordinates).ToHashSet();
             HashSet<Vector2Int> p1Half = allCoordinates.Where(c => c.x < World.NumNodesPerSide / 2).ToHashSet();
             HashSet<Vector2Int> p2Half = allCoordinates.Where(c => c.x >= World.NumNodesPerSide / 2).ToHashSet();
-            World.AddZone(p1Half, World.Gaia, providesVision: false, visibility); // id = 7: Half of blue player
-            World.AddZone(p2Half, World.Gaia, providesVision: false, visibility); // id = 8: Half of red player
+            World.AddZone(p1Half, World.Gaia, providesVision: false, visibility); // id = 5: Half of blue player
+            World.AddZone(p2Half, World.Gaia, providesVision: false, visibility); // id = 6: Half of red player
         }
 
         private static void AddItems()

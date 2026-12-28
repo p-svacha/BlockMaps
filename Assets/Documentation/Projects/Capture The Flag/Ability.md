@@ -6,6 +6,6 @@ An ability is something a character in [[Capture The Flag]] can do by button, li
 - Using it costs action points and stamina, some are free.
 - **Rest** costs a full turn of action points but no stamina. It gives the stamina regeneration of a turn one more time.
 - For some a [[Node]] has to be chosen first, like for placing an [[Item]]: the possible nodes are yellow. Left click confirms, right click or Esc cancels.
-- Characters that are in jail or trapped can't do anything.
+- Characters that are in jail or trapped can't do anything. After jail, they can only respawn.
 
 Code: `Defs/AbilityDefs.cs` (all abilities), `Character/Ability` (what they do), `AbilityTargeting.cs` (choosing a node)

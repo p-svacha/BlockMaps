@@ -553,7 +553,7 @@ namespace BlockmapFramework
         private void UpdateOccupiedNodes()
         {
             // Remove entity from all currently occupied nodes and chunks
-            if (OccupiedNodes != null) // OccupiedNodes can be null if the entity was in an inventory
+            if (OccupiedNodes != null) // OccupiedNodes is null if the entity had no position in the world
             {
                 foreach (BlockmapNode t in OccupiedNodes)
                 {
@@ -603,7 +603,7 @@ namespace BlockmapFramework
         }
         public bool IsVisibleBy(Actor actor)
         {
-            if (IsInInventory) return false; // An entity can never be visible inside an inventory
+            if (!IsInWorld) return false; // An entity without a position can never be visible
             if (IsGhostMarker) return false; // Doesn't exist anymore
 
             if (actor == null) return true; // Everything is visible
@@ -665,10 +665,10 @@ namespace BlockmapFramework
             if (Def.RenderProperties.RenderType == EntityRenderType.NoRender) return; // Entities doesn't need to be rendered
             if (Def.RenderProperties.RenderType == EntityRenderType.Batch) return; // Visibility of batch entities is handled through chunk mesh shader
 
-            // Enable / Disable colliders based on if this entity currently exists in the world or in an inventory
+            // Enable / Disable colliders based on if this entity currently has a position in the world
             if (MeshCollider != null) // Only applies if entity is properly initialized 
             {
-                if (IsInInventory)
+                if (!IsInWorld)
                 {
                     MeshCollider.enabled = IsExploredBy(player); // Still drawn where the actor has last seen it, so it must also still be possible to hover it there
                     VisionColliderObject.SetActive(false);
@@ -883,9 +883,14 @@ namespace BlockmapFramework
         public Vector3 WorldSize => Vector3.Scale(MeshObject.GetComponent<MeshFilter>().mesh.bounds.size, MeshObject.transform.localScale);
 
         public virtual ExploredBehaviour ExploredBehaviour => Def.ExploredBehaviour;
-        public bool CanSee => VisionRange > 0;
+        public bool CanSee => IsInWorld && VisionRange > 0;
         public virtual bool CanBeHeldByOtherEntities => Def.CanBeHeldByOtherEntities;
-        public bool IsInInventory => PlacementType == EntityPlacementType.InInventory;
+        public bool IsInInventory => Holder != null;
+
+        /// <summary>
+        /// If this entity has a position in the world right now. If not (for example in an inventory), OriginNode and OccupiedNodes are null.
+        /// </summary>
+        public bool IsInWorld => PlacementType != EntityPlacementType.OutsideWorld;
         public bool IsVisible => IsVisibleBy(World.ActiveVisionActor);
 
         // Render properties
@@ -1035,7 +1040,7 @@ namespace BlockmapFramework
 
             // Add chunks from old vision to changedVisibilityChunks
             foreach (BlockmapNode n in previousVision.VisibleNodes) changedVisibilityChunks.Add(n.Chunk);
-            foreach (Entity e in previousVision.VisibleEntities.Where(e => !e.IsInInventory)) changedVisibilityChunks.Add(e.Chunk);
+            foreach (Entity e in previousVision.VisibleEntities.Where(e => e.IsInWorld)) changedVisibilityChunks.Add(e.Chunk);
             foreach (WallColumn c in previousVision.VisibleWallColumns) changedVisibilityChunks.Add(c.Chunk);
 
             // Get list of everything that this entity currently sees
@@ -1488,23 +1493,10 @@ namespace BlockmapFramework
             }
 
             // Set to be in the holders inventory
-            PlacementType = EntityPlacementType.InInventory;
             Holder = newHolder;
             newHolder.Inventory.Add(this);
 
-            // Remove entity from all currently occupied nodes and chunks
-            foreach (BlockmapNode t in OccupiedNodes)
-            {
-                t.RemoveEntity(this);
-                t.Chunk.RemoveEntity(this);
-            }
-
-            // Remove own references to position in world
-            OriginNode = null;
-            OccupiedNodes = null;
-
-            // Update visibility (has to be done here because updateWorldSystems will not consider this entity anymore since it's not part of any chunk)
-            UpdateVisibility();
+            LeaveWorld();
 
             // Hook
             Holder.OnEntityAddedToInventory(this);
@@ -1520,22 +1512,81 @@ namespace BlockmapFramework
             // Remove references from inventory
             Holder.RemoveFromInventory(this);
             Holder = null;
-            PlacementType = EntityPlacementType.AttachedToNode;
 
-            // Set new origin node
-            SetOriginNode(dropNode);
-
-            // Set occupied nodes
-            UpdateOccupiedNodes();
-
-            // Set new world position / rotation
-            ResetWorldPositonAndRotation();
-
-            // Update visibility (has to be done here because updateWorldSystems will not consider this entity anymore since it's not part of any chunk)
-            UpdateVisibility();
+            EnterWorld(dropNode);
 
             // Hook
             prevHolder.OnEntityRemovedFromInventory(this);
+        }
+
+        /// <summary>
+        /// Takes this entity out of the world. It still exists, but nobody knows where it is and it doesn't see anything.
+        /// </summary>
+        public void TakeOutOfWorld()
+        {
+            if (PlacementType != EntityPlacementType.AttachedToNode) throw new System.Exception($"Can't take {LabelCap} out of the world because its placement type is not 'AttachedToNode'.");
+
+            BlockmapNode previousNode = OriginNode;
+            bool blockedVision = BlocksVision();
+
+            // Nobody knows its last position anymore
+            foreach (Actor actor in World.GetAllActors()) RemoveLastSeenInformationFor(actor);
+
+            LeaveWorld();
+
+            if (blockedVision) World.UpdateVisionOfNearbyEntitiesDelayed(previousNode.MeshCenterWorldPosition);
+        }
+
+        /// <summary>
+        /// Places this entity on the given node after it was taken out of the world.
+        /// </summary>
+        public void PutIntoWorld(BlockmapNode node)
+        {
+            if (IsInWorld) throw new System.Exception($"Can't put {LabelCap} into the world because it already is.");
+            if (IsInInventory) throw new System.Exception($"Can't put {LabelCap} into the world because it is in an inventory. Use DropFromInventory() instead.");
+
+            EnterWorld(node);
+
+            // Update vision
+            UpdateVision();
+            World.UpdateVisionOfNearbyEntitiesDelayed(node.MeshCenterWorldPosition, excludeActor: BlocksVision() ? null : Actor, callback: UpdateVisibility);
+        }
+
+        /// <summary>
+        /// Removes everything that connects this entity to its position in the world. Used for everything that takes it out of the world.
+        /// </summary>
+        private void LeaveWorld()
+        {
+            PlacementType = EntityPlacementType.OutsideWorld;
+
+            // Remove entity from all currently occupied nodes and chunks
+            foreach (BlockmapNode t in OccupiedNodes)
+            {
+                t.RemoveEntity(this);
+                t.Chunk.RemoveEntity(this);
+            }
+
+            // Remove own references to position in world
+            OriginNode = null;
+            OccupiedNodes = null;
+
+            // Nobody sees it anymore and it doesn't see anything anymore
+            SeenBy.Clear();
+            UpdateVision();
+
+            // Update visibility (has to be done here because updateWorldSystems will not consider this entity anymore since it's not part of any chunk)
+            UpdateVisibility();
+        }
+
+        /// <summary>
+        /// Attaches this entity to a node after it had no position in the world. Used for everything that brings it back into the world.
+        /// </summary>
+        private void EnterWorld(BlockmapNode node)
+        {
+            PlacementType = EntityPlacementType.AttachedToNode;
+            SetOriginNode(node);
+            ResetWorldPositonAndRotation();
+            UpdateVisibility();
         }
 
         /// <summary>

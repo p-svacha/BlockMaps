@@ -485,5 +485,22 @@ namespace BlockmapFramework
         /// <param name="newOriginNode">Target node for the drop.</param>
         /// <param name="updateWorld">If true, updates world systems around the target node.</param>
         void DropFromInventory(Entity item, BlockmapNode newOriginNode, bool updateWorld);
+
+        // --- Outside of the world ---
+
+        /// <summary>
+        /// Takes an entity out of the world without removing it, so that it can come back later. Moving entities have to be stopped first.
+        /// </summary>
+        /// <param name="entity">Entity to take out.</param>
+        /// <param name="updateWorld">If true, updates world systems at the entity's previous node.</param>
+        void TakeOutOfWorld(Entity entity, bool updateWorld);
+
+        /// <summary>
+        /// Places an entity that was taken out of the world on a node.
+        /// </summary>
+        /// <param name="entity">Entity to place.</param>
+        /// <param name="newOriginNode">Target node for the entity.</param>
+        /// <param name="updateWorld">If true, updates world systems around the target node.</param>
+        void PutIntoWorld(Entity entity, BlockmapNode newOriginNode, bool updateWorld);
     }
 }

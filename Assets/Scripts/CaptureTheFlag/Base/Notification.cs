@@ -14,7 +14,7 @@ namespace CaptureTheFlag
         public string Text { get; private set; }
 
         /// <summary>
-        /// Where it happened.
+        /// Where it happened. Empty if that's nowhere on the map.
         /// </summary>
         private List<Vector3> Positions;
 
@@ -39,7 +39,7 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// Returns all positions that this notification leads to right now.
-        /// <br/>For an entity, that's where the given actor has last seen it, so that nothing is given away. If they don't know it anymore, it's where it happened.
+        /// <br/>For an entity, that's always where the given actor has last seen it, so that nothing is given away. If they don't know it anymore, it's where it happened.
         /// </summary>
         public List<Vector3> GetPositions(Actor actor)
         {

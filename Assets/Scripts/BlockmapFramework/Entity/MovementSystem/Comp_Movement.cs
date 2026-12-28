@@ -204,6 +204,8 @@ namespace BlockmapFramework
         /// </summary>
         public void Stop()
         {
+            if (CurrentTransition != null && entity.OriginNode != CurrentTransition.To) CurrentTransition.To.RemoveEntity(entity); // Was already added there when starting to move towards it
+
             IsMoving = false;
             IsStopRequested = false;
             CurrentTransition = null;

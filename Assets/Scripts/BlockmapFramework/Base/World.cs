@@ -1006,7 +1006,7 @@ namespace BlockmapFramework
         /// </summary>
         private HashSet<Entity> GetEntitiesInUpdateArea(Parcel area)
         {
-            if (area == null) return Entities.Values.ToHashSet();
+            if (area == null) return Entities.Values.Where(e => e.IsInWorld).ToHashSet();
 
             HashSet<Entity> entities = new HashSet<Entity>();
             for (int x = area.Position.x - 1; x < area.Position.x + area.Dimensions.x + 1; x++)
@@ -1579,6 +1579,7 @@ namespace BlockmapFramework
             foreach (Entity e in entityToRemove.CurrentVision.VisibleEntities)
             {
                 e.RemoveVisionBy(entityToRemove);
+                if (!e.IsInWorld) continue;
                 foreach (BlockmapNode eNode in e.OccupiedNodes) chunksAffectedByVision.Add(eNode.Chunk);
             }
             foreach (WallColumn c in entityToRemove.CurrentVision.VisibleWallColumns)
@@ -1604,7 +1605,7 @@ namespace BlockmapFramework
             }
 
             // Update world around coordinates
-            if (!entityToRemove.IsInInventory)
+            if (entityToRemove.IsInWorld)
             {
                 if (updateWorld) UpdateWorldSystems(new Parcel(entityToRemove.OriginNode.WorldCoordinates, new Vector2Int(entityToRemove.GetTranslatedDimensions().x, entityToRemove.GetTranslatedDimensions().z)));
             }
@@ -2116,6 +2117,20 @@ namespace BlockmapFramework
         public void DropFromInventory(Entity item, BlockmapNode newOriginNode, bool updateWorld)
         {
             item.DropFromInventory(newOriginNode);
+
+            if (updateWorld) UpdateWorldSystems(newOriginNode.WorldCoordinates);
+        }
+
+        public void TakeOutOfWorld(Entity entity, bool updateWorld)
+        {
+            BlockmapNode node = entity.OriginNode;
+            entity.TakeOutOfWorld();
+
+            if (updateWorld) UpdateWorldSystems(node.WorldCoordinates);
+        }
+        public void PutIntoWorld(Entity entity, BlockmapNode newOriginNode, bool updateWorld)
+        {
+            entity.PutIntoWorld(newOriginNode);
 
             if (updateWorld) UpdateWorldSystems(newOriginNode.WorldCoordinates);
         }

@@ -66,7 +66,7 @@ namespace CaptureTheFlag.AI
             float highestCost = GetCostForOpponents(Character.OriginNode);
             foreach (BlockmapNode node in Character.PossibleMoves.Keys)
             {
-                if (Player.VisibleOpponentCharactersNotInJail.Any(c => c.Node == node)) continue; // We will never want to flee onto an opponent
+                if (Player.VisibleOpponentCharacters.Any(c => c.Node == node)) continue; // We will never want to flee onto an opponent
 
                 float cost = GetCostForOpponents(node);
                 if (cost > highestCost)

@@ -104,13 +104,12 @@ namespace CaptureTheFlag.UI
         }
 
         /// <summary>
-        /// Shows an arrow to the position that the camera would move to with the next click.
+        /// Shows an arrow to the position that the camera would move to with the next click, or none if there is no position right now.
         /// </summary>
         private void ShowArrow()
         {
-            if (Positions.Count == 0) return;
-
-            Match.UI.PositionArrow.Show(Match.World.Camera.Camera, Positions[NextPositionIndex]);
+            if (Positions.Count == 0) Match.UI.PositionArrow.Hide();
+            else Match.UI.PositionArrow.Show(Match.World.Camera.Camera, Positions[NextPositionIndex]);
         }
 
         public void OnPointerClick(PointerEventData eventData)

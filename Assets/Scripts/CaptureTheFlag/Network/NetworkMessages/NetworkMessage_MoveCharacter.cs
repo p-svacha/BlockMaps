@@ -21,7 +21,7 @@ namespace CaptureTheFlag.Network
 
         public override CharacterAction CreateAction(CtfCharacter character)
         {
-            if (character.OriginNode.Id != PathNodeIds[0]) return null;
+            if (!character.IsInWorld || character.OriginNode.Id != PathNodeIds[0]) return null;
 
             NavigationPath path = new NavigationPath(character.OriginNode);
             float cost = 0f;

@@ -82,12 +82,22 @@ namespace CaptureTheFlag
                     Cost = 10f,
                 },
 
+                new AbilityDef()
+                {
+                    DefName = "Respawn",
+                    Label = "respawn",
+                    Description = "Choose a tile at the edge of the map. Can't act this turn.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Unlocked"),
+                    AbilityClass = typeof(Ability_Respawn),
+                    IsForOutsideWorld = true,
+                },
+
                 // Always last, new abilities go above
                 new AbilityDef()
                 {
                     DefName = "GoToJail",
                     Label = "go to jail",
-                    Description = "Give up and go to your own jail.",
+                    Description = $"Give up and go to jail for {CtfMatch.JAIL_TIME} turns.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Jail"),
                     AbilityClass = typeof(Ability_GoToJail),
                     NeedsConfirmation = true,
@@ -107,5 +117,6 @@ namespace CaptureTheFlag
         public static AbilityDef DropItem;
         public static AbilityDef UseItem;
         public static AbilityDef Rest;
+        public static AbilityDef Respawn;
     }
 }

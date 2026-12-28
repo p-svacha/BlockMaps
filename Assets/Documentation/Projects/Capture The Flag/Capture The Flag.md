@@ -1,6 +1,7 @@
 Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 on an unexplored random map. Move a character onto the enemy flag to win.
 
-- **Territory**: a [[Zone]] per player with a neutral area between. Opponents in your territory can be tagged and go to jail for a few turns.
+- **Territory**: a [[Zone]] per player with a neutral area between. Opponents in your territory can be tagged and go to jail.
+- **Jail**: jailed characters are not on the map for 5 turns. Then the player chooses a [[Node]] on the backmost row of their territory to respawn on, else it is a random one. They can act again in the next turn.
 - **Flag zone**: a [[Zone]] around each flag. The own team can't enter it.
 - **Characters**: humans and dogs with different [[Skills]].
 - **Action points**: 10 per turn. Each spent point also costs stamina, which regenerates slowly.

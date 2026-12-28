@@ -17,15 +17,8 @@ namespace CaptureTheFlag
         public List<CtfCharacter> Characters;
         public Zone Territory;
         public Zone MapHalf; // Territory and half of the neutral zone
-        public Zone JailZone;
         public Zone FlagZone;
         public Player Opponent;
-
-        /// <summary>
-        /// The order of nodes that characters will be placed on when going to jail.
-        /// </summary>
-        public List<BlockmapNode> JailPositions;
-        private int CurrentJailPositionIndex;
 
         // Multiplayer
         public string ClientId => ClientInfo.ClientId;
@@ -36,7 +29,7 @@ namespace CaptureTheFlag
             ClientInfo = info;
             Debug.Log($"Adding player with Name {Name} and ClientId {ClientId}.");
         }
-        public void InitializePlayer(Actor actor, Zone territory, Zone jailZone, Zone flagZone, Zone mapHalf)
+        public void InitializePlayer(Actor actor, Zone territory, Zone flagZone, Zone mapHalf)
         {
             Actor = actor;
 
@@ -48,7 +41,6 @@ namespace CaptureTheFlag
             }
 
             Territory = territory;
-            JailZone = jailZone;
             FlagZone = flagZone;
             MapHalf = mapHalf;
         }
@@ -56,15 +48,6 @@ namespace CaptureTheFlag
         public virtual void OnMatchReady(CtfMatch match)
         {
             Match = match;
-
-            // Set determinstic jail positions
-            JailPositions = JailZone.Nodes.Where(x => x.IsPassable()).ToList().GetShuffledList();
-            CurrentJailPositionIndex = 0;
-
-            // Debug
-            string log = "";
-            foreach (BlockmapNode n in JailPositions) log += n.Id + "/";
-            // Debug.Log($"Jail Positions for {Name}: {log}");
 
             // Inform characters about match ready
             foreach (CtfCharacter c in Characters) c.OnMatchReady(Match, this, Opponent);
@@ -84,20 +67,34 @@ namespace CaptureTheFlag
 
         public virtual void OnCharacterGotReleasedFromJail(CtfCharacter c)
         {
-            if (this == Match.LocalPlayer) Match.AddNotification(NotificationDefOf.ReleasedFromJail, c.WorldPosition, c.LabelCap);
-        }
+            // Explore the nodes they can respawn on, so that the player can choose one
+            List<BlockmapNode> respawnNodes = GetRespawnNodes(c);
+            foreach (BlockmapNode node in respawnNodes) node.AddExploredBy(Actor);
+            foreach (Chunk chunk in respawnNodes.Select(n => n.Chunk).Distinct()) World.OnVisibilityChanged(chunk, Actor);
 
-        public BlockmapNode GetNextJailPosition()
-        {
-            BlockmapNode node = JailPositions[CurrentJailPositionIndex];
-            CurrentJailPositionIndex++;
-            if (CurrentJailPositionIndex == JailPositions.Count) CurrentJailPositionIndex = 0;
-            return node;
+            if (this == Match.LocalPlayer) Match.AddNotification(NotificationDefOf.ReleasedFromJail, c, c.LabelCap);
         }
 
         #region Getters
 
         public World World => Actor.World;
+
+        /// <summary>
+        /// Returns all nodes in the backmost row of the map that the given character can respawn on after jail.
+        /// <br/>If there are none, it's the next row that has some.
+        /// </summary>
+        public List<BlockmapNode> GetRespawnNodes(CtfCharacter c)
+        {
+            bool isInWest = Territory.MinX == World.MinX;
+            for (int i = 0; i <= Territory.MaxX - Territory.MinX; i++)
+            {
+                int x = isInWest ? Territory.MinX + i : Territory.MaxX - i;
+                List<BlockmapNode> nodes = Territory.Nodes.Where(n => n.WorldCoordinates.x == x && n.IsPassable(c) && c.CanStopOn(n) && Pathfinder.HasRoamingArea(n, CtfMapGenerator.REQUIRED_SPAWN_ROAMING_AREA, c)).ToList();
+                if (nodes.Count > 0) return nodes;
+            }
+
+            throw new System.Exception($"There is no node in the territory of {Name} where {c.LabelCap} can respawn.");
+        }
 
         /// <summary>
         /// If the characters of this player may act right now.

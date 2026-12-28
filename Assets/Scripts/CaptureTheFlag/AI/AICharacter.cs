@@ -133,6 +133,7 @@ namespace CaptureTheFlag.AI
         /// </summary>
         public CharacterAction GetNextAction()
         {
+            if (!Character.IsInWorld) return GetRespawnAction();
             if (Character.PossibleMoves.Count == 0) return GetPickUpAction() ?? GetRestAction();
             if (Job is AIJob_SingleAction singleAction) Job = singleAction.InterruptedJob; // Continue what we did before
             if (!HasStartedTurn) OnCharacterStartsTurn();
@@ -227,6 +228,20 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
+        /// Returns the action to respawn on a random node away from others, or null if this character is still in jail.
+        /// </summary>
+        private Action_UseAbility GetRespawnAction()
+        {
+            if (!Character.NeedsToRespawn) return null;
+
+            const int NUM_CANDIDATES = 5;
+            Action_UseAbility action = Character.GetAbility(AbilityDefOf.Respawn);
+            List<BlockmapNode> respawnNodes = Player.GetRespawnNodes(Character);
+            action.ChosenNode = GetNodeFurthestFromOthers(Enumerable.Range(0, NUM_CANDIDATES).Select(x => respawnNodes.RandomElement()).ToList());
+            return action;
+        }
+
+        /// <summary>
         /// Returns the action to pick up an item from the node this character is on, or null if that's not possible right now.
         /// </summary>
         public Action_UseAbility GetPickUpAction()
@@ -272,7 +287,7 @@ namespace CaptureTheFlag.AI
             CtfCharacter closestOpponent = null;
             distance = ChaseDistance;
 
-            foreach (CtfCharacter opponentCharacter in Player.VisibleOpponentCharactersNotInJail)
+            foreach (CtfCharacter opponentCharacter in Player.VisibleOpponentCharacters)
             {
                 if (!opponentCharacter.IsInOpponentTerritory) continue;
                 if (!opponentCharacter.Node.IsPassable(Character)) continue; // Don't chase if we can't go where the opponent is (i.e. in own flag zone)
@@ -320,7 +335,7 @@ namespace CaptureTheFlag.AI
 
             BlockmapNode node = lastSeenInfo.OriginNode;
             if (node.IsVisibleBy(Player.Actor) && !node.Entities.Contains(item)) return null;
-            if (Player.VisibleOpponentCharactersNotInJail.Any(o => o.OriginNode == node)) return null;
+            if (Player.VisibleOpponentCharacters.Any(o => o.OriginNode == node)) return null;
             return node;
         }
 
@@ -364,7 +379,7 @@ namespace CaptureTheFlag.AI
         public BlockmapNode GetNodeFurthestFromOthers(List<BlockmapNode> nodes)
         {
             List<BlockmapNode> otherNodes = Player.GetTeammates(this).Select(t => t.Destination).ToList();
-            if (Role == AICharacterRole.Attacker) otherNodes.AddRange(Player.VisibleOpponentCharactersNotInJail.Select(o => o.OriginNode));
+            if (Role == AICharacterRole.Attacker) otherNodes.AddRange(Player.VisibleOpponentCharacters.Select(o => o.OriginNode));
             if (otherNodes.Count == 0) return nodes.RandomElement();
 
             return nodes.OrderByDescending(n => otherNodes.Min(o => Vector2Int.Distance(n.WorldCoordinates, o.WorldCoordinates))).First();

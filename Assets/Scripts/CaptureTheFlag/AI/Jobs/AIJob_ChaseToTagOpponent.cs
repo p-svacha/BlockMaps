@@ -33,7 +33,7 @@ namespace CaptureTheFlag.AI
             if (HasLostTarget) return true;
 
             reason = "they are in jail";
-            if (Target.IsInJail) return true;
+            if (!Target.IsInWorld) return true;
 
             reason = "they left our territory";
             if (!Target.IsInOpponentTerritory) return true;

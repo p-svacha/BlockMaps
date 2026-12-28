@@ -8,7 +8,7 @@ Every object in the world that isn't terrain, [[Wall]] or [[Fence]]: rocks, tree
 - Belongs to an [[Actor]].
 - **Placement type**: where it is.
 	- **Attached to node**: stands on one or more [[Node|nodes]]. The normal case.
-	- **In inventory**: held by another entity, see [[Inventory]].
+	- **Outside of the world**: still exists, but is nowhere until it is placed again. Nobody sees it and it sees nothing. For example everything in an [[Inventory]].
 	- **Free floating**: anywhere in the air. Planned, not used yet.
 
 Entities attached to nodes:

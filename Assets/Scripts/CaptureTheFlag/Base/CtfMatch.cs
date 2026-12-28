@@ -19,7 +19,7 @@ namespace CaptureTheFlag
         public MultiplayerMode MultiplayerMode => MatchType == CtfMatchType.Multiplayer ? MatchInfo.Settings.MultiplayerMode : MultiplayerMode.Simultaneous;
 
         // Rules
-        public const int JAIL_TIME = 6; // Amount of turns a character spends in jail after being tagged
+        public const int JAIL_TIME = 5; // Amount of turns a character spends in jail after being tagged
         public static List<Color> PlayerColors = new List<Color>()
         {
             Color.blue,
@@ -190,8 +190,8 @@ namespace CaptureTheFlag
             NeutralZone = World.GetZone(id: 1);
 
             // Initialize players
-            Players[0].InitializePlayer(World.GetActor(id: 1), World.GetZone(id: 0), World.GetZone(id: 3), World.GetZone(id: 4), World.GetZone(id: 7));
-            Players[1].InitializePlayer(World.GetActor(id: 2), World.GetZone(id: 2), World.GetZone(id: 5), World.GetZone(id: 6), World.GetZone(id: 8));
+            Players[0].InitializePlayer(World.GetActor(id: 1), World.GetZone(id: 0), World.GetZone(id: 3), World.GetZone(id: 5));
+            Players[1].InitializePlayer(World.GetActor(id: 2), World.GetZone(id: 2), World.GetZone(id: 4), World.GetZone(id: 6));
 
             if (LocalPlayerIsPlayer1)
             {
@@ -263,19 +263,8 @@ namespace CaptureTheFlag
             // Reduce action/stamina based on action cost
             action.Character.ReduceActionAndStamina(action.Cost, action.StaminaCost);
 
-            // Send all colliding characters to jail (depending on map half)
-            BlockmapNode node = action.Character.OriginNode;
-            List<CtfCharacter> characters = GetCharacters(node);
-            if(LocalPlayerZone.ContainsNode(node) && characters.Any(x => x.Owner == LocalPlayer)) // send opponent characters to their jail
-            {
-                foreach (CtfCharacter opponentCharacter in characters.Where(x => x.Owner == Opponent))
-                    TagCharacter(opponentCharacter, tagger: characters.First(x => x.Owner == LocalPlayer));
-            }
-            if (OpponentZone.ContainsNode(node) && characters.Any(x => x.Owner == Opponent)) // send own characters to own jail
-            {
-                foreach (CtfCharacter ownCharacter in characters.Where(x => x.Owner == LocalPlayer))
-                    TagCharacter(ownCharacter, tagger: characters.First(x => x.Owner == Opponent));
-            }
+            // Characters that are on the same node as an opponent in their territory get tagged
+            if (action.Character.IsInWorld) TagCharactersOn(action.Character.OriginNode);
 
             // Update possible actions for all characters
             foreach (CtfCharacter character in Characters) character.UpdatePossibleActions();
@@ -286,9 +275,23 @@ namespace CaptureTheFlag
             if (SelectedCharacter == action.Character) RefreshSelectedCharacter(); // Reselect character to update highlighted nodes and actions
         }
 
+        private void TagCharactersOn(BlockmapNode node)
+        {
+            List<CtfCharacter> characters = GetCharacters(node);
+            foreach (Player player in Players)
+            {
+                CtfCharacter tagger = characters.FirstOrDefault(c => c.Owner == player);
+                if (tagger == null || !player.Territory.ContainsNode(node)) continue;
+
+                foreach (CtfCharacter opponentCharacter in characters.Where(c => c.Owner == player.Opponent)) TagCharacter(opponentCharacter, tagger);
+            }
+        }
+
         private void TagCharacter(CtfCharacter character, CtfCharacter tagger)
         {
-            // Notification first, because the character gets moved to jail
+            if (character.IsInJail) return; // Already happening right now, their movement just got stopped by it
+
+            // Notification first, because the character is not on the map anymore afterwards
             if (character.Owner == LocalPlayer) AddNotification(NotificationDefOf.OwnCharacterTagged, character.WorldPosition, character.LabelCap, tagger.LabelCap);
             else AddNotification(NotificationDefOf.OpponentTagged, character.WorldPosition, tagger.LabelCap, character.LabelCap);
 
@@ -350,7 +353,7 @@ namespace CaptureTheFlag
             return MultiplayerMode switch
             {
                 MultiplayerMode.Simultaneous => TurnPhase.All,
-                MultiplayerMode.SemiSimultaneous => character.Owner.MapHalf.ContainsNode(character.OriginNode) ? TurnPhase.Defend : TurnPhase.Attack,
+                MultiplayerMode.SemiSimultaneous => !character.IsInWorld || character.Owner.MapHalf.ContainsNode(character.OriginNode) ? TurnPhase.Defend : TurnPhase.Attack,
                 _ => throw new System.Exception($"Multiplayer mode {MultiplayerMode} not handled.")
             };
         }
@@ -380,7 +383,11 @@ namespace CaptureTheFlag
             if (LocalPlayer.Characters.Any(x => x.IsInAction)) return;
             DeselectCharacter();
 
-            if (MatchType == CtfMatchType.Singleplayer) StartNpcTurn();
+            if (MatchType == CtfMatchType.Singleplayer)
+            {
+                RespawnRemainingCharacters(LocalPlayer);
+                StartNpcTurn();
+            }
             if (MatchType == CtfMatchType.Multiplayer)
             {
                 NetworkClient.Instance.SendMessage(new NetworkMessage("TurnEnded"));
@@ -389,6 +396,19 @@ namespace CaptureTheFlag
 
             // Update possible actions for all own characters to make sure player can no longer do actions when selecting characters
             foreach (CtfCharacter c in LocalPlayer.Characters) c.UpdatePossibleActions();
+        }
+
+        /// <summary>
+        /// Characters for which the player didn't choose where to respawn do it on a random node, which is the same one for all clients.
+        /// </summary>
+        private void RespawnRemainingCharacters(Player player)
+        {
+            foreach (CtfCharacter c in player.Characters.Where(c => c.NeedsToRespawn))
+            {
+                System.Random random = new System.Random(MatchInfo.Settings.Seed + Turn * 1000 + c.Id);
+                List<BlockmapNode> nodes = player.GetRespawnNodes(c);
+                new Action_UseAbility(c, AbilityDefOf.Respawn, target: null) { ChosenNode = nodes[random.Next(nodes.Count)] }.Perform();
+            }
         }
 
         /// <summary>
@@ -590,7 +610,7 @@ namespace CaptureTheFlag
         {
             foreach (CtfCharacter opponent in Opponent.Characters)
             {
-                bool isVisible = !opponent.IsInJail && opponent.IsVisibleBy(LocalPlayer.Actor);
+                bool isVisible = opponent.IsVisibleBy(LocalPlayer.Actor);
                 bool isNewlyVisible = isVisible && VisibleOpponents.Add(opponent);
                 if (!isVisible) VisibleOpponents.Remove(opponent);
 
@@ -706,6 +726,7 @@ namespace CaptureTheFlag
 
             if (HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer)) return;
             HoveredAction = null;
+            if (!SelectedCharacter.IsInWorld) return;
 
             // Check if we hover a possible move
             BlockmapNode targetNode = World.HoveredNode;
@@ -796,7 +817,7 @@ namespace CaptureTheFlag
             }
 
             // Follow the selected character. Only when their altitude changes, so that the player can still change it.
-            if (SelectedCharacter != null)
+            if (SelectedCharacter != null && SelectedCharacter.IsInWorld)
             {
                 int characterCutoffAltitude = GetVisionCutoffAltitude(SelectedCharacter.OriginNode);
                 if (characterCutoffAltitude != CharacterCutoffAltitude) VisionCutoffAltitude = characterCutoffAltitude;
@@ -863,10 +884,10 @@ namespace CaptureTheFlag
 
             // UI
             UI.SelectCharacter(SelectedCharacter);
-            SelectedCharacter.ShowSelectionIndicator(true);
+            SelectedCharacter.ShowSelectionIndicator(SelectedCharacter.IsInWorld);
 
             // Enable vision cutoff if below air node, else disable it (except if the player enabled it)
-            bool isBelowRoof = (World.GetNodes(SelectedCharacter.OriginNode.WorldCoordinates).Any(n => n.BaseAltitude > SelectedCharacter.OriginNode.MaxAltitude));
+            bool isBelowRoof = SelectedCharacter.IsInWorld && World.GetNodes(SelectedCharacter.OriginNode.WorldCoordinates).Any(n => n.BaseAltitude > SelectedCharacter.OriginNode.MaxAltitude);
             if (isBelowRoof && !IsVisionCutoffEnabled) SetVisionCutoff(true, isFromCharacter: true);
             else if (!isBelowRoof && IsVisionCutoffFromCharacter) SetVisionCutoff(false);
 
@@ -921,6 +942,9 @@ namespace CaptureTheFlag
             PathPreview.gameObject.SetActive(false);
             UnhighlightNodes();
             HighlightNodes(new HashSet<BlockmapNode>(Targeting.ChoosableNodes), MultiOverlayColor.Yellow);
+
+            // Without a position of the character, the nodes can be anywhere, so show the closest one
+            if (!action.Character.IsInWorld) World.Camera.PanTo(0.5f, Targeting.ChoosableNodes.Select(n => n.MeshCenterWorldPosition).OrderBy(p => Vector3.Distance(p, World.Camera.CurrentPosition)).First());
         }
         private void ConfirmTargeting()
         {
@@ -967,7 +991,8 @@ namespace CaptureTheFlag
         }
         public void AddNotification(NotificationDef def, Entity entity, params string[] textArguments) // Leads to where the entity was last seen
         {
-            AddNotification(new Notification(def, string.Format(def.Text, textArguments), new List<Vector3>() { entity.WorldPosition }, Turn, entity));
+            List<Vector3> positions = entity.IsInWorld ? new List<Vector3>() { entity.WorldPosition } : new List<Vector3>();
+            AddNotification(new Notification(def, string.Format(def.Text, textArguments), positions, Turn, entity));
         }
         private void AddNotification(Notification notification)
         {
@@ -991,7 +1016,7 @@ namespace CaptureTheFlag
         /// </summary>
         public bool CanAddItemInDevMode(CtfCharacter character)
         {
-            return DevMode && MatchType == CtfMatchType.Singleplayer && character.CanHoldItems && character.HeldItem == null;
+            return DevMode && MatchType == CtfMatchType.Singleplayer && character.IsInWorld && character.CanHoldItems && character.HeldItem == null;
         }
         public void AddItemInDevMode(CtfCharacter character, EntityDef itemDef)
         {
@@ -1135,6 +1160,7 @@ namespace CaptureTheFlag
 
                 case "TurnEnded":
                     Player player = GetPlayerByClientId(message.SenderId);
+                    RespawnRemainingCharacters(player);
                     player.TurnEnded = true;
                     foreach (CtfCharacter c in player.Characters) c.UpdatePossibleActions();
                     break;

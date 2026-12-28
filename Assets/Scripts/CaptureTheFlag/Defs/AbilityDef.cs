@@ -32,6 +32,11 @@ namespace CaptureTheFlag
         public bool NeedsConfirmation { get; init; } = false;
 
         /// <summary>
+        /// If true, this ability is for characters that are not on the map right now (after jail), instead of for the ones that are.
+        /// </summary>
+        public bool IsForOutsideWorld { get; init; } = false;
+
+        /// <summary>
         /// The logic of this ability. There is only one instance per def, shared by all characters.
         /// </summary>
         public Ability Ability { get; private set; }

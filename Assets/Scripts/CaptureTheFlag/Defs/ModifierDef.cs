@@ -60,6 +60,16 @@ namespace CaptureTheFlag
 
                 new ModifierDef()
                 {
+                    DefName = "Respawned",
+                    Label = "respawned",
+                    Description = "Can't do anything.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Unlocked"),
+                    Sentiment = Sentiment.Neutral,
+                    PreventsActing = true,
+                },
+
+                new ModifierDef()
+                {
                     DefName = "Carrot",
                     Label = "Carrot",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Carrot"),
@@ -112,6 +122,7 @@ namespace CaptureTheFlag
     public static class ModifierDefOf
     {
         public static ModifierDef Jailed;
+        public static ModifierDef Respawned;
         public static ModifierDef Carrot;
         public static ModifierDef RunningShoes;
         public static ModifierDef Invisible;

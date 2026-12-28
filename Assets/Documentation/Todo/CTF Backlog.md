@@ -60,6 +60,12 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 	- passive effect (visual permanent effect on character)
 		- here generally it probably makes more sense to bind a visual effect to a modifier and give modifiers visual effects too
 	- use effects based on item
+- Node tag support
+	- Map generator can tag nodes as CTF_ITEMSPAWN_{groupid}
+	- {groupid} can be anything
+	- The CTF map generator will then look at every node with tag CTF_ITEMSPAWN and group them by {groupid} and spawn 1 item per group.
+	- For example if you want a room to always spawn an item, tag all nodes in the room with CTF_ITEMSPAWN_room05
+	- Or if you want that a specific node always has an item, just give it a unique groupid
 
 ## Readability / Feedback
 - make it clearer when a character was "last seen" as opposed to currently visible
@@ -74,13 +80,6 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 - Hovering a character should highlight them in the top character panel and show the character name in the hover info
 - The character label (name above character) should have an outline to make it more readable
 - The notification arrow showing where the relevant thing is, if the thing is a character, should be above the character (so it points onto the character). Currently its on the character pointing downwards, whcih looks a bit weird.
-
-## Jail
-- Jail is no longer a place: jailed characters are removed from the map completely, there is no jail zone
-- When the jail time is over, the player chooses a tile on the backmost row of the map to respawn on
-	- The character can't act anymore in that turn
-	- If the player ends the turn without choosing, they respawn on a random tile there
-- Reduce jail time to 5 turns
 
 ## Sound
 - Check if standard AudioManager template from other projects fits here
@@ -194,7 +193,14 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 	- Alternatively, or additionally, there could also be a job/rule, that if multiple characters are assigned to tag someone, only 1 is a chaser, and the other ones try to block path / surround somehow, instead of all blindly chasing.
 - Bots should be able to use doors. Characters that can interact with doors should not see doors as an obstacle, and simply use the door ability on their way.
 - Bots should be able to use more abilities (not just jail), goes hand in hand with other to-do's
+- Dogs currently pick up items they will never use, clogging up their item space.
+	- Maybe characters should ignore items they can not use because of interaction skill
 
 ## Remove Game Setup "Character Spawns"
-- Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.
-	- Also port desert gen to this system
+- Add 2 new options to game setup option "character spawns":
+	- By Map: 
+		- Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.
+			- Also port desert gen to this system
+		- Every map gen for CTF needs to support this
+	- Back row:
+		  Each character starts on a random node in the backmost row (jail zone)

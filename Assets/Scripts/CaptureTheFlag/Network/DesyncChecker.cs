@@ -71,19 +71,20 @@ namespace CaptureTheFlag.Network
             {
                 string modifiers = string.Join(", ", c.Modifiers.Select(m => $"{m.Def.DefName} {m.TurnsLeft}"));
                 string item = c.HeldItem == null ? "no item" : $"{c.HeldItem.Def.DefName} {c.HeldItem.Id}";
-                summary.Add($"{c.LabelCap} of {c.Owner.Name}: node {c.OriginNode.Id}, AP {ToText(c.ActionPoints)}, stamina {ToText(c.Stamina)}, {item}, modifiers ({modifiers}), {(c.IsInAction ? "in action" : "idle")}");
+                summary.Add($"{c.LabelCap} of {c.Owner.Name}: node {GetNodeText(c)}, AP {ToText(c.ActionPoints)}, stamina {ToText(c.Stamina)}, {item}, modifiers ({modifiers}), {(c.IsInAction ? "in action" : "idle")}");
             }
 
             foreach (Entity e in Match.World.GetAllEntities())
             {
                 if (e is Door door) summary.Add($"Door {door.Id}: {(door.IsOpen ? "open" : "closed")}");
-                if (e is CtfItem || e.HasComponent<Comp_Trap>()) summary.Add($"{e.Def.DefName} {e.Id}: node {(e.OriginNode == null ? "none" : e.OriginNode.Id.ToString())}");
+                if (e is CtfItem || e.HasComponent<Comp_Trap>()) summary.Add($"{e.Def.DefName} {e.Id}: node {GetNodeText(e)}");
             }
             summary.Add($"{Match.World.GetAllEntities().Count} entities");
 
             return summary;
         }
 
+        private string GetNodeText(Entity e) => e.IsInWorld ? e.OriginNode.Id.ToString() : "none";
         private string ToText(float value) => value.ToString("F3", CultureInfo.InvariantCulture); // Computers can have different number formats
     }
 }

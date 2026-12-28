@@ -24,6 +24,7 @@ namespace CaptureTheFlag
         public List<Modifier> Modifiers { get; private set; } = new();
         public int JailTime => IsInJail ? GetModifier(ModifierDefOf.Jailed).TurnsLeft : 0;
         public bool IsInJail => HasModifier(ModifierDefOf.Jailed);
+        public bool NeedsToRespawn => !IsInWorld && !IsInJail; // Jail time is over, but no tile has been chosen yet
         public Dictionary<BlockmapNode, Action_Movement> PossibleMoves { get; private set; }
         public List<Action_UseAbility> ShownAbilities { get; private set; } // Abilities that have a button right now, also the ones that are not available
         public CharacterAction CurrentAction { get; private set; }
@@ -127,22 +128,31 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// The immediate effect of the jailed modifier. To send a character to jail, add that modifier instead of calling this.
+        /// <br/>Jail is not a place, the character is just not on the map anymore.
         /// </summary>
         public void MoveToJail()
         {
-            SetActionPointsToZero();
+            if (!IsInWorld) return; // Already in jail, only the time starts again
 
-            // Get a node within the jail zone
-            BlockmapNode targetNode = Owner.GetNextJailPosition();
-            while (!targetNode.IsPassable(this)) targetNode = Owner.GetNextJailPosition();
+            if (MovementComp.IsMoving) MovementComp.Stop(); // Can get tagged while walking past an opponent
+            SetActionPointsToZero();
 
             // Leave held item behind
             if (HeldItem != null) DropHeldItem();
 
-            Teleport(targetNode);
+            World.TakeOutOfWorld(this, updateWorld: false);
 
             // Inform player
             Owner.OnCharacterGotSentToJail(this);
+        }
+
+        /// <summary>
+        /// Brings this character back onto the map after jail. They can't act anymore in this turn.
+        /// </summary>
+        public void Respawn(BlockmapNode node)
+        {
+            World.PutIntoWorld(this, node, updateWorld: false);
+            AddModifier(ModifierDefOf.Respawned, turns: 1);
         }
 
         public void RefreshLabelText()
@@ -255,14 +265,14 @@ namespace CaptureTheFlag
         public override bool CanStopOn(BlockmapNode node) => Match.CanCharacterMoveOn(this, node);
         public BlockmapNode Node => OriginNode;
         public bool IsVisibleByOpponent => IsVisibleBy(Owner.Opponent.Actor);
-        public bool IsInOwnTerritory => Owner.Territory.ContainsNode(OriginNode);
-        public bool IsInNeutralTerritory => Match.NeutralZone.ContainsNode(OriginNode);
-        public bool IsInOpponentTerritory => Owner.Opponent.Territory.ContainsNode(OriginNode);
+        public bool IsInOwnTerritory => IsInWorld && Owner.Territory.ContainsNode(OriginNode);
+        public bool IsInNeutralTerritory => IsInWorld && Match.NeutralZone.ContainsNode(OriginNode);
+        public bool IsInOpponentTerritory => IsInWorld && Owner.Opponent.Territory.ContainsNode(OriginNode);
 
         // General
         public Sprite Avatar => CtfComp.Avatar;
         public float MaxActionPoints => CtfComp.MaxActionPoints;
-        public float ActionPointsPerTurn => CanAct ? MaxActionPoints : 0;
+        public float ActionPointsPerTurn => CanAct && IsInWorld ? MaxActionPoints : 0;
 
         public float MaxStamina => CtfComp.MaxStamina;
 
@@ -330,7 +340,7 @@ namespace CaptureTheFlag
         /// </summary>
         private Dictionary<BlockmapNode, Action_Movement> GetPossibleMoves()
         {
-            if (!IsOurTurn) return new Dictionary<BlockmapNode, Action_Movement>();
+            if (!IsOurTurn || !IsInWorld) return new Dictionary<BlockmapNode, Action_Movement>();
 
             Dictionary<BlockmapNode, Action_Movement> movements = new Dictionary<BlockmapNode, Action_Movement>();
 
@@ -392,14 +402,24 @@ namespace CaptureTheFlag
         /// </summary>
         private List<Action_UseAbility> GetShownAbilities()
         {
-            if (!IsOurTurn || !CanAct) return new List<Action_UseAbility>();
+            if (!IsOurTurn) return new List<Action_UseAbility>();
 
             List<Action_UseAbility> abilities = new List<Action_UseAbility>();
             foreach (AbilityDef def in DefDatabase<AbilityDef>.AllDefs)
             {
-                foreach (Entity target in def.Ability.GetTargets(this)) abilities.Add(new Action_UseAbility(this, def, target));
+                foreach (Entity target in GetAbilityTargets(def)) abilities.Add(new Action_UseAbility(this, def, target));
             }
             return abilities;
+        }
+
+        /// <summary>
+        /// Returns everything this character could use an ability on in their current situation, see Ability.GetTargets().
+        /// </summary>
+        public List<Entity> GetAbilityTargets(AbilityDef def)
+        {
+            if (!CanAct || def.IsForOutsideWorld == IsInWorld) return new List<Entity>();
+
+            return def.Ability.GetTargets(this);
         }
 
         /// <summary>
@@ -409,18 +429,8 @@ namespace CaptureTheFlag
 
         public string GetLabelText()
         {
-            string text = LabelCap;
-
-            if(Match.DevMode && Owner is AIPlayer aiPlayer)
-            {
-                text = aiPlayer.GetDevModeLabel(this);
-            }
-            else
-            {
-                if (IsInJail) text += $" (Jailed for {JailTime} turns)";
-            }
-            
-            return text;
+            if (Match.DevMode && Owner is AIPlayer aiPlayer) return aiPlayer.GetDevModeLabel(this);
+            return LabelCap;
         }
 
         #endregion

@@ -16,9 +16,9 @@ namespace BlockmapFramework
         FreeFloating = 1,
 
         /// <summary>
-        /// Entity is inside another entity's inventory.
+        /// Entity exists but has no position in the world, for example because it is in the inventory of another entity (see Entity.Holder).
         /// It does not occupy any node or cell, is not rendered and does not affect the navmesh or vision.
         /// </summary>
-        InInventory = 2
+        OutsideWorld = 2
     }
 }

@@ -4,7 +4,7 @@ How the characters of the computer opponent in [[Capture The Flag]] decide what 
 - **Rules**: one list, ordered by importance. The first rule that fits gives the character a job.
 - **Job**: how to do something (go to a node, chase, flee...) and when it is finished. It keeps its target over several turns. It ends when it is finished or when a more important rule fits.
 
-Characters that can tag someone right now always go first. If no rule fits at all, the character is stuck and goes to jail.
+Characters that can tag someone right now always go first. If no rule fits at all, the character is stuck and goes to jail. After jail, they respawn at a random place, rather away from others.
 
 Random things, like resting or changing the role, are decided once per turn and not with every step. The more tired a character is, the more likely they rest.
 

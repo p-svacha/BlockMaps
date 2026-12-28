@@ -25,6 +25,7 @@ namespace CaptureTheFlag
         private float LastClickTime = 0f;
 
         private Color TitleColor;
+        private Color JailTimeColor;
 
         public void Init(CtfMatch match, CtfCharacter character)
         {
@@ -33,6 +34,7 @@ namespace CaptureTheFlag
 
             TitleText.text = character.LabelCap;
             TitleColor = TitleText.color;
+            JailTimeColor = JailTimeText.color;
             PreviewImage.sprite = character.Avatar;
             SelectionButton.onClick.AddListener(SelectionButton_OnClick);
             Refresh();
@@ -43,8 +45,9 @@ namespace CaptureTheFlag
         public void Refresh()
         {
             TitleText.color = Character.IsInCurrentPhase ? TitleColor : UiColors.NOT_INTERACTABLE;
-            JailTimeText.gameObject.SetActive(Character.JailTime > 0);
-            JailTimeText.text = Character.JailTime.ToString();
+            JailTimeText.gameObject.SetActive(!Character.IsInWorld);
+            JailTimeText.text = Character.IsInJail ? Character.JailTime.ToString() : "!"; // The player has to choose where to respawn
+            JailTimeText.color = Character.IsInJail ? JailTimeColor : UiColors.IMPORTANT;
             ActionBar.SetValue(Character.ActionPoints, Character.MaxActionPoints);
             StaminaBar.SetValue(Character.Stamina, Character.MaxStamina);
         }
@@ -53,7 +56,7 @@ namespace CaptureTheFlag
         {
             if (Time.time - LastClickTime < DoubleClickTimeThreshold) // Double click detected
             {
-                Match.World.CameraPanToFocusEntity(Character, duration: 0.5f, false);
+                if (Character.IsInWorld) Match.World.CameraPanToFocusEntity(Character, duration: 0.5f, false);
             }
             else // Single click
             {
