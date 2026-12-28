@@ -14,7 +14,7 @@ namespace CaptureTheFlag
         // Components
         public Comp_CtfItem ItemComp { get; private set; }
         public ItemCategoryDef Category => ItemComp.Category;
-        public ItemRarityDef Rarity => ItemComp.Rarity;
+        public ItemRarityDef Rarity => Def.GetCompProperties<CompProperties_CtfItem>().Rarity; // Not from the comp, because ghost markers don't have any
 
         // Animation
         private const float ROTATION_SPEED = 20f;
@@ -32,7 +32,7 @@ namespace CaptureTheFlag
             if (comp is Comp_CtfItem item) ItemComp = item;
         }
 
-        protected override void OnInitialized()
+        protected override void OnGameObjectInitialized()
         {
             // Set rarity color and item texture on model
             MeshRenderer.materials[0].color = Rarity.Color;

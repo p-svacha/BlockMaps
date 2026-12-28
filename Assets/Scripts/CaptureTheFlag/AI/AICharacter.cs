@@ -133,7 +133,7 @@ namespace CaptureTheFlag.AI
         /// </summary>
         public CharacterAction GetNextAction()
         {
-            if (Character.PossibleMoves.Count == 0) return GetRestAction();
+            if (Character.PossibleMoves.Count == 0) return GetPickUpAction() ?? GetRestAction();
             if (Job is AIJob_SingleAction singleAction) Job = singleAction.InterruptedJob; // Continue what we did before
             if (!HasStartedTurn) OnCharacterStartsTurn();
 
@@ -224,6 +224,14 @@ namespace CaptureTheFlag.AI
         public Action_UseAbility GetRestAction()
         {
             return Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.Rest && a.CanPerformNow());
+        }
+
+        /// <summary>
+        /// Returns the action to pick up an item from the node this character is on, or null if that's not possible right now.
+        /// </summary>
+        public Action_UseAbility GetPickUpAction()
+        {
+            return Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.PickUpItem && a.CanPerformNow());
         }
 
         /// <summary>

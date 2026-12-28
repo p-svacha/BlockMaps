@@ -1,6 +1,6 @@
 How the characters of the computer opponent in [[Capture The Flag]] decide what to do. They act one after another, one [[Node]] at a time, and decide anew before every step.
 
-- **Role**: attacker or defender, for a long time. Decides which rules a character has. Attackers that have nothing useful to do become defenders. There is always at least one defender: if none is left at the start of a turn (jail counts as gone), the attacker closest to the flag becomes one.
+- **Role**: attacker or defender, for a long time. Decides which rules a character has. Attackers that have nothing useful to do become defenders. There are always at least two defenders: if some are missing at the start of a turn (jail counts as gone), the attackers closest to the flag become some.
 - **Rules**: one list, ordered by importance. The first rule that fits gives the character a job.
 - **Job**: how to do something (go to a node, chase, flee...) and when it is finished. It keeps its target over several turns. It ends when it is finished or when a more important rule fits.
 
@@ -12,7 +12,7 @@ Random things, like resting or changing the role, are decided once per turn and 
 
 When going to a random place, characters prefer places away from their teammates, so they spread out. Attackers also prefer places away from opponents they see. That's how they find gaps, and pull away opponents who follow them.
 
-**Items**: characters get items close by that their team has seen, how far they go changes every turn. Each turn there is a chance that they use their item as soon as it makes some sense:
+**Items**: characters get items close by that their team has seen, how far they go changes every turn. If they happen to stand on one, they always pick it up. Each turn there is a chance that they use their item as soon as it makes some sense:
 - Food when enough stamina is missing
 - The cloak to sneak into opponent territory, or up on opponents in their own
 - Traps on the way of an opponent, to them or to their flag. If they see nobody, defenders guess a way

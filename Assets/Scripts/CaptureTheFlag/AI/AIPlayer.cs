@@ -14,6 +14,8 @@ namespace CaptureTheFlag.AI
         private const float DEFEND_PERIMETER_RADIUS = 60; // Transition cost
         private const int BORDER_WIDTH = 10; // Tiles
 
+        private const int MIN_DEFENDERS = 2;
+
         private List<CtfCharacter> ShuffledCharacters;
         private int CurrentCharacterIndex; // Resets each turn - each character performs all actions before the next one starts (except for direct tags, which always go first)
         private CharacterAction CurrentAction; // Actions are performed one after the other
@@ -84,7 +86,7 @@ namespace CaptureTheFlag.AI
             ShuffledCharacters = Characters.GetShuffledList();
 
             foreach (AICharacter c in AICharacters.Values) c.OnPlayerStartsTurn();
-            MakeSureThereIsADefender();
+            MakeSureThereAreEnoughDefenders();
 
             // See if we should check any last known position of an opponent
             foreach(CtfCharacter opponentCharacter in OpponentCharacters)
@@ -227,16 +229,16 @@ namespace CaptureTheFlag.AI
         #region Logic
 
         /// <summary>
-        /// If there is no defender outside of jail, the attacker closest to the own flag becomes one.
+        /// If there are not enough defenders outside of jail, the attackers closest to the own flag become some.
         /// </summary>
-        private void MakeSureThereIsADefender()
+        private void MakeSureThereAreEnoughDefenders()
         {
             List<AICharacter> freeCharacters = AICharacters.Values.Where(c => !c.Character.IsInJail).ToList();
-            if (freeCharacters.Count == 0) return;
-            if (freeCharacters.Any(c => c.Role == AICharacterRole.Defender)) return;
+            int numMissing = MIN_DEFENDERS - freeCharacters.Count(c => c.Role == AICharacterRole.Defender);
+            if (numMissing <= 0) return;
 
-            AICharacter closest = freeCharacters.OrderBy(c => Vector2Int.Distance(c.Character.OriginNode.WorldCoordinates, Flag.OriginNode.WorldCoordinates)).First();
-            closest.SetRole(AICharacterRole.Defender, "because there is no other defender");
+            List<AICharacter> closestAttackers = freeCharacters.Where(c => c.Role == AICharacterRole.Attacker).OrderBy(c => Vector2Int.Distance(c.Character.OriginNode.WorldCoordinates, Flag.OriginNode.WorldCoordinates)).Take(numMissing).ToList();
+            foreach (AICharacter c in closestAttackers) c.SetRole(AICharacterRole.Defender, "because there are not enough defenders");
         }
 
         public void UnmarkOpponentCharactersLastPositionToBeChecked(CtfCharacter c)

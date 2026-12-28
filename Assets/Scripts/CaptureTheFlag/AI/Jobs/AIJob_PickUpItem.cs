@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Job to go to an item and pick it up.
+    /// Job to go to an item. As soon as we are there, AIRule_PickUpItemNow picks it up.
     /// </summary>
     public class AIJob_PickUpItem : AIJob_MoveToNode
     {
@@ -28,14 +28,6 @@ namespace CaptureTheFlag.AI
 
             reason = "the path is blocked";
             return !Path.CanPass(Character);
-        }
-
-        public override CharacterAction GetNextAction()
-        {
-            if (Character.OriginNode != TargetNode) return base.GetNextAction();
-
-            Action_UseAbility pickUp = Character.ShownAbilities.First(a => a.Def == AbilityDefOf.PickUpItem && a.Target == Item);
-            return pickUp.CanPerformNow() ? pickUp : null;
         }
     }
 }

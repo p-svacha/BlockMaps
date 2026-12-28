@@ -76,7 +76,8 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 - Vision cutoff also cuts solid bodies (`DynamicNode.IsHiddenByVisionCutoff`), `WallMeshGenerator` closes them with a flat face.
 - `World.ActiveVisionActor` is whose view is rendered; null means everything is shown.
 - `Entity.VisibilityMode` (starting value from the `EntityDef`, changed with `SetVisibilityMode()`): `Normal`, `Invisible` (only seen by its own actor) or `Revealed` (seen by everyone). Ask with `IsVisibleBy(actor)` / `IsHiddenFrom(actor)`.
-- Removed entities leave ghost markers for actors that had explored them.
+- Removed entities leave ghost markers for actors that had explored them. They have no components and look like the entity (`OnGameObjectInitialized()`). Hovered ones are in `World.HoveredGhostMarker`, not in `HoveredEntity`.
+- Entities that are only explored may already be elsewhere or in an inventory (`OriginNode` is null then). For everything shown to the player, use `GetLastSeenInfo(actor)`.
 
 ## Rendering
 

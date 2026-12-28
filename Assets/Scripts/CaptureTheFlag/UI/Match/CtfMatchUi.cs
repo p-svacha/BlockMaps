@@ -142,7 +142,7 @@ namespace CaptureTheFlag.UI
             }
 
             // Add item or trap
-            Entity hoveredEntity = Match.World?.HoveredEntity;
+            Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
             if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCap, item.Rarity.Color);
             else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Trap>()) text += "\n" + hoveredEntity.LabelCap;
 

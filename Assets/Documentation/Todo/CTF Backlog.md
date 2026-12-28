@@ -1,6 +1,13 @@
 Todo's for [[Capture The Flag]].
 
-### List of items
+## Features
+- A new toggle (in the button group bottom right) that is shown when a character is selected.
+	- When toggled on, it the movement of a character should stop when an opponent enters their vision (only opponents that haven't been visible by actor before, so actor-wide, not character-specific).
+	- Reason is, that currently optimal play is moving node by node. But that is also very cumbersome and unfun.
+- Vision cutoff toggle should always be available, together with small ^ and v buttons to change altitude (also alt+scroll should change altitude). When active while character is selected, it is still automatic (just like now). But could be useful to also see inside buildings without having to have a character nearby or in it.
+	- Exact altitude doesnt need be shown as number
+
+## List of items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
 		- Energy-Drink: +10 AP
@@ -33,7 +40,6 @@ Todo's for [[Capture The Flag]].
 - Items should be able to spawn on water nodes to give an additional reason to go into water
 - Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
 	- min, max is removed by a constant given by this frequency. current is medium
- - Pictures for the traps
 - give items a visual effect
 	- consumable effect (maybe throw item in air and then back on to character)
 	- passive effect (visual permanent effect on character)
@@ -48,7 +54,6 @@ Todo's for [[Capture The Flag]].
 - There needs to be more feedback when certain things happen
 - [[Notification|Notifications]]:
 	- sound when a new one arrives
-	- the buttons for notifications, grid and vision cutoff should be less prominent than End Turn
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile
 
@@ -64,11 +69,13 @@ Todo's for [[Capture The Flag]].
 
 
 ## Multiplayer
-- Once playtested it a long time ago, and it surprisingly worked for a full game
-- Find issues with current netcode
-- Find desync-recognizer and desync-fixer
+- only needed for LAN atm
+- Once playtested it a long time ago with current code, and it surprisingly worked for a full LAN game
+- Analyze current multiplayer code, decide if fundamentals or good or if it needs a general rework
+- Add a desync-recognizer and desync-fixer
 - Test multiplayer again with new netcode
 - Sync abilities and item actions (use, drop, swap, pick up, effects, etc.)
+- Notifications probably don't need sync as they are player-situation specific and can run local
 - Change how multiplayer works
 	- Currently its fully simultaneous, which means that it often matters who is quicker to move characters, and that there can be "races", which doesn't feel right for a turn based tactics game. But I still want some kind of simulatenous turns to minimize time, where one player simply has to wait for the other.
 	- New proposal: 2-phase simulatenous turns:
@@ -76,17 +83,12 @@ Todo's for [[Capture The Flag]].
 		- 2. phase: Both players can act with all offensive characters (in enemy map half)
 		- Like this there should be almost no "race" conflicts while still having simultenous turns, since both players move characters in opposing halfs.
 
-## Multiplayer Servers
-- try hosting a dedicated server that handles connections
-- if that works, create lobby browser
-- if that works, try hosting the game on a website
-
 ## From playtest
 - moving characters should have indicator on top rowd
 - enemies disappear for a second when moving through own character
-- make flag pole be in center of tile
+- make flag pole be in center of tile, maybe change it more to something like a banner
+	- Currently its not always clear which the flag is on because pole is in the corner
 - give preview of where climbing is possible without needing ability to move there right now
-- AI flees from ally towards its own territory, even though own character is closer to the center than it. It should go further into enemy territory
 - mark nodes in neutral territory with enemies on them not as passable/green
 
 ## Unsorted
@@ -159,6 +161,7 @@ Todo's for [[Capture The Flag]].
 - Forest Generator:
 	- elevated path towards building door (with stairs if necessary)
 	- bridges when paths go over water
+	- remove elevated part of roofs
 - Caste ruins:
 	- inspired by ruine farnsburg
 	- Mix of inside and outside areas

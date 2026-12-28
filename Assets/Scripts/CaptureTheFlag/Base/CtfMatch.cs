@@ -75,7 +75,7 @@ namespace CaptureTheFlag
         // Notifications
         public List<Notification> Notifications { get; private set; } = new(); // All of this match, also the ones that the player removed from the list
         private HashSet<CtfCharacter> VisibleOpponents = new(); // Opponents that the local player saw in the last tick
-        private HashSet<CtfCharacter> OpponentsSpottedThisTurn = new();
+        private HashSet<CtfCharacter> OpponentsSpottedThisPhase = new(); // Gets cleared at the start of the player turn and the NPC turn
 
         // Display options
         public bool IsVisionCutoffEnabled { get; private set; }
@@ -283,7 +283,7 @@ namespace CaptureTheFlag
             else
             {
                 AddNotification(NotificationDefOf.OpponentTrapped, trap.WorldPosition, victim.LabelCap, trap.Label);
-                OpponentsSpottedThisTurn.Add(victim); // The trap can also make them visible, but one notification is enough
+                OpponentsSpottedThisPhase.Add(victim); // The trap can also make them visible, but one notification is enough
             }
         }
 
@@ -308,7 +308,7 @@ namespace CaptureTheFlag
             State = MatchState.PlayerTurn;
             Turn++;
             UI.SetTurn(Turn);
-            OpponentsSpottedThisTurn.Clear();
+            OpponentsSpottedThisPhase.Clear();
             foreach (Player p in Players) p.OnStartTurn();
             UI.UpdateSelectionPanels();
             if (SelectedCharacter != null) RefreshSelectedCharacter();
@@ -338,6 +338,7 @@ namespace CaptureTheFlag
         public void StartNpcTurn()
         {
             State = MatchState.NpcTurn;
+            OpponentsSpottedThisPhase.Clear();
 
             UI.ShowCenterNotification("NPC Turn", Color.cyan);
 
@@ -468,7 +469,7 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Tells the local player about opponents that just became visible, but only once per turn for each.
+        /// Tells the local player about opponents that just became visible, but only once per player turn and NPC turn for each.
         /// </summary>
         private void UpdateVisibleOpponents()
         {
@@ -476,7 +477,7 @@ namespace CaptureTheFlag
             {
                 bool isVisible = !opponent.IsInJail && opponent.IsVisibleBy(LocalPlayer.Actor);
                 if (!isVisible) VisibleOpponents.Remove(opponent);
-                else if (VisibleOpponents.Add(opponent) && OpponentsSpottedThisTurn.Add(opponent)) AddNotification(NotificationDefOf.OpponentSpotted, opponent.WorldPosition, opponent.LabelCap);
+                else if (VisibleOpponents.Add(opponent) && OpponentsSpottedThisPhase.Add(opponent)) AddNotification(NotificationDefOf.OpponentSpotted, opponent, opponent.LabelCap);
             }
         }
 
@@ -800,13 +801,20 @@ namespace CaptureTheFlag
         /// </summary>
         public void AddNotification(NotificationDef def, List<Vector3> positions, params string[] textArguments)
         {
-            Notification notification = new Notification(def, string.Format(def.Text, textArguments), positions, Turn);
-            Notifications.Add(notification);
-            UI.AddNotification(notification);
+            AddNotification(new Notification(def, string.Format(def.Text, textArguments), positions, Turn));
         }
         public void AddNotification(NotificationDef def, Vector3 position, params string[] textArguments)
         {
             AddNotification(def, new List<Vector3>() { position }, textArguments);
+        }
+        public void AddNotification(NotificationDef def, Entity entity, params string[] textArguments) // Leads to where the entity was last seen
+        {
+            AddNotification(new Notification(def, string.Format(def.Text, textArguments), new List<Vector3>() { entity.WorldPosition }, Turn, entity));
+        }
+        private void AddNotification(Notification notification)
+        {
+            Notifications.Add(notification);
+            UI.AddNotification(notification);
         }
 
         public void ToggleDevMode() => SetDevMode(!DevMode);

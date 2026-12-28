@@ -11,7 +11,7 @@ Some things get explored without being visible, because a ray hit something atta
 - nodes on top of and in front of a visible [[Block Wall]]
 - nodes seen from below, like a ceiling. Nothing standing on them is revealed.
 
-For entities, each actor remembers where it last saw them. They are drawn darker there, and transparent if they can move. If a known entity disappears unseen, a **ghost marker** stays until the actor looks there again.
+For entities, each actor remembers where it last saw them. They are drawn darker there, and transparent if they can move. If a known entity disappears unseen, a **ghost marker** that looks the same stays until the actor looks there again.
 
 The **visibility mode** of an entity decides how other actors can see it. Its own actor always sees it.
 - **Normal**: when it is in their vision.

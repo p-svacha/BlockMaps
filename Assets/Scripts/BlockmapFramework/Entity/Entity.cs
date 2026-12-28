@@ -263,22 +263,29 @@ namespace BlockmapFramework
         /// <summary>
         /// Initializes this entity as a ghost marker.
         /// <br/>See IsGhostMarker attribute for more info.
+        /// <br/>It looks like the removed entity and is only known by the given actor, where they have last seen it.
         /// </summary>
-        public void InitAsGhostMarker(World world, EntityDef def, Actor owner, LastSeenInfo lastSeenInfo)
+        public void InitAsGhostMarker(World world, Entity removedEntity, Actor seenBy, LastSeenInfo lastSeenInfo)
         {
             IsGhostMarker = true;
 
             World = world;
-            Def = def;
-            Actor = owner;
+            Def = removedEntity.Def;
+            Actor = removedEntity.Actor;
+            overrideHeight = removedEntity.overrideHeight;
+            Rotation = removedEntity.Rotation;
+            IsMirrored = removedEntity.IsMirrored;
+            Variant = removedEntity.Variant;
+
+            OriginNode = lastSeenInfo.OriginNode;
             OccupiedNodes = new HashSet<BlockmapNode>(lastSeenInfo.OccupiedNodes);
+            LastSeenInfo = new Dictionary<Actor, LastSeenInfo>();
+            foreach (Actor a in World.GetAllActors()) LastSeenInfo.Add(a, a == seenBy ? lastSeenInfo : null);
+
             InitializeGameObject();
-            MeshObject.layer = 0;
             SetFogOfWarTintAndTransparency();
             Wrapper.name = $"{Label}_ghost-marker";
-            // Store exact world position and rotation in wrapper transform
-            Wrapper.transform.position = lastSeenInfo.Position;
-            Wrapper.transform.rotation = lastSeenInfo.Rotation;
+            UpdateMeshObjectTransform();
         }
 
         /// <summary>
@@ -387,6 +394,9 @@ namespace BlockmapFramework
                 SelectionIndicator.orthographicSize = 0.5f;
                 ShowSelectionIndicator(false);
             }
+
+            // Subclass hook
+            OnGameObjectInitialized();
         }
 
         /// <summary>
@@ -483,6 +493,12 @@ namespace BlockmapFramework
         protected virtual void OnInitialized() { }
 
         /// <summary>
+        /// Gets called when the mesh of this entity has been created, so that subtypes can change how it looks.
+        /// <br/>Also gets called for ghost markers, which have no components.
+        /// </summary>
+        protected virtual void OnGameObjectInitialized() { }
+
+        /// <summary>
         /// Gets called before intialization is started.
         /// </summary>
         protected virtual void OnStartInitialization() { }
@@ -528,7 +544,7 @@ namespace BlockmapFramework
         public void RenderGhostMarker()
         {
             if (!IsGhostMarker) throw new System.Exception("Only call for ghost markers");
-            SetMeshObjectTransform(Wrapper.transform.position, Wrapper.transform.rotation);
+            UpdateMeshObjectTransform();
         }
 
         /// <summary>
@@ -588,6 +604,7 @@ namespace BlockmapFramework
         public bool IsVisibleBy(Actor actor)
         {
             if (IsInInventory) return false; // An entity can never be visible inside an inventory
+            if (IsGhostMarker) return false; // Doesn't exist anymore
 
             if (actor == null) return true; // Everything is visible
             if (Actor == actor) return true; // This entity belongs to the given actor
@@ -653,7 +670,7 @@ namespace BlockmapFramework
             {
                 if (IsInInventory)
                 {
-                    MeshCollider.enabled = false;
+                    MeshCollider.enabled = IsExploredBy(player); // Still drawn where the actor has last seen it, so it must also still be possible to hover it there
                     VisionColliderObject.SetActive(false);
                 }
                 else
@@ -731,16 +748,6 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Showes or hides the ghost marker. Only relevant for ghost markers.
-        /// </summary>
-        public void SetGhostMarkerVisibility(bool show)
-        {
-            if (!IsGhostMarker) throw new System.Exception("Only call this for ghost markers.");
-            MeshRenderer.enabled = show;
-            MeshCollider.enabled = show;
-        }
-
-        /// <summary>
         /// Returns the world position and rotation where this entity should be rendered based on the currently active vision actor.
         /// </summary>
         public void GetCurrentRenderPosition(out bool doRender, out Vector3? position, out Quaternion? rotation)
@@ -798,8 +805,10 @@ namespace BlockmapFramework
         private bool IsHiddenByVisionCutoff(Actor activeVisionActor)
         {
             if (!World.DisplaySettings.IsVisionCutoffEnabled) return false;
-            if (MinAltitude <= World.DisplaySettings.VisionCutoffAltitude) return false;
-            if (GetLastSeenInfo(activeVisionActor).OriginNode is DynamicNode dynamicNode && dynamicNode.HasBody && !dynamicNode.IsHiddenByVisionCutoff) return false; // we always render entities attached to solid bodies that are drawn
+
+            BlockmapNode lastSeenNode = GetLastSeenInfo(activeVisionActor).OriginNode; // Entities in an inventory have no origin node themselves
+            if (GetMinAltitude(lastSeenNode) <= World.DisplaySettings.VisionCutoffAltitude) return false;
+            if (lastSeenNode is DynamicNode dynamicNode && dynamicNode.HasBody && !dynamicNode.IsHiddenByVisionCutoff) return false; // we always render entities attached to solid bodies that are drawn
 
             return true;
         }
@@ -866,7 +875,8 @@ namespace BlockmapFramework
         public virtual Vector3Int Dimensions => Def.VariableHeight ? new Vector3Int(Def.Dimensions.x, overrideHeight, Def.Dimensions.z) : Def.Dimensions;
         public Vector2Int Dimensions2d => new Vector2Int(Dimensions.x, Dimensions.z);
 
-        public int MinAltitude => Mathf.FloorToInt(GetWorldPosition(OriginNode, Rotation, Height, IsMirrored).y / World.NodeHeight); // Rounded down to y-position of its center
+        public int MinAltitude => GetMinAltitude(OriginNode);
+        private int GetMinAltitude(BlockmapNode originNode) => Mathf.FloorToInt(GetWorldPosition(originNode, Rotation, Height, IsMirrored).y / World.NodeHeight); // Rounded down to y-position of its center
         public int MaxAltitude => Mathf.CeilToInt((GetWorldPosition(OriginNode, Rotation, Height, IsMirrored).y / World.NodeHeight) + (Height - 1)); // Rounded up to y-position of its center + height
         public int Height => Dimensions.y;
         public float WorldHeight => World.GetWorldY(Height);

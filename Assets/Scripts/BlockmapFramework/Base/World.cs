@@ -164,6 +164,7 @@ namespace BlockmapFramework
         public DynamicNode HoveredGroundNode { get; private set; }
         public DynamicNode HoveredDynamicNode { get; private set; }
         public Entity HoveredEntity { get; private set; }
+        public Entity HoveredGhostMarker { get; private set; } // Separate from HoveredEntity, because the entity doesn't exist anymore
         public Chunk HoveredChunk { get; private set; }
         public WaterBody HoveredWaterBody { get; private set; }
         public Fence HoveredFence { get; private set; }
@@ -437,6 +438,7 @@ namespace BlockmapFramework
 
             Entity oldHoveredEntity = HoveredEntity;
             Entity newHoveredEntity = null;
+            Entity newHoveredGhostMarker = null;
 
             WaterBody oldHoveredWaterBody = HoveredWaterBody;
             WaterBody newHoveredWaterBody = null;
@@ -546,9 +548,12 @@ namespace BlockmapFramework
 
                     if (hitEntity != null && hitEntity.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
                     {
-                        newHoveredEntity = hitEntity;
-                        newHoveredNode = hitEntity.OccupiedNodes.FirstOrDefault(n => n.WorldCoordinates == HoveredWorldCoordinates);
-                        newHoveredChunk = newHoveredNode != null ? newHoveredNode.Chunk : hitEntity.Chunk;
+                        if (hitEntity.IsGhostMarker) newHoveredGhostMarker = hitEntity;
+                        else newHoveredEntity = hitEntity;
+
+                        LastSeenInfo lastSeenInfo = hitEntity.GetLastSeenInfo(ActiveVisionActor); // It is drawn there, but may already be somewhere else
+                        newHoveredNode = lastSeenInfo.OccupiedNodes.FirstOrDefault(n => n.WorldCoordinates == HoveredWorldCoordinates);
+                        newHoveredChunk = newHoveredNode != null ? newHoveredNode.Chunk : lastSeenInfo.OriginNode.Chunk;
                         break;
                     }
                 }
@@ -561,8 +566,10 @@ namespace BlockmapFramework
                     if (hitEntity != null && hitEntity.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
                     {
                         newHoveredEntity = hitEntity;
-                        newHoveredNode = hitEntity.OccupiedNodes.FirstOrDefault(n => n.WorldCoordinates == HoveredWorldCoordinates);
-                        newHoveredChunk = newHoveredNode != null ? newHoveredNode.Chunk : hitEntity.Chunk;
+
+                        LastSeenInfo lastSeenInfo = hitEntity.GetLastSeenInfo(ActiveVisionActor); // It is drawn there, but may already be somewhere else
+                        newHoveredNode = lastSeenInfo.OccupiedNodes.FirstOrDefault(n => n.WorldCoordinates == HoveredWorldCoordinates);
+                        newHoveredChunk = newHoveredNode != null ? newHoveredNode.Chunk : lastSeenInfo.OriginNode.Chunk;
                         break;
                     }
                 }
@@ -575,6 +582,7 @@ namespace BlockmapFramework
             HoveredDynamicNode = newHoveredDynamicNode;
             HoveredChunk = newHoveredChunk;
             HoveredEntity = newHoveredEntity;
+            HoveredGhostMarker = newHoveredGhostMarker;
             HoveredWaterBody = newHoveredWaterBody;
             HoveredFence = newHoveredFence;
             HoveredWall = newHoveredWall;
@@ -1635,9 +1643,8 @@ namespace BlockmapFramework
         {
             // Create entity as ghost marker
             Entity newGhostMarker = (Entity)System.Activator.CreateInstance(removedEntity.Def.EntityClass);
-            newGhostMarker.InitAsGhostMarker(this, removedEntity.Def, removedEntity.Actor, lastSeenInfo);
+            newGhostMarker.InitAsGhostMarker(this, removedEntity, actor, lastSeenInfo);
             actor.GhostMarkers.Add(newGhostMarker);
-            newGhostMarker.SetGhostMarkerVisibility(ActiveVisionActor == actor);
         }
         public void RemoveGhostMarkers(Actor actor, HashSet<BlockmapNode> nodes) // Removes all ghost markers for the given actor that touch one of the given nodes
         {
@@ -2388,15 +2395,6 @@ namespace BlockmapFramework
         {
             ActiveVisionActor = actor;
             UpdateVisibility();
-
-            // Ghost markers
-            foreach(Actor a in GetAllActors())
-            {
-                foreach (Entity ghostMaker in a.GhostMarkers)
-                {
-                    ghostMaker.SetGhostMarkerVisibility(actor == a);
-                }
-            }
         }
 
         public void CameraJumpToFocusEntity(Entity e)

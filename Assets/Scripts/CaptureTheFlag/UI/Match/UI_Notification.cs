@@ -8,8 +8,8 @@ using TMPro;
 namespace CaptureTheFlag.UI
 {
     /// <summary>
-    /// A notification in the list on the right side of the screen. Slides in and flashes when it is new. Shows its text and an arrow to where it happened when hovered.
-    /// <br/>Left click moves the camera to where it happened, right click removes it from the list.
+    /// A notification in the list on the right side of the screen. Slides in and flashes when it is new. Shows its text and an arrow to its position when hovered.
+    /// <br/>Left click moves the camera to its position, right click removes it from the list.
     /// <br/>In the history, the text is always shown, and it doesn't move and can't be removed.
     /// </summary>
     public class UI_Notification : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
@@ -62,6 +62,8 @@ namespace CaptureTheFlag.UI
 
         private void Update()
         {
+            if (IsHovered) ShowArrow(); // The position can change
+
             if (IsInHistory) return;
             if (Age >= SLIDE_DURATION + FLASH_DURATION) return;
 
@@ -105,9 +107,9 @@ namespace CaptureTheFlag.UI
         /// </summary>
         private void ShowArrow()
         {
-            if (Notification.Positions.Count == 0) return;
+            if (Positions.Count == 0) return;
 
-            Match.UI.PositionArrow.Show(Match.World.Camera.Camera, Notification.Positions[NextPositionIndex]);
+            Match.UI.PositionArrow.Show(Match.World.Camera.Camera, Positions[NextPositionIndex]);
         }
 
         public void OnPointerClick(PointerEventData eventData)
@@ -122,11 +124,13 @@ namespace CaptureTheFlag.UI
         private void MoveCameraToNextPosition()
         {
             if (Match.State == MatchState.NpcTurn) return; // The camera follows the bots
-            if (Notification.Positions.Count == 0) return;
+            if (Positions.Count == 0) return;
 
-            Match.World.Camera.PanTo(CAMERA_PAN_DURATION, Notification.Positions[NextPositionIndex]);
-            NextPositionIndex = (NextPositionIndex + 1) % Notification.Positions.Count;
+            Match.World.Camera.PanTo(CAMERA_PAN_DURATION, Positions[NextPositionIndex]);
+            NextPositionIndex = (NextPositionIndex + 1) % Positions.Count;
             ShowArrow();
         }
+
+        private List<Vector3> Positions => Notification.GetPositions(Match.LocalPlayer.Actor);
     }
 }

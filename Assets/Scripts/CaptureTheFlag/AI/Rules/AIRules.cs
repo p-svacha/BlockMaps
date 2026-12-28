@@ -16,6 +16,7 @@ namespace CaptureTheFlag.AI
         {
             // Instant opportunities
             new AIRule_CaptureFlagNow(),
+            new AIRule_PickUpItemNow(),
             new AIRule_TagNow(),
             new AIRule_UseItem(),
 
