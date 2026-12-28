@@ -11,9 +11,9 @@ namespace CaptureTheFlag
     public class ModifierDef : Def
     {
         /// <summary>
-        /// If this is something good for the character. Only used for display.
+        /// If this is something good or bad for the character. Only used for display.
         /// </summary>
-        public bool IsGood { get; init; } = true;
+        public Sentiment Sentiment { get; init; } = Sentiment.Good;
 
         /// <summary>
         /// How many stars get added to or removed from skills.
@@ -52,7 +52,7 @@ namespace CaptureTheFlag
                     Label = "jailed",
                     Description = "Unable to do anything.",
                     UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
-                    IsGood = false,
+                    Sentiment = Sentiment.Bad,
                     ImmediateEffect = character => character.MoveToJail(),
                     PreventsActing = true,
                 },
@@ -90,7 +90,7 @@ namespace CaptureTheFlag
                     Label = "visible",
                     Description = "Covered in color. Can be seen by the opponent everywhere, even when invisible.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "ColorTrap"),
-                    IsGood = false,
+                    Sentiment = Sentiment.Bad,
                     VisibilityMode = VisibilityMode.Revealed,
                 },
 
@@ -100,7 +100,7 @@ namespace CaptureTheFlag
                     Label = "trapped",
                     Description = "Unable to do anything. Can be seen by the opponent everywhere, even when invisible.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "BearTrap"),
-                    IsGood = false,
+                    Sentiment = Sentiment.Bad,
                     ImmediateEffect = character => character.SetActionPointsToZero(),
                     PreventsActing = true,
                     VisibilityMode = VisibilityMode.Revealed,

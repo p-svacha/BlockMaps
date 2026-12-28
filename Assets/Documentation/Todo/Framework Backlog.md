@@ -1,3 +1,7 @@
+
+## General
+- Move away completely from built-in render pipeline and go to URP
+
 ## Bugs
 - In RoomPerspective cutoff mode, sometimes the edge of walls that should be invisible because of perspective still get rendered because adjacent wall does too (fog of war overlap)
 - fix: water fill algorithm should stop after a while (like 1000 tiles?)
@@ -12,6 +16,9 @@
 - find better solution for z fighting (instead of offset)
 
 ## Vision
+- Currently there are 2 main issues with vision
+	- It is not very performant, sometimes there's slightly noticeable FPS spikes when updating vision
+	- It is too strict. Often things, that feel like should be visible from a characters perspective, are not. Mostly due to the 1-ray-rule per object. It should be a bit more lenient
 - Walls adjacent to vision blocking entities should be visible if node is visible
 	- maybe make walls on explored nodes also explored by default
 - Vision blind spots: single nodes or wall columns sometimes stay hidden although they should be visible, because only their center is checked

@@ -10,6 +10,7 @@ The category decides how an item is used and which level of the interaction [[Sk
 Some items place an [[Entity]] in the world when used, up to 4 nodes away and only on visible ground.
 
 **Traps** are placed like this and can't be seen by the opponent. They can be placed on top of invisible characters and hidden traps, so nothing is given away. A trap goes off when an opponent walks onto any of its tiles: they stop there, only pay for the distance they walked, and the trap is gone. Being on a tile when the trap gets placed doesn't count.
+The owner of the trap then knows where the victim is, except if they go to jail.
 - **Color trap**: "visible" for 5 turns.
 - **Bear trap**: "trapped" for this turn and the next 3: can't do anything and is visible.
 - **Jail trap**: the victim goes to jail, wherever the trap is.

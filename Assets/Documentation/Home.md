@@ -24,7 +24,7 @@ Mini-wiki for the BlockMaps framework and the projects using it. One page per te
 - [[The Thorium Challenge]]
 
 ## Framework todo
-- [[Current Work]] · [[Framework Backlog]]
+- [[Framework Backlog]]
 
 ## Guides
 - [[Making Entity Models]] · [[Extracting Retro Textures]]

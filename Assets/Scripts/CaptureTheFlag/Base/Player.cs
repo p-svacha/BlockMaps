@@ -82,7 +82,10 @@ namespace CaptureTheFlag
 
         public virtual void OnCharacterGotSentToJail(CtfCharacter c) { }
 
-        public virtual void OnCharacterGotReleasedFromJail(CtfCharacter c) { }
+        public virtual void OnCharacterGotReleasedFromJail(CtfCharacter c)
+        {
+            if (this == Match.LocalPlayer) Match.AddNotification(NotificationDefOf.ReleasedFromJail, c.WorldPosition, c.LabelCap);
+        }
 
         public BlockmapNode GetNextJailPosition()
         {

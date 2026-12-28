@@ -13,6 +13,21 @@ namespace CaptureTheFlag
         public static readonly Color STANDARD = new Color(0.9f, 0.9f, 0.92f);
         public static readonly Color NOT_INTERACTABLE = new Color(0.45f, 0.45f, 0.48f);
 
+        public static readonly Color GOOD = new Color(0.45f, 0.75f, 0.4f);
+        public static readonly Color NEUTRAL = new Color(0.9f, 0.75f, 0.35f);
+        public static readonly Color BAD = new Color(0.8f, 0.3f, 0.3f);
+
+        public static Color GetSentimentColor(Sentiment sentiment)
+        {
+            return sentiment switch
+            {
+                Sentiment.Good => GOOD,
+                Sentiment.Neutral => NEUTRAL,
+                Sentiment.Bad => BAD,
+                _ => throw new System.Exception($"Sentiment {sentiment} has no color.")
+            };
+        }
+
         /// <summary>
         /// Returns the text with tags so that it is displayed in the color for important things.
         /// </summary>

@@ -69,7 +69,13 @@ namespace CaptureTheFlag
         public MatchState State { get; private set; }
         public bool IsMatchRunning => (State == MatchState.CountdownBeforePlayerTurn || State == MatchState.PlayerTurn || State == MatchState.WaitingForOtherPlayerTurn || State == MatchState.NpcTurn);
         public int CurrentTick { get; private set; }
+        public int Turn { get; private set; } // Starts at 1. A turn consists of the player turn and the NPC turn after it.
         private float CountdownBeforePlayerTurn;
+
+        // Notifications
+        public List<Notification> Notifications { get; private set; } = new(); // All of this match, also the ones that the player removed from the list
+        private HashSet<CtfCharacter> VisibleOpponents = new(); // Opponents that the local player saw in the last tick
+        private HashSet<CtfCharacter> OpponentsSpottedThisTurn = new();
 
         // Display options
         public bool IsVisionCutoffEnabled { get; private set; }
@@ -242,12 +248,12 @@ namespace CaptureTheFlag
             if(LocalPlayerZone.ContainsNode(node) && characters.Any(x => x.Owner == LocalPlayer)) // send opponent characters to their jail
             {
                 foreach (CtfCharacter opponentCharacter in characters.Where(x => x.Owner == Opponent))
-                    opponentCharacter.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
+                    TagCharacter(opponentCharacter, tagger: characters.First(x => x.Owner == LocalPlayer));
             }
             if (OpponentZone.ContainsNode(node) && characters.Any(x => x.Owner == Opponent)) // send own characters to own jail
             {
                 foreach (CtfCharacter ownCharacter in characters.Where(x => x.Owner == LocalPlayer))
-                    ownCharacter.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
+                    TagCharacter(ownCharacter, tagger: characters.First(x => x.Owner == Opponent));
             }
 
             // Update possible actions for all characters
@@ -257,6 +263,28 @@ namespace CaptureTheFlag
             // Update UI
             if (action.Character.Owner == LocalPlayer) UI.UpdateSelectionPanel(action.Character);
             if (SelectedCharacter == action.Character) RefreshSelectedCharacter(); // Reselect character to update highlighted nodes and actions
+        }
+
+        private void TagCharacter(CtfCharacter character, CtfCharacter tagger)
+        {
+            // Notification first, because the character gets moved to jail
+            if (character.Owner == LocalPlayer) AddNotification(NotificationDefOf.OwnCharacterTagged, character.WorldPosition, character.LabelCap, tagger.LabelCap);
+            else AddNotification(NotificationDefOf.OpponentTagged, character.WorldPosition, tagger.LabelCap, character.LabelCap);
+
+            character.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
+        }
+
+        /// <summary>
+        /// Gets called when a character walked onto a trap, before the trap has any effect.
+        /// </summary>
+        public void OnTrapTriggered(Entity trap, CtfCharacter victim)
+        {
+            if (victim.Owner == LocalPlayer) AddNotification(NotificationDefOf.OwnCharacterTrapped, trap.WorldPosition, victim.LabelCap, trap.Label);
+            else
+            {
+                AddNotification(NotificationDefOf.OpponentTrapped, trap.WorldPosition, victim.LabelCap, trap.Label);
+                OpponentsSpottedThisTurn.Add(victim); // The trap can also make them visible, but one notification is enough
+            }
         }
 
         /// <summary>
@@ -278,6 +306,9 @@ namespace CaptureTheFlag
         private void StartPlayerTurn()
         {
             State = MatchState.PlayerTurn;
+            Turn++;
+            UI.SetTurn(Turn);
+            OpponentsSpottedThisTurn.Clear();
             foreach (Player p in Players) p.OnStartTurn();
             UI.UpdateSelectionPanels();
             if (SelectedCharacter != null) RefreshSelectedCharacter();
@@ -404,6 +435,8 @@ namespace CaptureTheFlag
                 }
             }
 
+            if (IsMatchRunning) UpdateVisibleOpponents();
+
             switch (State)
             {
                 case MatchState.Loading_GeneratingWorld:
@@ -431,6 +464,19 @@ namespace CaptureTheFlag
                     }
                     else EndNpcTurn(); // no NPCs in multiplayer (yet)
                     break;
+            }
+        }
+
+        /// <summary>
+        /// Tells the local player about opponents that just became visible, but only once per turn for each.
+        /// </summary>
+        private void UpdateVisibleOpponents()
+        {
+            foreach (CtfCharacter opponent in Opponent.Characters)
+            {
+                bool isVisible = !opponent.IsInJail && opponent.IsVisibleBy(LocalPlayer.Actor);
+                if (!isVisible) VisibleOpponents.Remove(opponent);
+                else if (VisibleOpponents.Add(opponent) && OpponentsSpottedThisTurn.Add(opponent)) AddNotification(NotificationDefOf.OpponentSpotted, opponent.WorldPosition, opponent.LabelCap);
             }
         }
 
@@ -746,6 +792,21 @@ namespace CaptureTheFlag
         {
             if (MatchType == CtfMatchType.Singleplayer) action.Perform();
             if (MatchType == CtfMatchType.Multiplayer) PerformMultiplayerAction(action);
+        }
+
+        /// <summary>
+        /// Tells the local player that something happened. Must only contain what they are allowed to know.
+        /// <br/>The text arguments replace the placeholders in the text of the def.
+        /// </summary>
+        public void AddNotification(NotificationDef def, List<Vector3> positions, params string[] textArguments)
+        {
+            Notification notification = new Notification(def, string.Format(def.Text, textArguments), positions, Turn);
+            Notifications.Add(notification);
+            UI.AddNotification(notification);
+        }
+        public void AddNotification(NotificationDef def, Vector3 position, params string[] textArguments)
+        {
+            AddNotification(def, new List<Vector3>() { position }, textArguments);
         }
 
         public void ToggleDevMode() => SetDevMode(!DevMode);

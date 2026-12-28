@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/Capture The Flag/CTF Backlog.md",
+                "file": "Todo/Framework Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CTF Backlog"
+              "title": "Framework Backlog"
             }
           }
         ]
@@ -193,8 +193,16 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Todo/Block Editor Backlog.md.meta",
+    "Projects/Capture The Flag/Notification.md.meta",
+    "Todo/CTF Backlog.md.meta",
+    "sedXxr8z4",
+    "Projects/Capture The Flag/Notification.md",
+    "Projects/Capture The Flag/Capture The Flag.md",
+    "Todo/CTF Backlog.md",
+    "Todo/Block Editor Backlog.md",
     "Todo/Framework Backlog.md",
-    "Projects/Capture The Flag/CTF Backlog.md",
+    "Todo/Current Work.md",
     "Projects/Capture The Flag/sedUNqNZR",
     "Projects/Capture The Flag/Bot AI.md.meta",
     "Projects/Capture The Flag/Bot AI.md",
@@ -202,22 +210,16 @@
     "Projects/Capture The Flag/sed1cp0Wd",
     "Projects/Capture The Flag/Modifier.md",
     "Projects/Capture The Flag/Skills.md",
-    "Projects/Block Editor/Block Editor Backlog.md",
     "Projects/Capture The Flag/Modifier.md.meta",
     "Projects/Capture The Flag/Item.md.meta",
     "Projects/Capture The Flag/Ability.md.meta",
     "Projects/Capture The Flag/Ability.md",
-    "Todo/Current Work.md",
-    "Projects/Capture The Flag/Capture The Flag.md",
     "Framework/Actor.md",
     "Framework/Coordinates.md",
     "Framework/Chunk.md",
     "Framework/Node/Node Tag.md",
     "Framework/Node/Slope.md.meta",
-    "Todo/sede6hAZg",
-    "sedHIgbxK",
     "Framework/Node/Slope.md",
-    "Projects/Capture The Flag/Skills.md.meta",
     "Home.md",
     "Framework/Wall/Wall.md",
     "Framework/Entity/Entity.md",
@@ -227,7 +229,6 @@
     "Framework/Wall/Fence.md",
     "Framework/Wall/Block Wall.md",
     "Framework/Wall/Wall Column.md",
-    "Framework/Node/Water.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

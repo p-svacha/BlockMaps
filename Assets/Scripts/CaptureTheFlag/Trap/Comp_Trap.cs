@@ -25,6 +25,11 @@ namespace CaptureTheFlag
             // Stopping on the same node as an opponent can already have sent the victim to jail
             if (!victim.IsInJail)
             {
+                // The owner of the trap now knows where the victim is, even if they can't see them. If they go to jail, this is forgotten again.
+                victim.UpdateLastSeenInformationFor(entity.Actor, evenIfHidden: true);
+                victim.UpdateVisibility();
+                victim.Match.OnTrapTriggered(entity, victim);
+
                 foreach (KeyValuePair<ModifierDef, int> modifier in Props.GivenModifiers) victim.AddModifier(modifier.Key, modifier.Value);
             }
 

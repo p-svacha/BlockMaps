@@ -1,0 +1,9 @@
+A notification tells the player in [[Capture The Flag]] that something happened. They are listed on the right side of the screen, the newest at the bottom.
+
+- The color shows if it is good (green), neutral (yellow) or bad (red), the icon what it is about.
+- **Hover** shows the text, **left click** moves the camera to where it happened, **right click** removes it.
+- They stay until the player removes them. Only when the list is full, the oldest one goes.
+- It remembers the place and not the [[Entity]], so it never gives away where an opponent went afterwards.
+- "Enemy spotted" comes once per turn for each opponent, and replaces the older one of the same opponent.
+
+Code: `Defs/NotificationDef.cs` (all kinds), `CtfMatch.AddNotification()`, `UI/Match/UI_Notification.cs`

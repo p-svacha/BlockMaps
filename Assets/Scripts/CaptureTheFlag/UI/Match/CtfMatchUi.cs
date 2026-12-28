@@ -2,6 +2,7 @@ using BlockmapFramework;
 using CaptureTheFlag.AI;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,9 +17,11 @@ namespace CaptureTheFlag.UI
         public UI_CharacterSelectionPanel CharacterSelectionPrefab;
         public UI_CharacterAction CharacterActionButtonPrefab;
         public UI_CharacterLabel CharacterLabelPrefab;
+        public UI_Notification NotificationPrefab;
 
         [Header("Elements")]
         public Button DevModeButton;
+        public TextMeshProUGUI TurnText;
 
         public TextMeshProUGUI TileInfoText;
         public UI_ToggleButton ToggleGridButton;
@@ -32,11 +35,15 @@ namespace CaptureTheFlag.UI
         public GameObject CenterNotificationContainer;
         public TextMeshProUGUI CenterNotificationText;
 
+        public GameObject NotificationsContainer;
+
         public GameObject CharacterLabelsContainer;
         public UI_GameOverPanel GameOverPanel;
 
         private Dictionary<CtfCharacter, UI_CharacterSelectionPanel> CharacterSelection = new();
         float deltaTime; // for fps
+
+        private const int MAX_NOTIFICATIONS = 14; // As many as fit on the screen
 
         private const int BOT_DECISION_TOOLTIP_WIDTH = 420; // px
         private string DisplayedBotDecision = ""; // Empty if the tooltip is not shown
@@ -62,6 +69,7 @@ namespace CaptureTheFlag.UI
             HelperFunctions.DestroyAllChildredImmediately(CharacterSelectionContainer);
             HelperFunctions.DestroyAllChildredImmediately(CharacterLabelsContainer);
             HelperFunctions.DestroyAllChildredImmediately(AbilitiesContainer);
+            HelperFunctions.DestroyAllChildredImmediately(NotificationsContainer);
             CharacterSelection.Clear();
 
             CharacterInfo.gameObject.SetActive(false);
@@ -191,6 +199,26 @@ namespace CaptureTheFlag.UI
             CharacterInfo.gameObject.SetActive(false);
             AbilitiesContainer.SetActive(false);
             c.UI_Label.SetSelected(false);
+        }
+
+        public void SetTurn(int turn)
+        {
+            TurnText.text = $"Turn {turn}";
+        }
+
+        /// <summary>
+        /// Adds a notification at the bottom of the list. If the list is full, the oldest one gets removed.
+        /// </summary>
+        public void AddNotification(Notification notification)
+        {
+            List<UI_Notification> shownNotifications = NotificationsContainer.GetComponentsInChildren<UI_Notification>().ToList();
+
+            UI_Notification replaced = notification.Def.ReplacesOlder ? shownNotifications.FirstOrDefault(n => n.Notification.Text == notification.Text) : null;
+            if (replaced == null && shownNotifications.Count >= MAX_NOTIFICATIONS) replaced = shownNotifications[0];
+            if (replaced != null) DestroyImmediate(replaced.gameObject);
+
+            UI_Notification element = Instantiate(NotificationPrefab, NotificationsContainer.transform);
+            element.Init(Match, notification);
         }
 
         public void ShowCenterNotification(string text, Color color)

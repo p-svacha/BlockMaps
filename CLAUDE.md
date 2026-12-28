@@ -20,7 +20,7 @@ One scene per project in `Assets/Scenes`. Assets are loaded by path from `Assets
 
 Details load automatically from `.claude/rules/` when working on matching files: `framework.md`, `block-editor.md`, `capture-the-flag.md`, `thorium-challenge.md`. Read the relevant one first when planning before opening files.
 
-Owner's docs: `README.md` (public overview) and the Obsidian vault `Assets/Documentation`: a mini-wiki with one short page per term (`Framework/` with subfolders for bigger topics, `Guides/`, start at `Home.md`), one folder per project in `Projects/` including its todos, and `Todo/` for the framework (`Current Work.md`, backlog, known bugs). Read these only when relevant.
+Owner's docs: `README.md` (public overview) and the Obsidian vault `Assets/Documentation`: a mini-wiki with one short page per term (`Framework/` with subfolders for bigger topics, `Guides/`, start at `Home.md`), one folder per project in `Projects/`, and `Todo/` with one backlog each for the framework and the projects. Read these only when relevant.
 
 ## Architecture rules
 

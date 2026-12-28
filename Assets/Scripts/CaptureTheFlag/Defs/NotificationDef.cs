@@ -1,0 +1,118 @@
+using BlockmapFramework;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CaptureTheFlag
+{
+    /// <summary>
+    /// Defines a kind of notification that tells the player that something happened.
+    /// <br/>The UiSprite must be white with a transparent background, because it gets the color of the sentiment.
+    /// </summary>
+    public class NotificationDef : Def
+    {
+        /// <summary>
+        /// If this is something good or bad for the player.
+        /// </summary>
+        public Sentiment Sentiment { get; init; } = Sentiment.Neutral;
+
+        /// <summary>
+        /// The text that is shown to the player, with {0}, {1}, ... for everything that is different each time.
+        /// </summary>
+        public string Text { get; init; } = "";
+
+        /// <summary>
+        /// If true, a new notification removes an older one with the exact same text from the list.
+        /// </summary>
+        public bool ReplacesOlder { get; init; } = false;
+
+        public override bool Validate()
+        {
+            if (Text == "") ThrowValidationError("Notifications must have a Text.");
+
+            return base.Validate();
+        }
+    }
+
+    public static class NotificationDefs
+    {
+        private const string IconPath = "CaptureTheFlag/Icons/";
+
+        public static List<NotificationDef> GetDefs()
+        {
+            return new List<NotificationDef>()
+            {
+                new NotificationDef()
+                {
+                    DefName = "OpponentSpotted",
+                    Label = "opponent spotted",
+                    Description = "An opponent became visible.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Vision"),
+                    Text = "Enemy {0} spotted",
+                    ReplacesOlder = true,
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "OpponentTagged",
+                    Label = "opponent tagged",
+                    Description = "An opponent was tagged.",
+                    UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
+                    Sentiment = Sentiment.Good,
+                    Text = "{0} tagged enemy {1}",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "OwnCharacterTagged",
+                    Label = "character tagged",
+                    Description = "An own character was tagged.",
+                    UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
+                    Sentiment = Sentiment.Bad,
+                    Text = "{0} was tagged by enemy {1}",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "OpponentTrapped",
+                    Label = "opponent stepped on trap",
+                    Description = "An opponent stepped on an own trap.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Trap"),
+                    Sentiment = Sentiment.Good,
+                    Text = "Enemy {0} stepped on your {1}",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "OwnCharacterTrapped",
+                    Label = "character stepped on trap",
+                    Description = "An own character stepped on a trap of the opponent.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Trap"),
+                    Sentiment = Sentiment.Bad,
+                    Text = "{0} stepped on an {1}",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "ReleasedFromJail",
+                    Label = "character released from jail",
+                    Description = "An own character is no longer in jail.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Unlocked"),
+                    Sentiment = Sentiment.Good,
+                    Text = "{0} is out of jail",
+                },
+            };
+        }
+    }
+
+    [DefOf]
+    public static class NotificationDefOf
+    {
+        public static NotificationDef OpponentSpotted;
+        public static NotificationDef OpponentTagged;
+        public static NotificationDef OwnCharacterTagged;
+        public static NotificationDef OpponentTrapped;
+        public static NotificationDef OwnCharacterTrapped;
+        public static NotificationDef ReleasedFromJail;
+    }
+}

@@ -12,10 +12,6 @@ namespace CaptureTheFlag.UI
     /// </summary>
     public class UI_Modifier : MonoBehaviour
     {
-        [Header("Colors")]
-        public Color GoodColor;
-        public Color BadColor;
-
         [Header("Elements")]
         public Image Frame;
         public Image Icon;
@@ -24,7 +20,7 @@ namespace CaptureTheFlag.UI
 
         public void Init(Modifier modifier)
         {
-            Frame.color = modifier.Def.IsGood ? GoodColor : BadColor;
+            Frame.color = UiColors.GetSentimentColor(modifier.Def.Sentiment);
             Icon.sprite = modifier.Def.UiSprite;
             TurnsText.text = modifier.HasLimit ? modifier.TurnsLeft.ToString() : "";
 

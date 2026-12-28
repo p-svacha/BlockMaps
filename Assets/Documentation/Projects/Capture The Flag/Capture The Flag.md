@@ -7,6 +7,7 @@ Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 o
 - **[[Ability|Abilities]]**: everything a character can do besides moving, like opening doors.
 - **[[Modifier|Modifiers]]**: temporary effects on characters, like being in jail.
 - **[[Item|Items]]**: each character can carry one.
+- **[[Notification|Notifications]]**: tell the player what happened, like an opponent being spotted.
 - **[[Bot AI]]**: decides what the characters of the computer opponent do.
 - **Multiplayer**: only actions are sent, not the state. Both sides simulate the same, so everything has to be deterministic.
 

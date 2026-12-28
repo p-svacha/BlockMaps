@@ -595,7 +595,7 @@ namespace BlockmapFramework
             if (VisibilityMode == VisibilityMode.Revealed) return true; // Entity is always visible for everyone
             if (SeenBy.FirstOrDefault(x => x.Actor == actor) != null) return true; // Entity is seen by an entity of given actor
             if (OccupiedNodes.Any(n => n.Zones.Any(z => z.ProvidesVision && z.Actor == actor))) return true; // Entity is inside a zone of actor that provides vision
-            if (actor.Entities.Any(e => e.OriginNode == OriginNode)) return true; // Entity of given actor is on the same node as this
+            if (actor.Entities.Any(e => e is MovingEntity && e.OriginNode == OriginNode)) return true; // Someone of the given actor is on the same node as this (objects like traps don't see anything)
 
             return false;
         }
@@ -1598,11 +1598,12 @@ namespace BlockmapFramework
 
         /// <summary>
         /// Sets the "last seen information" for the given actor to the entity's current state.
+        /// <br/>Does nothing if the entity is invisible for them, unless evenIfHidden is true.
         /// </summary>
-        public void UpdateLastSeenInformationFor(Actor actor)
+        public void UpdateLastSeenInformationFor(Actor actor, bool evenIfHidden = false)
         {
             if (ExploredBehaviour == ExploredBehaviour.None) return; // Don't save last known positions for entities that can't be explored (They are either visible or not)
-            if (IsHiddenFrom(actor)) return;
+            if (IsHiddenFrom(actor) && !evenIfHidden) return;
 
             LastSeenInfo[actor] = new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes);
         }

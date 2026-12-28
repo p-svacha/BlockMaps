@@ -27,11 +27,12 @@ Todo's for [[Capture The Flag]].
 - **Companion**: Neutral characters that can be activated to become part of your Temperature
 	- **Robots**: Characters with battery life (BL) instead of stamina, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
-- Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically.
+- Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically. Add where it makes sense and feels fun
 
 ## Items
-- Items should be able to spawn on water
+- Items should be able to spawn on water nodes to give an additional reason to go into water
 - Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
+	- min, max is removed by a constant given by this frequency. current is medium
  - Pictures for the traps
 - give items a visual effect
 	- consumable effect (maybe throw item in air and then back on to character)
@@ -45,15 +46,11 @@ Todo's for [[Capture The Flag]].
 	- currently displayed by transparency
 	- maybe add additional effect (maybe "(last seen") behind name or so)
 - There needs to be more feedback when certain things happen
-- Notifications:
-	- Messages that appear for a player on certain triggers
-	- Messages can have related entities or nodes, that the camera jumps to when clicked on (cycles through them with each click)
-	- also shows arrows towards related entities when hovering over it
-	- Examples for notifications
-		- enemy gets visible
-		- character has been tagged (with reason)
-		- enemy stood on your trap
-		- you stood on enemy trap
+- [[Notification|Notifications]]:
+	- arrow towards the place when hovering
+	- get attention when a new one arrives (slide in, flash, red glow at the screen edge for bad ones, sound)
+	- button to see all notifications of the match, also removed ones
+	- that button, grid and vision cutoff should be less prominent than End Turn
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile
 
@@ -95,7 +92,6 @@ Todo's for [[Capture The Flag]].
 - mark nodes in neutral territory with enemies on them not as passable/green
 
 ## Unsorted
-- turn counter and display
 - Improve performance for far away pathfinding or disable, just find a solution for the lag spikes
 - Lobby: Back to Menu Button
 	- with proper server stop as host
