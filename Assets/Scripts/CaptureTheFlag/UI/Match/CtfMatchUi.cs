@@ -47,12 +47,16 @@ namespace CaptureTheFlag.UI
 
         public GameObject CharacterLabelsContainer;
         public UI_GameOverPanel GameOverPanel;
+        public UI_MatchMenu MatchMenu;
 
         private Dictionary<CtfCharacter, UI_CharacterSelectionPanel> CharacterSelection = new();
         float deltaTime; // for fps
 
         private float CenterNotificationTimeLeft; // Seconds, negative if it is shown without a limit
         public bool IsShowingTimedCenterNotification => CenterNotificationTimeLeft > 0f;
+
+        private const float PHASE_MESSAGE_DURATION = 3f; // Seconds
+        private const int PHASE_MESSAGE_SIZE = 150; // % of the normal text
 
         private const int MAX_NOTIFICATIONS = 14; // As many as fit on the screen
 
@@ -80,6 +84,7 @@ namespace CaptureTheFlag.UI
 
             CharacterInfo.Init(Match);
             GameOverPanel.Init(match);
+            MatchMenu.Init(match);
 
             HelperFunctions.DestroyAllChildredImmediately(CharacterSelectionContainer);
             HelperFunctions.DestroyAllChildredImmediately(CharacterLabelsContainer);
@@ -90,6 +95,7 @@ namespace CaptureTheFlag.UI
             CharacterInfo.gameObject.SetActive(false);
             CenterNotificationContainer.SetActive(false);
             GameOverPanel.gameObject.SetActive(false);
+            MatchMenu.Hide();
             ShowNotificationHistory(false);
             PositionArrow.Hide();
             ScreenGlow.gameObject.SetActive(false);
@@ -283,8 +289,18 @@ namespace CaptureTheFlag.UI
             CenterNotificationContainer.SetActive(false);
         }
 
+        /// <summary>
+        /// Shows the name of the phase that just started. Has to be noticed also by a player that is waiting for the other one.
+        /// </summary>
+        public void ShowPhaseStart()
+        {
+            ShowCenterNotification($"<size={PHASE_MESSAGE_SIZE}%>{Match.TurnLabel}</size>", Color.cyan, PHASE_MESSAGE_DURATION);
+            ScreenGlow.Play(UiColors.IMPORTANT);
+        }
+
         public void ShowEndGameScreen(string text)
         {
+            MatchMenu.Hide();
             GameOverPanel.gameObject.SetActive(true);
             GameOverPanel.Text.text = text;
         }

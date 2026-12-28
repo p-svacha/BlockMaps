@@ -27,7 +27,6 @@ namespace CaptureTheFlag
         };
 
         private const float COUNTDOWN_LENGTH_BEFORE_PLAYER_TURN = 3f;
-        private const float PHASE_MESSAGE_DURATION = 2f;
 
         // Match setting option
         public static List<WorldGenerator> WorldGenerators = new List<WorldGenerator>()
@@ -70,6 +69,7 @@ namespace CaptureTheFlag
         // Match state
         public MatchState State { get; private set; }
         public bool IsMatchRunning => (State == MatchState.CountdownBeforePlayerTurn || State == MatchState.PlayerTurn || State == MatchState.WaitingForOtherPlayerTurn || State == MatchState.NpcTurn);
+        public bool IsLoaded => IsMatchRunning || State == MatchState.MatchReadyToStart || State == MatchState.GameFinished;
         public int CurrentTick { get; private set; }
         public int Turn { get; private set; } // Starts at 1. A turn consists of the player turn and the NPC turn after it.
         public TurnPhase CurrentPhase { get; private set; } // Characters can only act in their own phase of the player turn
@@ -368,7 +368,7 @@ namespace CaptureTheFlag
 
             // Update UI
             UI.HideCenterNotification();
-            if (phase != TurnPhase.All) UI.ShowCenterNotification(TurnLabel, Color.cyan, PHASE_MESSAGE_DURATION);
+            if (phase != TurnPhase.All && !isSkipped) UI.ShowPhaseStart();
             UI.UpdateTurn();
             UI.UpdateSelectionPanels();
             if (SelectedCharacter != null) RefreshSelectedCharacter();
@@ -435,7 +435,7 @@ namespace CaptureTheFlag
         /// </summary>
         public void Destroy()
         {
-            StopTargeting();
+            DeselectCharacter();
             World.Camera.Unfollow();
             World.Destroy();
         }
@@ -471,6 +471,9 @@ namespace CaptureTheFlag
                 else if (World.ActiveVisionActor == null) World.SetActiveVisionActor(LocalPlayer.Opponent.Actor);
                 else World.SetActiveVisionActor(LocalPlayer.Actor);
             }
+
+            // Esc - Menu (while choosing a node for an ability, it only cancels that)
+            if (Input.GetKeyDown(KeyCode.Escape) && Targeting == null && IsLoaded) UI.MatchMenu.Toggle();
 
             if (IsMatchRunning) HandleVisionCutoffInputs();
 

@@ -12,6 +12,7 @@ namespace CaptureTheFlag.UI
 
         [Header("Elements")]
         public TextMeshProUGUI VersionText;
+        public TextMeshProUGUI InfoText;
         public Button SingleplayerButton;
         public Button MultiplayerHostButton;
         public Button MultiplayerConnectButton;
@@ -23,6 +24,7 @@ namespace CaptureTheFlag.UI
         {
             Game = game;
             VersionText.text = $"version {CtfGame.VERSION}";
+            InfoText.text = "";
 
             SingleplayerButton.onClick.AddListener(SingleplayerBtn_OnClick);
             MultiplayerHostButton.onClick.AddListener(MpHostBtn_OnClick);

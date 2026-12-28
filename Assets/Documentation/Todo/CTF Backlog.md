@@ -66,7 +66,7 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 	- currently displayed by transparency
 	- maybe add additional effect (maybe "(last seen") behind name or so)
 - There needs to be more feedback when certain things happen
-- Make the start of a new phase clearer, it is easy to miss when you were the first one to end the last phase (glow at the screen edge, bigger message, later a sound)
+- Sound when a new phase starts
 - [[Notification|Notifications]]:
 	- sound when a new one arrives
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
@@ -81,11 +81,6 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 	- The character can't act anymore in that turn
 	- If the player ends the turn without choosing, they respawn on a random tile there
 - Reduce jail time to 5 turns
-
-## Quitting
-- Menu during the match (Esc): Resume, Main Menu, Quit
-- Lobby: "Back to Menu" button
-- In multiplayer, stop the server as host, disconnect as client, and tell the other player
 
 ## Sound
 - Check if standard AudioManager template from other projects fits here

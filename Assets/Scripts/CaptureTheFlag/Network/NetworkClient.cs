@@ -102,8 +102,10 @@ namespace CaptureTheFlag.Network
             if (isClosed && Connection != null)
             {
                 Debug.LogWarning("[Client] Connection to server lost.");
-                if (Match != null) Match.OnOpponentLeft();
+                bool isInMatch = Match != null;
+                if (isInMatch) Match.OnOpponentLeft();
                 Disconnect();
+                if (!isInMatch) Game.OnLobbyClosed();
             }
         }
 

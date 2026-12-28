@@ -3,6 +3,7 @@ using CaptureTheFlag.Network;
 using CaptureTheFlag.UI;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,7 +18,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// The version of the game, shown in the main menu. Ends with "-dev" between two releases.
         /// </summary>
-        public const string VERSION = "0.0.7";
+        public const string VERSION = "0.0.8-dev";
 
         [Header("UIs")]
         public UI_MainMenu MainMenuUI;
@@ -111,16 +112,22 @@ namespace CaptureTheFlag
 
         private void GoToLobby()
         {
+            LobbyUI.InfoText.text = "";
             SwitchWindow(LobbyUI.gameObject);
         }
 
-        public void GoToMainMenu()
+        /// <summary>
+        /// Leaves the current match or lobby. In multiplayer, this also disconnects, so the other player gets informed.
+        /// <br/>The info text tells the player why they are in the main menu, if it was not their own decision.
+        /// </summary>
+        public void GoToMainMenu(string infoText = "")
         {
-            ActiveMatch.Destroy();
+            ActiveMatch?.Destroy();
             ActiveMatch = null;
             ActiveLobby = null;
             NetworkClient.Instance.Disconnect();
             NetworkServer.Instance.StopServer();
+            MainMenuUI.InfoText.text = infoText;
             SwitchWindow(MainMenuUI.gameObject);
         }
 
@@ -178,8 +185,24 @@ namespace CaptureTheFlag
         public void SetLobbyData(CtfMatchLobby lobby)
         {
             if (ActiveLobby == null) GoToLobby();
+            else
+            {
+                // Tell if someone left, until someone else joins
+                ClientInfo leftClient = ActiveLobby.Clients.FirstOrDefault(c => !lobby.Clients.Any(x => x.ClientId == c.ClientId));
+                if (leftClient != null) LobbyUI.InfoText.text = $"{leftClient.DisplayName} left the lobby.";
+                else if (lobby.Clients.Count > ActiveLobby.Clients.Count) LobbyUI.InfoText.text = "";
+            }
+
             ActiveLobby = lobby;
             LobbyUI.SetData(ActiveLobby);
+        }
+
+        /// <summary>
+        /// Gets called when the connection to the server is lost outside of a match, usually because the host left.
+        /// </summary>
+        public void OnLobbyClosed()
+        {
+            GoToMainMenu("The host closed the lobby.");
         }
 
         #endregion

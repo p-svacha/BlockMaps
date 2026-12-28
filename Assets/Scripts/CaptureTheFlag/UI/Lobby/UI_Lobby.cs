@@ -25,6 +25,8 @@ namespace CaptureTheFlag.UI
         public TextMeshProUGUI MapPreviewMapName;
         public TextMeshProUGUI MapPreviewMapDescription;
         public Button StartGameButton;
+        public Button MainMenuButton;
+        public TextMeshProUGUI InfoText;
 
         [Header("Prefabs")]
         public UI_PlayerRow PlayerRowPrefab;
@@ -79,6 +81,7 @@ namespace CaptureTheFlag.UI
 
             // Listeners
             StartGameButton.onClick.AddListener(StartBtn_OnClick);
+            MainMenuButton.onClick.AddListener(() => Game.GoToMainMenu());
             MapDropdown.onValueChanged.AddListener(MapDropdown_OnValueChanged);
             MapSizeDropdown.onValueChanged.AddListener(MapSizeDropdown_OnValueChanged);
             SpawnTypeDropdown.onValueChanged.AddListener(SpawnTypeDropdown_OnValueChanged);
