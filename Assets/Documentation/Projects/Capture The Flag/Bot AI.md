@@ -12,6 +12,8 @@ Random things, like resting or changing the role, are decided once per turn and 
 
 When going to a random place, characters prefer places away from their teammates, so they spread out. Attackers also prefer places away from opponents they see. That's how they find gaps, and pull away opponents who follow them.
 
+**Flag**: attackers take the enemy flag whenever they can and run to neutral on a short way with few opponents. Teammates stay around them. When an opponent has their own flag, everyone except attackers in enemy territory hunts them, no matter how far away, and defenders patrol along the border. When they get it back, they drop it.
+
 **Items**: characters get items close by that their team has seen, how far they go changes every turn. If they happen to stand on one, they always pick it up. Each turn there is a chance that they use their item as soon as it makes some sense:
 - Food when enough stamina is missing
 - The cloak to sneak into opponent territory, or up on opponents in their own

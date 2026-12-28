@@ -25,7 +25,7 @@ Paths are relative to `Assets/Scripts/BlockmapFramework`.
 - `Fence` is bound to a node and follows its shape.
 - `Entity` > `MovingEntity` (needs `Comp_Movement`, must be 1x1, max height 5). `Door` and `Ladder` are entities. `OriginNode` is the SW corner.
 - `Actor`: owner of entities and of a vision state. Id 0 is Gaia (neutral), 1 and 2 are the players.
-- `Zone` (set of coordinates per actor, `ForbidsOwnEntities` keeps out entities of its actor, checked in `IsPassable(entity)` and `EntitySpawner`), `Room` (nodes + interior walls).
+- `Zone` (set of coordinates per actor, `ForbidsOwnEntities` keeps out entities of its actor, checked in `IsPassable(entity)` and `EntitySpawner`; can be removed at runtime with `World.RemoveZone()`), `Room` (nodes + interior walls).
 
 ## Updating the world
 

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Capturing the flag wins the game, so always do that if it is possible this turn.
+    /// Always go to the opponent flag if we can reach it this turn, no matter what comes afterwards.
     /// </summary>
     public class AIRule_CaptureFlagNow : AIRule
     {

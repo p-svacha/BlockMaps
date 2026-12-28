@@ -22,7 +22,7 @@ namespace CaptureTheFlag
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
-            character.DropHeldItem();
+            character.DropHeldItem(character.OriginNode);
             character.World.AddToInventory(target, character, updateWorld: false);
             callback();
         }

@@ -158,12 +158,9 @@ namespace CaptureTheFlag.UI
             {
                 foreach (EntityDef itemDef in DefDatabase<EntityDef>.AllDefs.Where(d => d.HasCompProperties<CompProperties_CtfItem>()))
                 {
+                    if (itemDef == EntityDefOf.Flag && !character.Opponent.Flag.IsInWorld) continue; // Someone holds it
                     options.Add(new ContextMenuOption($"Add {itemDef.LabelCap}", () => AddItem(character, itemDef)));
                 }
-
-                // Only to check how it looks, until the flag can be added as an item too
-                if (!character.HasModifier(ModifierDefOf.CarryingFlag)) options.Add(new ContextMenuOption("Show Flag", () => character.AddModifier(ModifierDefOf.CarryingFlag, Modifier.NO_LIMIT)));
-                else options.Add(new ContextMenuOption("Hide Flag", () => character.RemoveModifier(ModifierDefOf.CarryingFlag)));
             }
             if (options.Count > 0) ContextMenu.Instance.Show(options);
         }

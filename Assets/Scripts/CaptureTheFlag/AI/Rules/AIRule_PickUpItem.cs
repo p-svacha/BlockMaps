@@ -25,6 +25,8 @@ namespace CaptureTheFlag.AI
             float closestDistance = c.ItemDistance;
             foreach (CtfItem item in c.Match.Items)
             {
+                if (item is CtfFlag) continue; // Has its own rules
+
                 BlockmapNode node = c.GetItemNode(item);
                 if (node == null) continue;
                 if (!c.Character.IsInRange(node, closestDistance, out float distance)) continue;

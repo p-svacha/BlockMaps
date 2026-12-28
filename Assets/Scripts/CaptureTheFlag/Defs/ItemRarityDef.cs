@@ -16,7 +16,7 @@ namespace CaptureTheFlag
         public Color Color { get; init; } = Color.white;
 
         /// <summary>
-        /// How likely it is that a spawned item has this rarity, relative to the other rarities.
+        /// How likely it is that a spawned item has this rarity, relative to the other rarities. 0 means that it never spawns randomly.
         /// </summary>
         public float Commonness { get; init; } = 1f;
     }
@@ -62,6 +62,15 @@ namespace CaptureTheFlag
                     Color = new Color(0.85f, 0.53f, 0.22f),
                     Commonness = 4f,
                 },
+
+                new ItemRarityDef()
+                {
+                    DefName = "Unique",
+                    Label = "unique",
+                    Description = "There is only one.",
+                    Color = new Color(0.90f, 0.82f, 0.45f),
+                    Commonness = 0f,
+                },
             };
         }
     }
@@ -73,5 +82,6 @@ namespace CaptureTheFlag
         public static ItemRarityDef Rare;
         public static ItemRarityDef Epic;
         public static ItemRarityDef Legendary;
+        public static ItemRarityDef Unique;
     }
 }

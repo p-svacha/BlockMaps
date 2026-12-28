@@ -158,6 +158,31 @@ namespace CaptureTheFlag
                         },
                     },
                 },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "Flag",
+                    Label = "Flag",
+                    Description = "Bring the enemy flag to neutral territory to win.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
+                    EntityClass = typeof(CtfFlag),
+                    WaterBehaviour = WaterBehaviour.AboveWater,
+                    RenderProperties = new EntityRenderProperties()
+                    {
+                        RenderType = EntityRenderType.StandaloneModel,
+                        Model = Resources.Load<GameObject>(EntityModelPath + "flag/flag_fbx"),
+                        PlayerColorMaterialIndex = 1,
+                    },
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Passive,
+                            Rarity = ItemRarityDefOf.Unique,
+                            GivenModifier = ModifierDefOf.CarryingFlag,
+                        },
+                    },
+                },
             };
         }
     }
@@ -171,5 +196,6 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_ColorTrap;
         public static EntityDef CtfItem_BearTrap;
         public static EntityDef CtfItem_JailTrap;
+        public static EntityDef Flag;
     }
 }

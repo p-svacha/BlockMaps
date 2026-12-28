@@ -15,6 +15,16 @@ namespace CaptureTheFlag.AI
 
         public override AICharacterJob GetJob(AICharacter c, out string reason)
         {
+            // The one with our flag goes first, no matter how far away
+            CtfCharacter flagCarrier = c.FlagCarrierToHunt;
+            BlockmapNode carrierPosition = flagCarrier == null ? null : c.Player.OpponentPositionsToCheckForDefense[flagCarrier];
+            if (carrierPosition != null && carrierPosition.IsPassable(c.Character))
+            {
+                NavigationPath carrierPath = c.GetPath(carrierPosition);
+                reason = $"{flagCarrier.LabelCap} disappeared with our flag";
+                if (carrierPath != null) return new AIJob_SearchOpponentInOwnTerritory(c, flagCarrier, carrierPath);
+            }
+
             CtfCharacter closestOpponent = null;
             float closestDistance = c.ChaseDistance;
             foreach (CtfCharacter opponentCharacter in c.Opponent.Characters)

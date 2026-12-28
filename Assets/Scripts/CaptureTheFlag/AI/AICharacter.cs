@@ -134,7 +134,7 @@ namespace CaptureTheFlag.AI
         public CharacterAction GetNextAction()
         {
             if (!Character.IsInWorld) return GetRespawnAction();
-            if (Character.PossibleMoves.Count == 0) return GetPickUpAction() ?? GetRestAction();
+            if (Character.PossibleMoves.Count == 0 && !Character.IsHoldingOwnFlag) return GetPickUpAction() ?? GetRestAction();
             if (Job is AIJob_SingleAction singleAction) Job = singleAction.InterruptedJob; // Continue what we did before
             if (!HasStartedTurn) OnCharacterStartsTurn();
 
@@ -212,11 +212,31 @@ namespace CaptureTheFlag.AI
         private IEnumerable<AIRule> OwnRules => AIRules.Rules.Where(r => r.Role == null || r.Role == Role);
 
         /// <summary>
-        /// Returns the move with which this character can capture the opponent flag right now, or null if they can't.
+        /// Returns the move with which this character can get to the opponent flag right now, or null if they can't.
         /// </summary>
         public Action_Movement GetCaptureFlagMove()
         {
-            return Character.PossibleMoves.TryGetValue(Opponent.Flag.OriginNode, out Action_Movement move) && move.CanPerformNow() ? move : null;
+            BlockmapNode flagNode = OpponentFlagNode;
+            if (flagNode == null || !Character.CanHoldItems) return null;
+            return Character.PossibleMoves.TryGetValue(flagNode, out Action_Movement move) && move.CanPerformNow() ? move : null;
+        }
+
+        /// <summary>
+        /// The node where the opponent flag lies as far as we know, or null if we don't know it or someone has it.
+        /// </summary>
+        public BlockmapNode OpponentFlagNode => GetItemNode(Opponent.Flag);
+
+        /// <summary>
+        /// The opponent that has our flag and that this character should go after no matter how far away they are, or null if there is none.
+        /// <br/>Attackers in opponent territory rather continue there.
+        /// </summary>
+        public CtfCharacter FlagCarrierToHunt
+        {
+            get
+            {
+                if (Role == AICharacterRole.Attacker && Character.IsInOpponentTerritory) return null;
+                return Opponent.Characters.FirstOrDefault(c => c.IsCarryingOpponentFlag);
+            }
         }
 
         /// <summary>
@@ -243,14 +263,16 @@ namespace CaptureTheFlag.AI
 
         /// <summary>
         /// Returns the action to pick up an item from the node this character is on, or null if that's not possible right now.
+        /// <br/>For the opponent flag, the held item gets left behind. The own flag stays where it is.
         /// </summary>
         public Action_UseAbility GetPickUpAction()
         {
-            return Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.PickUpItem && a.CanPerformNow());
+            Action_UseAbility flagAction = Character.ShownAbilities.FirstOrDefault(a => (a.Def == AbilityDefOf.PickUpItem || a.Def == AbilityDefOf.SwapItem) && a.Target == Opponent.Flag && a.CanPerformNow());
+            return flagAction ?? Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.PickUpItem && a.Target != Player.Flag && a.CanPerformNow());
         }
 
         /// <summary>
-        /// Returns the cheapest move with which this character can tag an opponent right now, or null if they can't.
+        /// Returns the cheapest move with which this character can tag an opponent right now, or null if they can't. The one with our flag always goes first.
         /// </summary>
         public Action_Movement GetTagMove(out CtfCharacter target)
         {
@@ -263,6 +285,12 @@ namespace CaptureTheFlag.AI
                 if (!opponentCharacter.IsVisibleByOpponent) continue;
                 if (!Character.PossibleMoves.TryGetValue(opponentCharacter.Node, out Action_Movement move)) continue;
                 if (!move.CanPerformNow()) continue;
+
+                if (opponentCharacter.IsCarryingOpponentFlag)
+                {
+                    target = opponentCharacter;
+                    return move;
+                }
 
                 if (cheapestMove == null || move.Cost < cheapestMove.Cost)
                 {
@@ -280,10 +308,21 @@ namespace CaptureTheFlag.AI
         public float ChaseDistance => Role == AICharacterRole.Defender ? DEFENDER_CHASE_DISTANCE : ATTACKER_CHASE_DISTANCE;
 
         /// <summary>
-        /// Returns the closest visible opponent in the own territory that this character should chase, or null if there is none.
+        /// Returns the closest visible opponent in the own territory that this character should chase, or null if there is none. The one with our flag always goes first.
         /// </summary>
         public CtfCharacter GetClosestOpponentToChase(out float distance)
         {
+            CtfCharacter flagCarrier = FlagCarrierToHunt;
+            if (flagCarrier != null && flagCarrier.IsVisibleByOpponent && flagCarrier.IsInOpponentTerritory && flagCarrier.Node.IsPassable(Character))
+            {
+                NavigationPath path = GetPath(flagCarrier.Node);
+                if (path != null)
+                {
+                    distance = path.GetCost(Character);
+                    return flagCarrier;
+                }
+            }
+
             CtfCharacter closestOpponent = null;
             distance = ChaseDistance;
 

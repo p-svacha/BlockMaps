@@ -2,16 +2,7 @@ Todo's for [[Capture The Flag]].
 
 ## Flag rework
 Reaching the flag is only the first part of winning, the second is bringing it home.
-- The flag is picked up like a normal item
-	- The flag zone disappears as soon as an enemy picks up the flag
-	- The flag is visible on the character that carries it (see [[Attachment]], modifier `CarryingFlag` already exists)
-	- The owner of the flag gets a red notification
-- The game is won as soon as the carrier is back in neutral territory
-- When the carrier is tagged, the tagger gets the flag
-	- If the tagger already has an item, that item is dropped on their tile, or the closest free one (needs a general function)
-	- If the tagger has interaction 0, the flag is dropped as an item instead
-	- An enemy that picks it up again is the new carrier
-- When a character holds their own flag, a countdown of 2 turns starts
+- When a character holds their own flag, a countdown of 2 turns starts (modifier `HoldingOwnFlag` already exists, without an effect)
 	- Until then, they can place it anywhere in their own territory. When the countdown runs out, it is placed automatically
 	- This creates a new flag zone
 	- The own flag can't be dropped or swapped, only placed (else the countdown could be restarted forever)
@@ -19,7 +10,7 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 	- They can still move inside of the zone (else they would be stuck)
 	- Removed after 2 turns, or when leaving the zone
 	- If still in the zone after that, they are teleported to the closest passable tile outside
-- Bots: take the flag, run home, hunt the carrier, pick up and place the own flag
+- Bots: pick up and place the own flag. At the moment they just drop it (`AIRule_DropOwnFlag`)
 - The carrier is not slower and not always visible for the enemy. Check in the playtest if that feels right
 
 ## List of items
@@ -30,7 +21,8 @@ Reaching the flag is only the first part of winning, the second is bringing it h
 	- **Utility**: Items with a unique effect, cost AP to use
 		- Recall-Whistle: Usable only by humans. Choose a friendly dog to instanly teleport nearby.
 		- Tag-Gun: Tag any opponent in your territory with direct line of sight
-		- Sledgehammer: Destroy any (non-character) adjacent entity or wall column
+		- Sledgehammer: Destroy any (non-character) adjacent entity, wall column, fence piece (maybe also air node or block)
+			- Needs a more general framework addition for destroying objects (with generic animation shattering model)
 		- Get-out-of-jail-card: Usable while in Jail to instantly break free
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.

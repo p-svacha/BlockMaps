@@ -1,8 +1,9 @@
-Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 on an unexplored random map. Move a character onto the enemy flag to win.
+Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 on an unexplored random map. Bring the enemy flag to neutral territory to win.
 
 - **Territory**: a [[Zone]] per player with a neutral area between. Opponents in your territory can be tagged and go to jail.
 - **Jail**: jailed characters are not on the map for 5 turns. Then the player chooses a [[Node]] on the backmost row of their territory to respawn on, else it is a random one. They can act again in the next turn.
-- **Flag zone**: a [[Zone]] around each flag. The own team can't enter it.
+- **Flag**: an [[Item]] that is picked up like any other and visible on the character that carries it. The game is won when the carrier ends a move outside of the enemy territory. If they get tagged before, the tagger gets the flag.
+- **Flag zone**: a [[Zone]] around each flag. The own team can't enter it. It disappears when an opponent takes the flag.
 - **Characters**: humans and dogs with different [[Skills]].
 - **Action points**: 10 per turn. Each spent point also costs stamina, which regenerates slowly.
 - **Stop On Sight**: a button. While it is on, a moving character stops at the next [[Node]] when they spot a new opponent (exactly when the [[Notification]] comes). The rest of the way costs nothing.

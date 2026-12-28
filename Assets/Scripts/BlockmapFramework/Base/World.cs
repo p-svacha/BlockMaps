@@ -2096,6 +2096,20 @@ namespace BlockmapFramework
             Zones.Add(id, newZone);
             return newZone;
         }
+        public void RemoveZone(Zone zone)
+        {
+            // Entities that are only seen because of the zone are from now on shown where they are right now
+            if (zone.ProvidesVision)
+            {
+                foreach (Entity entity in zone.Nodes.SelectMany(n => n.Entities).Distinct())
+                    if (entity.IsVisibleBy(zone.Actor)) entity.UpdateLastSeenInformationFor(zone.Actor);
+            }
+
+            Zones.Remove(zone.Id);
+            zone.OnRemoved();
+
+            foreach (Chunk chunk in zone.AffectedChunks) UpdateVisibility(chunk);
+        }
 
         public Room AddRoom(string label, List<BlockmapNode> nodes, List<Wall> interiorWalls)
         {

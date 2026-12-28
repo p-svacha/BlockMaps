@@ -460,6 +460,12 @@ namespace BlockmapFramework
         Zone AddZone(HashSet<Vector2Int> coordinates, Actor actor, bool providesVision, ZoneVisibility visibility, bool forbidsOwnEntities = false);
 
         /// <summary>
+        /// Removes a zone and everything it does, like its border and the vision it provides. What it revealed stays explored.
+        /// </summary>
+        /// <param name="zone">The zone to remove.</param>
+        void RemoveZone(Zone zone);
+
+        /// <summary>
         /// Creates and registers a room with nodes and interior walls.
         /// </summary>
         /// <param name="label">Room label.</param>

@@ -47,7 +47,6 @@ namespace CaptureTheFlag
             DefDatabase<AbilityDef>.AddDefs(AbilityDefs.GetDefs());
             DefDatabase<NotificationDef>.AddDefs(NotificationDefs.GetDefs());
             DefDatabaseRegistry.AddAllGlobalDefs();
-            DefDatabase<EntityDef>.AddDefs(EntityDefs.GetObjectDefs());
             DefDatabase<EntityDef>.AddDefs(EntityDefs.GetCharacterDefs());
             DefDatabase<ItemCategoryDef>.AddDefs(ItemCategoryDefs.GetDefs());
             DefDatabase<ItemRarityDef>.AddDefs(ItemRarityDefs.GetDefs());

@@ -2,6 +2,8 @@ A set of 2D [[Coordinates|coordinates]] over all altitudes, belonging to an [[Ac
 
 A zone can also forbid entities of its own actor: they can't be placed in it and can't move into it.
 
+Zones can be added and removed at any time.
+
 Example: the territories and flag zones in [[Capture The Flag]].
 
-Code: `Zone.cs`
+Code: `Zone.cs`, `World.AddZone()`, `World.RemoveZone()`

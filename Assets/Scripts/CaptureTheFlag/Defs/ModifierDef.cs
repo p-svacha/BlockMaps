@@ -55,6 +55,13 @@ namespace CaptureTheFlag
 
         public static List<ModifierDef> GetDefs()
         {
+            AttachmentProperties flagAttachment = new AttachmentProperties()
+            {
+                Model = Resources.Load<GameObject>("Models/EntityModels/flag/flag_fbx"),
+                Point = AttachmentPointType.Carry,
+                PlayerColorMaterialIndex = 1,
+            };
+
             return new List<ModifierDef>()
             {
                 new ModifierDef()
@@ -136,14 +143,19 @@ namespace CaptureTheFlag
                 {
                     DefName = "CarryingFlag",
                     Label = "carrying the flag",
+                    Description = "Wins in neutral territory.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
-                    Attachment = new AttachmentProperties()
-                    {
-                        Model = Resources.Load<GameObject>("Models/EntityModels/flag/flag_fbx"),
-                        Point = AttachmentPointType.Carry,
-                        PlayerColorMaterialIndex = 1,
-                    },
+                    Attachment = flagAttachment,
                     AttachmentHasOpponentColor = true,
+                },
+
+                new ModifierDef()
+                {
+                    DefName = "HoldingOwnFlag",
+                    Label = "holding own flag",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
+                    Sentiment = Sentiment.Neutral,
+                    Attachment = flagAttachment,
                 },
             };
         }
@@ -160,5 +172,6 @@ namespace CaptureTheFlag
         public static ModifierDef Visible;
         public static ModifierDef Trapped;
         public static ModifierDef CarryingFlag;
+        public static ModifierDef HoldingOwnFlag;
     }
 }

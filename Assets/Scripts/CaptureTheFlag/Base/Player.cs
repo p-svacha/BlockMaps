@@ -13,11 +13,11 @@ namespace CaptureTheFlag
         public string Name => ClientInfo.DisplayName;
         public CtfMatch Match;
         public Actor Actor;
-        public Entity Flag;
+        public CtfFlag Flag;
         public List<CtfCharacter> Characters;
         public Zone Territory;
         public Zone MapHalf; // Territory and half of the neutral zone
-        public Zone FlagZone;
+        public Zone FlagZone; // Null after the opponent took the flag
         public Player Opponent;
 
         // Multiplayer
@@ -36,7 +36,7 @@ namespace CaptureTheFlag
             Characters = new List<CtfCharacter>();
             foreach (Entity e in actor.Entities)
             {
-                if (e.Def == EntityDefOf.Flag) Flag = e;
+                if (e is CtfFlag flag) Flag = flag;
                 if (e is CtfCharacter c) Characters.Add(c);
             }
 

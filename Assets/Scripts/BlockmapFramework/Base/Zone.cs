@@ -68,6 +68,16 @@ namespace BlockmapFramework
         #region Actions
 
         /// <summary>
+        /// Removes all references to this zone. Only gets called by World.RemoveZone().
+        /// </summary>
+        public void OnRemoved()
+        {
+            foreach (BlockmapNode node in Nodes) node.RemoveZone(this);
+            foreach (Wall wall in Walls) wall.RemoveZone(this);
+            foreach (Chunk chunk in AffectedChunks) chunk.RemoveZone(this);
+        }
+
+        /// <summary>
         /// Updates the zone references in all nodes, walls and chunks this zone is on.
         /// </summary>
         private void UpdateAffectedWorldObjects()

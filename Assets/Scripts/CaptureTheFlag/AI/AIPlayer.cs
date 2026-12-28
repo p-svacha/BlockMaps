@@ -37,7 +37,20 @@ namespace CaptureTheFlag.AI
         /// </summary>
         public Dictionary<CtfCharacter, BlockmapNode> OpponentPositionsToCheckForDefense = new Dictionary<CtfCharacter, BlockmapNode>();
 
-        public List<BlockmapNode> DefendPerimeterNodes;
+        /// <summary>
+        /// Where the own flag is, or was before someone took it.
+        /// </summary>
+        public BlockmapNode OwnFlagNode { get; private set; }
+
+        /// <summary>
+        /// The nodes that defenders patrol: around the own flag, or along the border of the own territory while an opponent has it.
+        /// </summary>
+        public List<BlockmapNode> DefendPerimeterNodes { get; private set; }
+
+        /// <summary>
+        /// All nodes of the own territory that are close to neutral.
+        /// </summary>
+        private List<BlockmapNode> OwnBorderNodes;
 
         /// <summary>
         /// All neutral nodes that are close to the opponent territory.
@@ -73,8 +86,27 @@ namespace CaptureTheFlag.AI
             }
 
             // Calculate some important things once that will be used for the whole game
-            DefendPerimeterNodes = Flag.OriginNode.GetNodesInRange(DEFEND_PERIMETER_RADIUS).Where(n => !FlagZone.ContainsNode(n) && !Opponent.Territory.ContainsNode(n)).ToList();
-            OpponentBorderNodes = Match.NeutralZone.Nodes.Where(n => HelperFunctions.GetSides().Any(d => Opponent.Territory.WorldCoordinates.Contains(n.WorldCoordinates + HelperFunctions.GetDirectionVectorInt(d, BORDER_WIDTH)))).ToList();
+            OpponentBorderNodes = GetBorderNodes(Match.NeutralZone, Opponent.Territory);
+            OwnBorderNodes = GetBorderNodes(Territory, Match.NeutralZone);
+            UpdateDefendPerimeter();
+        }
+
+        /// <summary>
+        /// Returns all nodes in a zone that are close to another zone.
+        /// </summary>
+        private List<BlockmapNode> GetBorderNodes(Zone zone, Zone otherZone)
+        {
+            return zone.Nodes.Where(n => HelperFunctions.GetSides().Any(d => otherZone.WorldCoordinates.Contains(n.WorldCoordinates + HelperFunctions.GetDirectionVectorInt(d, BORDER_WIDTH)))).ToList();
+        }
+
+        private void UpdateDefendPerimeter()
+        {
+            if (Opponent.Characters.Any(c => c.IsCarryingOpponentFlag)) DefendPerimeterNodes = OwnBorderNodes;
+            else if (Flag.IsInWorld && (Flag.OriginNode != OwnFlagNode || DefendPerimeterNodes == OwnBorderNodes))
+            {
+                OwnFlagNode = Flag.OriginNode;
+                DefendPerimeterNodes = OwnFlagNode.GetNodesInRange(DEFEND_PERIMETER_RADIUS).Where(n => (FlagZone == null || !FlagZone.ContainsNode(n)) && !Opponent.Territory.ContainsNode(n)).ToList();
+            }
         }
 
         public void StartTurn()
@@ -87,6 +119,7 @@ namespace CaptureTheFlag.AI
             CurrentFollowedAction = null;
             ShuffledCharacters = Characters.GetShuffledList();
 
+            UpdateDefendPerimeter();
             foreach (AICharacter c in AICharacters.Values) c.OnPlayerStartsTurn();
             MakeSureThereAreEnoughDefenders();
 
@@ -240,7 +273,7 @@ namespace CaptureTheFlag.AI
             int numMissing = MIN_DEFENDERS - freeCharacters.Count(c => c.Role == AICharacterRole.Defender);
             if (numMissing <= 0) return;
 
-            List<AICharacter> closestAttackers = freeCharacters.Where(c => c.Role == AICharacterRole.Attacker).OrderBy(c => Vector2Int.Distance(c.Character.OriginNode.WorldCoordinates, Flag.OriginNode.WorldCoordinates)).Take(numMissing).ToList();
+            List<AICharacter> closestAttackers = freeCharacters.Where(c => c.Role == AICharacterRole.Attacker).OrderBy(c => Vector2Int.Distance(c.Character.OriginNode.WorldCoordinates, OwnFlagNode.WorldCoordinates)).Take(numMissing).ToList();
             foreach (AICharacter c in closestAttackers) c.SetRole(AICharacterRole.Defender, "because there are not enough defenders");
         }
 
@@ -251,7 +284,7 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns the character that can tag an opponent right now with the cheapest move, or null if no one can.
+        /// Returns the character that can tag an opponent right now with the cheapest move, or null if no one can. The opponent with our flag always goes first.
         /// </summary>
         private AICharacter GetCharacterThatCanTag()
         {
@@ -260,13 +293,16 @@ namespace CaptureTheFlag.AI
 
             foreach (CtfCharacter c in ShuffledCharacters)
             {
-                if (AICharacters[c].GetCaptureFlagMove() != null) continue; // Capturing the flag wins the game, so don't waste the action points of that character
+                if (c.IsCarryingOpponentFlag || AICharacters[c].GetCaptureFlagMove() != null) continue; // The flag is more important, so don't waste the action points of that character
 
-                Action_Movement tagMove = AICharacters[c].GetTagMove(out _);
-                if (tagMove != null && tagMove.Cost < cheapestCost)
+                Action_Movement tagMove = AICharacters[c].GetTagMove(out CtfCharacter target);
+                if (tagMove == null) continue;
+
+                float cost = target.IsCarryingOpponentFlag ? 0f : tagMove.Cost;
+                if (cost < cheapestCost)
                 {
                     cheapestTagger = AICharacters[c];
-                    cheapestCost = tagMove.Cost;
+                    cheapestCost = cost;
                 }
             }
 

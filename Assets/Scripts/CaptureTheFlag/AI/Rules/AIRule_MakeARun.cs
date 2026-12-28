@@ -37,9 +37,8 @@ namespace CaptureTheFlag.AI
             if (spots.Count == 0) return null;
 
             // Go closer to the flag if we know where it is
-            BlockmapNode flagNode = c.Opponent.Flag.OriginNode;
-            bool isFlagExplored = c.Opponent.Flag.IsExploredBy(c.Player.Actor);
-            BlockmapNode target = isFlagExplored ? spots.OrderBy(n => Vector2Int.Distance(n.WorldCoordinates, flagNode.WorldCoordinates)).First() : c.GetNodeFurthestFromOthers(spots);
+            BlockmapNode flagNode = c.OpponentFlagNode;
+            BlockmapNode target = flagNode != null ? spots.OrderBy(n => Vector2Int.Distance(n.WorldCoordinates, flagNode.WorldCoordinates)).First() : c.GetNodeFurthestFromOthers(spots);
 
             NavigationPath path = c.GetPath(target);
             reason = path == null ? $"there is no path to {target}" : $"we can get away from {string.Join(", ", threats.Select(t => t.LabelCap))}";

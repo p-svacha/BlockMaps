@@ -16,11 +16,15 @@ namespace CaptureTheFlag.AI
 
         public override AICharacterJob GetJob(AICharacter c, out string reason)
         {
-            reason = "the flag is not explored";
-            if (!c.Opponent.Flag.IsExploredBy(c.Player.Actor)) return null;
+            reason = "we can't hold items";
+            if (!c.Character.CanHoldItems) return null;
 
-            NavigationPath path = c.GetPath(c.Opponent.Flag.OriginNode);
-            reason = path == null ? "there is no path to the flag" : "the flag is explored";
+            BlockmapNode flagNode = c.OpponentFlagNode;
+            reason = "we don't know where the flag is";
+            if (flagNode == null) return null;
+
+            NavigationPath path = c.GetPath(flagNode);
+            reason = path == null ? "there is no path to the flag" : "we know where the flag is";
             return path == null ? null : new AIJob_CaptureOpponentFlag(c, path);
         }
     }

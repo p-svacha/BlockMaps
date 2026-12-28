@@ -36,6 +36,8 @@ namespace CaptureTheFlag
 
         // Item
         public CtfItem HeldItem => Inventory.Count == 0 ? null : (CtfItem)Inventory[0];
+        public bool IsCarryingOpponentFlag => HeldItem == Opponent.Flag;
+        public bool IsHoldingOwnFlag => HeldItem == Owner.Flag;
         public List<CtfItem> ItemsOnNode => OriginNode.Entities.OfType<CtfItem>().ToList();
 
         // UI
@@ -138,7 +140,7 @@ namespace CaptureTheFlag
             SetActionPointsToZero();
 
             // Leave held item behind
-            if (HeldItem != null) DropHeldItem();
+            if (HeldItem != null) DropHeldItem(Match.GetClosestNodeWithoutItem(OriginNode));
 
             World.TakeOutOfWorld(this, updateWorld: false);
 
@@ -251,13 +253,13 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Puts the held item on the node this character is on.
+        /// Puts the held item on the given node.
         /// </summary>
-        public void DropHeldItem()
+        public void DropHeldItem(BlockmapNode node)
         {
             CtfItem item = HeldItem;
-            World.DropFromInventory(item, OriginNode, updateWorld: false);
-            World.UpdateVisionOfNearbyEntitiesDelayed(OriginNode.MeshCenterWorldPosition, callback: item.UpdateVisibility);
+            World.DropFromInventory(item, node, updateWorld: false);
+            World.UpdateVisionOfNearbyEntitiesDelayed(node.MeshCenterWorldPosition, callback: item.UpdateVisibility);
         }
 
         #endregion

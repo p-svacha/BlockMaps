@@ -112,7 +112,7 @@ namespace CaptureTheFlag
             Direction faceDirection = isPlayer1 ? Direction.E : Direction.W;
 
             // Flag
-            Entity spawnedFlag = EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
+            CtfFlag spawnedFlag = (CtfFlag)EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
             {
                 Def = EntityDefOf.Flag,
                 Actor = player,
@@ -121,6 +121,7 @@ namespace CaptureTheFlag
                 ForbiddenNodeTags = forbiddenTags
             }, inWorldGen: false, maxAttempts: 50);
             CreatedEntities.Add(spawnedFlag);
+            Match.RegisterItem(spawnedFlag);
 
             // Flag zone
             HashSet<Vector2Int> flagZoneCoords = new HashSet<Vector2Int>();

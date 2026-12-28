@@ -7,11 +7,13 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Patrol around the own flag, or sometimes explore the own territory.
+    /// Patrol around the own flag (or along the border while an opponent has it), or sometimes explore the own territory.
     /// </summary>
     public class AIRule_GuardTerritory : AIRule
     {
         private const float EXPLORE_CHANCE = 0.25f;
+        private const float CLOSE_RANGE = 30; // Path cost
+        private const int MIN_CLOSE_NODES = 30; // With less, we are stuck
 
         public override string Label => "Guard territory";
         public override AICharacterRole? Role => AICharacterRole.Defender;
@@ -29,10 +31,13 @@ namespace CaptureTheFlag.AI
 
             // Patrol
             NavigationPath patrolPath = c.GetPathToRandomNode(c.Player.DefendPerimeterNodes);
-            if (patrolPath != null) return new AIJob_MoveToNode(c, patrolPath, "Patrolling flag");
+            if (patrolPath != null) return new AIJob_MoveToNode(c, patrolPath, "Patrolling");
 
-            reason = "no node around the flag can be reached";
-            return null;
+            // Patrol close by
+            List<BlockmapNode> closeNodes = c.Character.OriginNode.GetNodesInRange(CLOSE_RANGE, c.Character).Where(n => n != c.Character.OriginNode).ToList();
+            NavigationPath closePath = closeNodes.Count < MIN_CLOSE_NODES ? null : c.GetPathToRandomNode(closeNodes);
+            reason = closePath == null ? "no node to guard can be reached" : "the nodes to guard can't be reached";
+            return closePath == null ? null : new AIJob_MoveToNode(c, closePath, "Patrolling close by");
         }
     }
 }

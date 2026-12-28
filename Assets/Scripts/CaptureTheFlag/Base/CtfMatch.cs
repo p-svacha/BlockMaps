@@ -295,7 +295,32 @@ namespace CaptureTheFlag
             if (character.Owner == LocalPlayer) AddNotification(NotificationDefOf.OwnCharacterTagged, character.WorldPosition, character.LabelCap, tagger.LabelCap);
             else AddNotification(NotificationDefOf.OpponentTagged, character.WorldPosition, tagger.LabelCap, character.LabelCap);
 
+            if (character.IsCarryingOpponentFlag && tagger.CanHoldItems) TakeBackFlag(character, tagger);
             character.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
+        }
+
+        /// <summary>
+        /// The tagger gets their flag from the tagged character and leaves the item they had behind.
+        /// </summary>
+        private void TakeBackFlag(CtfCharacter carrier, CtfCharacter tagger)
+        {
+            CtfItem flag = carrier.HeldItem;
+            carrier.DropHeldItem(carrier.OriginNode);
+            if (tagger.HeldItem != null) tagger.DropHeldItem(GetClosestNodeWithoutItem(tagger.OriginNode, ignoredItem: flag));
+            World.AddToInventory(flag, tagger, updateWorld: false);
+        }
+
+        /// <summary>
+        /// Gets called when a character picked up the flag of their opponent.
+        /// </summary>
+        public void OnFlagTaken(CtfCharacter carrier)
+        {
+            Player flagOwner = carrier.Opponent;
+            if (flagOwner == LocalPlayer) AddNotification(NotificationDefOf.FlagTaken, carrier.WorldPosition);
+
+            if (flagOwner.FlagZone == null) return; // Already taken before
+            World.RemoveZone(flagOwner.FlagZone);
+            flagOwner.FlagZone = null;
         }
 
         /// <summary>
@@ -460,20 +485,13 @@ namespace CaptureTheFlag
             World.Destroy();
         }
 
+        /// <summary>
+        /// A player wins as soon as one of their characters has carried the opponent flag out of the opponent territory.
+        /// </summary>
         private bool IsGameOver(out Player winner)
         {
-            winner = null;
-            if(LocalPlayer.Characters.Any(x => x.Node == Opponent.Flag.OriginNode))
-            {
-                winner = LocalPlayer;
-                return true;
-            }
-            if (Opponent.Characters.Any(x => x.Node == LocalPlayer.Flag.OriginNode))
-            {
-                winner = Opponent;
-                return true;
-            }
-            return false;
+            winner = Players.FirstOrDefault(p => p.Characters.Any(c => c.IsCarryingOpponentFlag && !c.IsInOpponentTerritory));
+            return winner != null;
         }
 
         #endregion
@@ -614,7 +632,7 @@ namespace CaptureTheFlag
                 bool isNewlyVisible = isVisible && VisibleOpponents.Add(opponent);
                 if (!isVisible) VisibleOpponents.Remove(opponent);
 
-                bool isInFlagZone = isVisible && LocalPlayer.FlagZone.ContainsNode(opponent.OriginNode);
+                bool isInFlagZone = isVisible && LocalPlayer.FlagZone != null && LocalPlayer.FlagZone.ContainsNode(opponent.OriginNode);
                 bool isNewlyInFlagZone = isInFlagZone && VisibleOpponentsInFlagZone.Add(opponent);
                 if (!isInFlagZone) VisibleOpponentsInFlagZone.Remove(opponent);
 
@@ -1012,7 +1030,7 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Returns if an item can be added to a character out of nothing, which is only possible in dev mode. Not synced in multiplayer.
+        /// Returns if an item can be added to a character out of nothing (or the opponent flag from where it is), which is only possible in dev mode. Not synced in multiplayer.
         /// </summary>
         public bool CanAddItemInDevMode(CtfCharacter character)
         {
@@ -1020,12 +1038,16 @@ namespace CaptureTheFlag
         }
         public void AddItemInDevMode(CtfCharacter character, EntityDef itemDef)
         {
-            CtfItem item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false);
-            RegisterItem(item);
-            item.OnMatchReady(this);
+            CtfItem item = character.Opponent.Flag;
+            if (itemDef != EntityDefOf.Flag)
+            {
+                item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false);
+                RegisterItem(item);
+                item.OnMatchReady(this);
+            }
             World.AddToInventory(item, character, updateWorld: false);
 
-            character.UpdatePossibleActions();
+            foreach (CtfCharacter c in Characters) c.UpdatePossibleActions(); // Without the flag zone, others can go to more nodes too
             if (SelectedCharacter == character) RefreshSelectedCharacter();
         }
 
@@ -1039,7 +1061,7 @@ namespace CaptureTheFlag
             if (IsVisionCutoffEnabled && SelectedCharacter == null)
             {
                 BlockmapNode node = World.GetGroundNode(World.GetWorldCoordinates(World.Camera.CurrentPosition));
-                VisionCutoffAltitude = GetVisionCutoffAltitude(node ?? LocalPlayer.Flag.OriginNode); // The camera can also look outside of the world
+                if (node != null) VisionCutoffAltitude = GetVisionCutoffAltitude(node); // The camera can also look outside of the world
             }
         }
         private void SetVisionCutoff(bool enabled, bool isFromCharacter = false)
@@ -1067,6 +1089,29 @@ namespace CaptureTheFlag
         public List<CtfCharacter> GetCharacters(BlockmapNode node)
         {
             return node.Entities.Where(x => x is CtfCharacter).Select(x => (CtfCharacter)x).ToList();
+        }
+
+        /// <summary>
+        /// Returns the closest node to walk to from the given one (or itself) that has no item on it, so that items don't get dropped on top of each other.
+        /// </summary>
+        public BlockmapNode GetClosestNodeWithoutItem(BlockmapNode startNode, CtfItem ignoredItem = null)
+        {
+            Queue<BlockmapNode> queue = new Queue<BlockmapNode>();
+            HashSet<BlockmapNode> visited = new HashSet<BlockmapNode>() { startNode };
+            queue.Enqueue(startNode);
+
+            while (queue.Count > 0)
+            {
+                BlockmapNode node = queue.Dequeue();
+                if (!node.Entities.Any(e => e is CtfItem && e != ignoredItem)) return node;
+
+                foreach (Transition t in node.Transitions)
+                {
+                    if (t is AdjacentWalkTransition && t.To is not WaterNode && t.To.IsPassable() && visited.Add(t.To)) queue.Enqueue(t.To);
+                }
+            }
+
+            return startNode; // Everything around is full
         }
 
         public CtfCharacter GetCharacterById(int id) => Characters.First(c => c.Id == id);
@@ -1194,7 +1239,7 @@ namespace CaptureTheFlag
 
         public void OnDesync()
         {
-            AddNotification(NotificationDefOf.Desync, LocalPlayer.Flag.WorldPosition);
+            AddNotification(NotificationDefOf.Desync, new List<Vector3>()); // Happened nowhere on the map
         }
 
         #endregion

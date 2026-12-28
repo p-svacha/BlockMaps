@@ -172,36 +172,11 @@ namespace CaptureTheFlag
                 pierette
             };
         }
-
-        public static List<EntityDef> GetObjectDefs()
-        {
-            return new List<EntityDef>() {
-                new EntityDef()
-                {
-                    DefName = "Flag",
-                    Label = "flag",
-                    Description = "The flag to protect or capture.",
-                    UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "flag/flag_fbx"),
-                    EntityClass = typeof(Entity),
-                    Dimensions = new Vector3Int(1, 2, 1),
-                    Impassable = false,
-                    BlocksVision = false,
-                    WaterBehaviour = WaterBehaviour.AboveWater,
-                    RenderProperties = new EntityRenderProperties()
-                    {
-                        RenderType = EntityRenderType.StandaloneModel,
-                        Model = Resources.Load<GameObject>(EntityModelPath + "flag/flag_fbx"),
-                        PlayerColorMaterialIndex = 1,
-                    },
-                },
-            };
-        }
     }
 
     [DefOf]
     public static partial class EntityDefOf
     {
-        public static EntityDef Flag;
         public static EntityDef ProcHedge;
 
         public static EntityDef Human1;
