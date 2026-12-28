@@ -36,6 +36,10 @@ namespace CaptureTheFlag.UI
         public TextMeshProUGUI CenterNotificationText;
 
         public GameObject NotificationsContainer;
+        public UI_NotificationHistory NotificationHistory;
+        public UI_ToggleButton NotificationHistoryButton;
+        public UI_PositionArrow PositionArrow;
+        public UI_ScreenGlow ScreenGlow;
 
         public GameObject CharacterLabelsContainer;
         public UI_GameOverPanel GameOverPanel;
@@ -52,6 +56,7 @@ namespace CaptureTheFlag.UI
         {
             DevModeButton.onClick.AddListener(() => Match.ToggleDevMode());
             ToggleGridButton.Button.onClick.AddListener(() => { Match.World.ToggleGridOverlay(); ToggleGridButton.SetToggle(Match.World.DisplaySettings.IsShowingGrid); });
+            NotificationHistoryButton.Button.onClick.AddListener(() => ShowNotificationHistory(!NotificationHistory.IsShown));
             VisionCutoffButton.Button.onClick.AddListener(() => Match.ToggleVisionCutoff());
             EndTurnButton.onClick.AddListener(() => Match.EndPlayerTurn());
         }
@@ -75,6 +80,9 @@ namespace CaptureTheFlag.UI
             CharacterInfo.gameObject.SetActive(false);
             CenterNotificationContainer.SetActive(false);
             GameOverPanel.gameObject.SetActive(false);
+            ShowNotificationHistory(false);
+            PositionArrow.Hide();
+            ScreenGlow.gameObject.SetActive(false);
             ToggleGridButton.SetToggle(false);
             OnSetDevMode(false);
         }
@@ -207,11 +215,11 @@ namespace CaptureTheFlag.UI
         }
 
         /// <summary>
-        /// Adds a notification at the bottom of the list. If the list is full, the oldest one gets removed.
+        /// Adds a notification at the bottom of the list. If the list is full, the oldest one gets removed. Bad ones also let the screen glow.
         /// </summary>
         public void AddNotification(Notification notification)
         {
-            List<UI_Notification> shownNotifications = NotificationsContainer.GetComponentsInChildren<UI_Notification>().ToList();
+            List<UI_Notification> shownNotifications = NotificationsContainer.GetComponentsInChildren<UI_Notification>(includeInactive: true).ToList();
 
             UI_Notification replaced = notification.Def.ReplacesOlder ? shownNotifications.FirstOrDefault(n => n.Notification.Text == notification.Text) : null;
             if (replaced == null && shownNotifications.Count >= MAX_NOTIFICATIONS) replaced = shownNotifications[0];
@@ -219,6 +227,21 @@ namespace CaptureTheFlag.UI
 
             UI_Notification element = Instantiate(NotificationPrefab, NotificationsContainer.transform);
             element.Init(Match, notification);
+
+            if (NotificationHistory.IsShown) NotificationHistory.AddNotification(notification);
+            if (notification.Def.Sentiment == Sentiment.Bad) ScreenGlow.Play(UiColors.BAD);
+        }
+
+        /// <summary>
+        /// Shows either the history with all notifications, or the normal list in the same place.
+        /// </summary>
+        private void ShowNotificationHistory(bool show)
+        {
+            if (show) NotificationHistory.Show(Match);
+            else NotificationHistory.Hide();
+
+            NotificationsContainer.SetActive(!show);
+            NotificationHistoryButton.SetToggle(show);
         }
 
         public void ShowCenterNotification(string text, Color color)

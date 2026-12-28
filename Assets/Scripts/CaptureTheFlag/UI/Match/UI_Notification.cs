@@ -8,53 +8,112 @@ using TMPro;
 namespace CaptureTheFlag.UI
 {
     /// <summary>
-    /// A notification in the list on the right side of the screen. Shows its text when hovered.
+    /// A notification in the list on the right side of the screen. Slides in and flashes when it is new. Shows its text and an arrow to where it happened when hovered.
     /// <br/>Left click moves the camera to where it happened, right click removes it from the list.
+    /// <br/>In the history, the text is always shown, and it doesn't move and can't be removed.
     /// </summary>
     public class UI_Notification : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         private const float CAMERA_PAN_DURATION = 0.5f;
 
+        private const float SLIDE_DURATION = 0.35f; // seconds
+        private const float SLIDE_DISTANCE = 300f; // px
+        private const float FLASH_DURATION = 1.8f; // seconds
+        private const int NUM_FLASHES = 3;
+        private const float FLASH_STRENGTH = 0.6f;
+
         private CtfMatch Match;
         public Notification Notification { get; private set; }
         private int NextPositionIndex;
+        private bool IsHovered;
+        private bool IsInHistory;
+
+        // Animation
+        private float Age; // seconds
+        private Color Color;
+        private Color BackgroundColor;
 
         [Header("Elements")]
+        public RectTransform Content; // Everything visible, so that it can be moved independently from the position in the list
         public Image Frame;
+        public Image Background;
         public Image Icon;
         public GameObject TextContainer;
         public Image TextFrame;
         public TextMeshProUGUI Text;
 
-        public void Init(CtfMatch match, Notification notification)
+        public void Init(CtfMatch match, Notification notification, bool isInHistory = false)
         {
             Match = match;
             Notification = notification;
+            IsInHistory = isInHistory;
 
-            Color color = UiColors.GetSentimentColor(notification.Def.Sentiment);
-            Frame.color = color;
-            Icon.color = color;
-            TextFrame.color = color;
+            Color = UiColors.GetSentimentColor(notification.Def.Sentiment);
+            BackgroundColor = Background.color;
+            Frame.color = Color;
+            Icon.color = Color;
+            TextFrame.color = Color;
 
             Icon.sprite = notification.Def.UiSprite;
             Text.text = $"{notification.Text} {UiColors.SetColor($"(turn {notification.Turn})", UiColors.NOT_INTERACTABLE)}";
-            TextContainer.SetActive(false);
+            TextContainer.SetActive(IsInHistory);
+            if (!IsInHistory) UpdateAnimation();
+        }
+
+        private void Update()
+        {
+            if (IsInHistory) return;
+            if (Age >= SLIDE_DURATION + FLASH_DURATION) return;
+
+            Age += Time.deltaTime;
+            UpdateAnimation();
+        }
+
+        /// <summary>
+        /// Slides in from the right first, then flashes in its color.
+        /// </summary>
+        private void UpdateAnimation()
+        {
+            Content.anchoredPosition = new Vector2(HelperFunctions.SmoothLerp(SLIDE_DISTANCE, 0f, Age / SLIDE_DURATION), 0f);
+
+            float flashProgress = Mathf.Clamp01((Age - SLIDE_DURATION) / FLASH_DURATION);
+            float flash = Mathf.Abs(Mathf.Sin(flashProgress * NUM_FLASHES * Mathf.PI));
+            Background.color = Color.Lerp(BackgroundColor, Color, flash * FLASH_STRENGTH);
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            IsHovered = true;
             TextContainer.SetActive(true);
+            ShowArrow();
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
-            TextContainer.SetActive(false);
+            IsHovered = false;
+            TextContainer.SetActive(IsInHistory);
+            Match.UI.PositionArrow.Hide();
+        }
+
+        private void OnDisable()
+        {
+            if (IsHovered && Match.UI != null && Match.UI.PositionArrow != null) Match.UI.PositionArrow.Hide(); // Else the arrow would stay when this gets removed while hovered
+        }
+
+        /// <summary>
+        /// Shows an arrow to the position that the camera would move to with the next click.
+        /// </summary>
+        private void ShowArrow()
+        {
+            if (Notification.Positions.Count == 0) return;
+
+            Match.UI.PositionArrow.Show(Match.World.Camera.Camera, Notification.Positions[NextPositionIndex]);
         }
 
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.button == PointerEventData.InputButton.Left) MoveCameraToNextPosition();
-            if (eventData.button == PointerEventData.InputButton.Right) Destroy(gameObject);
+            if (eventData.button == PointerEventData.InputButton.Right && !IsInHistory) Destroy(gameObject);
         }
 
         /// <summary>
@@ -67,6 +126,7 @@ namespace CaptureTheFlag.UI
 
             Match.World.Camera.PanTo(CAMERA_PAN_DURATION, Notification.Positions[NextPositionIndex]);
             NextPositionIndex = (NextPositionIndex + 1) % Notification.Positions.Count;
+            ShowArrow();
         }
     }
 }

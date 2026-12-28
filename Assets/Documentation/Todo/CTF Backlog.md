@@ -47,10 +47,8 @@ Todo's for [[Capture The Flag]].
 	- maybe add additional effect (maybe "(last seen") behind name or so)
 - There needs to be more feedback when certain things happen
 - [[Notification|Notifications]]:
-	- arrow towards the place when hovering
-	- get attention when a new one arrives (slide in, flash, red glow at the screen edge for bad ones, sound)
-	- button to see all notifications of the match, also removed ones
-	- that button, grid and vision cutoff should be less prominent than End Turn
+	- sound when a new one arrives
+	- the buttons for notifications, grid and vision cutoff should be less prominent than End Turn
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
 	- Maybe this already works with the pathfinding line that shows the path to the hovered tile
 
