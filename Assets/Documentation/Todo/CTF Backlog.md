@@ -1,5 +1,27 @@
 Todo's for [[Capture The Flag]].
 
+## Flag rework
+Reaching the flag is only the first part of winning, the second is bringing it home.
+- The flag is picked up like a normal item
+	- The flag zone disappears as soon as an enemy picks up the flag
+	- The flag is visible on the character that carries it (see visual effects in Items)
+	- The owner of the flag gets a red notification
+- The game is won as soon as the carrier is back in neutral territory
+- When the carrier is tagged, the tagger gets the flag
+	- If the tagger already has an item, that item is dropped on their tile, or the closest free one (needs a general function)
+	- If the tagger has interaction 0, the flag is dropped as an item instead
+	- An enemy that picks it up again is the new carrier
+- When a character holds their own flag, a countdown of 2 turns starts
+	- Until then, they can place it anywhere in their own territory. When the countdown runs out, it is placed automatically
+	- This creates a new flag zone
+	- The own flag can't be dropped or swapped, only placed (else the countdown could be restarted forever)
+- New modifier for all allied characters that are inside of the new flag zone: can't tag enemies
+	- They can still move inside of the zone (else they would be stuck)
+	- Removed after 2 turns, or when leaving the zone
+	- If still in the zone after that, they are teleported to the closest passable tile outside
+- Bots: take the flag, run home, hunt the carrier, pick up and place the own flag
+- The carrier is not slower and not always visible for the enemy. Check in the playtest if that feels right
+
 ## List of items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
@@ -38,13 +60,13 @@ Todo's for [[Capture The Flag]].
 	- passive effect (visual permanent effect on character)
 		- here generally it probably makes more sense to bind a visual effect to a modifier and give modifiers visual effects too
 	- use effects based on item
-- make items work in multiplayer
 
 ## Readability / Feedback
 - make it clearer when a character was "last seen" as opposed to currently visible
 	- currently displayed by transparency
 	- maybe add additional effect (maybe "(last seen") behind name or so)
 - There needs to be more feedback when certain things happen
+- Make the start of a new phase clearer, it is easy to miss when you were the first one to end the last phase (glow at the screen edge, bigger message, later a sound)
 - [[Notification|Notifications]]:
 	- sound when a new one arrives
 - It should be somehow possible to see the navmesh of the selected characters (not full debug mode like in editor, but something that looks readable and just simply shows how the current character can move through the explored tiles. Mostly important to see what the current character can climb, jump, hop, vault, etc.)
@@ -54,10 +76,16 @@ Todo's for [[Capture The Flag]].
 - The notification arrow showing where the relevant thing is, if the thing is a character, should be above the character (so it points onto the character). Currently its on the character pointing downwards, whcih looks a bit weird.
 
 ## Jail
-- Some ideas for how jail could work differently, experiment with what feels best:
-	- Jail could be a "magical place", more like a concepts, where jailed characters are not actually on the map anymore, but instead removed completely from the map until they respawn. No jail zone needed then
-		- Respawn could either be a random, or a chosen place on the very back row of the map.
-	- Jail zone could be the complete backmost row of nodes.
+- Jail is no longer a place: jailed characters are removed from the map completely, there is no jail zone
+- When the jail time is over, the player chooses a tile on the backmost row of the map to respawn on
+	- The character can't act anymore in that turn
+	- If the player ends the turn without choosing, they respawn on a random tile there
+- Reduce jail time to 5 turns
+
+## Quitting
+- Menu during the match (Esc): Resume, Main Menu, Quit
+- Lobby: "Back to Menu" button
+- In multiplayer, stop the server as host, disconnect as client, and tell the other player
 
 ## Sound
 - Check if standard AudioManager template from other projects fits here
@@ -69,7 +97,7 @@ Todo's for [[Capture The Flag]].
 - Once playtested it a long time ago with current code, and it surprisingly worked for a full LAN game
 - Add a desync-fixer (recognizing it already works)
 - Notifications probably don't need sync as they are player-situation specific and can run local
-- Playtest both multiplayer modes. If they feel bad, add a "Turn-Based" mode
+- Semi-Simultaneous works very well. Playtest Simultaneous too, only add a "Turn-Based" mode if it is still needed
 
 ## From playtest
 - moving characters should have indicator on top rowd
@@ -81,10 +109,6 @@ Todo's for [[Capture The Flag]].
 
 ## Unsorted
 - Improve performance for far away pathfinding or disable, just find a solution for the lag spikes
-- Lobby: Back to Menu Button
-	- with proper server stop as host
-	- and server disconnect as client
-	- send message to others in lobby that player left
 - Rework hover pathfinding
 	- Hover on unreachable node = no path preview
 	- Hover on node with !canStandOn = red path preview
@@ -95,23 +119,6 @@ Todo's for [[Capture The Flag]].
 	- Clicking on yellow path moves as far as possible
 
 ## Gameplay
-- Mode where flags are carriable
-	- make a framework for carryable entties/items
-	- certain characters can carry it
-	- impassable zones moves with carried flag
-	- if character holding flag gets tagged = game over, no matter where
-	- win game when flag is back home
-- Pick up Flag (requires inventory system)
-	- characters can now enter flag zone
-	- characters in flag zone are "disabled" for the whole turn they were in
-	- "disabled characters" cannot tag enemies
-	- flag can be picked up when moving on that node for a cost
-	- character can move with impairment with flag
-	- flag zone moves with character holding flag
-	- character holding flag can be tagged by enemy to win the game
-	- flag can be dropped whenever by character for a cost
-- Neutral items that refresh stamina or give modifiers
-- Neutral items that can be picked up (requires inventory system)
 - New game option with flag amount (up to 3). All need to be caught to win
 - New game option capture target
 	- Flag or King
@@ -146,6 +153,8 @@ Todo's for [[Capture The Flag]].
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass)
 
 ## Maps
+- Make the maps more interesting in general, with more work on the map generators
+- Buildings should have more than one room
 - Forest Generator:
 	- elevated path towards building door (with stairs if necessary)
 	- bridges when paths go over water

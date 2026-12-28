@@ -14,7 +14,10 @@ namespace CaptureTheFlag
     /// </summary>
     public class CtfGame : GameLoop
     {
-        public static string VERSION = "0.0.7-dev";
+        /// <summary>
+        /// The version of the game, shown in the main menu. Ends with "-dev" between two releases.
+        /// </summary>
+        public const string VERSION = "0.0.7";
 
         [Header("UIs")]
         public UI_MainMenu MainMenuUI;
