@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/CTF Backlog.md",
+                "file": "Todo/Block Editor Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CTF Backlog"
+              "title": "Block Editor Backlog"
             }
           }
         ]
@@ -193,8 +193,11 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
-    "Todo/Framework Backlog.md",
+    "Framework/Shack.md.meta",
+    "sedRVMzt9",
+    "Framework/Shack.md",
     "Todo/CTF Backlog.md",
+    "Todo/Framework Backlog.md",
     "Framework/Entity/Attachment.md.meta",
     "Framework/Entity/Attachment.md",
     "Projects/Capture The Flag/Multiplayer.md.meta",
@@ -214,7 +217,6 @@
     "Projects/Capture The Flag/sed1cp0Wd",
     "Projects/Capture The Flag/Modifier.md",
     "Projects/Capture The Flag/Skills.md",
-    "Projects/Capture The Flag/Modifier.md.meta",
     "Projects/Capture The Flag/Ability.md",
     "Framework/Actor.md",
     "Framework/Coordinates.md",
@@ -227,7 +229,6 @@
     "Projects/Capture The Flag/CTF Ideas.md",
     "Guides/Making Entity Models.md",
     "Guides/Extracting Retro Textures.md",
-    "Framework/Wall/Fence.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

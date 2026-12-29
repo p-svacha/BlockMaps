@@ -16,7 +16,7 @@ Mini-wiki for the BlockMaps framework and the projects using it. One page per te
 ## Systems
 - [[Def]] · [[Game Loop]] · [[World Update]] · [[Rendering]] · [[Save and Load]]
 - [[Vision]] · [[Vision Cutoff]]
-- [[World Generation]]
+- [[World Generation]] · [[Shack]]
 
 ## Projects
 - [[Block Editor]]: [[Block Editor Backlog]]

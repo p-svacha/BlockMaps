@@ -290,7 +290,8 @@ namespace BlockmapFramework.WorldGeneration
                         DynamicNode adjNode = World.GetAdjacentGroundNode(worldCoordinates, side);
                         if (adjNode == null || adjNode.SurfaceDef == SurfaceDefOf.DirtPath) continue;
 
-                        
+                        // Don't build in front of shacks, it could block an entrance
+                        if (World.GetNodes(adjNode.WorldCoordinates).Any(n => ShackGenerator.Surfaces.Contains(n.SurfaceDef))) continue;
 
                         DynamicNode cornerNodePre = World.GetAdjacentGroundNode(worldCoordinates, HelperFunctions.GetPreviousDirection8(side));
                         if (cornerNodePre == null || cornerNodePre.SurfaceDef == SurfaceDefOf.DirtPath)
@@ -355,28 +356,13 @@ namespace BlockmapFramework.WorldGeneration
                 // Shack
                 ShackGenerator.GenerateShack(World, parcel, World.GetGroundNode(parcelCenter), updateWorld: false);
 
-                // Path leading to shack
-                foreach(Door door in ShackGenerator.GeneratedShackInfo.Doors)
+                // Paths leading to shack
+                foreach (ShackEntrance entrance in ShackGenerator.GeneratedShackInfo.Entrances)
                 {
-                    int doorAltitude = door.MinAltitude;
-                    DynamicNode outsideGroundNode = World.GetAdjacentGroundNode(door.OriginNode, door.Rotation);
-
-                    if (outsideGroundNode != null)
-                    {
-                        if (Mathf.Abs(outsideGroundNode.BaseAltitude - doorAltitude) <= 1) // Path directly on ground to door
-                        {
-                            outsideGroundNode.SetAltitude(doorAltitude);
-                            TerrainFunctions.SmoothOutside(outsideGroundNode, 1, new() { ShackGenerator.GeneratedShackInfo.FloorSurface });
-                            int thickness = Random.Range(MIN_PATH_THICKNESS, MAX_PATH_THICKNESS + 1);
-                            float pathOffsetX = (Random.value * 0.5f) - 0.25f;
-                            float pathOffsetY = (Random.value * 0.5f) - 0.25f;
-                            DrawPath(outsideGroundNode.WorldCenter2D + new Vector2(pathOffsetX, pathOffsetY), HelperFunctions.GetDirectionAngle(door.Rotation) + 180, thickness, ignoreSurfaces: new() { ShackGenerator.GeneratedShackInfo.FloorSurface });
-                        }
-                        else // Elevated patio in front of door
-                        {
-                            // todo
-                        }
-                    }
+                    int thickness = Random.Range(MIN_PATH_THICKNESS, MAX_PATH_THICKNESS + 1);
+                    float pathOffsetX = (Random.value * 0.5f) - 0.25f;
+                    float pathOffsetY = (Random.value * 0.5f) - 0.25f;
+                    DrawPath(entrance.GroundNode.WorldCoordinates + new Vector2(pathOffsetX, pathOffsetY), HelperFunctions.GetDirectionAngle(entrance.Direction) + 180, thickness, ignoreSurfaces: ShackGenerator.Surfaces);
                 }
 
                 return true;
@@ -388,7 +374,7 @@ namespace BlockmapFramework.WorldGeneration
         {
             if (!parcel.IsInWorld(World)) return false;
             if (parcel.HasAnyWater(World)) return false;
-            if (parcel.HasAnyNodesWithSurface(World, SurfaceDefOf.CorrugatedSteel)) return false;
+            if (ShackGenerator.Surfaces.Any(s => parcel.HasAnyNodesWithSurface(World, s))) return false;
             if (parcel.HasAnyNodesWithSurface(World, SurfaceDefOf.DirtPath)) return false;
             return true;
         }

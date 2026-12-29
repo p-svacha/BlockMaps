@@ -2,7 +2,7 @@ A **world generator** is a list of steps that are run one after another, for exa
 
 - Same seed = same world. Multiplayer relies on this, so only use `UnityEngine.Random`.
 - Generators can mark nodes with a [[Node Tag]], which projects can then react to.
-- A **feature** is something that can be placed anywhere, like the shack.
+- A **feature** is something that can be placed anywhere, like the [[Shack]].
 - A **world modifier** is a single step that can be applied to an existing world in the [[Block Editor]].
 
 Existing generators: Flat, Void, Simple Perlin, Forest, Desert, Pool Day.

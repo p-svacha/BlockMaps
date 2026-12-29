@@ -1,6 +1,7 @@
 - Editor-Bug: Decreasing tool size in ground sculpting doesn't remove overlay over previous chunks
 - add "connector tool" where you can set a start node, an end node and a connection algorithm
 	- the two nodes are then connected according to the algorithm
+	- could work very similar to MapGenFeatureDef just with different starting inputs
 - water tool rework:
 	- water should recognize walls as a wall for water bodies too (not just terrain)
 	- make max depth a const 3

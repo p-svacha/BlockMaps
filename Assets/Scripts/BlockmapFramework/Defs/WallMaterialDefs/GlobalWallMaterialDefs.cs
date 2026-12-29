@@ -48,6 +48,7 @@ namespace BlockmapFramework
                 DefName = "WoodPlanks",
                 Label = "wood planks",
                 MaterialName = "WoodPlanks",
+                ClimbSkillRequirement = ClimbingCategory.Advanced,
             },
 
             new WallMaterialDef()
@@ -55,6 +56,7 @@ namespace BlockmapFramework
                 DefName = "MetalDark",
                 Label = "dark metal",
                 MaterialName = "MetalDark",
+                ClimbSkillRequirement = ClimbingCategory.Advanced,
             },
 
             new WallMaterialDef()

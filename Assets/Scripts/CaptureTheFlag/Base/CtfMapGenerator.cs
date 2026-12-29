@@ -249,6 +249,7 @@ namespace CaptureTheFlag
             {
                 Def = itemDef,
                 PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(node),
+                ForbiddenNodeTags = new List<string>() { NodeTags.NO_SPAWN },
             }) as CtfItem;
 
             if (item != null) Match.RegisterItem(item);

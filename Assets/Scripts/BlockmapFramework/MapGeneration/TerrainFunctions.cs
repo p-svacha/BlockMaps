@@ -7,6 +7,69 @@ namespace BlockmapFramework.WorldGeneration
 {
     public static class TerrainFunctions
     {
+        public const int MAX_STAIRS_LENGTH = 8;
+        private const int MAX_STAIRS_DIG_DEPTH = 2;
+
+        /// <summary>
+        /// Returns the coordinates that stairs would need to get from the given altitude down to the ground, starting with a flat platform. The last one is the ground node after the stairs.
+        /// <br/>It is the only one if the ground is already at about the right altitude. Returns null if stairs are not possible.
+        /// </summary>
+        public static List<Vector2Int> GetStairsCoordinates(World world, Vector2Int start, Direction direction, int altitude)
+        {
+            List<Vector2Int> stairs = new List<Vector2Int>();
+            Vector2Int coordinates = start;
+
+            for (int i = 0; i <= MAX_STAIRS_LENGTH; i++)
+            {
+                DynamicNode ground = world.GetGroundNode(coordinates);
+                if (ground == null || ground.IsVoid) return null;
+                if (world.GetNodes(coordinates).Count > 1) return null; // Water or something built
+                if (ground.SurfaceDef.HasStairsOnSlopes && ground.BaseAltitude != altitude) return null; // Something built
+
+                stairs.Add(coordinates);
+
+                // Check if the ground is reached
+                int groundAltitude = i == 0 ? altitude - 1 : altitude;
+                if (ground.BaseAltitude > altitude + MAX_STAIRS_DIG_DEPTH) return null;
+                if (ground.BaseAltitude >= groundAltitude) return stairs;
+
+                if (i > 0) altitude--; // The first one is the platform
+                coordinates = HelperFunctions.GetCoordinatesInDirection(coordinates, direction);
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Builds stairs on the given coordinates (see GetStairsCoordinates) by raising the ground, and adjusts the terrain at the end of them.
+        /// <br/>Returns the ground node after the stairs.
+        /// </summary>
+        public static DynamicNode BuildStairs(World world, List<Vector2Int> coordinates, Direction direction, int altitude, SurfaceDef surface, WallMaterialDef wallMaterial, List<SurfaceDef> ignoredSurfaces = null)
+        {
+            for (int i = 0; i < coordinates.Count - 1; i++)
+            {
+                DynamicNode node = world.GetGroundNode(coordinates[i]);
+                world.RemoveEntities(node, updateWorld: false);
+
+                int lowestAltitude = node.GetAdjacentGroundNodes8().Min(n => n.BaseAltitude);
+                if (i == 0) node.SetAltitude(altitude);
+                else
+                {
+                    altitude--;
+                    node.SetAltitude(HelperFunctions.GetSlopeHeights(altitude, HelperFunctions.GetOppositeDirection(direction)));
+                }
+                node.SetSurface(surface);
+                foreach (Direction side in HelperFunctions.GetSides())
+                    for (int y = lowestAltitude; y <= altitude; y++)
+                        node.SetBlockWallMaterial(side, y, wallMaterial);
+            }
+
+            DynamicNode endNode = world.GetGroundNode(coordinates.Last());
+            world.RemoveEntities(endNode, updateWorld: false);
+            endNode.SetAltitude(altitude);
+            SmoothOutside(world, new Parcel(endNode.WorldCoordinates, Vector2Int.one), smoothStep: 1, ignoredSurfaces);
+            return endNode;
+        }
 
         public static void SmoothOutside(DynamicNode node, int smoothStep, List<SurfaceDef> ignoredSurfaces = null, List<string> ignoredTags = null)
         {

@@ -49,28 +49,22 @@ Todo's for [[Capture The Flag]].
 - Add (last seen x turns ago) to characters not visible but explored in hover info.
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
 
-## Movement
+## Movement & Skills
 - Hide movement skills when speed = 0
 - Vaulting: jump over gaps (needs new jumping transition type in framework, pathfinding support)
 - Rename "Stamina" skill to "Endurance"
-- remove special handling for stairs in hiking skill, just slopes for 1 2 3 difference is good.
 
 
 ## Maps
 - Make the maps more interesting in general, with more work on the map generators
-- Buildings should have more than one room
 - Forest Generator:
-	- shack improvements
-		- elevated path towards building door (with stairs if necessary)
-		- remove elevated part of roofs
-		- shacks with multiple rooms
-		- more logical doors in shacks (not just 1 door, either 0 or >2)
 	- bridges when paths go over water
 		- high enough so small characters can swim below
 		- fences on side
 	- remove logs (ugly model)
 	- hedges should generally be a bit straighter (natural walls)
-	- terrain should have some spots with higher
+	- terrain should have some spots with steeper slopes and even cliffs
+		- not too many, but they should appear, so hiking, climbing and vaulting gets a bit more relevant
 - Port
 	- many containers
 	- water part
@@ -112,11 +106,7 @@ Todo's for [[Capture The Flag]].
 	- Maybe characters should ignore items they can not use because of interaction skill
 
 ## Change Game Setup "Character Spawns"
-- Add 2 new options to game setup option "character spawns":
-	- By Map: 
-		- Solve charachter spawns with node tags. Map generators tag all possible character spawn nodes with "CTF_SPAWN". CTF then spawns characters only on those, depending on the half.
-			- Also port desert gen to this system
-		- Every map gen for CTF needs to support this
+- Add 1 new options to game setup option "character spawns":
 	- Back row:
 		  Each character starts on a random node in the backmost row (jail zone)
 
