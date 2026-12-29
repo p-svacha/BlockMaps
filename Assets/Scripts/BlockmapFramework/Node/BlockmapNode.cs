@@ -455,7 +455,7 @@ namespace BlockmapFramework
             Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
             if (!Doors.TryGetValue(dir, out Door door) && !adjNode.Doors.TryGetValue(oppositeDir, out door)) return null;
             if (door.IsOpen) return null;
-            if (IsSideBlocked(dir, ignoredDoor: door) || adjNode.IsSideBlocked(oppositeDir, ignoredDoor: door)) return null;
+            if (IsSideBlocked(dir, ignoredEntity: door) || adjNode.IsSideBlocked(oppositeDir, ignoredEntity: door)) return null;
 
             return door;
         }
@@ -1095,13 +1095,21 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if this node is completely impassable for any kind of moving entity.
+        /// Returns if the given part (None = center, side or corner) of this node is completely impassable for any kind of moving entity.
         /// </summary>
-        public virtual bool IsImpassable()
+        public virtual bool IsImpassable(Direction dir = Direction.None) => IsBlockedByEntity(dir);
+
+        /// <summary>
+        /// Returns if any entity on this node blocks the given part (None = center, side or corner) of it.
+        /// </summary>
+        private bool IsBlockedByEntity(Direction part, Entity ignoredEntity = null)
         {
-            if (Entities.Any(e => e.Impassable)) return true; // An entity is blocking this node
+            foreach (Entity e in Entities)
+                if (e != ignoredEntity && e.Blocks(this, part)) return true;
+
             return false;
         }
+
         /// <summary>
         /// Returns if an entity can stand on this node.
         /// </summary>
@@ -1133,15 +1141,16 @@ namespace BlockmapFramework
         }
 
         public bool IsPassable() => !IsImpassable() && IsPassable(Direction.None);
-        public bool IsPassable(Direction dir) => !IsImpassable() && MaxPassableHeight[dir] > 0;
+        public bool IsPassable(Direction dir) => !IsImpassable(dir) && MaxPassableHeight[dir] > 0;
         public bool IsPassable(Entity e) => !IsImpassable() && !IsForbiddenFor(e) && IsPassable(Direction.None, e);
-        public bool IsPassable(Direction dir, Entity e) => !IsImpassable() && MaxPassableHeight[dir] >= e.Height && CanEntityStandHere(e);
+        public bool IsPassable(Direction dir, Entity e) => !IsImpassable(dir) && MaxPassableHeight[dir] >= e.Height && CanEntityStandHere(e);
 
         /// <summary>
-        /// Returns if the given corner is blocked by a fence or wall.
+        /// Returns if the given corner is blocked by an entity, fence or wall.
         /// </summary>
         private bool IsCornerBlocked(Direction corner)
         {
+            if (IsBlockedByEntity(corner)) return true; // Entity on corner
             if (Fences.ContainsKey(corner)) return true; // Fence on corner
 
             // Check for wall corner piece
@@ -1153,20 +1162,15 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if there is a ladder, fence or door directly blocking this side of the node.
+        /// Returns if there is an entity, fence or wall directly blocking this side of the node.
         /// </summary>
-        private bool IsSideBlocked(Direction side, Door ignoredDoor = null)
+        private bool IsSideBlocked(Direction side, Entity ignoredEntity = null)
         {
-            // Ladders
-            if (SourceLadders.ContainsKey(side)) return true;
+            // Entities
+            if (IsBlockedByEntity(side, ignoredEntity)) return true;
 
             // Fences
             if (Fences.ContainsKey(side)) return true;
-
-            // Doors
-            foreach (Door door in Doors.Values)
-                if (door != ignoredDoor && door.CurrentBlockingDirection == side)
-                    return true;
 
             // Walls (in sloped nodes, this checks is a wall within the slope, for flat slopes this for loop gets skipped)
             for (int i = GetMinAltitude(side); i < GetMaxAltitude(side); i++)

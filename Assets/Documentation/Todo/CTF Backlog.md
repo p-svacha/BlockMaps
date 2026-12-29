@@ -92,6 +92,10 @@ Todo's for [[Capture The Flag]].
 - When trying to tag an enemy inside the own territory, currently the characters just chase the tag target, which makes it kind of easy to get away by just running away.
 	- It would make sense to have a job/rule, that defenders that are currently closer the own flag than the tag target, (may) try to instead go in between the flag and the tag target.
 	- Alternatively, or additionally, there could also be a job/rule, that if multiple characters are assigned to tag someone, only 1 is a chaser, and the other ones try to block path / surround somehow, instead of all blindly chasing.
+	- Plan (next bot step, after the interactable entities in the [[Framework Backlog]]):
+		- One chaser per intruder, two for a flag carrier. The others cut off the guessed way to the flag or back home, at a spot they reach first
+		- Guessing the way is shared with placing traps
+		- Tagging always comes first, only react to intruders that are seen or were just lost, sometimes chase anyway to stay unpredictable
 
 ## Change Game Setup "Character Spawns"
 - Add 1 new options to game setup option "character spawns":

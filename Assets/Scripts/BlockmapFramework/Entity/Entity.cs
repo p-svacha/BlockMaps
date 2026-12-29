@@ -918,6 +918,10 @@ namespace BlockmapFramework
         public virtual Sprite UiSprite => Def.UiSprite;
 
         public virtual bool Impassable => Def.Impassable;
+        /// <summary>
+        /// In what rotation the Shape currently blocks its nodes.
+        /// </summary>
+        protected virtual Direction ShapeRotation => Rotation;
         public virtual float MovementSlowdown => Def.MovementSlowdown;
 
         public virtual float VisionRange => Def.VisionRange;
@@ -965,6 +969,17 @@ namespace BlockmapFramework
         /// Returns the maximum altitude this entity covers on the given node.
         /// </summary>
         public int GetMaxAltitudeAt(BlockmapNode node) => MinAltitude + GetHeightAt(node);
+
+        /// <summary>
+        /// Returns if this entity blocks the given part (None = center, side or corner) of a node it is on.
+        /// </summary>
+        public bool Blocks(BlockmapNode node, Direction part)
+        {
+            if (Def.Shape == null) return Impassable;
+
+            Vector2Int localCoordinates = EntityManager.GetTranslatedPosition(node.WorldCoordinates - OriginNode.WorldCoordinates, Dimensions2d, ShapeRotation, IsMirrored);
+            return Def.Shape.Blocks(localCoordinates, EntityManager.GetTranslatedDirection(part, ShapeRotation, IsMirrored));
+        }
 
         /// <summary>
         /// Returns the dimensions of this object taking into account its current rotation.

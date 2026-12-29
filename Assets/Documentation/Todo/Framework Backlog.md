@@ -63,6 +63,9 @@
 
 ## Nodes and walls
 - Fences should be entities - climbability should be an inherent part of entities
+	- Do it after the interactable entities. [[Entity Shape]] is the preparation for it, hedges already show how to draw them
+	- Climbing should then ask entities too, instead of checking fences and ladders separately
+	- First measure how much slower many entities are than fences. Fences also follow slopes, and there can be several on one node
 - 45° angles for walls and surfaces, would be make round shapes and corners way nicer
 - stairs should have more steps when steeper (narrower therefore), step height should be constant
 - New cover layer for Nodes (for EcosystemSimulation)
@@ -97,18 +100,28 @@
 	- add container
 
 ## Entity shape
-- Entities should more cleanly definer per cell what they block
-	- Per cell, the following things can be blocked (some may include others): full cell, any wall, any corner, center
-	- center means that the cell cant be moved on, but walls and corners still count as "free" so for example the it would still be allowed to move from the s node to the e node from the entity diagonally
-	- these "blocked" attributes are then tranlated into nodes in the pathfinding system
-	- if an entity is on a decimal-height (so not exactly on an altitude, i.e. on a slope), the blocked attributes of each altitude always count for 2 altitudes. so i.e. if an entity is 1x1 with height 2, and the lower cell blocks s wall and the higher cell blocks n wall, and then this entity is placed on a slope, then 3 cells are affected by it: (from bottom) cell 0 and 1 block s wall, and cell 1 and 2 block n wall
-- Expand entity shapes
-	- Rework dimensions attribute of entities
-	- Add new EntityShape class/struct
-	- Each node within dimensions has a defined vision hitbox that can be [Full/None/Wall_N/E/S/W]
-	- make it possible that entities can block a combination of full nodes, sides and corners
-	- Impact vision
-	- Impact navmesh
+What works now: [[Entity Shape]]. Still open:
+- Walking diagonally past an entity that only blocks the center of its node (like trees)
+	- The shape can already block only the center, but diagonals are built from the straight connections, so they are still missing there
+	- Changes how all maps play, so try it separately
+- Different blocked parts per altitude (now they count for the full height of the entity). Needed for arches
+	- if an entity is on a decimal-height (so not exactly on an altitude, i.e. on a slope), the blocked parts of each altitude always count for 2 altitudes. so i.e. if an entity is 1x1 with height 2, and the lower cell blocks s wall and the higher cell blocks n wall, and then this entity is placed on a slope, then 3 cells are affected by it: (from bottom) cell 0 and 1 block s wall, and cell 1 and 2 block n wall
+- Vision hitbox per cell [Full/None/Wall_N/E/S/W]
+
+## Interactable entities
+One general system for everything that a [[Moving Entity]] can use to change its state, and that changes the [[Navmesh]] and [[Vision]] with it. Replaces the special code of the [[Door]]. Planned steps:
+- Component for interactable entities
+	- A state = rotation + position offset (both from the original position), and its own [[Entity Shape]] only if it really needs one
+		- Door: same shape, other rotation. Sliding gate: same shape, other offset
+		- The entity must count as being on all nodes that any of its states needs
+	- Changing the state: animation (just moves from the old rotation and offset to the new ones), then navmesh + vision update at the end, then callback. Locked while moving
+	- One vision collider per state, so the ones of the door are no longer special
+	- Settings: duration, cost, required interaction skill (new attribute of moving entities, like climbing skill)
+	- The door transition becomes a general "interact first, then walk" transition, whenever another state would free the way. So characters can also close an open door that blocks their way
+	- Only for entities right at the way, no levers far away
+- Sliding gate, 2-3 tiles wide: proves that the system is general
+- One general interact ability in [[Capture The Flag]] instead of "use door", and interacting in the [[Block Editor]]
+- Later: elevators and moving platforms (need entity nodes)
 
 ## Entities
 - Static entities types: Like high grass, maize, foliage, debris, puddle

@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/CTF Backlog.md",
+                "file": "Todo/Framework Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CTF Backlog"
+              "title": "Framework Backlog"
             }
           }
         ]
@@ -193,6 +193,9 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Framework/Entity/Entity Shape.md.meta",
+    "Framework/Entity/Entity Shape.md",
+    "Todo/CTF Backlog.md",
     "Todo/Framework Backlog.md",
     "Todo/Block Editor Backlog.md",
     "Framework/sedjbor95",
@@ -203,7 +206,6 @@
     "Framework/Shack.md.meta",
     "sedRVMzt9",
     "Framework/Shack.md",
-    "Todo/CTF Backlog.md",
     "Framework/Entity/Attachment.md.meta",
     "Framework/Entity/Attachment.md",
     "Projects/Capture The Flag/Multiplayer.md.meta",
@@ -227,7 +229,6 @@
     "Framework/Wall/Wall.md",
     "Framework/Entity/Entity.md",
     "Projects/Capture The Flag/CTF Ideas.md",
-    "Guides/Making Entity Models.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

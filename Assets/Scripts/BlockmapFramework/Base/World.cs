@@ -2758,21 +2758,20 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if the given side of the given cell is blocked by something. (Fence / Wall / Ladder / Door)
+        /// Returns if the given side of the given cell is blocked by something. (Fence / Wall / Entity)
         /// </summary>
         public bool IsBlocked(Vector3Int globalCellCoordinates, Direction side)
         {
             // Check if a wall is there
             if (GetWall(globalCellCoordinates, side) != null) return true;
 
-            // Check if a fence/ladder/door is there
+            // Check if a fence or entity is there
             int altitude = globalCellCoordinates.y;
             List<BlockmapNode> nodesOnCoordinate = GetNodes(new Vector2Int(globalCellCoordinates.x, globalCellCoordinates.z));
             foreach(BlockmapNode node in nodesOnCoordinate)
             {
                 if (node.Fences.TryGetValue(side, out Fence fence) && fence.MinAltitude <= altitude && fence.MaxAltitude >= altitude) return true;
-                if (node.Doors.Any(x => x.Value.CurrentBlockingDirection == side && x.Value.MinAltitude <= altitude && x.Value.MaxAltitude >= altitude)) return true;
-                if (node.SourceLadders.TryGetValue(side, out Ladder ladder) && ladder.MinAltitude <= altitude && ladder.MaxAltitude >= altitude) return true;
+                if (node.Entities.Any(e => e.Blocks(node, side) && e.MinAltitude <= altitude && e.MaxAltitude >= altitude)) return true;
             }
 
             return false;

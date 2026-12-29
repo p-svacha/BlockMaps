@@ -219,5 +219,21 @@ namespace BlockmapFramework
             // Return the final transformed coordinate
             return new Vector2Int(rotatedX, rotatedY);
         }
+
+        /// <summary>
+        /// Returns which direction within an entity a direction in the world refers to, given the rotation of the entity (default = N) and if it is mirrored (on the x axis).
+        /// <br/>Does for directions what GetTranslatedPosition() does for positions.
+        /// </summary>
+        public static Direction GetTranslatedDirection(Direction direction, Direction rotation, bool isMirrored)
+        {
+            Vector2Int vector = HelperFunctions.GetDirectionVectorInt(direction);
+            Vector2Int forward = HelperFunctions.GetDirectionVectorInt(rotation);
+
+            int x = vector.x * forward.y - vector.y * forward.x;
+            int y = vector.x * forward.x + vector.y * forward.y;
+            if (isMirrored) x *= -1;
+
+            return HelperFunctions.GetAdjacentDirection(Vector2Int.zero, new Vector2Int(x, y));
+        }
     }
 }

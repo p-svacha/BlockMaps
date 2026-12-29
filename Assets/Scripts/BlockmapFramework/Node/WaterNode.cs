@@ -57,10 +57,10 @@ namespace BlockmapFramework
             return new Vector3(WorldCoordinates.x + 0.5f, WaterBody.WaterSurfaceWorldHeight, WorldCoordinates.y + 0.5f);
         }
 
-        public override bool IsImpassable()
+        public override bool IsImpassable(Direction dir = Direction.None)
         {
             if (!GroundNode.IsCenterUnderWater) return true; // Surface node on same spot is passable
-            return base.IsImpassable();
+            return base.IsImpassable(dir);
         }
         protected override bool CanEntityStandHere(Entity entity)
         {

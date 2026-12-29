@@ -36,6 +36,13 @@ namespace BlockmapFramework
                     EntityClass = typeof(Door),
                     VariableHeight = true,
                     Impassable = false,
+                    Shape = new EntityShape()
+                    {
+                        BlockedParts = new Dictionary<Vector2Int, List<Direction>>()
+                        {
+                            { new Vector2Int(0, 0), new List<Direction>() { Direction.N } },
+                        },
+                    },
                     VisionColliderType = VisionColliderType.CustomImplementation,
                     RenderProperties = new EntityRenderProperties()
                     {
@@ -54,6 +61,13 @@ namespace BlockmapFramework
                     EntityClass = typeof(Ladder),
                     VariableHeight = true,
                     Impassable = false,
+                    Shape = new EntityShape()
+                    {
+                        BlockedParts = new Dictionary<Vector2Int, List<Direction>>()
+                        {
+                            { new Vector2Int(0, 0), new List<Direction>() { Direction.N } },
+                        },
+                    },
                     BlocksVision = false,
                     RenderProperties = new EntityRenderProperties()
                     {

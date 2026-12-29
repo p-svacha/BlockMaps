@@ -15,9 +15,9 @@ namespace BlockmapFramework
         public bool IsOpen;
 
         /// <summary>
-        /// Returns the direction on its OriginNode that this bloor is currently blocking, based on if it is open or closed.
+        /// The door always blocks one side, the one it is currently at.
         /// </summary>
-        public Direction CurrentBlockingDirection => IsOpen ? OpenBlockingDirection : Rotation;
+        protected override Direction ShapeRotation => IsOpen ? OpenBlockingDirection : Rotation;
 
         /// <summary>
         /// The direction on its OriginNode that this door blocks when it is open.

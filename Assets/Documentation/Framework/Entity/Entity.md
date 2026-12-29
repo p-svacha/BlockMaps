@@ -3,7 +3,7 @@ aliases: [Entities]
 ---
 Every object in the world that isn't terrain, [[Wall]] or [[Fence]]: rocks, trees, characters, items, [[Door|doors]], [[Ladder|ladders]].
 
-- Defined by an `EntityDef` ([[Def]]): size, look, if it blocks movement and [[Vision]].
+- Defined by an `EntityDef` ([[Def]]): size, look, if it blocks movement ([[Entity Shape]]) and [[Vision]].
 - Extra behaviour comes from [[Component|components]].
 - Belongs to an [[Actor]].
 - **Placement type**: where it is.

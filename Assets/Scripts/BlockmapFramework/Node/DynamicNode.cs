@@ -519,11 +519,11 @@ namespace BlockmapFramework
             return base.GetVisibility(activeVisionActor);
         }
 
-        public override bool IsImpassable()
+        public override bool IsImpassable(Direction dir = Direction.None)
         {
             if (IsCenterUnderWater) return true;
             if (IsVoid) return true;
-            return base.IsImpassable();
+            return base.IsImpassable(dir);
         }
 
         public bool IsCenterUnderWater => (WaterNode != null && MeshCenterWorldPosition.y < WaterNode.WaterBody.WaterSurfaceWorldHeight);
