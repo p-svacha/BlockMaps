@@ -87,6 +87,7 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 - Nodes, fences and batch entities: combined meshes per chunk (nodes per layer, fences and batch entities per altitude), built with `MeshBuilder` in `MeshBuilding/Generators`. Per-node values (visibility, overlays, zones) are arrays in material property blocks, read by the node shaders in `Shaders/`. Node layer = index from bottom to top on its coordinate (`Chunk.DynamicNodes`), layer 0 is ground. Each `NodeMesh` has max 1 node per coordinate.
 - Air nodes are drawn as thin slabs hanging below their altitude (`NodeMeshGenerator`), purely visual.
 - Walls: one `WallMesh` per chunk, built by `WallMeshGenerator` and redrawn in `Chunk.SetVisibility` (not in `DrawMeshes`): unrevealed walls are left out, fog of war is stored per vertex in UV2 and read by `WallShader`. Identical solid/corner walls above each other in a column are drawn as one piece. Block walls are only single faces drawn slightly inside the block to avoid z-fighting. The mesh has no collider, `WallColumn` has the vision colliders.
+- `SelectionIndicator` draws the circle around a selected entity on a copy of the surfaces of the nodes it stands on or can directly walk to, so it never appears on other nodes.
 - Material folder conventions are in `_readme.txt` files in `Assets/Resources/Materials/*`, the Blender model workflow in `Assets/Documentation/Guides/Making Entity Models.md`.
 
 ## Save / load

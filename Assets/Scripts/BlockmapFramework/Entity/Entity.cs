@@ -173,9 +173,9 @@ namespace BlockmapFramework
         public GameObject VisionColliderObject { get; protected set; }
 
         /// <summary>
-        /// Object that gets activated when this entity is selected.
+        /// Object that gets activated when this entity is selected. Created the first time it is needed.
         /// </summary>
-        private Projector SelectionIndicator;
+        private SelectionIndicator SelectionIndicator;
 
         /// <summary>
         /// How transparent invisible moving entities are drawn for those who can see them.
@@ -397,13 +397,6 @@ namespace BlockmapFramework
                 // Reference entity in its collider
                 WorldObjectCollider ec = MeshObject.AddComponent<WorldObjectCollider>();
                 ec.Object = this;
-
-                // Selection indicator
-                SelectionIndicator = GameObject.Instantiate(Resources.Load<Projector>("Prefabs/SelectionIndicator"));
-                SelectionIndicator.transform.SetParent(MeshObject != null ? MeshObject.transform : Wrapper.transform);
-                SelectionIndicator.transform.localPosition = new Vector3(0f, 0.5f, 0f);
-                SelectionIndicator.orthographicSize = 0.5f;
-                ShowSelectionIndicator(false);
             }
 
             // Subclass hook
@@ -1463,6 +1456,15 @@ namespace BlockmapFramework
         /// </summary>
         public void ShowSelectionIndicator(bool value)
         {
+            if (SelectionIndicator == null)
+            {
+                if (!value) return;
+
+                GameObject indicatorObject = new GameObject("selectionIndicator");
+                indicatorObject.transform.SetParent(Wrapper.transform);
+                SelectionIndicator = indicatorObject.AddComponent<SelectionIndicator>();
+                SelectionIndicator.Init(this);
+            }
             SelectionIndicator.gameObject.SetActive(value);
         }
 
