@@ -3,14 +3,22 @@ Todo's for [[Capture The Flag]].
 ## List of planned items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
-		- Energy-Drink: +10 AP
 		- Dog treat: usable by dogs only, +5 stamina, "Motivated" for 5 turns (speed +1, stamina +1)
 	- **Utility**: Items with a unique effect, cost AP to use
-		- Recall-Whistle: Usable only by humans. Choose a friendly dog to instanly teleport nearby.
+		- Whistle: Usable only by humans. Choose to move 20 AP worth towards you without stopping (fixed path)
 		- Tag-Gun: Tag any opponent in your territory with direct line of sight
+			- gun item should be a general base (similar to how traps work), so other guns with other effects can be added
+			- needs visual effect
 		- Sledgehammer: Destroy any (non-character) adjacent entity, wall column, fence piece (maybe also air node or block)
 			- Needs a more general framework addition for destroying objects (with generic animation shattering model)
-		- Get-out-of-jail-card: Usable while in Jail to instantly break free
+		- Get-out-of-jail-card:
+			- Usable while in Jail to instantly break free
+			- not dropped when tagged
+		- Scanner
+			- Explore ALL tiles and entities in vision range 20
+			- opponent characters are revealed too (last known position updated)
+			- needs same foundation as X-RAY
+			- basically vision is just changed to have huge range and "Full" mode for a tick, and then back to normal. or at least that's the effect it should have
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
 		- Spyglass: vision +1, see invisible entities
@@ -22,16 +30,19 @@ Todo's for [[Capture The Flag]].
 		- Catapult trap: Victim gets catapulted towards their direction ~40 tiles.
 		- Slime trap: Apply "slimed" modifier: -1 to all skills (but not below 1 from this)
 	- **Utility**: items, lasting for x turns
-		- Camera: Gives a medium amount vision around it for 5 turns
-		- Scanner: Flying, Gives a huge amount of vision around it for 1 turn
-		- Wall: 1x4 Wall entity fully blocking the area
-- **Companion**: Neutral characters that can be activated to become part of your Temperature
+		- Camera
+			- Gives a medium amount vision around it for 5 turns
+			- Looks like a giraffe statue
+			- Visible to opponent
+		- Wall: 1x4 (height=6) Wall entity fully blocking the area
+			- does not requier flat land
+			- not flat top so it's clear that it isn't climbable
+- **Companion**: Neutral characters that can be activated to become part of your team
 	- **Robots**: Characters with battery life (BL) instead of stamina, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically. Add where it makes sense and feels fun
 
 ## Items
-- Items should be able to spawn on water nodes to give an additional reason to go into water
 - Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
 	- min, max is removed by a constant given by this frequency. current is medium
 - give items a visual effect
@@ -47,7 +58,6 @@ Todo's for [[Capture The Flag]].
 
 ## UI
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
-- Add (last seen x turns ago) to characters not visible but explored in hover info.
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
 
 ## Movement & Skills
@@ -73,11 +83,6 @@ Todo's for [[Capture The Flag]].
 	- stairs
 	- many layers
 	- inspired by old video games
-- Valley:
-	- High elevation on both sides where players start
-	- River in the low valley in the middle neutral area
-	- Some bridge crossings over the river
-	- Some cliffs in the elevation
 - Farm:
 	- Many crop fields with paths and/or tree lines between them
 	- Crops that can be moved through but reduce vision (i.e. corn)
@@ -97,11 +102,17 @@ Todo's for [[Capture The Flag]].
 		- One chaser per intruder, two for a flag carrier. The others cut off the guessed way to the flag or back home, at a spot they reach first
 		- Guessing the way is shared with placing traps
 		- Tagging always comes first, only react to intruders that are seen or were just lost, sometimes chase anyway to stay unpredictable
+- When the flag is stolen, are nearby bots should have highest priority to recover flag
 
-## Change Game Setup "Character Spawns"
+## Game Setup
+- Add "game mode" option
+	- 2 options: Reach flag, bring flag home
+	- bring flag home is current mode
+	- with "reach flag", game ends when touching enemy flag (like it was in v0.0.7)
 - Add 1 new options to game setup option "character spawns":
 	- Back row:
 		  Each character starts on a random node in the backmost row (jail zone)
+- Add option "Item spawns" for item frequency
 
 ## Possible Future Ideas (not strictly planned)
 - New game option with flag amount (up to 3). All need to be caught to win

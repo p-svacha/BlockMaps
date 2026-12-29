@@ -20,6 +20,7 @@ namespace CaptureTheFlag
             Impassable = false,
             BlocksVision = false,
             CanBeHeldByOtherEntities = true,
+            WaterBehaviour = WaterBehaviour.AboveWater,
             ExploredBehaviour = ExploredBehaviour.ExploredUntilNotSeenOnLastKnownPosition,
             RenderProperties = new EntityRenderProperties()
             {
@@ -65,6 +66,23 @@ namespace CaptureTheFlag
                             StaminaRestored = 10f,
                             GivenModifier = ModifierDefOf.Carrot,
                             ModifierTurns = 5,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_EnergyDrink",
+                    Label = "Energy Drink",
+                    Description = "+6 Action Points",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "EnergyDrink"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Consumable,
+                            Rarity = ItemRarityDefOf.Common,
+                            ActionPointsRestored = 6f,
                         },
                     },
                 },
@@ -167,7 +185,6 @@ namespace CaptureTheFlag
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     EntityClass = typeof(CtfFlag),
                     Dimensions = new Vector3Int(1, 4, 1),
-                    WaterBehaviour = WaterBehaviour.AboveWater,
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,
@@ -192,6 +209,7 @@ namespace CaptureTheFlag
     {
         public static EntityDef CtfItem_Apple;
         public static EntityDef CtfItem_Carrot;
+        public static EntityDef CtfItem_EnergyDrink;
         public static EntityDef CtfItem_RunningShoes;
         public static EntityDef CtfItem_CamouflageCloak;
         public static EntityDef CtfItem_ColorTrap;

@@ -54,7 +54,7 @@ namespace BlockmapFramework
             else originNode = To;
 
             // Calculate altitude (y-coordinate) on new position
-            float y = World.GetWorldAltitudeAt(newPosition2d, originNode) - GetWaterDepth(entity, originNode);
+            float y = World.GetWorldAltitudeAt(newPosition2d, originNode) - entity.GetWaterDepth(originNode);
 
             // Set new position
             Vector3 newPosition = new Vector3(newPosition2d.x, y, newPosition2d.y);

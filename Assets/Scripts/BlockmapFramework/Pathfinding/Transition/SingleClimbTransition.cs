@@ -94,7 +94,7 @@ namespace BlockmapFramework
                         float y;
                         if (World.IsOnNode(newPosition2d, From))
                         {
-                            y = World.GetWorldAltitudeAt(newPosition2d, From) - GetWaterDepth(entity, From);
+                            y = World.GetWorldAltitudeAt(newPosition2d, From) - entity.GetWaterDepth(From);
                             if (!IsAscend && y < World.GetWorldY(StartHeight)) y = World.GetWorldY(StartHeight);
                         }
                         else y = World.NodeHeight * From.GetMinAltitude(Direction);
@@ -164,7 +164,7 @@ namespace BlockmapFramework
                         float y;
                         if (World.IsOnNode(newPosition2d, To))
                         {
-                            y = World.GetWorldAltitudeAt(newPosition2d, To) - GetWaterDepth(entity, To);
+                            y = World.GetWorldAltitudeAt(newPosition2d, To) - entity.GetWaterDepth(To);
                         }
                         else y = World.NodeHeight * To.GetMinAltitude(HelperFunctions.GetOppositeDirection(Direction));
 

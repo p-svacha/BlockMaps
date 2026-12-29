@@ -131,6 +131,11 @@ namespace CaptureTheFlag
             Stamina = Mathf.Clamp(Stamina + amount, 0f, MaxStamina);
         }
 
+        public void AddActionPoints(float amount)
+        {
+            ActionPoints = Mathf.Clamp(ActionPoints + amount, 0f, MaxActionPoints);
+        }
+
         public void SetActionPointsToZero()
         {
             ActionPoints = 0;

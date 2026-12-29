@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -24,7 +25,6 @@ namespace CaptureTheFlag.UI
 
         private CtfMatch Match;
         public Notification Notification { get; private set; }
-        private int NextPositionIndex;
         private bool IsHovered;
         private bool IsInHistory;
 
@@ -110,7 +110,7 @@ namespace CaptureTheFlag.UI
         }
 
         /// <summary>
-        /// Shows an arrow to the position that the camera would move to with the next click, or none if there is no position right now.
+        /// Shows an arrow to the position that the camera would move to with a click, or none if there is no position right now.
         /// </summary>
         private void ShowArrow()
         {
@@ -120,7 +120,7 @@ namespace CaptureTheFlag.UI
                 return;
             }
 
-            Vector3 position = Positions[NextPositionIndex];
+            Vector3 position = GetClosestPosition();
             if (Notification.Entity != null) position += new Vector3(0f, Notification.Entity.WorldHeight, 0f); // Point at the top of it
             Match.UI.PositionArrow.Show(Match.World.Camera.Camera, position);
         }
@@ -130,24 +130,24 @@ namespace CaptureTheFlag.UI
             if (eventData.button == PointerEventData.InputButton.Left)
             {
                 if (Notification.Entity is CtfCharacter character) Match.SelectCharacter(character); // Only selects own ones
-                MoveCameraToNextPosition();
+                MoveCameraToPosition();
             }
             if (eventData.button == PointerEventData.InputButton.Right && !IsInHistory) Destroy(gameObject);
         }
 
-        /// <summary>
-        /// Goes through all positions of the notification, one with each click.
-        /// </summary>
-        private void MoveCameraToNextPosition()
+        private void MoveCameraToPosition()
         {
             if (Match.State == MatchState.NpcTurn) return; // The camera follows the bots
             if (Positions.Count == 0) return;
 
-            Match.World.Camera.PanTo(CAMERA_PAN_DURATION, Positions[NextPositionIndex]);
-            NextPositionIndex = (NextPositionIndex + 1) % Positions.Count;
-            ShowArrow();
+            Match.World.Camera.PanTo(CAMERA_PAN_DURATION, GetClosestPosition());
         }
 
         private List<Vector3> Positions => Notification.GetPositions(Match.LocalPlayer.Actor);
+
+        /// <summary>
+        /// If the notification leads to several positions, it's always the closest one to where the camera is.
+        /// </summary>
+        private Vector3 GetClosestPosition() => Positions.OrderBy(p => Vector3.Distance(p, Match.World.Camera.CurrentPosition)).First();
     }
 }

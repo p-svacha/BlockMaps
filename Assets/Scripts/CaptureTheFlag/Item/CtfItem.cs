@@ -54,6 +54,7 @@ namespace CaptureTheFlag
         public virtual void TriggerUseEffect()
         {
             Holder.AddStamina(ItemComp.StaminaRestored);
+            Holder.AddActionPoints(ItemComp.ActionPointsRestored);
             if (ItemComp.GivenModifier != null) Holder.AddModifier(ItemComp.GivenModifier, ItemComp.ModifierTurns);
         }
 

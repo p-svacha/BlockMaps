@@ -71,6 +71,7 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 - Walls (including block walls), fences and ladders implement `IClimbable`.
 - `Pathfinder.GetPath(entity, from, to, ...)` returns a `NavigationPath` or null. Move entities with `Comp_Movement.MoveTo(node)` / `MoveAlong(path)` and the event `OnStopMoving` (also fired when stopped before the target). `Stop()` ends a movement immediately, clean only when a node is reached. `StopAtNextNode()` can be called anytime (`MovingEntity.CanStopOn()` decides which nodes are allowed).
 - `PathSearch` finds the cheapest paths from one node to everything around it, closest first. `Continue()` takes limits (cost, number of nodes, target) and can be called again to search further. Everything that needs more than one known target uses it (`IsInRange()`, `GetNodesInRange()`, possible moves in CTF). Create a new one after changes in the world.
+- Headspace: compare it with `Entity.GetRequiredHeadspace(node)`, not with `Height`, because swimming entities need less.
 - Surface speed modifiers must be in (0, 1], otherwise A* breaks.
 
 ## Vision

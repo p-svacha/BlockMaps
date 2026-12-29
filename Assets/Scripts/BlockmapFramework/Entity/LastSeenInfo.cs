@@ -34,13 +34,27 @@ namespace BlockmapFramework
         /// </summary>
         public List<Attachment> Attachments { get; private set; }
 
-        public LastSeenInfo(Vector3 position, Quaternion rotation, BlockmapNode node, HashSet<BlockmapNode> occupiedNodes, List<Attachment> attachments)
+        /// <summary>
+        /// World tick in which the entity has last been seen.
+        /// </summary>
+        public int Tick { get; private set; }
+
+        public LastSeenInfo(Vector3 position, Quaternion rotation, BlockmapNode node, HashSet<BlockmapNode> occupiedNodes, List<Attachment> attachments, int tick)
         {
             Position = position;
             Rotation = rotation;
             OriginNode = node;
             OccupiedNodes = new HashSet<BlockmapNode>(occupiedNodes);
             Attachments = new List<Attachment>(attachments);
+            Tick = tick;
+        }
+
+        /// <summary>
+        /// Sets when the entity has last been seen, without changing where and in what state.
+        /// </summary>
+        public void SetTick(int tick)
+        {
+            Tick = tick;
         }
     }
 }

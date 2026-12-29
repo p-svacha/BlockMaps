@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/Framework Backlog.md",
+                "file": "Todo/CTF Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Framework Backlog"
+              "title": "CTF Backlog"
             }
           }
         ]
@@ -193,6 +193,8 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Todo/Framework Backlog.md",
+    "Todo/CTF Backlog.md",
     "Guides/sedLc9TON",
     "Todo/Block Editor Backlog.md",
     "Framework/Entity/Sliding Gate.md.meta",
@@ -200,9 +202,7 @@
     "Framework/Entity/Sliding Gate.md",
     "Framework/Entity/Interactable.md.meta",
     "Framework/Entity/Interactable.md",
-    "Todo/CTF Backlog.md",
     "Projects/Capture The Flag/Multiplayer.md",
-    "Todo/Framework Backlog.md",
     "Framework/Entity/Entity Shape.md.meta",
     "Framework/Entity/Entity Shape.md",
     "Framework/sedjbor95",
@@ -211,7 +211,6 @@
     "Framework/sedRJJFFJ",
     "Framework/sedtZLRpS",
     "Framework/Shack.md.meta",
-    "sedRVMzt9",
     "Framework/Shack.md",
     "Framework/Entity/Attachment.md",
     "Projects/Capture The Flag/Notification.md",

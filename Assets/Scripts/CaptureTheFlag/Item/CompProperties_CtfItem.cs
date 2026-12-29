@@ -26,6 +26,11 @@ namespace CaptureTheFlag
         public float StaminaRestored { get; init; } = 0f;
 
         /// <summary>
+        /// The amount of action points the holder gets when using this item.
+        /// </summary>
+        public float ActionPointsRestored { get; init; } = 0f;
+
+        /// <summary>
         /// The modifier this item gives to its holder. Passive items give it while being held, all others when they get used.
         /// </summary>
         public ModifierDef GivenModifier { get; init; } = null;
@@ -62,6 +67,7 @@ namespace CaptureTheFlag
                 Rarity = this.Rarity,
                 UseCost = this.UseCost,
                 StaminaRestored = this.StaminaRestored,
+                ActionPointsRestored = this.ActionPointsRestored,
                 GivenModifier = this.GivenModifier,
                 ModifierTurns = this.ModifierTurns,
                 PlacedEntity = this.PlacedEntity,

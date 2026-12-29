@@ -148,7 +148,7 @@ namespace CaptureTheFlag.AI
         public CharacterAction GetNextAction()
         {
             if (!Character.IsInWorld) return GetRespawnAction();
-            if (Character.PossibleMoves.Count == 0 && !Character.IsHoldingOwnFlag) return GetPickUpAction() ?? GetRestAction();
+            if (Character.PossibleMoves.Count == 0 && !Character.IsHoldingOwnFlag) return GetPickUpAction() ?? GetUseItemAction() ?? GetRestAction();
             if (Job is AIJob_SingleAction singleAction) Job = singleAction.InterruptedJob; // Continue what we did before
             if (!HasStartedTurn) OnCharacterStartsTurn();
 
@@ -259,6 +259,14 @@ namespace CaptureTheFlag.AI
         public Action_UseAbility GetRestAction()
         {
             return Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.Rest && a.CanPerformNow());
+        }
+
+        /// <summary>
+        /// Returns the action to use the held item if the rule for it fits, else null.
+        /// </summary>
+        private CharacterAction GetUseItemAction()
+        {
+            return AIRules.Rules.First(r => r is AIRule_UseItem).GetJob(this, out _)?.GetNextAction();
         }
 
         /// <summary>

@@ -183,14 +183,29 @@ namespace CaptureTheFlag.UI
             }
 
             // Add character
-            if (hoveredCharacter != null) text += "\n" + UiColors.Highlight((hoveredCharacter.Owner == Match.LocalPlayer ? "" : "Enemy ") + hoveredCharacter.LabelCap);
+            if (hoveredCharacter != null) text += "\n" + UiColors.Highlight((hoveredCharacter.Owner == Match.LocalPlayer ? "" : "Enemy ") + hoveredCharacter.LabelCap) + GetLastSeenText(hoveredCharacter);
 
             // Add item or trap
             Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
-            if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCap, item.Rarity.Color);
+            if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCap, item.Rarity.Color) + GetLastSeenText(item);
             else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Trap>()) text += "\n" + hoveredEntity.LabelCap;
 
             TileInfoText.text = text;
+        }
+
+        /// <summary>
+        /// Returns when the local player has last seen the given entity. Empty if they see it right now.
+        /// </summary>
+        private string GetLastSeenText(Entity entity)
+        {
+            if (entity.IsVisible) return "";
+
+            LastSeenInfo lastSeenInfo = entity.GetLastSeenInfo(Match.LocalPlayer.Actor);
+            if (lastSeenInfo == null) return "";
+
+            int numTurns = Match.GetTurnsSince(lastSeenInfo.Tick);
+            string time = numTurns == 0 ? "this turn" : numTurns == 1 ? "1 turn ago" : $"{numTurns} turns ago";
+            return $" (last seen {time})";
         }
 
         /// <summary>
@@ -278,6 +293,14 @@ namespace CaptureTheFlag.UI
 
             if (NotificationHistory.IsShown) NotificationHistory.AddNotification(notification);
             if (notification.Def.Sentiment == Sentiment.Bad) ScreenGlow.Play(UiColors.BAD);
+        }
+
+        /// <summary>
+        /// Clears the list. The notifications are still in the history.
+        /// </summary>
+        public void RemoveAllNotifications()
+        {
+            HelperFunctions.DestroyAllChildredImmediately(NotificationsContainer);
         }
 
         /// <summary>

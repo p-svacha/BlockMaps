@@ -636,6 +636,7 @@ namespace BlockmapFramework
         }
         public void RemoveVisionBy(Entity e)
         {
+            if (IsVisibleBy(e)) LastSeenInfo[e.Actor]?.SetTick(World.CurrentTick); // Only the time, because the entity can already be somewhere else
             SeenBy.Remove(e);
         }
 
@@ -1001,6 +1002,16 @@ namespace BlockmapFramework
 
 
         /// <summary>
+        /// Returns how far this entity is below the surface when it is on the given node, which is only the case when swimming.
+        /// </summary>
+        public float GetWaterDepth(BlockmapNode node) => node.Type == NodeType.Water && Def.WaterBehaviour == WaterBehaviour.HalfBelowWaterSurface ? WorldHeight / 2f : 0f;
+
+        /// <summary>
+        /// Returns how much headspace this entity needs on the given node. Less when swimming, because a part of it is below the surface.
+        /// </summary>
+        public int GetRequiredHeadspace(BlockmapNode node) => Mathf.CeilToInt((WorldHeight - GetWaterDepth(node)) / World.NodeHeight);
+
+        /// <summary>
         /// Returns the height this entity has on the given node.
         /// </summary>
         public int GetHeightAt(BlockmapNode node)
@@ -1098,7 +1109,7 @@ namespace BlockmapFramework
         /// </summary>
         public LastSeenInfo GetLastSeenInfo(Actor actor)
         {
-            if (IsVisibleBy(actor)) return new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, Attachments);
+            if (IsVisibleBy(actor)) return new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, Attachments, World.CurrentTick);
             return LastSeenInfo[actor];
         }
 
@@ -1818,7 +1829,7 @@ namespace BlockmapFramework
             if (ExploredBehaviour == ExploredBehaviour.None) return; // Don't save last known positions for entities that can't be explored (They are either visible or not)
             if (IsHiddenFrom(actor) && !evenIfHidden) return;
 
-            LastSeenInfo[actor] = new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, Attachments);
+            LastSeenInfo[actor] = new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, Attachments, World.CurrentTick);
         }
 
         /// <summary>

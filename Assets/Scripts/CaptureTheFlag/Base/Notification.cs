@@ -14,7 +14,7 @@ namespace CaptureTheFlag
         public string Text { get; private set; }
 
         /// <summary>
-        /// Where it happened. Empty if that's nowhere on the map.
+        /// Where it happened, or all places that it can lead to. Empty if that's nowhere on the map.
         /// </summary>
         private List<Vector3> Positions;
 

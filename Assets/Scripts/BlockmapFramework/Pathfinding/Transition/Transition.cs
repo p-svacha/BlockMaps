@@ -22,7 +22,7 @@ namespace BlockmapFramework
         public Direction OppositeDirection { get; private set; }
 
         /// <summary>
-        /// The maximum height a moving entity is allowed to have to use this transition.
+        /// The maximum headspace a moving entity is allowed to need to use this transition.
         /// </summary>
         protected int MaxHeight { get; private set; }
 
@@ -41,7 +41,7 @@ namespace BlockmapFramework
         public virtual bool CanPass(MovingEntity entity)
         {
             if (!entity.CanMove) return false;
-            if (entity.Height > MaxHeight) return false;
+            if (Mathf.Max(entity.GetRequiredHeadspace(From), entity.GetRequiredHeadspace(To)) > MaxHeight) return false;
             if (!To.IsPassable(entity)) return false;
             if (To.IsForbiddenFor(entity.Actor) && !From.IsForbiddenFor(entity.Actor)) return false; // Entities inside of a forbidden zone can't leave and enter it again
 
@@ -74,14 +74,6 @@ namespace BlockmapFramework
         /// <br/> Returns the node that the entity is currently on (its origin node) as an out param.
         /// </summary>
         public abstract void EntityMovementTick(MovingEntity entity, out bool finishedTransition, out BlockmapNode currentNode);
-
-        /// <summary>
-        /// Returns how far the given entity is below the surface of a node, which is only the case when swimming.
-        /// </summary>
-        protected float GetWaterDepth(MovingEntity entity, BlockmapNode node)
-        {
-            return node.Type == NodeType.Water && entity.Def.WaterBehaviour == WaterBehaviour.HalfBelowWaterSurface ? entity.WorldHeight / 2f : 0f;
-        }
 
         /// <summary>
         /// Returns a list of points that approximately show the path within this transition.

@@ -1152,7 +1152,7 @@ namespace BlockmapFramework
         public bool IsPassable() => !IsImpassable() && IsPassable(Direction.None);
         public bool IsPassable(Direction dir) => !IsImpassable(dir) && MaxPassableHeight[dir] > 0;
         public bool IsPassable(Entity e) => !IsImpassable() && !IsForbiddenFor(e) && IsPassable(Direction.None, e);
-        public bool IsPassable(Direction dir, Entity e) => !IsImpassable(dir) && MaxPassableHeight[dir] >= e.Height && CanEntityStandHere(e);
+        public bool IsPassable(Direction dir, Entity e) => !IsImpassable(dir) && MaxPassableHeight[dir] >= e.GetRequiredHeadspace(this) && CanEntityStandHere(e);
 
         /// <summary>
         /// Returns if the given corner is blocked by an entity, fence or wall.

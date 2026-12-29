@@ -85,6 +85,7 @@ namespace CaptureTheFlag
         public bool IsLoaded => IsMatchRunning || State == MatchState.MatchReadyToStart || State == MatchState.GameFinished;
         public int CurrentTick { get; private set; }
         public int Turn { get; private set; } // Starts at 1. A turn consists of the player turn and the NPC turn after it.
+        private List<int> TurnStartTicks = new(); // In world ticks
         public TurnPhase CurrentPhase { get; private set; } // Characters can only act in their own phase of the player turn
         public string TurnLabel => CurrentPhase == TurnPhase.All ? $"Turn {Turn}" : $"Turn {Turn} - {CurrentPhase}";
         private float CountdownBeforePlayerTurn;
@@ -398,6 +399,7 @@ namespace CaptureTheFlag
         private void StartPlayerTurn()
         {
             Turn++;
+            TurnStartTicks.Add(World.CurrentTick);
             foreach (CtfCharacter c in Characters) c.SetPhase(GetPhase(c));
             foreach (Player p in Players) p.OnStartTurn();
             StartPhase(Phases[0]);
@@ -450,6 +452,7 @@ namespace CaptureTheFlag
             if (State != MatchState.PlayerTurn) return;
             if (LocalPlayer.Characters.Any(x => x.IsInAction)) return;
             DeselectCharacter();
+            UI.RemoveAllNotifications(); // Everything that happens from now on stays until the end of the next own turn
 
             if (MatchType == CtfMatchType.Singleplayer)
             {
@@ -1048,7 +1051,10 @@ namespace CaptureTheFlag
         }
         public void AddNotification(NotificationDef def, Entity entity, params string[] textArguments) // Leads to where the entity was last seen
         {
-            List<Vector3> positions = entity.IsInWorld ? new List<Vector3>() { entity.WorldPosition } : new List<Vector3>();
+            AddNotification(def, entity, entity.IsInWorld ? new List<Vector3>() { entity.WorldPosition } : new List<Vector3>(), textArguments);
+        }
+        public void AddNotification(NotificationDef def, Entity entity, List<Vector3> positions, params string[] textArguments) // Same, but leads to the closest position as long as the entity is nowhere
+        {
             AddNotification(new Notification(def, string.Format(def.Text, textArguments), positions, Turn, entity));
         }
         private void AddNotification(Notification notification)
@@ -1157,6 +1163,11 @@ namespace CaptureTheFlag
         /// Returns if the flag of a player can get a new place on the given node. Not in water, because not everyone can swim.
         /// </summary>
         public bool CanPlaceFlagOn(Player player, BlockmapNode node) => player.Territory.ContainsNode(node) && node is not WaterNode && node.IsPassable() && !node.Entities.Any(e => e is CtfItem);
+
+        /// <summary>
+        /// Returns how many turns ago the given world tick was. 0 = in this turn.
+        /// </summary>
+        public int GetTurnsSince(int worldTick) => Turn - Mathf.Max(1, TurnStartTicks.Count(t => t <= worldTick)); // Everything before the match counts as turn 1
 
         public CtfCharacter GetCharacterById(int id) => Characters.First(c => c.Id == id);
 

@@ -42,6 +42,14 @@ namespace CaptureTheFlag.AI
                 float missingStamina = c.Character.MaxStamina - c.Character.Stamina;
                 reason = $"{missingStamina:0.#} stamina is missing";
                 if (missingStamina < item.StaminaRestored) return null;
+
+                // Same for action points, and they are only useful with enough stamina
+                if (item.ActionPointsRestored > 0f)
+                {
+                    float missingActionPoints = c.Character.MaxActionPoints - c.Character.ActionPoints;
+                    reason = $"{missingActionPoints:0.#} action points are missing and we have {c.Character.Stamina:0.#} stamina";
+                    if (missingActionPoints < item.ActionPointsRestored || c.Character.Stamina < item.ActionPointsRestored) return null;
+                }
             }
 
             return new AIJob_SingleAction(c, action, action.Label);
