@@ -46,6 +46,7 @@ namespace BlockmapFramework.WorldGeneration
                 AddForests,
                 AddPaths,
                 AddShacks,
+                MakePathsWalkable,
                 AddFencesAroundPaths,
             };
         }
@@ -219,6 +220,11 @@ namespace BlockmapFramework.WorldGeneration
             List<DynamicNode> path = PathGenerator.DrawPath(World, startPosition, startAngle, thickness, SurfaceDefOf.DirtPath, WalkwayStyle.Wooden, ignoredSurfaces: ShackGenerator.Surfaces, existingPath);
             if (path.Count > 0) PathEnds.Add(path.Last());
             return path;
+        }
+
+        private void MakePathsWalkable()
+        {
+            PathGenerator.MakePathsWalkable(World, SurfaceDefOf.DirtPath, ignoredSurfaces: ShackGenerator.Surfaces);
         }
 
         private void AddFencesAroundPaths()

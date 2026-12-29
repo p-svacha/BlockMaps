@@ -6,14 +6,13 @@ using UnityEngine;
 namespace BlockmapFramework.WorldGeneration
 {
     /// <summary>
-    /// Class containing logic for paths that randomly wind through the world, make ramps through steep terrain and cross water with bridges.
+    /// Class containing logic for paths that randomly wind through the world and cross water with bridges.
     /// </summary>
     public static class PathGenerator
     {
         private const float MIN_SEGMENT_LENGTH = 3f;
         private const float MAX_SEGMENT_LENGTH = 10f;
         private const float MAX_ANGLE_CHANGE = 30f;
-        private const float MAX_BRIDGE_ANGLE_CHANGE = 30f; // Bridges are always straight, so the path has to turn a bit
         private const int MAX_SEGMENTS = 500;
         private const int MAX_STEEPNESS = 1;
 
@@ -47,7 +46,7 @@ namespace BlockmapFramework.WorldGeneration
                 Walkway bridge = null;
                 if (waterIndex >= 0)
                 {
-                    bridge = GetBridge(world, centerLine[waterIndex], currentAngle, thickness, ignoredSurfaces);
+                    bridge = WalkwayGenerator.GetBridge(world, centerLine[waterIndex], currentAngle, thickness, bridgeStyle, ignoredSurfaces);
                     if (bridge != null) segmentEndPosition = bridge.StartGround.Center;
                     else segmentEndPosition = centerLine[Mathf.Max(waterIndex - 1, 0)];
                 }
@@ -68,22 +67,26 @@ namespace BlockmapFramework.WorldGeneration
                     if (!TryDrawNodes(world, bridge.EndGround.Coordinates, surface, ignoredSurfaces, pathNodes)) break;
 
                     currentPosition = bridge.EndGround.Center;
-                    currentAngle = GetAngle(bridge.Direction);
+                    currentAngle = GetAngle(bridge.EndGround.Direction);
                 }
 
                 if (!world.IsInWorld(Vector2Int.RoundToInt(currentPosition))) break; // Reached world edge
             }
 
-            MakeWalkable(world, pathNodes, surface, ignoredSurfaces);
             return pathNodes;
         }
 
         /// <summary>
-        /// Makes ramps where the path is too steep and removes everything next to its diagonal parts, because it's not possible to walk diagonally around obstacles.
+        /// Makes ramps where paths with the given surface are too steep and removes everything next to their diagonal parts, because it's not possible to walk diagonally around obstacles.
+        /// <br/>Should be done after everything else that changes the terrain.
         /// </summary>
-        private static void MakeWalkable(World world, List<DynamicNode> pathNodes, SurfaceDef surface, List<SurfaceDef> ignoredSurfaces)
+        public static void MakePathsWalkable(World world, SurfaceDef surface, List<SurfaceDef> ignoredSurfaces)
         {
-            List<DynamicNode> connectedNodes = pathNodes.SelectMany(n => n.GetAdjacentGroundNodes8()).Where(n => n.SurfaceDef == surface).Distinct().Except(pathNodes).ToList(); // Other paths
+            List<DynamicNode> pathNodes = world.GetAllGroundNodes().Where(n => n.SurfaceDef == surface).ToList();
+
+            // Ends of stairs and bridges, and floors behind doors
+            List<DynamicNode> connectedNodes = pathNodes.SelectMany(n => HelperFunctions.GetSides().Select(s => (Node: world.GetAdjacentGroundNode(n, s), Side: HelperFunctions.GetOppositeDirection(s))))
+                .Where(x => x.Node != null && (x.Node.Doors.ContainsKey(x.Side) || (x.Node.SurfaceDef.HasStairsOnSlopes && !x.Node.Fences.ContainsKey(x.Side)))).Select(x => x.Node).Distinct().ToList();
 
             List<DynamicNode> diagonalNodes = new List<DynamicNode>();
             foreach (DynamicNode node in pathNodes)
@@ -125,20 +128,6 @@ namespace BlockmapFramework.WorldGeneration
                 pathNodes.Add(node);
             }
             return true;
-        }
-
-        /// <summary>
-        /// Returns the bridge that fits best to the angle of the path. Null if none is possible.
-        /// </summary>
-        private static Walkway GetBridge(World world, Vector2Int waterCoordinates, float angle, int width, List<SurfaceDef> avoidedSurfaces)
-        {
-            List<Direction> directions = new List<Direction>()
-            {
-                HelperFunctions.GetDirection4FromAngle(angle),
-                HelperFunctions.GetDirection4FromAngle(angle - MAX_BRIDGE_ANGLE_CHANGE),
-                HelperFunctions.GetDirection4FromAngle(angle + MAX_BRIDGE_ANGLE_CHANGE),
-            };
-            return directions.Distinct().Select(d => WalkwayGenerator.GetBridge(world, waterCoordinates, d, width, avoidedSurfaces)).FirstOrDefault(b => b != null);
         }
 
         /// <summary>

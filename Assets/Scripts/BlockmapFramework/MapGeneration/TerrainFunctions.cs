@@ -367,7 +367,7 @@ namespace BlockmapFramework.WorldGeneration
 
         /// <summary>
         /// Adjusts the terrain so that all given nodes are connected and nowhere steeper than the smooth step. Everything too steep, like a cliff, becomes a ramp, the rest stays as it is.
-        /// <br/>The nodes next to them get adjusted too, except the ones to connect to, below something or with an ignored surface.
+        /// <br/>The nodes next to them get adjusted too, except the ones to connect to, below something, with a ladder or with an ignored surface.
         /// </summary>
         public static void SmoothAlong(World world, List<DynamicNode> nodes, int smoothStep, List<DynamicNode> connectedNodes, List<SurfaceDef> ignoredSurfaces)
         {
@@ -377,25 +377,28 @@ namespace BlockmapFramework.WorldGeneration
             Dictionary<Vector2Int, int> lowest = GetCornerAltitudes(adjustableNodes, Mathf.Min);
             Dictionary<Vector2Int, int> highest = GetCornerAltitudes(adjustableNodes, Mathf.Max);
 
-            // Positions that can't change
-            List<DynamicNode> surroundingNodes = adjustableNodes.SelectMany(n => n.GetAdjacentGroundNodes8()).Distinct().Except(adjustableNodes).ToList();
+            // Altitudes that are possible without losing the connection to the connected nodes
             Dictionary<Vector2Int, int> fixedAltitudes = GetCornerAltitudes(connectedNodes, Mathf.Min);
+            Dictionary<Vector2Int, int> maxAltitudes = SpreadAltitudes(adjustableNodes, fixedAltitudes, smoothStep, Mathf.Min);
+            Dictionary<Vector2Int, int> minAltitudes = SpreadAltitudes(adjustableNodes, fixedAltitudes, -smoothStep, Mathf.Max);
+
+            // Positions next to everything else that can't change stay as they are, as far as that's possible
+            List<DynamicNode> surroundingNodes = adjustableNodes.SelectMany(n => n.GetAdjacentGroundNodes8()).Distinct().Except(adjustableNodes).ToList();
             foreach (Vector2Int position in GetCornerAltitudes(surroundingNodes.Where(n => !CanAdjust(n)), Mathf.Min).Keys)
             {
-                if (lowest.ContainsKey(position) && !fixedAltitudes.ContainsKey(position)) fixedAltitudes.Add(position, lowest[position]);
+                if (lowest.ContainsKey(position) && !fixedAltitudes.ContainsKey(position)) fixedAltitudes.Add(position, GetPossibleAltitude(position, lowest[position]));
             }
+            maxAltitudes = SpreadAltitudes(adjustableNodes, fixedAltitudes, smoothStep, Mathf.Min);
+            minAltitudes = SpreadAltitudes(adjustableNodes, fixedAltitudes, -smoothStep, Mathf.Max);
 
             // The new altitudes are in the middle between only digging and only filling up
             Dictionary<Vector2Int, int> digged = SpreadAltitudes(adjustableNodes, lowest, smoothStep, Mathf.Min);
             Dictionary<Vector2Int, int> filled = SpreadAltitudes(adjustableNodes, highest, -smoothStep, Mathf.Max);
-            Dictionary<Vector2Int, int> maxAltitudes = SpreadAltitudes(adjustableNodes, fixedAltitudes, smoothStep, Mathf.Min);
-            Dictionary<Vector2Int, int> minAltitudes = SpreadAltitudes(adjustableNodes, fixedAltitudes, -smoothStep, Mathf.Max);
 
             Dictionary<Vector2Int, int> changedAltitudes = new Dictionary<Vector2Int, int>();
             foreach (Vector2Int position in lowest.Keys)
             {
-                int altitude = Mathf.FloorToInt((digged[position] + filled[position]) / 2f);
-                if (maxAltitudes.ContainsKey(position)) altitude = Mathf.Max(Mathf.Min(altitude, maxAltitudes[position]), minAltitudes[position]);
+                int altitude = GetPossibleAltitude(position, Mathf.FloorToInt((digged[position] + filled[position]) / 2f));
                 if (altitude != lowest[position] || altitude != highest[position]) changedAltitudes.Add(position, altitude);
             }
 
@@ -406,7 +409,8 @@ namespace BlockmapFramework.WorldGeneration
                 if (altitude.Any(x => x.Value != node.Altitude[x.Key])) node.SetAltitude(altitude);
             }
 
-            bool CanAdjust(DynamicNode node) => !connectedNodes.Contains(node) && !ignoredSurfaces.Contains(node.SurfaceDef) && world.GetNodes(node.WorldCoordinates).Count == 1;
+            int GetPossibleAltitude(Vector2Int position, int altitude) => maxAltitudes.ContainsKey(position) ? Mathf.Max(Mathf.Min(altitude, maxAltitudes[position]), minAltitudes[position]) : altitude;
+            bool CanAdjust(DynamicNode node) => !connectedNodes.Contains(node) && !ignoredSurfaces.Contains(node.SurfaceDef) && node.SourceLadders.Count == 0 && world.GetNodes(node.WorldCoordinates).Count == 1;
         }
 
         /// <summary>

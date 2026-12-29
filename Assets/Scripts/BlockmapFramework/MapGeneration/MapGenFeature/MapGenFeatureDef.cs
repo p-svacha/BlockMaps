@@ -34,7 +34,7 @@ namespace BlockmapFramework.WorldGeneration
             {
                 DefName = "Bridge",
                 Label = "bridge",
-                Description = "A wooden bridge over the water at the hovered node. Leads along the longer side of the parcel and is as wide as the shorter one.",
+                Description = "A wooden bridge over the water at the hovered node. Leads approximately along the longer side of the parcel and is as wide as the shorter one.",
                 GenerateAction = WalkwayGenerator.GenerateBridge
             },
         };

@@ -6,14 +6,10 @@ using UnityEngine;
 namespace BlockmapFramework.WorldGeneration
 {
     /// <summary>
-    /// The plan of a straight path above the ground, like a bridge or stairs. Created and built by the WalkwayGenerator.
+    /// The plan of a path above the ground, like a bridge or stairs. Created and built by the WalkwayGenerator.
     /// </summary>
     public class Walkway
     {
-        /// <summary>
-        /// The direction leading from the first to the last row.
-        /// </summary>
-        public Direction Direction { get; private set; }
         public List<WalkwayRow> Rows { get; private set; }
 
         /// <summary>
@@ -36,10 +32,9 @@ namespace BlockmapFramework.WorldGeneration
         /// </summary>
         public int FenceHeight { get; init; } = 1;
 
-        public Walkway(Direction direction, List<WalkwayRow> rows, WalkwayRow startGround, WalkwayRow endGround, bool isSolid)
+        public Walkway(List<WalkwayRow> rows, WalkwayRow startGround, WalkwayRow endGround, bool isSolid)
         {
             IsSolid = isSolid;
-            Direction = direction;
             Rows = rows;
             StartGround = startGround;
             EndGround = endGround;
@@ -68,11 +63,13 @@ namespace BlockmapFramework.WorldGeneration
     }
 
     /// <summary>
-    /// All nodes of a walkway next to each other, ordered from left to right when looking in the direction of the walkway. It is flat or goes up or down by one.
+    /// All nodes of a walkway next to each other, ordered from left to right when looking in the direction of the row. It is flat or goes up or down by one.
+    /// <br/>If the walkway doesn't lead exactly along an axis, flat rows can have any shape. The direction is the closest one then.
     /// </summary>
     public class WalkwayRow
     {
         public List<Vector2Int> Coordinates { get; private set; }
+        public Direction Direction { get; private set; }
         public int StartAltitude { get; private set; }
         public int EndAltitude { get; private set; }
 
@@ -90,9 +87,10 @@ namespace BlockmapFramework.WorldGeneration
         public bool IsFlat => StartAltitude == EndAltitude;
         public Vector2 Center => new Vector2((float)Coordinates.Average(c => c.x), (float)Coordinates.Average(c => c.y));
 
-        public WalkwayRow(List<Vector2Int> coordinates, int startAltitude, int endAltitude)
+        public WalkwayRow(List<Vector2Int> coordinates, Direction direction, int startAltitude, int endAltitude)
         {
             Coordinates = coordinates;
+            Direction = direction;
             StartAltitude = startAltitude;
             EndAltitude = endAltitude;
         }
@@ -102,12 +100,30 @@ namespace BlockmapFramework.WorldGeneration
         /// </summary>
         public WalkwayRow GetReversed()
         {
-            return new WalkwayRow(Enumerable.Reverse(Coordinates).ToList(), EndAltitude, StartAltitude) { IsOnGround = IsOnGround, HasPillars = HasPillars };
+            return new WalkwayRow(Enumerable.Reverse(Coordinates).ToList(), HelperFunctions.GetOppositeDirection(Direction), EndAltitude, StartAltitude) { IsOnGround = IsOnGround, HasPillars = HasPillars };
         }
     }
 
+    public enum BridgeShape
+    {
+        /// <summary>
+        /// Exactly along an axis.
+        /// </summary>
+        Straight,
+
+        /// <summary>
+        /// Straight in any direction. The stairs still lead along an axis.
+        /// </summary>
+        Diagonal,
+
+        /// <summary>
+        /// Winding like a path. The stairs still lead along an axis.
+        /// </summary>
+        Curved,
+    }
+
     /// <summary>
-    /// What a walkway is made of.
+    /// What a walkway is made of and how it looks.
     /// </summary>
     public class WalkwayStyle
     {
@@ -125,6 +141,16 @@ namespace BlockmapFramework.WorldGeneration
         /// Fence on both sides.
         /// </summary>
         public FenceDef Fence { get; init; }
+
+        /// <summary>
+        /// How likely each shape is for bridges. If a shape is not possible somewhere, the bridge will be straight.
+        /// </summary>
+        public Dictionary<BridgeShape, float> BridgeShapes { get; init; } = new Dictionary<BridgeShape, float>()
+        {
+            { BridgeShape.Straight, 1f },
+            { BridgeShape.Diagonal, 1f },
+            { BridgeShape.Curved, 1f },
+        };
 
         public static WalkwayStyle Wooden => new WalkwayStyle()
         {

@@ -36,6 +36,19 @@
 - When standing on a rooftop at the very edge, inner walls below you on the same coordinate aren't visible currently. This feels wrong. Standing at an edge with a wall underneath you, that wall should be visible.
 	- Also the node adjacent below should be visible for climb down (already is if right adjacent, so is ok)
 
+## Diagonals
+- Allow diagonally cut nodes
+- A node can be cut diagonally (either one direction or the other, not both)
+- The two sides can have different surfaces
+	- One side can also be completely empty
+- This would lead to a lot of necessary changes in many systems, but it would open put many possibilities
+- Some things that would have to figured out first
+	- One what surface does a character stand when on a diagonal one, priorities?
+	- What surface does count for a diagonal transition that runs along the edge?
+	- Would need to allow diagonal fences if one half is empty, else it would feel lacking
+	- Would maybe need diagonal climbing, else it would feel lacking probably
+	- Would probably also need to allow diagonal walls (also inside and outside, both sides)
+
 ## World update
 - Look at the whole [[World Update]]: why it needs FixedUpdate and several steps, and if there is a simpler way
 	- A lot of time was already invested in this, it never worked without FixedUpdate and the steps
@@ -121,7 +134,8 @@
 	- like this horizontal gaps can be closed (i.e. from roof to roof), or allows for jumping characters (with better jump than movement)
 	- goes together with max hop up distance, and max hop down distance for altitude changes between jump source and target
 	- Currently it feels like the biggest weakness of the navmesh system that you can't jump over tile gaps (i.e. from roof to roof if there is a 1 tile gap in between)
--  
+-  Allow climbinging starting and stopping on slopes
+	- Calculate climb distance according to center height of where climb starts/ends
 
 ## Destruction
 - Add generic destruction animation that can be applied to all entities based on their model
