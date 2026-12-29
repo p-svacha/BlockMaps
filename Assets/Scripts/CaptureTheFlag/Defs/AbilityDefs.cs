@@ -15,11 +15,10 @@ namespace CaptureTheFlag
             {
                 new AbilityDef()
                 {
-                    DefName = "UseDoor",
-                    Label = "use door",
-                    Description = "Open or close a nearby door.",
-                    UiSprite = ResourceManager.LoadSprite(IconPath + "Door"),
-                    AbilityClass = typeof(Ability_UseDoor),
+                    DefName = "Interact",
+                    Label = "interact",
+                    Description = "Use something nearby, like a door.",
+                    AbilityClass = typeof(Ability_Interact),
                 },
 
                 new AbilityDef()
@@ -118,7 +117,7 @@ namespace CaptureTheFlag
     public static class AbilityDefOf
     {
         public static AbilityDef GoToJail;
-        public static AbilityDef UseDoor;
+        public static AbilityDef Interact;
         public static AbilityDef UseLadder;
         public static AbilityDef PickUpItem;
         public static AbilityDef SwapItem;

@@ -10,7 +10,7 @@ namespace CaptureTheFlag
     /// <summary>
     /// The button of an ability. It is greyed out if the ability is not available, with the reason in the tooltip.
     /// </summary>
-    public class UI_CharacterAction : MonoBehaviour, IPointerEnterHandler
+    public class UI_CharacterAction : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         private Action_UseAbility Action;
         private Image Background;
@@ -60,7 +60,7 @@ namespace CaptureTheFlag
             Background.color = isAvailable ? AvailableColor : UiColors.NOT_INTERACTABLE;
             if (Action.Match.TargetingAction == Action) Background.color = UiColors.NEUTRAL; // Same as the nodes to choose from
 
-            GetComponent<TooltipTarget>().Text = Action.Def.Description + (isAvailable ? "" : $"\n\n<color=red>{unavailableReason}</color>");
+            GetComponent<TooltipTarget>().Text = Action.Description + (isAvailable ? "" : $"\n\n<color=red>{unavailableReason}</color>");
         }
 
         private void OnClick()
@@ -90,6 +90,28 @@ namespace CaptureTheFlag
         public void OnPointerEnter(PointerEventData eventData)
         {
             Action.Match.HoveredAction = Action;
+            ShowTargetHighlight(true);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            ShowTargetHighlight(false);
+        }
+
+        private void OnDisable()
+        {
+            ShowTargetHighlight(false); // The button can also disappear while hovering it
+        }
+
+        /// <summary>
+        /// Highlights what this ability would be used on in the world, so that it is clear which one it is.
+        /// </summary>
+        private void ShowTargetHighlight(bool show)
+        {
+            if (Action == null) return; // The button in the scene is only a placeholder
+            if (Action.Target == null || (show && !Action.Target.IsInWorld)) return; // Held items are not in the world
+
+            Action.Target.ShowHighlight(show ? UiColors.TARGET_HIGHLIGHT : null);
         }
     }
 }

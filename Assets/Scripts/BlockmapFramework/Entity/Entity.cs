@@ -191,6 +191,7 @@ namespace BlockmapFramework
         /// Object that gets activated when this entity is selected. Created the first time it is needed.
         /// </summary>
         private SelectionIndicator SelectionIndicator;
+        private Color? HighlightColor;
 
         /// <summary>
         /// How transparent invisible moving entities are drawn for those who can see them.
@@ -760,6 +761,18 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Tints the whole entity in the given color to make it stand out, until it gets called with null. The alpha of the color is the strength of the tint.
+        /// <br/>Can only be done for standalone entities.
+        /// </summary>
+        public void ShowHighlight(Color? color)
+        {
+            if (MeshRenderer == null) return; // Not in the scene anymore, like after the end of a match
+
+            HighlightColor = color;
+            UpdateVisibility();
+        }
+
+        /// <summary>
         /// Only entities that can move are drawn transparent, because they may already be somewhere else. Checks the def because ghost markers have no components.
         /// </summary>
         private bool CanBeTransparent => Def.HasCompProperties<CompProperties_Movement>();
@@ -788,13 +801,14 @@ namespace BlockmapFramework
                 // Transparency (will only have an effect on materials with EntityShaderTransparent, not EntityShaderOpaque)
                 materials[i].SetFloat("_Transparency", transparency);
 
-                // Player color and fog of war tint
+                // Highlight, player color or fog of war tint
                 Color tint = isInFogOfWar ? new Color(0f, 0f, 0f, 0.4f) : Color.clear;
                 if (i == playerColorMaterialIndex)
                 {
                     float brightness = isInFogOfWar ? 0.5f : 1f;
                     tint = new Color(actor.Color.r * brightness, actor.Color.g * brightness, actor.Color.b * brightness, 0.5f);
                 }
+                if (HighlightColor != null) tint = (Color)HighlightColor;
                 materials[i].SetColor("_TintColor", tint);
             }
         }

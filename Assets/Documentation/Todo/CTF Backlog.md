@@ -46,6 +46,7 @@ Todo's for [[Capture The Flag]].
 	- Or if you want that a specific node always has an item, just give it a unique groupid
 
 ## UI
+- Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
 - Add (last seen x turns ago) to characters not visible but explored in hover info.
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
 

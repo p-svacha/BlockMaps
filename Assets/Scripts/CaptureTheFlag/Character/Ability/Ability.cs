@@ -31,6 +31,7 @@ namespace CaptureTheFlag
         public virtual string GetUnavailableReason(CtfCharacter character, Entity target) => null;
 
         public virtual string GetLabel(CtfCharacter character, Entity target) => Def.LabelCap;
+        public virtual string GetDescription(CtfCharacter character, Entity target) => Def.Description;
         public virtual Sprite GetIcon(CtfCharacter character, Entity target) => Def.UiSprite;
         public virtual float GetCost(CtfCharacter character, Entity target) => Def.Cost;
         /// <summary>

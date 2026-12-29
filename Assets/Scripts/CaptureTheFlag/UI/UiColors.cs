@@ -17,6 +17,8 @@ namespace CaptureTheFlag
         public static readonly Color NEUTRAL = new Color(0.9f, 0.75f, 0.35f);
         public static readonly Color BAD = new Color(0.8f, 0.3f, 0.3f);
 
+        public static readonly Color TARGET_HIGHLIGHT = new Color(IMPORTANT.r, IMPORTANT.g, IMPORTANT.b, 0.6f); // For entities in the world
+
         public static Color GetSentimentColor(Sentiment sentiment)
         {
             return sentiment switch

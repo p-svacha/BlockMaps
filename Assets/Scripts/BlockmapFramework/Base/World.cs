@@ -2661,6 +2661,9 @@ namespace BlockmapFramework
         {
             return Entities.Values.Where(x => x.CanSee && Vector3.Distance(x.GetWorldCenter(), position) <= x.VisionRange + (rangeEast) + (rangeNorth)).ToList();
         }
+        /// <summary>
+        /// Returns all entities that are on a node whose center is within the given distance.
+        /// </summary>
         public HashSet<Entity> GetNearbyEntities(Vector3 worldPosition, float maxDistance)
         {
             HashSet<Entity> nearbyEntities = new HashSet<Entity>();
@@ -2682,7 +2685,7 @@ namespace BlockmapFramework
                     {
                         foreach (var entity in neighbourChunk.GetAllEntities())
                         {
-                            if ((entity.WorldPosition - worldPosition).sqrMagnitude <= maxDistanceSquared)
+                            if (entity.OccupiedNodes.Any(n => (n.MeshCenterWorldPosition - worldPosition).sqrMagnitude <= maxDistanceSquared))
                             {
                                 nearbyEntities.Add(entity);
                             }

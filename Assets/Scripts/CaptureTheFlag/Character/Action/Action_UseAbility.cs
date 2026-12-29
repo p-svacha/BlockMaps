@@ -25,6 +25,7 @@ namespace CaptureTheFlag
         public bool NeedsChosenNode => Def.Ability.GetChoosableNodes(Character, Target) != null;
 
         public string Label { get; private set; }
+        public string Description { get; private set; }
         public Sprite Icon { get; private set; }
 
         private float staminaCost;
@@ -38,6 +39,7 @@ namespace CaptureTheFlag
             Def = def;
             Target = target;
             Label = def.Ability.GetLabel(c, target);
+            Description = def.Ability.GetDescription(c, target);
             Icon = def.Ability.GetIcon(c, target);
             staminaCost = def.Ability.GetStaminaCost(c, target);
             targetNode = def.Ability.GetTargetNode(c, target);

@@ -19,7 +19,7 @@ namespace CaptureTheFlag.AI
             if (!c.Character.IsInOpponentTerritory) return null;
 
             reason = "there is no door here that we can use";
-            List<Action_UseAbility> actions = c.Character.ShownAbilities.Where(a => a.Def == AbilityDefOf.UseDoor && a.CanPerformNow()).ToList();
+            List<Action_UseAbility> actions = c.Character.ShownAbilities.Where(a => a.Def == AbilityDefOf.Interact && a.CanPerformNow()).ToList();
             if (actions.Count == 0) return null;
 
             reason = "we don't want to close doors this turn";

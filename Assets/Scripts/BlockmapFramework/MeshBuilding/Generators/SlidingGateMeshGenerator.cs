@@ -23,7 +23,7 @@ namespace BlockmapFramework
 
         public static void GenerateSlidingGateMesh(MeshBuilder meshBuilder, int width, int height, bool isMirrored, bool isPreview)
         {
-            int plankSubmesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/NodeMaterials/WoodParquet"));
+            int plankSubmesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/Special/DoorMaterial"));
             int beamSubmesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/Special/LadderMaterial"));
 
             float startX = (isMirrored ? -width : 0f) - OVERLAP;

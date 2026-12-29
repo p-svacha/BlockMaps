@@ -110,10 +110,11 @@ What works now: [[Entity Shape]]. Still open:
 
 ## Interactable entities
 One general system for everything that a [[Moving Entity]] can use to change its state. What works now: [[Interactable]]. Planned next steps:
-- One general interact ability in [[Capture The Flag]] instead of "use door"
 - Later: use the [[Sliding Gate]] on maps
 - Later: elevators and moving platforms (need entity nodes)
 - Only for entities right at the way, no levers far away
+
+- Generated door meshes should not use world space textures (because they move)
 
 ## Entities
 - Static entities types: Like high grass, maize, foliage, debris, puddle

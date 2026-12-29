@@ -11,6 +11,8 @@ namespace BlockmapFramework
     /// </summary>
     public static class InteractableEntityDefs
     {
+        private const string IconPath = "UI/InteractableIcons/";
+
         public static List<EntityDef> GetDefs()
         {
             return new List<EntityDef>()
@@ -42,6 +44,7 @@ namespace BlockmapFramework
                     {
                         new CompProperties_Interactable()
                         {
+                            Icon = ResourceManager.LoadSprite(IconPath + "Door"),
                             RequiredSkill = InteractionCategory.Intermediate,
                             States = new List<InteractableState>()
                             {
@@ -97,6 +100,7 @@ namespace BlockmapFramework
                 {
                     new CompProperties_Interactable()
                     {
+                        Icon = ResourceManager.LoadSprite(IconPath + "SlidingGate"),
                         RequiredSkill = InteractionCategory.Intermediate,
                         Duration = 1f,
                         States = new List<InteractableState>()

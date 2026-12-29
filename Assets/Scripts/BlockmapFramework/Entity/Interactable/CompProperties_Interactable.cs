@@ -18,6 +18,11 @@ namespace BlockmapFramework
         public List<InteractableState> States { get; init; } = new();
 
         /// <summary>
+        /// The icon that shows players what they interact with.
+        /// </summary>
+        public Sprite Icon { get; init; } = null;
+
+        /// <summary>
         /// How long it takes to change the state, in seconds.
         /// </summary>
         public float Duration { get; init; } = 0.5f;
@@ -34,6 +39,7 @@ namespace BlockmapFramework
 
         public override bool Validate(EntityDef parent)
         {
+            if (Icon == null) parent.ThrowValidationError("Interactable entities need an icon.");
             if (States.Count < 2) parent.ThrowValidationError("Interactable entities need at least 2 states.");
             if (parent.Impassable) parent.ThrowValidationError("Interactable entities cannot be impassable. What they block is defined by the shape of their states.");
             if (parent.RenderProperties.RenderType != EntityRenderType.StandaloneModel && parent.RenderProperties.RenderType != EntityRenderType.StandaloneGenerated) parent.ThrowValidationError("Interactable entities must have standalone rendering.");
@@ -52,6 +58,7 @@ namespace BlockmapFramework
             {
                 CompClass = this.CompClass,
                 States = this.States.Select(s => new InteractableState(s)).ToList(),
+                Icon = this.Icon,
                 Duration = this.Duration,
                 Cost = this.Cost,
                 RequiredSkill = this.RequiredSkill
