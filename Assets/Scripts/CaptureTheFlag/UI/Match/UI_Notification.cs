@@ -114,7 +114,7 @@ namespace CaptureTheFlag.UI
         /// </summary>
         private void ShowArrow()
         {
-            if (Positions.Count == 0)
+            if (!Notification.Def.ShowsArrow || Positions.Count == 0)
             {
                 Match.UI.PositionArrow.Hide();
                 return;
@@ -129,10 +129,22 @@ namespace CaptureTheFlag.UI
         {
             if (eventData.button == PointerEventData.InputButton.Left)
             {
-                if (Notification.Entity is CtfCharacter character) Match.SelectCharacter(character); // Only selects own ones
                 MoveCameraToPosition();
+                if (Notification.Entity is CtfCharacter character)
+                {
+                    Match.SelectCharacter(character); // Only selects own ones
+                    StartAbility(character);
+                }
             }
             if (eventData.button == PointerEventData.InputButton.Right && !IsInHistory) Destroy(gameObject);
+        }
+
+        private void StartAbility(CtfCharacter character)
+        {
+            if (Notification.Def.StartedAbility == null || Match.SelectedCharacter != character) return;
+
+            Action_UseAbility action = character.ShownAbilities.FirstOrDefault(a => a.Def == Notification.Def.StartedAbility);
+            if (action != null && action.CanPerformNow()) Match.UseAbility(action);
         }
 
         private void MoveCameraToPosition()

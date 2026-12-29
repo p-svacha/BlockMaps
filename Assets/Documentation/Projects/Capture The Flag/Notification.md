@@ -5,7 +5,7 @@ A notification tells the player in [[Capture The Flag]] that something happened.
 - New ones slide in and flash. Bad ones also let the edges of the screen glow red.
 - The list is cleared when the player ends their turn or phase. What happens after that stays until the end of the next one. The one about respawning also goes when the character is back, and when the list is full, the oldest one goes. The button "Notifications" shows all of the match.
 - "Enemy spotted" leads to where the opponent was last seen, so it follows them as long as they are visible, but never gives away where they went afterwards.
-- The one about respawning leads to the closest tile where the character can respawn.
+- Clicking the one about respawning directly starts choosing the tile. It has no arrow.
 - An opponent entering your flag zone or taking your flag is a red one, each time.
 - When your flag carrier is tagged, a red one says that you lost the enemy flag, instead of the normal one for tagged characters.
 - Getting your flag back is a green one. If it is placed automatically, there is a yellow one.

@@ -27,6 +27,16 @@ namespace CaptureTheFlag
         public bool ReplacesOlder { get; init; } = false;
 
         /// <summary>
+        /// If hovering the notification shows an arrow to where it leads.
+        /// </summary>
+        public bool ShowsArrow { get; init; } = true;
+
+        /// <summary>
+        /// The ability that clicking the notification starts to use with the own character it is about, if possible right now. Null if none.
+        /// </summary>
+        public AbilityDef StartedAbility { get; init; } = null;
+
+        /// <summary>
         /// Returns if a notification about the given entity is no longer relevant, so that it gets removed from the list. Null if it stays until the player removes it.
         /// </summary>
         public System.Func<Entity, bool> IsOutdated { get; init; } = null;
@@ -156,6 +166,8 @@ namespace CaptureTheFlag
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Unlocked"),
                     Sentiment = Sentiment.Good,
                     Text = "{0} is out of jail, choose where to respawn",
+                    ShowsArrow = false,
+                    StartedAbility = AbilityDefOf.Respawn,
                     IsOutdated = entity => entity.IsInWorld,
                 },
 

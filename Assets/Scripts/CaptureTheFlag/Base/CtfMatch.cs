@@ -1051,10 +1051,7 @@ namespace CaptureTheFlag
         }
         public void AddNotification(NotificationDef def, Entity entity, params string[] textArguments) // Leads to where the entity was last seen
         {
-            AddNotification(def, entity, entity.IsInWorld ? new List<Vector3>() { entity.WorldPosition } : new List<Vector3>(), textArguments);
-        }
-        public void AddNotification(NotificationDef def, Entity entity, List<Vector3> positions, params string[] textArguments) // Same, but leads to the closest position as long as the entity is nowhere
-        {
+            List<Vector3> positions = entity.IsInWorld ? new List<Vector3>() { entity.WorldPosition } : new List<Vector3>();
             AddNotification(new Notification(def, string.Format(def.Text, textArguments), positions, Turn, entity));
         }
         private void AddNotification(Notification notification)
