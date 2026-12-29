@@ -57,12 +57,6 @@ Todo's for [[Capture The Flag]].
 
 ## Maps
 - Make the maps more interesting in general, with more work on the map generators
-- Forest Generator:
-	- remove logs (ugly model)
-	- hedges should generally be a bit straighter (natural walls)
-		- should not block paths
-	- terrain should have some spots with steeper slopes and even cliffs
-		- not too many, but they should appear, so hiking, climbing and vaulting gets a bit more relevant
 - Port
 	- many containers
 	- water part

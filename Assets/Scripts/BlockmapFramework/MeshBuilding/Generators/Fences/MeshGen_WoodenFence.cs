@@ -6,12 +6,15 @@ namespace BlockmapFramework
 {
     public static class MeshGen_WoodenFence
     {
-        private static float POLE_WIDTH = 0.1f;
-        private static int NUM_POLES = 2;
+        private const float WIDTH = 0.1f; // Of the top beam, everything else is centered below it
+        private const float TOP_BEAM_HEIGHT = 0.07f;
 
-        private static float CROSS_BRACE_START_Y = 0.2f;
-        private static float CROSS_BRACE_HEIGHT = 0.1f;
-        private static float CROSS_BRACE_WIDTH = 0.05f;
+        private const float POLE_WIDTH = 0.07f;
+        private const int NUM_POLES = 2;
+
+        private const float RAIL_HEIGHT = 0.05f;
+        private const float RAIL_WIDTH = 0.035f;
+        private const int NUM_RAILS_PER_ALTITUDE = 1; // Including the top beam
 
         public static void DrawMesh(MeshBuilder meshBuilder, BlockmapNode node, Direction side, int height, bool isPreview)
         {
@@ -24,47 +27,25 @@ namespace BlockmapFramework
         {
             int submesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/NodeMaterials/Wood"));
 
+            float fenceHeight = World.NodeHeight * height;
+
             // Poles
             float poleStep = 1f / NUM_POLES;
-            for (int i = 0; i < NUM_POLES; i++)
-            {
-                float startX = (poleStep / 2f) + (i * poleStep - (POLE_WIDTH / 2f));
-                float dimX = POLE_WIDTH;
-                float startY = 0f;
-                float dimY = World.NodeHeight * height;
-                float startZ = 0f;
-                float dimZ = POLE_WIDTH;
-                Vector3 polePos = new Vector3(startX, startY, startZ);
-                Vector3 poleDims = new Vector3(dimX, dimY, dimZ);
-                meshBuilder.BuildCube(node, side, submesh, polePos, poleDims, adjustToNodeSlope: true);
-            }
+            for (int i = 0; i < NUM_POLES; i++) DrawBeam(centerX: (i + 0.5f) * poleStep, dimX: POLE_WIDTH, startY: 0f, dimY: fenceHeight - TOP_BEAM_HEIGHT, dimZ: POLE_WIDTH);
 
-            // Cross braces
-            for (int i = 0; i < height; i++)
-            {
-                // Main cross brace for altitude
-                float braceYPos = (World.NodeHeight * i) + CROSS_BRACE_START_Y;
-                BuildCrossBrace(meshBuilder, node, side, submesh, braceYPos);
+            // Top beam
+            DrawBeam(centerX: 0.5f, dimX: 1f, startY: fenceHeight - TOP_BEAM_HEIGHT, dimY: TOP_BEAM_HEIGHT, dimZ: WIDTH);
 
-                // Cross brace in between two altitudes
-                if (i > 0)
-                {
-                    float betweenBraceYPos = (World.NodeHeight * i) - (CROSS_BRACE_HEIGHT / 2f);
-                    BuildCrossBrace(meshBuilder, node, side, submesh, betweenBraceYPos);
-                }
+            // Rails below
+            int numRails = height * NUM_RAILS_PER_ALTITUDE;
+            for (int i = 1; i < numRails; i++) DrawBeam(centerX: 0.5f, dimX: 1f, startY: (i * fenceHeight / numRails) - (RAIL_HEIGHT / 2f), dimY: RAIL_HEIGHT, dimZ: RAIL_WIDTH);
+
+            void DrawBeam(float centerX, float dimX, float startY, float dimY, float dimZ)
+            {
+                Vector3 pos = new Vector3(centerX - (dimX / 2f), startY, (WIDTH - dimZ) / 2f);
+                Vector3 dim = new Vector3(dimX, dimY, dimZ);
+                meshBuilder.BuildCube(node, side, submesh, pos, dim, adjustToNodeSlope: true);
             }
-        }
-        private static void BuildCrossBrace(MeshBuilder meshBuilder, BlockmapNode node, Direction side, int submesh, float yPos)
-        {
-            float cb_x = 0f;
-            float cb_dimX = 1f;
-            float cb_y = yPos;
-            float cb_dimY = CROSS_BRACE_HEIGHT;
-            float cb_z = (POLE_WIDTH - CROSS_BRACE_WIDTH) / 2f;
-            float cb_dimZ = CROSS_BRACE_WIDTH;
-            Vector3 cbPos = new Vector3(cb_x, cb_y, cb_z);
-            Vector3 cbDims = new Vector3(cb_dimX, cb_dimY, cb_dimZ);
-            meshBuilder.BuildCube(node, side, submesh, cbPos, cbDims, adjustToNodeSlope: true);
         }
 
         private static void DrawCorner(MeshBuilder meshBuilder, BlockmapNode node, Direction side, int height, bool isPreview)
@@ -72,11 +53,11 @@ namespace BlockmapFramework
             int submesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/NodeMaterials/Wood"));
 
             float startX = 0;
-            float dimX = POLE_WIDTH;
+            float dimX = WIDTH;
             float startY = 0f;
             float dimY = World.NodeHeight * height;
             float startZ = 0f;
-            float dimZ = POLE_WIDTH;
+            float dimZ = WIDTH;
             Vector3 pos = new Vector3(startX, startY, startZ);
             Vector3 dim = new Vector3(dimX, dimY, dimZ);
             meshBuilder.BuildCube(node, side, submesh, pos, dim, adjustToNodeSlope: true);

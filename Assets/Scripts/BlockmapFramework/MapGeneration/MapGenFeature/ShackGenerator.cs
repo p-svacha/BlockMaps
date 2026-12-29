@@ -28,6 +28,7 @@ namespace BlockmapFramework.WorldGeneration
         private const int TARGET_ROOM_AREA = 18; // The amount of possible rooms depends on this
 
         // Probabilities
+        private const float OVERHANGING_ROOF_CHANCE = 0.35f; // Per cut out corner
         private const float CLOSED_CHANCE = 0.1f; // No doors and windows at all
         private const float INNER_DOOR_CHANCE = 0.15f; // Else it's an open doorway
         private const float THIRD_DOOR_CHANCE = 0.4f;
@@ -173,7 +174,7 @@ namespace BlockmapFramework.WorldGeneration
 
             InsideCoordinates.ExceptWith(cutCoordinates);
 
-            bool keepRoof = Random.value < 0.5f;
+            bool keepRoof = Random.value < OVERHANGING_ROOF_CHANCE;
             if (keepRoof) RoofCoordinates.UnionWith(cutCoordinates);
             else RoofCoordinates.ExceptWith(cutCoordinates);
 

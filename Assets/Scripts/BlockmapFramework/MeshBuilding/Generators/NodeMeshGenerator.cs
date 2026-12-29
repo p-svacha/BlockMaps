@@ -10,10 +10,18 @@ namespace BlockmapFramework
     /// </summary>
     public static class NodeMeshGenerator
     {
+        private const float AIR_NODE_THICKNESS = 0.1f;
+
+        /// <summary>
+        /// The top of air nodes is drawn this much higher and their sides this much further inside, so that there is no z-fighting with walls next to or below them.
+        /// </summary>
+        private const float AIR_NODE_OFFSET = 0.002f;
+
         /// <summary>
         /// Draws a flat-shaded standard surface top that is just 2 triangles with the surface texture.
         /// <br/>Or draws a basic stairs if shape is stairs.
         /// <br/>If height is set to a value > 0, a cube will drawn instead of a plane.
+        /// <br/>Air nodes are never just a plane, they always have a thickness.
         /// </summary>
         public static void DrawDefaultNodeSurface(BlockmapNode node, MeshBuilder meshBuilder, Material material, float height)
         {
@@ -32,43 +40,77 @@ namespace BlockmapFramework
                 float xEnd = node.LocalCoordinates.x + 1;
                 float yStart = node.LocalCoordinates.y;
                 float yEnd = node.LocalCoordinates.y + 1;
-                MeshVertex v1a = meshBuilder.AddVertex(new Vector3(xStart, node.Altitude[Direction.SW] * World.NodeHeight, yStart), new Vector2((float)node.LocalCoordinates.x / node.Chunk.Size, (float)node.LocalCoordinates.y / node.Chunk.Size), new Vector2(0f, 0f));
-                MeshVertex v1b = meshBuilder.AddVertex(new Vector3(xStart, node.Altitude[Direction.SW] * World.NodeHeight, yStart), new Vector2((float)node.LocalCoordinates.x / node.Chunk.Size, (float)node.LocalCoordinates.y / node.Chunk.Size), new Vector2(0f, 0f));
-                MeshVertex v2a = meshBuilder.AddVertex(new Vector3(xEnd, node.Altitude[Direction.SE] * World.NodeHeight, yStart), new Vector2((float)(node.LocalCoordinates.x + 1) / node.Chunk.Size, (float)node.LocalCoordinates.y / node.Chunk.Size), new Vector2(1f, 0f));
-                MeshVertex v2b = meshBuilder.AddVertex(new Vector3(xEnd, node.Altitude[Direction.SE] * World.NodeHeight, yStart), new Vector2((float)(node.LocalCoordinates.x + 1) / node.Chunk.Size, (float)node.LocalCoordinates.y / node.Chunk.Size), new Vector2(1f, 0f));
-                MeshVertex v3a = meshBuilder.AddVertex(new Vector3(xEnd, node.Altitude[Direction.NE] * World.NodeHeight, yEnd), new Vector2((float)(node.LocalCoordinates.x + 1) / node.Chunk.Size, (float)(node.LocalCoordinates.y + 1) / node.Chunk.Size), new Vector2(1f, 1f));
-                MeshVertex v3b = meshBuilder.AddVertex(new Vector3(xEnd, node.Altitude[Direction.NE] * World.NodeHeight, yEnd), new Vector2((float)(node.LocalCoordinates.x + 1) / node.Chunk.Size, (float)(node.LocalCoordinates.y + 1) / node.Chunk.Size), new Vector2(1f, 1f));
-                MeshVertex v4a = meshBuilder.AddVertex(new Vector3(xStart, node.Altitude[Direction.NW] * World.NodeHeight, yEnd), new Vector2((float)node.LocalCoordinates.x / node.Chunk.Size, (float)(node.LocalCoordinates.y + 1) / node.Chunk.Size), new Vector2(0f, 1f));
-                MeshVertex v4b = meshBuilder.AddVertex(new Vector3(xStart, node.Altitude[Direction.NW] * World.NodeHeight, yEnd), new Vector2((float)node.LocalCoordinates.x / node.Chunk.Size, (float)(node.LocalCoordinates.y + 1) / node.Chunk.Size), new Vector2(0f, 1f));
+                bool isAirNode = node is DynamicNode dynamicNode && !dynamicNode.HasBody;
+                float offset = isAirNode ? AIR_NODE_OFFSET : 0f;
+                MeshVertex v1a = meshBuilder.AddVertex(new Vector3(xStart, node.Altitude[Direction.SW] * World.NodeHeight + offset, yStart), new Vector2((float)node.LocalCoordinates.x / node.Chunk.Size, (float)node.LocalCoordinates.y / node.Chunk.Size), new Vector2(0f, 0f));
+                MeshVertex v1b = meshBuilder.AddVertex(new Vector3(xStart, node.Altitude[Direction.SW] * World.NodeHeight + offset, yStart), new Vector2((float)node.LocalCoordinates.x / node.Chunk.Size, (float)node.LocalCoordinates.y / node.Chunk.Size), new Vector2(0f, 0f));
+                MeshVertex v2a = meshBuilder.AddVertex(new Vector3(xEnd, node.Altitude[Direction.SE] * World.NodeHeight + offset, yStart), new Vector2((float)(node.LocalCoordinates.x + 1) / node.Chunk.Size, (float)node.LocalCoordinates.y / node.Chunk.Size), new Vector2(1f, 0f));
+                MeshVertex v2b = meshBuilder.AddVertex(new Vector3(xEnd, node.Altitude[Direction.SE] * World.NodeHeight + offset, yStart), new Vector2((float)(node.LocalCoordinates.x + 1) / node.Chunk.Size, (float)node.LocalCoordinates.y / node.Chunk.Size), new Vector2(1f, 0f));
+                MeshVertex v3a = meshBuilder.AddVertex(new Vector3(xEnd, node.Altitude[Direction.NE] * World.NodeHeight + offset, yEnd), new Vector2((float)(node.LocalCoordinates.x + 1) / node.Chunk.Size, (float)(node.LocalCoordinates.y + 1) / node.Chunk.Size), new Vector2(1f, 1f));
+                MeshVertex v3b = meshBuilder.AddVertex(new Vector3(xEnd, node.Altitude[Direction.NE] * World.NodeHeight + offset, yEnd), new Vector2((float)(node.LocalCoordinates.x + 1) / node.Chunk.Size, (float)(node.LocalCoordinates.y + 1) / node.Chunk.Size), new Vector2(1f, 1f));
+                MeshVertex v4a = meshBuilder.AddVertex(new Vector3(xStart, node.Altitude[Direction.NW] * World.NodeHeight + offset, yEnd), new Vector2((float)node.LocalCoordinates.x / node.Chunk.Size, (float)(node.LocalCoordinates.y + 1) / node.Chunk.Size), new Vector2(0f, 1f));
+                MeshVertex v4b = meshBuilder.AddVertex(new Vector3(xStart, node.Altitude[Direction.NW] * World.NodeHeight + offset, yEnd), new Vector2((float)node.LocalCoordinates.x / node.Chunk.Size, (float)(node.LocalCoordinates.y + 1) / node.Chunk.Size), new Vector2(0f, 1f));
 
                 if (node.GetTriangleMeshShapeVariant())
                 {
                     meshBuilder.AddTriangle(surfaceSubmesh, v1a, v3a, v2a);
                     meshBuilder.AddTriangle(surfaceSubmesh, v1b, v4b, v3b);
-
-                    // Also draw bottom side for air nodes
-                    if (node is DynamicNode dynamicNode && !dynamicNode.HasBody)
-                    {
-                        int bottomSideSubmesh = meshBuilder.GetSubmesh("Materials/NodeMaterials/Cliff");
-                        meshBuilder.BuildTriangle(bottomSideSubmesh, v1a.Position, v3a.Position, v2a.Position);
-                        meshBuilder.BuildTriangle(bottomSideSubmesh, v1b.Position, v4b.Position, v3b.Position);
-                    }
                 }
                 else
                 {
                     meshBuilder.AddTriangle(surfaceSubmesh, v1a, v4a, v2a);
                     meshBuilder.AddTriangle(surfaceSubmesh, v2b, v4b, v3b);
+                }
 
-                    // Also draw bottom side for air nodes
-                    if (node is DynamicNode dynamicNode && !dynamicNode.HasBody)
-                    {
-                        int bottomSideSubmesh = meshBuilder.GetSubmesh("Materials/NodeMaterials/Cliff");
-                        meshBuilder.BuildTriangle(bottomSideSubmesh, v1a.Position, v4a.Position, v2a.Position);
-                        meshBuilder.BuildTriangle(bottomSideSubmesh, v2b.Position, v4b.Position, v3b.Position);
-                    }
+                if (isAirNode)
+                {
+                    // Blending only works on the top
+                    bool isBlending = node.SurfaceDef.RenderProperties.Type == SurfaceRenderType.Default_Blend;
+                    DrawAirNodeBody(node, meshBuilder, isBlending ? meshBuilder.GetSubmesh("Materials/NodeMaterials/Cliff") : surfaceSubmesh);
                 }
             }
             else meshBuilder.BuildCube(node, surfaceSubmesh, Vector3.zero, new Vector3(1f, height, 1f), adjustToNodeShape: true);
+        }
+
+        /// <summary>
+        /// Draws the sides and the underside of an air node, both following its shape.
+        /// </summary>
+        private static void DrawAirNodeBody(BlockmapNode node, MeshBuilder meshBuilder, int submesh)
+        {
+            float start = AIR_NODE_OFFSET;
+            float end = 1f - AIR_NODE_OFFSET;
+            Vector3 thickness = new Vector3(0f, AIR_NODE_THICKNESS, 0f);
+
+            // Corners of the top
+            Vector3 sw = GetCornerPosition(node, Direction.SW, start, start);
+            Vector3 se = GetCornerPosition(node, Direction.SE, end, start);
+            Vector3 ne = GetCornerPosition(node, Direction.NE, end, end);
+            Vector3 nw = GetCornerPosition(node, Direction.NW, start, end);
+
+            // Sides
+            DrawSide(sw, se);
+            DrawSide(se, ne);
+            DrawSide(ne, nw);
+            DrawSide(nw, sw);
+
+            // Underside
+            if (node.GetTriangleMeshShapeVariant())
+            {
+                meshBuilder.BuildTriangle(submesh, sw - thickness, ne - thickness, se - thickness);
+                meshBuilder.BuildTriangle(submesh, sw - thickness, nw - thickness, ne - thickness);
+            }
+            else
+            {
+                meshBuilder.BuildTriangle(submesh, sw - thickness, nw - thickness, se - thickness);
+                meshBuilder.BuildTriangle(submesh, se - thickness, nw - thickness, ne - thickness);
+            }
+
+            void DrawSide(Vector3 left, Vector3 right) => meshBuilder.BuildPlane(submesh, left - thickness, right - thickness, right, left, Vector2.zero, Vector2.one);
+        }
+
+        private static Vector3 GetCornerPosition(BlockmapNode node, Direction corner, float x, float y)
+        {
+            return new Vector3(node.LocalCoordinates.x + x, node.Altitude[corner] * World.NodeHeight + AIR_NODE_OFFSET, node.LocalCoordinates.y + y);
         }
 
         /// <summary>

@@ -111,29 +111,28 @@
 	- all materials with an index present in the list will be given that color
 	- Use for cars
 
-## Movement and abilities
+## Pathfinding & Navmesh
 - Animation system for walking / climbing entities
 	- silly with just hopping from one side to the other with slight rotation
-- Add additional movement methods (jump/fly)
-- Teleportation
-- strength & destroy
-	- movingentities get a new strength attribute
-	- staticentities get a new durability attribute
-	- walls get it too
-	- entities can destroy for big stamina cost
-- New pathfinding transition: jumping
-	- makes transition OVER nodes (up to 4 apart / 3 in between)
-	- like this gaps can be closed (i.e. from roof to roof), or allows for jumping characters (with better jump than movement)
+- Add flying entities
+	- fleight height = fixed altitude
+- New pathfinding transition: Jumping
+	- makes transition OVER nodes (up to 4 apart / 3 in between, with altitude limits according to max hop up / max hop down)
+	- like this horizontal gaps can be closed (i.e. from roof to roof), or allows for jumping characters (with better jump than movement)
 	- goes together with max hop up distance, and max hop down distance for altitude changes between jump source and target
+	- Currently it feels like the biggest weakness of the navmesh system that you can't jump over tile gaps (i.e. from roof to roof if there is a 1 tile gap in between)
+-  
+
+## Destruction
+- Add generic destruction animation that can be applied to all entities based on their model
+	- entity model shatters, the debris then disappears
+	- entity gets removed completely and world systems are updated (navmesh, vision, etc.)
+	- basically just a version of existing entity removal with an animation
 
 ## Water
 - Water shader (very small transparency, moving, foam when hitting terrain)
 - Water flowing in one direction
 - Waterfall
-
-## Other
-- Sounds
-- Weather / Temperature (Snow/Mud)
 
 ## Possible project ideas with the framework
 - EcosystemSimulation3D

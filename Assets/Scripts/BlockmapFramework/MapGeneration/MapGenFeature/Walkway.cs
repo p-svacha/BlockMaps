@@ -26,8 +26,19 @@ namespace BlockmapFramework.WorldGeneration
         /// </summary>
         public WalkwayRow EndGround { get; private set; }
 
-        public Walkway(Direction direction, List<WalkwayRow> rows, WalkwayRow startGround, WalkwayRow endGround)
+        /// <summary>
+        /// If true, it is made of solid blocks where it is above the terrain, else of thin air nodes.
+        /// </summary>
+        public bool IsSolid { get; private set; }
+
+        /// <summary>
+        /// Height of the fences on both sides.
+        /// </summary>
+        public int FenceHeight { get; init; } = 1;
+
+        public Walkway(Direction direction, List<WalkwayRow> rows, WalkwayRow startGround, WalkwayRow endGround, bool isSolid)
         {
+            IsSolid = isSolid;
             Direction = direction;
             Rows = rows;
             StartGround = startGround;
@@ -38,6 +49,12 @@ namespace BlockmapFramework.WorldGeneration
         /// Bridges start and end on the ground, stairs only end there.
         /// </summary>
         public bool IsBridge => StartGround != null;
+
+        /// <summary>
+        /// In altitude steps, where it is above the terrain.
+        /// </summary>
+        public int Thickness => GetThickness(IsSolid);
+        public static int GetThickness(bool isSolid) => isSolid ? 1 : 0;
 
         /// <summary>
         /// Both ends that are on the ground.
@@ -60,7 +77,7 @@ namespace BlockmapFramework.WorldGeneration
         public int EndAltitude { get; private set; }
 
         /// <summary>
-        /// If true, the ground always gets raised instead of using floating blocks.
+        /// If true, the ground always gets raised instead of building something floating above it.
         /// </summary>
         public bool IsOnGround { get; set; }
 

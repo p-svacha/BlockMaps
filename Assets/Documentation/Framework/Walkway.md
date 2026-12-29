@@ -2,8 +2,8 @@ Stairs and bridges that the [[World Generation|world generator]] builds, in any 
 
 - **Stairs** lead from any altitude down to the ground, for example from the doors of a [[Shack]].
 - **Bridges** lead over water, with stairs on both ends. They have a random height. Small characters can swim below the highest ones. Some have a ladder on the side.
-- Both have fences on the sides and are made of floating [[Solid Body|solid blocks]] where they are above the terrain.
-- **Paths** wind randomly through the world and cross water with a bridge. If the water is too wide, they end at the shore.
+- Both have [[Fence|fences]] on the sides, on bridges up to 2 high. Above the terrain they are made of either [[Solid Body|solid blocks]] or [[Air Node|air nodes]], chosen at random.
+- **Paths** wind randomly through the world and cross water with a bridge. Where it's too steep, like at a cliff, the terrain becomes a ramp. If the water is too wide, they end at the shore.
 - A bridge can also be placed in the [[Block Editor]], as a feature on water.
 
 Code: `WalkwayGenerator.cs`, `PathGenerator.cs`

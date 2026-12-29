@@ -123,7 +123,7 @@ namespace WorldEditor
                 }
             }
 
-            // Alt + Scroll - Change vision cutoff altitude
+            // Alt + Scroll - Enable absolute vision cutoff and change its altitude
             if (Input.GetKey(KeyCode.LeftAlt))
             {
                 if (Input.mouseScrollDelta.y < 0)
@@ -175,6 +175,7 @@ namespace WorldEditor
         }
         private void SetVisionCutoffAlitude(int alt)
         {
+            VisionCutoffDropdown.value = (int)VisionCutoffMode.AbsoluteCutoff;
             World.SetVisionCutoffAltitude(alt);
             VisionCutoffAltitudeInput.text = World.DisplaySettings.VisionCutoffAltitude.ToString();
         }

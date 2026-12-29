@@ -85,6 +85,7 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 ## Rendering
 
 - Nodes, fences and batch entities: combined meshes per chunk (nodes per layer, fences and batch entities per altitude), built with `MeshBuilder` in `MeshBuilding/Generators`. Per-node values (visibility, overlays, zones) are arrays in material property blocks, read by the node shaders in `Shaders/`. Node layer = index from bottom to top on its coordinate (`Chunk.DynamicNodes`), layer 0 is ground. Each `NodeMesh` has max 1 node per coordinate.
+- Air nodes are drawn as thin slabs hanging below their altitude (`NodeMeshGenerator`), purely visual.
 - Walls: one `WallMesh` per chunk, built by `WallMeshGenerator` and redrawn in `Chunk.SetVisibility` (not in `DrawMeshes`): unrevealed walls are left out, fog of war is stored per vertex in UV2 and read by `WallShader`. Identical solid/corner walls above each other in a column are drawn as one piece. Block walls are only single faces drawn slightly inside the block to avoid z-fighting. The mesh has no collider, `WallColumn` has the vision colliders.
 - Material folder conventions are in `_readme.txt` files in `Assets/Resources/Materials/*`, the Blender model workflow in `Assets/Documentation/Guides/Making Entity Models.md`.
 
@@ -94,8 +95,8 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 
 ## World generation
 
-- `WorldGenerator` subclasses return a list of steps from `GetGenerationSteps()`; one step runs per `UpdateGeneration()` call. Use `TerrainFunctions`, the heightmap helpers and `UltimateNoiseLibrary` noises.
+- `WorldGenerator` subclasses return a list of steps from `GetGenerationSteps()`; one step runs per `UpdateGeneration()` call. Use `TerrainShaper.ApplyHeight()` (terrain with steep slopes and cliffs in masked areas), `TerrainFunctions` (`SmoothOutside()` around a parcel, `SmoothAlong()` for ramps along nodes), `ScatterEntities()`, the heightmap helpers and `UltimateNoiseLibrary` noises.
 - Use `UnityEngine.Random` only, since it is seeded (multiplayer relies on identical maps). `HelperFunctions.GetRandomEnumValue` is not seeded.
 - New generators must be added to `BlockEditor.Generators` (and `CtfMatch.WorldGenerators` for CTF).
-- `ParcelWorldGenerator` splits the map into parcels filled by `ParcelGenerator`s (XCOM-like). `MapGenFeatureDef` is a placeable feature such as the shack. Stairs and bridges: `WalkwayGenerator.GetStairs()` / `GetBridge()` plan them (null = not possible), `Build()` builds the plan in a `WalkwayStyle`. Paths that cross water with bridges: `PathGenerator.DrawPath()`.
+- `ParcelWorldGenerator` splits the map into parcels filled by `ParcelGenerator`s (XCOM-like). `MapGenFeatureDef` is a placeable feature such as the shack. Stairs and bridges: `WalkwayGenerator.GetStairs()` / `GetBridge()` plan them (null = not possible), `Build()` builds the plan in a `WalkwayStyle`, out of solid blocks or air nodes (`Walkway.IsSolid`). Paths that cross water with bridges and make ramps through steep terrain: `PathGenerator.DrawPath()`.
 - Tag nodes with `NodeTags.NO_SPAWN` where nothing should spawn, for example places that can't be reached.

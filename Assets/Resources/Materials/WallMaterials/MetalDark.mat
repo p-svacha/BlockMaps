@@ -9,6 +9,8 @@ Material:
   m_PrefabAsset: {fileID: 0}
   m_Name: MetalDark
   m_Shader: {fileID: 4800000, guid: d9dc9f9e7f76a234099187b2e0fd70a6, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords:
   - _FULLVISIBILITY_ON
@@ -20,6 +22,7 @@ Material:
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses: []
+  m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -100,7 +103,7 @@ Material:
     - _Mode: 0
     - _NormalStrength: 0.2
     - _OcclusionStrength: 1
-    - _Offset: 0
+    - _Offset: -0.004
     - _Parallax: 0.02
     - _ShowGrid: 1
     - _SideOnlySteepness: 0.7
@@ -124,3 +127,4 @@ Material:
     - _GridColor: {r: 0, g: 0, b: 0, a: 1}
     - _TextureTint: {r: 1, g: 1, b: 1, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
