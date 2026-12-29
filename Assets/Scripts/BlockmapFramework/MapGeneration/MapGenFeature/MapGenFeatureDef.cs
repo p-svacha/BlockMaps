@@ -29,6 +29,14 @@ namespace BlockmapFramework.WorldGeneration
                 Description = "A one-story shack.",
                 GenerateAction = ShackGenerator.GenerateShack
             },
+
+            new MapGenFeatureDef()
+            {
+                DefName = "Bridge",
+                Label = "bridge",
+                Description = "A wooden bridge over the water at the hovered node. Leads along the longer side of the parcel and is as wide as the shorter one.",
+                GenerateAction = WalkwayGenerator.GenerateBridge
+            },
         };
     }
 }

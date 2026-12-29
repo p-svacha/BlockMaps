@@ -97,5 +97,5 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 - `WorldGenerator` subclasses return a list of steps from `GetGenerationSteps()`; one step runs per `UpdateGeneration()` call. Use `TerrainFunctions`, the heightmap helpers and `UltimateNoiseLibrary` noises.
 - Use `UnityEngine.Random` only, since it is seeded (multiplayer relies on identical maps). `HelperFunctions.GetRandomEnumValue` is not seeded.
 - New generators must be added to `BlockEditor.Generators` (and `CtfMatch.WorldGenerators` for CTF).
-- `ParcelWorldGenerator` splits the map into parcels filled by `ParcelGenerator`s (XCOM-like). `MapGenFeatureDef` is a placeable feature such as the shack. Stairs from any altitude down to the ground: `TerrainFunctions.GetStairsCoordinates()` + `BuildStairs()`.
+- `ParcelWorldGenerator` splits the map into parcels filled by `ParcelGenerator`s (XCOM-like). `MapGenFeatureDef` is a placeable feature such as the shack. Stairs and bridges: `WalkwayGenerator.GetStairs()` / `GetBridge()` plan them (null = not possible), `Build()` builds the plan in a `WalkwayStyle`. Paths that cross water with bridges: `PathGenerator.DrawPath()`.
 - Tag nodes with `NodeTags.NO_SPAWN` where nothing should spawn, for example places that can't be reached.

@@ -40,7 +40,27 @@ namespace BlockmapFramework
 
 
 
+        /// <summary>
+        /// Returns the smallest parcel that contains all given coordinates.
+        /// </summary>
+        public static Parcel GetBounds(List<Vector2Int> coordinates)
+        {
+            Vector2Int min = new Vector2Int(coordinates.Min(c => c.x), coordinates.Min(c => c.y));
+            Vector2Int max = new Vector2Int(coordinates.Max(c => c.x), coordinates.Max(c => c.y));
+            return new Parcel(min, max - min + Vector2Int.one);
+        }
+
         #region Getters
+
+        /// <summary>
+        /// Returns a parcel that is bigger on all sides by the given margin, but stays within the world.
+        /// </summary>
+        public Parcel GetExpanded(World world, int margin)
+        {
+            Vector2Int min = new Vector2Int(Mathf.Max(MinX - margin, 0), Mathf.Max(MinY - margin, 0));
+            Vector2Int max = new Vector2Int(Mathf.Min(MaxX + margin, world.NumNodesPerSide), Mathf.Min(MaxY + margin, world.NumNodesPerSide));
+            return new Parcel(min, max - min);
+        }
 
         public Vector2Int CornerSW => Position;
         public Vector2Int CornerSE => Position + new Vector2Int(Dimensions.x, 0);
@@ -98,7 +118,7 @@ namespace BlockmapFramework
             return HasAny(world, n => n.SurfaceDef == def);
         }
 
-        private bool HasAny(World world, Func<BlockmapNode, bool> predicate)
+        public bool HasAny(World world, Func<BlockmapNode, bool> predicate)
         {
             for (int x = Position.x; x < Position.x + Dimensions.x; x++)
             {

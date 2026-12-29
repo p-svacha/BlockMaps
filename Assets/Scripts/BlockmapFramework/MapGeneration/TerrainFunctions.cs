@@ -7,75 +7,6 @@ namespace BlockmapFramework.WorldGeneration
 {
     public static class TerrainFunctions
     {
-        public const int MAX_STAIRS_LENGTH = 8;
-        private const int MAX_STAIRS_DIG_DEPTH = 2;
-
-        /// <summary>
-        /// Returns the coordinates that stairs would need to get from the given altitude down to the ground, starting with a flat platform. The last one is the ground node after the stairs.
-        /// <br/>It is the only one if the ground is already at about the right altitude. Returns null if stairs are not possible.
-        /// </summary>
-        public static List<Vector2Int> GetStairsCoordinates(World world, Vector2Int start, Direction direction, int altitude)
-        {
-            List<Vector2Int> stairs = new List<Vector2Int>();
-            Vector2Int coordinates = start;
-
-            for (int i = 0; i <= MAX_STAIRS_LENGTH; i++)
-            {
-                DynamicNode ground = world.GetGroundNode(coordinates);
-                if (ground == null || ground.IsVoid) return null;
-                if (world.GetNodes(coordinates).Count > 1) return null; // Water or something built
-                if (ground.SurfaceDef.HasStairsOnSlopes && ground.BaseAltitude != altitude) return null; // Something built
-
-                stairs.Add(coordinates);
-
-                // Check if the ground is reached
-                int groundAltitude = i == 0 ? altitude - 1 : altitude;
-                if (ground.BaseAltitude > altitude + MAX_STAIRS_DIG_DEPTH) return null;
-                if (ground.BaseAltitude >= groundAltitude) return stairs;
-
-                if (i > 0) altitude--; // The first one is the platform
-                coordinates = HelperFunctions.GetCoordinatesInDirection(coordinates, direction);
-            }
-
-            return null;
-        }
-
-        /// <summary>
-        /// Builds stairs on the given coordinates (see GetStairsCoordinates) and adjusts the terrain at the end of them. They have a fence on both sides.
-        /// <br/>Where they are above the terrain they are made of air nodes, else the ground gets raised.
-        /// <br/>Returns the ground node after the stairs.
-        /// </summary>
-        public static DynamicNode BuildStairs(World world, List<Vector2Int> coordinates, Direction direction, int altitude, SurfaceDef surface, WallMaterialDef wallMaterial, FenceDef fence, List<SurfaceDef> ignoredSurfaces = null)
-        {
-            for (int i = 0; i < coordinates.Count - 1; i++)
-            {
-                bool isPlatform = i == 0;
-                bool isLast = i == coordinates.Count - 2; // Always on the ground, so that there is no gap below that connects to the same node as the stairs
-                if (!isPlatform) altitude--;
-
-                DynamicNode node = world.GetGroundNode(coordinates[i]);
-                world.RemoveEntities(node, updateWorld: false);
-                foreach (Fence oldFence in node.Fences.Values.ToList()) world.RemoveFence(oldFence, updateWorld: false);
-
-                bool isAboveTerrain = !isLast && node.MaxAltitude < altitude;
-                if (isAboveTerrain) node = world.BuildAirNode(coordinates[i], altitude + 1, surface, updateWorld: false);
-
-                if (isPlatform) node.SetAltitude(altitude);
-                else node.SetAltitude(HelperFunctions.GetSlopeHeights(altitude, HelperFunctions.GetOppositeDirection(direction)));
-                node.SetSurface(surface);
-                if (!isAboveTerrain) node.SetBlockWallMaterials(wallMaterial);
-
-                world.BuildFence(fence, node, HelperFunctions.GetNextSideDirection(direction), height: 1, updateWorld: false);
-                world.BuildFence(fence, node, HelperFunctions.GetPreviousSideDirection(direction), height: 1, updateWorld: false);
-            }
-
-            DynamicNode endNode = world.GetGroundNode(coordinates.Last());
-            world.RemoveEntities(endNode, updateWorld: false);
-            endNode.SetAltitude(altitude);
-            SmoothOutside(world, new Parcel(endNode.WorldCoordinates, Vector2Int.one), smoothStep: 1, ignoredSurfaces);
-            return endNode;
-        }
-
         public static void SmoothOutside(DynamicNode node, int smoothStep, List<SurfaceDef> ignoredSurfaces = null, List<string> ignoredTags = null)
         {
             if (ignoredSurfaces != null && ignoredSurfaces.Contains(node.SurfaceDef)) return;
@@ -89,6 +20,7 @@ namespace BlockmapFramework.WorldGeneration
         /// Smooths the ground area outside the given parcel so there are no hard edges around the parcel.
         /// <br/>Starts with the ring outside the parcel and then goes more and more outside until there are no gaps left.
         /// <br/>Smooth step defines the targeted steepness along the smoothed area.
+        /// <br/>If water is one of the ignored surfaces, the terrain below water doesn't change.
         /// <br/>Returns the modified area as a new parcel.
         /// </summary>
         public static Parcel SmoothOutside(World world, Parcel parcel, int smoothStep = 1, List<SurfaceDef> ignoredSurfaces = null, List<string> ignoredTags = null)
@@ -399,13 +331,43 @@ namespace BlockmapFramework.WorldGeneration
 
             } while (anotherLayerRequired);
 
-            return new Parcel(new Vector2Int(startX - 1, startY - 1), new Vector2Int((endX - startX) + 2, (endY - startY) + 2));
+            Parcel modifiedArea = new Parcel(new Vector2Int(startX - 1, startY - 1), new Vector2Int((endX - startX) + 2, (endY - startY) + 2));
+            if (ignoredSurfaces != null && ignoredSurfaces.Contains(SurfaceDefOf.Water)) AdjustShores(world, modifiedArea.GetExpanded(world, margin: 2), ignoredSurfaces);
+            return modifiedArea;
+        }
+
+        /// <summary>
+        /// Moves the corners of nodes below water, that are at the shore, to the altitude of the land next to them, so that there are no gaps. The terrain below water doesn't change.
+        /// </summary>
+        private static void AdjustShores(World world, Parcel area, List<SurfaceDef> ignoredSurfaces)
+        {
+            for (int x = area.MinX; x < area.MaxX; x++)
+            {
+                for (int y = area.MinY; y < area.MaxY; y++)
+                {
+                    DynamicNode node = world.GetGroundNode(new Vector2Int(x, y));
+                    if (node?.WaterNode == null) continue;
+
+                    foreach (Direction corner in HelperFunctions.GetCorners())
+                    {
+                        foreach (Direction side in HelperFunctions.GetAffectedSides(corner))
+                        {
+                            DynamicNode land = world.GetAdjacentGroundNode(node, side);
+                            if (land == null || land.WaterNode != null || ignoredSurfaces.Contains(land.SurfaceDef)) continue;
+
+                            int altitude = land.Altitude[HelperFunctions.GetMirroredCorner(corner, side)];
+                            if (altitude >= node.WaterNode.WaterBody.ShoreHeight && altitude != node.Altitude[corner]) node.SetAltitude(corner, altitude);
+                        }
+                    }
+                }
+            }
         }
 
         private static bool ShouldSkip(DynamicNode node, List<SurfaceDef> ignoredSurfaces, List<string> ignoredTags)
         {
             if (node == null) return true;
             if (ignoredSurfaces != null && ignoredSurfaces.Contains(node.SurfaceDef)) return true; // Skip if nose has an ignored surface
+            if (ignoredSurfaces != null && ignoredSurfaces.Contains(SurfaceDefOf.Water) && node.WaterNode != null) return true; // Skip if node is below water
             if (ignoredTags != null && node.HasAnyOfTags(ignoredTags)) return true; // Skip if node has an ignored tag
             if (ignoredTags != null && node.GetAdjacentGroundNodes8().Any(n => n.HasAnyOfTags(ignoredTags))) return true; // Skip if any adjacent node has an ignored tag
 

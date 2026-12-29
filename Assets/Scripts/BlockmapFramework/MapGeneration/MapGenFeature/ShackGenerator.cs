@@ -37,12 +37,12 @@ namespace BlockmapFramework.WorldGeneration
         private static SurfaceDef FloorSurface => SurfaceDefOf.WoodParquet;
         private static SurfaceDef RoofSurface => SurfaceDefOf.CorrugatedSteel;
         private static SurfaceDef TerraceSurface => SurfaceDefOf.Concrete;
-        private static SurfaceDef StairsSurface => SurfaceDefOf.WoodPlanks;
+        private static WalkwayStyle StairsStyle => WalkwayStyle.Wooden;
 
         /// <summary>
         /// All surfaces that nodes of a shack can have. The terrain around must not change them.
         /// </summary>
-        public static List<SurfaceDef> Surfaces => new List<SurfaceDef>() { FloorSurface, RoofSurface, TerraceSurface, StairsSurface };
+        public static List<SurfaceDef> Surfaces => new List<SurfaceDef>() { FloorSurface, RoofSurface, TerraceSurface, StairsStyle.Surface };
 
         private static List<WallMaterialDef> WallMaterials => new List<WallMaterialDef>()
         {
@@ -92,7 +92,7 @@ namespace BlockmapFramework.WorldGeneration
             BuildRooms(floorNodes, roofNodes, hasWindows: !isClosed);
             BuildPillars();
 
-            if (updateWorld) world.UpdateWorldSystems(GetUpdateArea(parcel));
+            if (updateWorld) world.UpdateWorldSystems(parcel.GetExpanded(world, 2 * WalkwayGenerator.MAX_STAIRS_LENGTH)); // Stairs and smoothed terrain can be outside of the parcel;
 
             GeneratedShackInfo = new ShackInformation
             {
@@ -273,8 +273,8 @@ namespace BlockmapFramework.WorldGeneration
                     Vector2Int outsideCoordinates = HelperFunctions.GetCoordinatesInDirection(coordinates, side);
                     if (InsideCoordinates.Contains(outsideCoordinates)) continue;
 
-                    List<Vector2Int> stairs = TerrainFunctions.GetStairsCoordinates(World, outsideCoordinates, side, FloorAltitude);
-                    if (stairs == null || stairs.Any(c => buildingCoordinates.Contains(c))) continue;
+                    Walkway stairs = WalkwayGenerator.GetStairs(World, new List<Vector2Int>() { outsideCoordinates }, side, FloorAltitude, hasPlatform: true);
+                    if (stairs == null || stairs.Coordinates.Any(c => buildingCoordinates.Contains(c))) continue;
 
                     candidates.Add(new ShackOpening(coordinates, side, hasDoor: true, stairs));
                 }
@@ -299,7 +299,7 @@ namespace BlockmapFramework.WorldGeneration
         {
             if (door1.Side == door2.Side) return false;
             if (Vector2Int.Distance(door1.Coordinates, door2.Coordinates) < MIN_DOOR_DISTANCE) return false;
-            if (door1.StairsCoordinates.Intersect(door2.StairsCoordinates).Any()) return false;
+            if (door1.Stairs.Coordinates.Intersect(door2.Stairs.Coordinates).Any()) return false;
             return true;
         }
 
@@ -327,9 +327,10 @@ namespace BlockmapFramework.WorldGeneration
                 ground.SetAltitude(FloorAltitude);
                 ground.SetSurface(TerraceSurface);
             }
+            List<SurfaceDef> ignoredSurfaces = new List<SurfaceDef>(Surfaces) { SurfaceDefOf.Water };
             foreach (Vector2Int coordinates in TerraceCoordinates)
             {
-                TerrainFunctions.SmoothOutside(World, new Parcel(coordinates, Vector2Int.one), ignoredSurfaces: Surfaces);
+                TerrainFunctions.SmoothOutside(World, new Parcel(coordinates, Vector2Int.one), ignoredSurfaces: ignoredSurfaces);
             }
         }
 
@@ -341,7 +342,8 @@ namespace BlockmapFramework.WorldGeneration
             List<ShackEntrance> entrances = new List<ShackEntrance>();
             foreach (ShackOpening door in OutsideDoors)
             {
-                DynamicNode groundNode = TerrainFunctions.BuildStairs(World, door.StairsCoordinates, door.Side, FloorAltitude, StairsSurface, WallMaterialDefOf.WoodPlanks, FenceDefOf.WoodenFence, Surfaces);
+                WalkwayGenerator.Build(World, door.Stairs, StairsStyle, Surfaces);
+                DynamicNode groundNode = World.GetGroundNode(door.Stairs.EndGround.Coordinates[0]);
                 entrances.Add(new ShackEntrance() { GroundNode = groundNode, Direction = door.Side });
             }
             return entrances;
@@ -442,7 +444,7 @@ namespace BlockmapFramework.WorldGeneration
             DynamicNode groundNode = World.GetGroundNode(coordinates);
             if (groundNode == null || groundNode.IsImpassable()) return;
             if (BigPillars.Contains(coordinates)) return;
-            if (OutsideDoors.Any(d => d.StairsCoordinates.Contains(coordinates))) return;
+            if (OutsideDoors.Any(d => d.Stairs.Coordinates.Contains(coordinates))) return;
             if (!World.CanBuildLadder(groundNode, side, roofNode)) return;
 
             World.BuildLadder(groundNode, roofNode, side, updateWorld: false);
@@ -471,19 +473,6 @@ namespace BlockmapFramework.WorldGeneration
             }
         }
 
-        /// <summary>
-        /// Returns the parcel including everything around it that may have changed because of stairs and smoothed terrain.
-        /// </summary>
-        private static Parcel GetUpdateArea(Parcel parcel)
-        {
-            int margin = 2 * TerrainFunctions.MAX_STAIRS_LENGTH;
-            int minX = Mathf.Max(parcel.MinX - margin, 0);
-            int minY = Mathf.Max(parcel.MinY - margin, 0);
-            int maxX = Mathf.Min(parcel.MaxX + margin, World.NumNodesPerSide);
-            int maxY = Mathf.Min(parcel.MaxY + margin, World.NumNodesPerSide);
-            return new Parcel(new Vector2Int(minX, minY), new Vector2Int(maxX - minX, maxY - minY));
-        }
-
         #endregion
 
         /// <summary>
@@ -496,18 +485,18 @@ namespace BlockmapFramework.WorldGeneration
             public bool HasDoor { get; private set; }
 
             /// <summary>
-            /// All coordinates used by the stairs leading to this opening from outside.
+            /// The stairs leading from this opening to the ground outside. Null for openings between rooms.
             /// </summary>
-            public List<Vector2Int> StairsCoordinates { get; private set; }
+            public Walkway Stairs { get; private set; }
 
             public Vector2Int OtherCoordinates => HelperFunctions.GetCoordinatesInDirection(Coordinates, Side);
 
-            public ShackOpening(Vector2Int coordinates, Direction side, bool hasDoor, List<Vector2Int> stairsCoordinates = null)
+            public ShackOpening(Vector2Int coordinates, Direction side, bool hasDoor, Walkway stairs = null)
             {
                 Coordinates = coordinates;
                 Side = side;
                 HasDoor = hasDoor;
-                StairsCoordinates = stairsCoordinates;
+                Stairs = stairs;
             }
 
             public bool IsBetween(Vector2Int a, Vector2Int b) => (Coordinates == a && OtherCoordinates == b) || (Coordinates == b && OtherCoordinates == a);
