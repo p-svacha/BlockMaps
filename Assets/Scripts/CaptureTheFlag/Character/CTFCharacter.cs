@@ -328,6 +328,11 @@ namespace CaptureTheFlag
         public Modifier GetModifier(ModifierDef def) => Modifiers.First(m => m.Def == def);
         public bool CanAct => !Modifiers.Any(m => m.Def.PreventsActing);
         public bool CanTag => !Modifiers.Any(m => m.Def.PreventsTagging);
+        /// <summary>
+        /// Returns if this character gets tagged when they are on the given node together with an opponent.
+        /// </summary>
+        public bool CanBeTaggedOn(BlockmapNode node) => Opponent.Territory.ContainsNode(node) || (Match.NeutralZone.ContainsNode(node) && Modifiers.Any(m => m.Def.IsTaggableInNeutral));
+        public bool CanBeTagged => IsInWorld && CanBeTaggedOn(OriginNode);
         public bool CanActNextTurn => CanActInTurns(1);
         public bool CanActInTurns(int numTurns) => !Modifiers.Any(m => m.Def.PreventsActing && (!m.HasLimit || m.TurnsLeft > numTurns));
 

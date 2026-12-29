@@ -7,8 +7,8 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Job to carry the opponent flag to neutral. The way gets chosen anew every turn, because opponents move too.
-    /// <br/>If it takes more than this turn, what matters is where to end it: close to neutral, but where no opponent can easily get to.
+    /// Job to carry the opponent flag to the own territory. The way gets chosen anew every turn, because opponents move too.
+    /// <br/>If it takes more than this turn, what matters is where to end it: close to home, but where no opponent can easily get to.
     /// </summary>
     public class AIJob_BringFlagHome : AIJob_MoveToNode
     {
@@ -49,8 +49,8 @@ namespace CaptureTheFlag.AI
 
         public override CharacterAction GetNextAction()
         {
-            // Directly go to neutral if we can reach it this turn
-            Action_Movement winningMove = Character.PossibleMoves.Values.Where(m => !Opponent.Territory.ContainsNode(m.Target)).OrderBy(m => m.Cost).FirstOrDefault(m => m.CanPerformNow());
+            // Directly go home if we can reach it this turn
+            Action_Movement winningMove = Character.PossibleMoves.Values.Where(m => Player.Territory.ContainsNode(m.Target)).OrderBy(m => m.Cost).FirstOrDefault(m => m.CanPerformNow());
             if (winningMove != null) return winningMove;
 
             // Choose again if we see someone new on the way
@@ -63,7 +63,7 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns the node that we can reach this turn with the best mix of being close to neutral and away from opponents. Can also be the current one.
+        /// Returns the node that we can reach this turn with the best mix of being close to home and away from opponents. Can also be the current one.
         /// </summary>
         private BlockmapNode ChooseEndNode()
         {

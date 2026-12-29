@@ -39,10 +39,10 @@ namespace CaptureTheFlag
         public static Dictionary<string, int> MapSizes = new Dictionary<string, int>()
         {
             { "Tiny", 4 },
-            { "Small", 6 },
-            { "Medium", 8 },
-            { "Big", 10 },
-            { "Large", 12 },
+            { "Small", 5 },
+            { "Medium", 6 },
+            { "Big", 7 },
+            { "Large", 8 },
         };
 
         // Elements
@@ -249,6 +249,7 @@ namespace CaptureTheFlag
 
             // Camera
             World.CameraJumpToFocusEntity(LocalPlayer.Flag);
+            if (!LocalPlayer.IsInWest) World.Camera.SetAngle(World.Camera.CurrentAngle + 180f); // So that both players look towards the opponent
 
             // Notify match readiness
             foreach (Player p in Players) p.OnMatchReady(this);
@@ -279,8 +280,8 @@ namespace CaptureTheFlag
 
             action.Character.UpdateOwnFlagZoneModifier();
 
-            // Characters that are on the same node as an opponent in their territory get tagged
-            if (action.Character.IsInWorld) TagCharactersOn(action.Character.OriginNode);
+            // Characters that are on the same node as an opponent get tagged if that's possible there
+            if (action.Character.IsInWorld) TagCharactersOn(action.Character.OriginNode, action.Character.Owner);
 
             // Update possible actions for all characters
             foreach (CtfCharacter character in Characters) character.UpdatePossibleActions();
@@ -291,15 +292,19 @@ namespace CaptureTheFlag
             if (SelectedCharacter == action.Character) RefreshSelectedCharacter(); // Reselect character to update highlighted nodes and actions
         }
 
-        private void TagCharactersOn(BlockmapNode node)
+        /// <summary>
+        /// Tags all characters on a node that are there together with an opponent.
+        /// <br/>If two flag carriers meet in neutral, both could be tagged. Then only the player that comes first tags.
+        /// </summary>
+        private void TagCharactersOn(BlockmapNode node, Player firstPlayer)
         {
-            List<CtfCharacter> characters = GetCharacters(node);
-            foreach (Player player in Players)
+            foreach (Player player in new Player[] { firstPlayer, firstPlayer.Opponent })
             {
+                List<CtfCharacter> characters = GetCharacters(node);
                 CtfCharacter tagger = characters.FirstOrDefault(c => c.Owner == player && c.CanTag);
-                if (tagger == null || !player.Territory.ContainsNode(node)) continue;
+                if (tagger == null) continue;
 
-                foreach (CtfCharacter opponentCharacter in characters.Where(c => c.Owner == player.Opponent)) TagCharacter(opponentCharacter, tagger);
+                foreach (CtfCharacter opponentCharacter in characters.Where(c => c.Owner == player.Opponent && c.CanBeTaggedOn(node))) TagCharacter(opponentCharacter, tagger);
             }
         }
 
@@ -546,11 +551,11 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// A player wins as soon as one of their characters has carried the opponent flag out of the opponent territory.
+        /// A player wins as soon as one of their characters has brought the opponent flag to their own territory.
         /// </summary>
         private bool IsGameOver(out Player winner)
         {
-            winner = Players.FirstOrDefault(p => p.Characters.Any(c => c.IsCarryingOpponentFlag && !c.IsInOpponentTerritory));
+            winner = Players.FirstOrDefault(p => p.Characters.Any(c => c.IsCarryingOpponentFlag && c.IsInOwnTerritory));
             return winner != null;
         }
 
@@ -643,7 +648,11 @@ namespace CaptureTheFlag
                 }
             }
 
-            if (IsMatchRunning) UpdateVisibleOpponents();
+            if (IsMatchRunning)
+            {
+                UpdateVisibleOpponents();
+                UpdateOpponentFlagZone();
+            }
 
             switch (State)
             {
@@ -704,6 +713,15 @@ namespace CaptureTheFlag
                 }
                 else if (isNewlyVisible && OpponentsSpottedThisPhase.Add(opponent)) OnOpponentSpotted(opponent, NotificationDefOf.OpponentSpotted);
             }
+        }
+
+        /// <summary>
+        /// Shows the flag zone of the opponent as soon as the local player has seen the flag in it.
+        /// </summary>
+        private void UpdateOpponentFlagZone()
+        {
+            if (Opponent.FlagZone == null || Opponent.FlagZone.CanBeSeenBy(LocalPlayer.Actor)) return;
+            if (Opponent.Flag.IsVisibleBy(LocalPlayer.Actor)) World.SetZoneVisibility(Opponent.FlagZone, ZoneVisibility.VisibleForEveryone);
         }
 
         private void OnOpponentSpotted(CtfCharacter opponent, NotificationDef notification)
@@ -777,7 +795,7 @@ namespace CaptureTheFlag
         private void HandlePlayerInputs()
         {
             // Right click - Move along the previewed path, as far as possible in this turn
-            if (Targeting == null && Input.GetMouseButtonDown(1) && HoveredPath != null && !IsHoveredPathBlocked && !SelectedCharacter.IsInAction)
+            if (Targeting == null && World.Camera.IsRightClick && HoveredPath != null && !IsHoveredPathBlocked && !SelectedCharacter.IsInAction)
             {
                 BlockmapNode targetNode = SelectedCharacter.GetFurthestPossibleNode(HoveredPath, onlyVisible: false);
                 if (targetNode == null) return;
@@ -837,7 +855,7 @@ namespace CaptureTheFlag
             if (!isMouseOverUi) HoveredAction = Targeting.Action; // Shows the cost
 
             // Right click / Esc - Cancel
-            if (Input.GetKeyDown(KeyCode.Escape) || (Input.GetMouseButtonDown(1) && !isMouseOverUi)) CancelTargeting();
+            if (Input.GetKeyDown(KeyCode.Escape) || (World.Camera.IsRightClick && !isMouseOverUi)) CancelTargeting();
 
             // Left click - Confirm
             else if (Input.GetMouseButtonDown(0) && Targeting.HoveredChoice != null) ConfirmTargeting();
@@ -1213,12 +1231,13 @@ namespace CaptureTheFlag
                 if (IsCharacterOnOrMovingTowards(otherCharacter, target)) return false;
             }
 
-            // Additionally, can't be on same node as opponent character in neutral zone
+            // Additionally, can't be on same node as opponent character in neutral zone, except to tag them
             if (NeutralZone.ContainsNode(target))
             {
                 foreach (CtfCharacter otherCharacter in sourceCharacter.Opponent.Characters)
                 {
                     if (onlyVisible && !otherCharacter.IsVisibleBy(sourceCharacter.Actor)) continue;
+                    if (otherCharacter.CanBeTaggedOn(target)) continue;
                     if (IsCharacterOnOrMovingTowards(otherCharacter, target)) return false;
                 }
             }
@@ -1302,15 +1321,16 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// A player ended their turn (or phase) or took it back, which is too late once the next one has started.
+        /// A player ended their turn (or phase) or took it back, which is too late once both have ended it.
         /// </summary>
         private void SetTurnEnded(NetworkMessage_TurnEnded message)
         {
             if (message.Turn != Turn || message.Phase != CurrentPhase) return;
+            if (State != MatchState.PlayerTurn && State != MatchState.WaitingForOtherPlayerTurn) return;
 
             Player player = GetPlayerByClientId(message.SenderId);
             player.TurnEnded = message.HasEnded;
-            if (player == LocalPlayer && !message.HasEnded) State = MatchState.PlayerTurn;
+            if (player == LocalPlayer) State = message.HasEnded ? MatchState.WaitingForOtherPlayerTurn : MatchState.PlayerTurn;
             foreach (CtfCharacter c in player.Characters) c.UpdatePossibleActions();
 
             // Update UI

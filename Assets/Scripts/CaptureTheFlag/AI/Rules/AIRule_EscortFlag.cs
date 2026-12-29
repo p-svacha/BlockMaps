@@ -22,7 +22,7 @@ namespace CaptureTheFlag.AI
             reason = "no teammate carries the flag";
             if (carrier == null || carrier == c.Character) return null;
 
-            NavigationPath path = c.GetPathToRandomNode(c.Opponent.Territory.Nodes.Where(n => Vector2Int.Distance(n.WorldCoordinates, carrier.WorldCoordinates) <= MAX_DISTANCE && n.IsPassable(c.Character)).ToList());
+            NavigationPath path = c.GetPathToRandomNode(c.Opponent.Territory.Nodes.Concat(c.Match.NeutralZone.Nodes).Where(n => Vector2Int.Distance(n.WorldCoordinates, carrier.WorldCoordinates) <= MAX_DISTANCE && n.IsPassable(c.Character)).ToList());
             reason = path == null ? $"there is no path to {carrier.LabelCap}" : $"{carrier.LabelCap} carries the flag";
             return path == null ? null : new AIJob_MoveToNode(c, path, $"Escorting {carrier.LabelCap}");
         }

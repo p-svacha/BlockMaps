@@ -81,7 +81,7 @@ namespace CaptureTheFlag
                         new CompProperties_CtfItem()
                         {
                             Category = ItemCategoryDefOf.Consumable,
-                            Rarity = ItemRarityDefOf.Common,
+                            Rarity = ItemRarityDefOf.Rare,
                             ActionPointsRestored = 6f,
                         },
                     },
@@ -181,7 +181,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Flag",
                     Label = "Flag",
-                    Description = "Bring the enemy flag to neutral territory to win.",
+                    Description = "Bring the enemy flag to your own territory to win.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     EntityClass = typeof(CtfFlag),
                     Dimensions = new Vector3Int(1, 4, 1),

@@ -4,6 +4,7 @@ Todo's for [[Capture The Flag]].
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
 		- Dog treat: usable by dogs only, +5 stamina, "Motivated" for 5 turns (speed +1, stamina +1)
+		- Banana: +10 Stamina, +1 Endurance for 5 turns
 	- **Utility**: Items with a unique effect, cost AP to use
 		- Whistle: Usable only by humans. Choose to move 20 AP worth towards you without stopping (fixed path)
 		- Tag-Gun: Tag any opponent in your territory with direct line of sight
@@ -22,7 +23,6 @@ Todo's for [[Capture The Flag]].
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
 		- Spyglass: vision +1, see invisible entities
-		- Water helmet: stamina +1
 		- X-Ray: see EVERYTHING in vision range (through entities, through walls)
 			- This should go with a framework change. The framework should offer a VisionMode for entities. Either "Raycast" or "Full". Raycast is the current system. Full would just make everything in range visible (aoe2 style). The item modifier would then simply change the vision mode of the character.
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
@@ -40,6 +40,7 @@ Todo's for [[Capture The Flag]].
 - **Companion**: Neutral characters that can be activated to become part of your team
 	- **Robots**: Characters with battery life (BL) instead of stamina, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
+- **Flag hint**: An item that somehow shows where the opponent flag is (exact design open)
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically. Add where it makes sense and feels fun
 
 ## Items

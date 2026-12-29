@@ -1,13 +1,13 @@
-Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 on an unexplored random map. Bring the enemy flag to neutral territory to win.
+Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 on an unexplored random map. Bring the enemy flag to your own territory to win.
 
-- **Territory**: a [[Zone]] per player with a neutral area between. Opponents in your territory can be tagged and go to jail.
+- **Territory**: a [[Zone]] per player with a neutral area between. Opponents in your territory can be tagged and go to jail. In neutral, only flag carriers can be tagged.
 - **Jail**: jailed characters are not on the map for 5 turns. Then the player chooses a [[Node]] on the backmost row of their territory to respawn on, else it is a random one. They can act again in the next turn.
-- **Flag**: an [[Item]] that is picked up like any other and visible on the character that carries it. The game is won when the carrier ends a move outside of the enemy territory. If they get tagged before, the tagger gets the flag.
+- **Flag**: an [[Item]] that is picked up like any other and visible on the character that carries it. The game is won when the carrier ends a move in their own territory. If they get tagged before, the tagger gets the flag.
 - **Placing the flag**: whoever gets their own flag back has 2 turns to place it somewhere in their territory, else it is placed automatically. It gets a new flag zone. Characters that are inside of it can't tag, and are moved out after 2 turns if they haven't left.
-- **Flag zone**: a [[Zone]] around each flag. The own team can't enter it. It disappears when an opponent takes the flag, and comes back once the flag has a new place.
+- **Flag zone**: a [[Zone]] around each flag. The own team can't enter it. It disappears when an opponent takes the flag, and comes back once the flag has a new place. The opponent sees it as soon as they have seen the flag.
 - **Characters**: humans and dogs with different [[Skills]].
 - **Action points**: 10 per turn. Each spent point also costs stamina, which regenerates slowly.
-- **Moving**: hovering a [[Node]] shows the path there. White is what the selected character walks with a right click, yellow needs more turns, red means someone is already there.
+- **Moving**: hovering a [[Node]] shows the path there. White is what the selected character walks with a right click (holding and dragging rotates the camera instead), yellow needs more turns, red means someone is already there.
 - **Stop On Sight**: a button. While it is on, a moving character stops at the next [[Node]] when they spot a new opponent (exactly when the [[Notification]] comes). The rest of the way costs nothing.
 - **[[Ability|Abilities]]**: everything a character can do besides moving, like opening doors.
 - **[[Modifier|Modifiers]]**: temporary effects on characters, like being in jail.

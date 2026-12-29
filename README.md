@@ -114,7 +114,7 @@ The editor contains a big amount of tools which allow you to:
 # Capture The Flag
 Capture The Flag is a 1v1 turn-based squad tactics game based on the classic outdoor game with the same name. It makes use of the pathfinding, vision and movement system of the framework and is a good showcase of what's possible with it.
 
-The gameplay is very simple. Two teams of 8 characters each face off on a random, procedurally generated, unexplored map. The goal is to bring the enemy flag out of their territory before they do the same with yours. If a character gets tagged by one of the other team in their territory they are sent to jail for a few turns and can't move. Teams consist of different characters (humans and dogs) with different skills (speed, stamina, vision, interaction, climbing, swimming, vaulting).
+The gameplay is very simple. Two teams of 8 characters each face off on a random, procedurally generated, unexplored map. The goal is to bring the enemy flag to your own territory before they do the same with yours. If a character gets tagged by one of the other team in their territory they are sent to jail for a few turns and can't move. Teams consist of different characters (humans and dogs) with different skills (speed, stamina, vision, interaction, climbing, swimming, vaulting).
 
 Each turn every character gets 10 action points. In multiplayer turns are simultaneous and players can move their characters at the same time. Moving and actions cost action points based on the characters skills. Each spent action point also spends the same amount of stamina. Characters have 60 stamina, but it doesn't regenerate fully like action points.
 

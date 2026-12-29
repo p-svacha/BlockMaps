@@ -50,7 +50,7 @@ namespace CaptureTheFlag.AI
         /// <summary>
         /// All nodes of the own territory that are close to neutral.
         /// </summary>
-        private List<BlockmapNode> OwnBorderNodes;
+        public List<BlockmapNode> OwnBorderNodes { get; private set; }
 
         /// <summary>
         /// All neutral nodes that are close to the opponent territory.
@@ -126,7 +126,7 @@ namespace CaptureTheFlag.AI
             // See if we should check any last known position of an opponent
             foreach(CtfCharacter opponentCharacter in OpponentCharacters)
             {
-                // Last known node of an opponent is in our territory, but we don't see them anymore => flag them that we should search them
+                // Last known node of an opponent is somewhere they can be tagged, but we don't see them anymore => flag them that we should search them
                 LastSeenInfo lastSeenInfo = opponentCharacter.GetLastSeenInfo(Actor);
 
                 if (lastSeenInfo != null)
@@ -134,7 +134,7 @@ namespace CaptureTheFlag.AI
                     if (lastSeenInfo.OriginNode != LastPositionsToBeChecked[opponentCharacter] &&
                         lastSeenInfo.OriginNode != null &&
                         !opponentCharacter.IsVisibleBy(Actor) &&
-                        Territory.Nodes.Contains(lastSeenInfo.OriginNode))
+                        opponentCharacter.CanBeTaggedOn(lastSeenInfo.OriginNode))
                     {
                         Debug.Log($"[AI] Marking {opponentCharacter.LabelCap}'s last position ({lastSeenInfo.OriginNode}) to be checked for search.");
                         LastPositionsToBeChecked[opponentCharacter] = lastSeenInfo.OriginNode;

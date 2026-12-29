@@ -2112,6 +2112,12 @@ namespace BlockmapFramework
             foreach (Chunk chunk in zone.AffectedChunks) UpdateVisibility(chunk);
         }
 
+        public void SetZoneVisibility(Zone zone, ZoneVisibility visibility)
+        {
+            zone.Visibility = visibility;
+            foreach (Chunk chunk in zone.AffectedChunks) chunk.DrawZoneBorders(ActiveVisionActor);
+        }
+
         public Room AddRoom(string label, List<BlockmapNode> nodes, List<Wall> interiorWalls)
         {
             int id = RoomIdCounter++;

@@ -456,6 +456,13 @@ namespace BlockmapFramework
         void RemoveZone(Zone zone);
 
         /// <summary>
+        /// Changes who can see the border of a zone.
+        /// </summary>
+        /// <param name="zone">The zone to change.</param>
+        /// <param name="visibility">The new visibility behavior.</param>
+        void SetZoneVisibility(Zone zone, ZoneVisibility visibility);
+
+        /// <summary>
         /// Creates and registers a room with nodes and interior walls.
         /// </summary>
         /// <param name="label">Room label.</param>

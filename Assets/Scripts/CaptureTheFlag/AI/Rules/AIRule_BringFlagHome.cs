@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Run to neutral with the opponent flag, on a short way that is not close to opponents we see.
+    /// Run to the own territory with the opponent flag, on a short way that is not close to opponents we see.
     /// </summary>
     public class AIRule_BringFlagHome : AIRule
     {
@@ -23,11 +23,11 @@ namespace CaptureTheFlag.AI
             reason = "we don't carry the flag";
             if (!c.Character.IsCarryingOpponentFlag) return null;
 
-            List<BlockmapNode> closeNodes = c.Player.OpponentBorderNodes.Where(n => n.IsPassable(c.Character)).OrderBy(n => Vector2Int.Distance(n.WorldCoordinates, c.Character.WorldCoordinates)).Take(NUM_CLOSE_NODES).ToList();
+            List<BlockmapNode> closeNodes = c.Player.OwnBorderNodes.Where(n => n.IsPassable(c.Character)).OrderBy(n => Vector2Int.Distance(n.WorldCoordinates, c.Character.WorldCoordinates)).Take(NUM_CLOSE_NODES).ToList();
             List<NavigationPath> paths = closeNodes.GetShuffledList().Take(NUM_CANDIDATES).Select(n => c.GetPath(n)).Where(p => p != null).ToList();
-            NavigationPath path = paths.Count > 0 ? paths.OrderBy(p => p.GetCost(c.Character) + GetDanger(c, p)).First() : c.GetPathToRandomNode(c.Player.OpponentBorderNodes);
+            NavigationPath path = paths.Count > 0 ? paths.OrderBy(p => p.GetCost(c.Character) + GetDanger(c, p)).First() : c.GetPathToRandomNode(c.Player.OwnBorderNodes);
 
-            reason = path == null ? "there is no path to neutral" : "we carry the flag";
+            reason = path == null ? "there is no path home" : "we carry the flag";
             return path == null ? null : new AIJob_BringFlagHome(c, path);
         }
 

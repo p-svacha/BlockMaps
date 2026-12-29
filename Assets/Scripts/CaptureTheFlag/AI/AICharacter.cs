@@ -312,7 +312,7 @@ namespace CaptureTheFlag.AI
 
             foreach (CtfCharacter opponentCharacter in Opponent.Characters)
             {
-                if (!opponentCharacter.IsInOpponentTerritory) continue;
+                if (!opponentCharacter.CanBeTagged) continue;
                 if (!opponentCharacter.IsVisibleByOpponent) continue;
                 if (IsInOwnFlagZone(opponentCharacter.Node)) continue;
                 if (!Character.PossibleMoves.TryGetValue(opponentCharacter.Node, out Action_Movement move)) continue;
@@ -340,17 +340,17 @@ namespace CaptureTheFlag.AI
         private bool IsInOwnFlagZone(BlockmapNode node) => Player.FlagZone != null && Player.FlagZone.ContainsNode(node);
 
         /// <summary>
-        /// The path cost up to which this character goes after opponents in the own territory.
+        /// The path cost up to which this character goes after opponents that can be tagged.
         /// </summary>
         public float ChaseDistance => Role == AICharacterRole.Defender ? DEFENDER_CHASE_DISTANCE : ATTACKER_CHASE_DISTANCE;
 
         /// <summary>
-        /// Returns the closest visible opponent in the own territory that this character should chase, or null if there is none. The one with our flag always goes first.
+        /// Returns the closest visible opponent that can be tagged and that this character should chase, or null if there is none. The one with our flag always goes first.
         /// </summary>
         public CtfCharacter GetClosestOpponentToChase(out float distance)
         {
             CtfCharacter flagCarrier = FlagCarrierToHunt;
-            if (flagCarrier != null && flagCarrier.IsVisibleByOpponent && flagCarrier.IsInOpponentTerritory && flagCarrier.Node.IsPassable(Character))
+            if (flagCarrier != null && flagCarrier.IsVisibleByOpponent && flagCarrier.CanBeTagged && flagCarrier.Node.IsPassable(Character))
             {
                 NavigationPath path = GetPath(flagCarrier.Node);
                 if (path != null)
@@ -365,7 +365,7 @@ namespace CaptureTheFlag.AI
 
             foreach (CtfCharacter opponentCharacter in Player.VisibleOpponentCharacters)
             {
-                if (!opponentCharacter.IsInOpponentTerritory) continue;
+                if (!opponentCharacter.CanBeTagged) continue;
                 if (IsInOwnFlagZone(opponentCharacter.Node) || !opponentCharacter.Node.IsPassable(Character)) continue; // Don't chase if we can't go or tag where the opponent is
 
                 if (Character.IsInRange(opponentCharacter.Node, distance, out float cost) && (closestOpponent == null || cost < distance))
@@ -488,7 +488,7 @@ namespace CaptureTheFlag.AI
             {
                 BlockmapNode node = path.Nodes[i];
                 if (!Character.PossibleMoves.TryGetValue(node, out Action_Movement move) || !move.CanPerformNow()) continue;
-                if (!Player.Territory.ContainsNode(node) && Opponent.Characters.Any(c => c.Node == node)) continue; // Would get us tagged
+                if (Opponent.Characters.Any(c => c.Node == node && !c.CanBeTagged)) continue; // Would get us tagged
 
                 return move;
             }

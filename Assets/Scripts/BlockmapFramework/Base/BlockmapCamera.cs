@@ -22,7 +22,9 @@ namespace BlockmapFramework
 
         private const int EDGE_SCROLL_MARGIN = 10; // in pixels from screen edge
         private const float RMB_ROTATE_SPEED = 0.15f;
+        private const float RMB_CLICK_MAX_DRAG = 8f; // in pixels, moving the mouse more than that while holding the button is not a click anymore
         private Vector3 lastMousePos;
+        private float RmbDragDistance;
 
         // Pan animation
         public bool IsPanning { get; private set; }
@@ -44,6 +46,11 @@ namespace BlockmapFramework
         public float CurrentZoom { get; private set; }
         public Vector3 CurrentPosition { get; private set; } // Camera is currently looking at this position
 
+        /// <summary>
+        /// If the right mouse button was released in this frame without having been used to rotate the camera.
+        /// </summary>
+        public bool IsRightClick => Input.GetMouseButtonUp(1) && RmbDragDistance <= RMB_CLICK_MAX_DRAG;
+
         // Callbacks
         private System.Action OnPanDoneCallback;
 
@@ -60,7 +67,15 @@ namespace BlockmapFramework
         {
             UpdatePanAnimation();
             UpdateFollow();
+            UpdateRmbDrag();
             HandleInputs();
+            lastMousePos = Input.mousePosition;
+        }
+
+        private void UpdateRmbDrag()
+        {
+            if (Input.GetMouseButtonDown(1)) RmbDragDistance = 0f;
+            else if (Input.GetMouseButton(1)) RmbDragDistance += Vector3.Distance(Input.mousePosition, lastMousePos);
         }
 
         private void UpdatePanAnimation()
@@ -194,9 +209,6 @@ namespace BlockmapFramework
                 CurrentAngle -= deltaX * RMB_ROTATE_SPEED;
                 UpdatePosition();
             }
-
-            // Always track the last mouse position (end of frame)
-            lastMousePos = Input.mousePosition;
         }
 
         private void MoveForward(float speed)

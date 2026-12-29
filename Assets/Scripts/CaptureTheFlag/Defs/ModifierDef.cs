@@ -37,9 +37,14 @@ namespace CaptureTheFlag
         public bool PreventsActing { get; init; } = false;
 
         /// <summary>
-        /// If true, nothing happens when the character is on the same tile as an opponent in the own territory.
+        /// If true, nothing happens when the character is on the same tile as an opponent that could be tagged.
         /// </summary>
         public bool PreventsTagging { get; init; } = false;
+
+        /// <summary>
+        /// If true, the character can also be tagged in neutral territory, not only in the one of the opponent.
+        /// </summary>
+        public bool IsTaggableInNeutral { get; init; } = false;
 
         /// <summary>
         /// How the opponent can see the character. Invisible characters can still be tagged when an opponent ends up on the same tile.
@@ -154,8 +159,9 @@ namespace CaptureTheFlag
                 {
                     DefName = "CarryingFlag",
                     Label = "carrying the flag",
-                    Description = "Wins in neutral territory.",
+                    Description = "Wins in own territory. Can be tagged in neutral territory.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
+                    IsTaggableInNeutral = true,
                     Attachment = flagAttachment,
                     AttachmentHasOpponentColor = true,
                 },

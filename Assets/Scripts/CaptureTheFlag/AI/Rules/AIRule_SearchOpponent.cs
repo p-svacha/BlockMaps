@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Go to the closest position in the own territory where an opponent disappeared.
+    /// Go to the closest position where an opponent disappeared that could be tagged there.
     /// </summary>
     public class AIRule_SearchOpponent : AIRule
     {
@@ -39,11 +39,11 @@ namespace CaptureTheFlag.AI
                 }
             }
 
-            reason = $"no opponent disappeared in our territory within {c.ChaseDistance}";
+            reason = $"no opponent that could be tagged disappeared within {c.ChaseDistance}";
             if (closestOpponent == null) return null;
 
             NavigationPath path = c.GetPath(c.Player.OpponentPositionsToCheckForDefense[closestOpponent]);
-            reason = path == null ? $"there is no path to where {closestOpponent.LabelCap} disappeared" : $"{closestOpponent.LabelCap} disappeared in our territory (distance = {closestDistance})";
+            reason = path == null ? $"there is no path to where {closestOpponent.LabelCap} disappeared" : $"{closestOpponent.LabelCap} disappeared (distance = {closestDistance})";
             return path == null ? null : new AIJob_SearchOpponentInOwnTerritory(c, closestOpponent, path);
         }
     }

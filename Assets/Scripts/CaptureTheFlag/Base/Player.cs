@@ -85,6 +85,7 @@ namespace CaptureTheFlag
         #region Getters
 
         public World World => Actor.World;
+        public bool IsInWest => Territory.MinX == World.MinX;
 
         /// <summary>
         /// Returns all nodes in the backmost row of the map that the given character can respawn on after jail.
@@ -92,10 +93,9 @@ namespace CaptureTheFlag
         /// </summary>
         public List<BlockmapNode> GetRespawnNodes(CtfCharacter c)
         {
-            bool isInWest = Territory.MinX == World.MinX;
             for (int i = 0; i <= Territory.MaxX - Territory.MinX; i++)
             {
-                int x = isInWest ? Territory.MinX + i : Territory.MaxX - i;
+                int x = IsInWest ? Territory.MinX + i : Territory.MaxX - i;
                 List<BlockmapNode> nodes = Territory.Nodes.Where(n => n.WorldCoordinates.x == x && c.CanBePutOn(n)).ToList();
                 if (nodes.Count > 0) return nodes;
             }

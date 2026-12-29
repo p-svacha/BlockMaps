@@ -35,8 +35,8 @@ namespace CaptureTheFlag.AI
             reason = "they are in jail";
             if (!Target.IsInWorld) return true;
 
-            reason = "they left our territory";
-            if (!Target.IsInOpponentTerritory) return true;
+            reason = "they can't be tagged there";
+            if (!Target.CanBeTagged) return true;
 
             reason = "we can't go where they are";
             if (!Target.Node.IsPassable(Character)) return true;
