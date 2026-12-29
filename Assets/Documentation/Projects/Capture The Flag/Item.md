@@ -1,4 +1,6 @@
-Characters in [[Capture The Flag]] can hold one item in their [[Inventory]]. Picking up, swapping, dropping and using items are [[Ability|abilities]]. They are free, except that using some items has a cost.
+Characters in [[Capture The Flag]] can hold one item in their [[Inventory]]. Picking up, swapping, dropping, throwing and using items are [[Ability|abilities]]. They are free, except for throwing and using some items.
+
+**Throwing**: the held item (also the enemy flag) lands on any visible tile in range that has no item yet. It costs more the farther and higher the tile is, and less the lower it is. With more stars in the interaction [[Skills|skill]], the same throw is cheaper, so the range is bigger.
 
 The category decides how an item is used and which level of the interaction [[Skills|skill]] is needed.
 
@@ -17,7 +19,7 @@ The owner of the trap then knows where the victim is, except if they go to jail.
 
 The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%). Items also spawn on [[Water|water]]. The flag is unique and never spawns randomly.
 
-**Flag**: a passive item that belongs to a player, who always sees it while it lies on the map. It can be dropped for a teammate. The own team can only place it (see [[Capture The Flag]]), not drop or swap it. A tagged carrier loses it to the tagger, who leaves their own item behind. Taggers that can't hold items leave the flag where it is.
+**Flag**: a passive item that belongs to a player, who always sees it while it lies on the map. It can be dropped for a teammate. The own team can only place it (see [[Capture The Flag]]), not drop, throw or swap it. A tagged carrier loses it to the tagger, who leaves their own item behind. Taggers that can't hold items leave the flag where it is.
 
 A character that goes to jail drops their item where they were, or on the closest tile without an item.
 

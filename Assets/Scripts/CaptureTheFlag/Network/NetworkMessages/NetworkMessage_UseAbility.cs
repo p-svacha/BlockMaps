@@ -32,7 +32,7 @@ namespace CaptureTheFlag.Network
             if (targets.Count == 0) return null;
 
             BlockmapNode chosenNode = ChosenNodeId == NONE ? null : character.World.GetNode(ChosenNodeId);
-            if (chosenNode != null && !def.Ability.GetChoosableNodes(character, targets[0]).Contains(chosenNode)) return null;
+            if (chosenNode != null && !def.Ability.GetChoosableNodes(character, targets[0], onlyVisible: false).Contains(chosenNode)) return null;
 
             return new Action_UseAbility(character, def, targets[0]) { ChosenNode = chosenNode };
         }

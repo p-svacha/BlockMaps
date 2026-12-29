@@ -29,7 +29,7 @@ namespace CaptureTheFlag
         }
 
         public override string GetLabel(CtfCharacter character, Entity target) => ((Ladder)target).Bottom == character.OriginNode ? "Climb up ladder" : "Climb down ladder";
-        public override float GetCost(CtfCharacter character, Entity target) => GetTransition(character, target).GetMovementCost(character);
+        public override float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => GetTransition(character, target).GetMovementCost(character);
         public override BlockmapNode GetTargetNode(CtfCharacter character, Entity target) => GetTransition(character, target).To;
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)

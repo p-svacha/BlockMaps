@@ -24,7 +24,6 @@ namespace CaptureTheFlag
         private float DoubleClickTimeThreshold = 0.5f;
         private float LastClickTime = 0f;
 
-        private Color TitleColor;
         private Color JailTimeColor;
         private Color BackgroundColor;
 
@@ -38,7 +37,6 @@ namespace CaptureTheFlag
             Character = character;
 
             TitleText.text = character.LabelCap;
-            TitleColor = TitleText.color;
             JailTimeColor = JailTimeText.color;
             BackgroundColor = SelectionButton.image.color;
             PreviewImage.sprite = character.Avatar;
@@ -49,17 +47,19 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// The avatar tilts from side to side while the character is moving.
+        /// The name shows if the character can act right now, and the avatar tilts from side to side while they are moving.
         /// </summary>
         private void Update()
         {
+            bool canAct = Match.State == MatchState.PlayerTurn && Character.IsInCurrentPhase && Character.CanAct;
+            TitleText.color = canAct ? UiColors.SIGNAL : UiColors.NOT_INTERACTABLE;
+
             float angle = Character.CurrentAction is Action_Movement ? Mathf.Sin(Time.time * MOVING_TILT_SPEED) * MOVING_TILT_ANGLE : 0f;
             PreviewImage.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
         }
 
         public void Refresh()
         {
-            TitleText.color = Character.IsInCurrentPhase ? TitleColor : UiColors.NOT_INTERACTABLE;
             JailTimeText.gameObject.SetActive(!Character.IsInWorld);
             JailTimeText.text = Character.IsInJail ? Character.JailTime.ToString() : "!"; // The player has to choose where to respawn
             JailTimeText.color = Character.IsInJail ? JailTimeColor : UiColors.IMPORTANT;

@@ -5,13 +5,15 @@ using UnityEngine;
 namespace CaptureTheFlag
 {
     /// <summary>
-    /// The colors used in the UI of Capture The Flag. Blue is for everything important or interactable, like titles and buttons. White is for standard text, grey for everything that is not interactable.
+    /// The colors used in the UI of Capture The Flag. Blue is for everything important or interactable, like titles and buttons. White is for standard text, grey for everything that is not interactable. Yellow is the signal for whose turn it is.
     /// </summary>
     public static class UiColors
     {
         public static readonly Color IMPORTANT = new Color(0.702f, 0.718f, 0.98f);
         public static readonly Color STANDARD = new Color(0.9f, 0.9f, 0.92f);
         public static readonly Color NOT_INTERACTABLE = new Color(0.45f, 0.45f, 0.48f);
+
+        public static readonly Color SIGNAL = new Color(1f, 0.85f, 0.15f); // For characters that can act right now
 
         public static readonly Color GOOD = new Color(0.45f, 0.75f, 0.4f);
         public static readonly Color NEUTRAL = new Color(0.9f, 0.75f, 0.35f);

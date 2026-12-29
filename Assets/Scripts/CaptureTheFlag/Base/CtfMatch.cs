@@ -447,6 +447,9 @@ namespace CaptureTheFlag
             if (SelectedCharacter != null) RefreshSelectedCharacter();
         }
 
+        /// <summary>
+        /// Ends the turn (or phase) of the local player. In multiplayer, they can take it back as long as the opponent hasn't ended theirs too.
+        /// </summary>
         public void EndPlayerTurn()
         {
             if (State != MatchState.PlayerTurn) return;
@@ -461,12 +464,21 @@ namespace CaptureTheFlag
             }
             if (MatchType == CtfMatchType.Multiplayer)
             {
-                NetworkClient.Instance.SendMessage(new NetworkMessage("TurnEnded"));
+                NetworkClient.Instance.SendMessage(new NetworkMessage_TurnEnded(this, hasEnded: true));
                 State = MatchState.WaitingForOtherPlayerTurn;
             }
 
             // Update possible actions for all own characters to make sure player can no longer do actions when selecting characters
             foreach (CtfCharacter c in LocalPlayer.Characters) c.UpdatePossibleActions();
+        }
+
+        /// <summary>
+        /// Lets the local player continue after they ended their turn (or phase). Happens once the message comes back from the server.
+        /// </summary>
+        public void ResumePlayerTurn()
+        {
+            if (!CanResumePlayerTurn) return;
+            NetworkClient.Instance.SendMessage(new NetworkMessage_TurnEnded(this, hasEnded: false));
         }
 
         /// <summary>
@@ -490,9 +502,11 @@ namespace CaptureTheFlag
             State = MatchState.NpcTurn;
             OpponentsSpottedThisPhase.Clear();
 
-            UI.ShowCenterNotification("NPC Turn", Color.cyan);
-
-            if (MatchType == CtfMatchType.Singleplayer) ((AIPlayer)Opponent).StartTurn();
+            if (MatchType == CtfMatchType.Singleplayer) // There are no NPCs in multiplayer (yet)
+            {
+                UI.ShowCenterNotification("NPC Turn", Color.cyan);
+                ((AIPlayer)Opponent).StartTurn();
+            }
         }
         /// <summary>
         /// Ends the turn where all bots and neutral characters make their move.
@@ -648,6 +662,7 @@ namespace CaptureTheFlag
                 case MatchState.WaitingForOtherPlayerTurn: // Multiplayer only
                     if (Players.All(p => p.TurnEnded) && !Characters.Any(c => c.IsInAction))
                     {
+                        foreach (Player p in Players) RespawnRemainingCharacters(p); // Not earlier, because players can still take back that they ended their turn
                         int nextPhaseIndex = Phases.IndexOf(CurrentPhase) + 1;
                         if (nextPhaseIndex < Phases.Count) StartPhase(Phases[nextPhaseIndex]);
                         else StartNpcTurn();
@@ -732,7 +747,7 @@ namespace CaptureTheFlag
                     break;
 
                 case MatchState.WaitingForOtherPlayerTurn: // Multiplayer only
-                    if (!UI.IsShowingTimedCenterNotification) UI.ShowCenterNotification("Waiting for other player", Color.cyan);
+                    if (!Opponent.TurnEnded && !UI.IsShowingTimedCenterNotification) UI.ShowCenterNotification($"You ended your {(CurrentPhase == TurnPhase.All ? "turn" : $"{CurrentPhase} phase")}, waiting for the other player", Color.cyan);
                     break;
             }
         }
@@ -1011,13 +1026,13 @@ namespace CaptureTheFlag
             Action_UseAbility action = Targeting.Action;
             if (!action.CanPerformNow()) return;
 
-            action.ChosenNode = Targeting.HoveredChoice;
             StopTargeting();
             UnhighlightNodes();
             PerformPlayerAction(action);
         }
         private void CancelTargeting()
         {
+            Targeting.Action.ChosenNode = null;
             StopTargeting();
             HighlightPossibleMoves();
         }
@@ -1162,6 +1177,11 @@ namespace CaptureTheFlag
         public bool CanPlaceFlagOn(Player player, BlockmapNode node) => player.Territory.ContainsNode(node) && node is not WaterNode && node.IsPassable() && !node.Entities.Any(e => e is CtfItem);
 
         /// <summary>
+        /// Returns if an item can be thrown onto the given node, so that it can be picked up again and doesn't lie on top of another one.
+        /// </summary>
+        public bool CanItemLandOn(BlockmapNode node) => node.IsPassable() && !node.Entities.Any(e => e is CtfItem) && Pathfinder.HasRoamingArea(node, CtfMapGenerator.REQUIRED_SPAWN_ROAMING_AREA, onlyWithWayBack: true);
+
+        /// <summary>
         /// Returns how many turns ago the given world tick was. 0 = in this turn.
         /// </summary>
         public int GetTurnsSince(int worldTick) => Turn - Mathf.Max(1, TurnStartTicks.Count(t => t <= worldTick)); // Everything before the match counts as turn 1
@@ -1174,6 +1194,11 @@ namespace CaptureTheFlag
         /// Returns if this character can still do something before the turn is over, now or in a later phase.
         /// </summary>
         public bool CanStillActThisTurn(CtfCharacter character) => State != MatchState.NpcTurn && Phases.IndexOf(character.Phase) >= Phases.IndexOf(CurrentPhase);
+
+        /// <summary>
+        /// Returns if the local player has ended their turn (or phase), but can still take it back.
+        /// </summary>
+        public bool CanResumePlayerTurn => State == MatchState.WaitingForOtherPlayerTurn && LocalPlayer.TurnEnded && !Opponent.TurnEnded;
 
         /// <summary>
         /// Checks and returns if a character can stop on a given node.
@@ -1264,10 +1289,7 @@ namespace CaptureTheFlag
                     break;
 
                 case "TurnEnded":
-                    Player player = GetPlayerByClientId(message.SenderId);
-                    RespawnRemainingCharacters(player);
-                    player.TurnEnded = true;
-                    foreach (CtfCharacter c in player.Characters) c.UpdatePossibleActions();
+                    SetTurnEnded((NetworkMessage_TurnEnded)message);
                     break;
 
                 case "MatchSummary":
@@ -1277,6 +1299,23 @@ namespace CaptureTheFlag
                 default:
                     throw new System.Exception($"NetworkMessage type '{message.MessageType}' not handled.");
             }
+        }
+
+        /// <summary>
+        /// A player ended their turn (or phase) or took it back, which is too late once the next one has started.
+        /// </summary>
+        private void SetTurnEnded(NetworkMessage_TurnEnded message)
+        {
+            if (message.Turn != Turn || message.Phase != CurrentPhase) return;
+
+            Player player = GetPlayerByClientId(message.SenderId);
+            player.TurnEnded = message.HasEnded;
+            if (player == LocalPlayer && !message.HasEnded) State = MatchState.PlayerTurn;
+            foreach (CtfCharacter c in player.Characters) c.UpdatePossibleActions();
+
+            // Update UI
+            if (!message.HasEnded && !UI.IsShowingTimedCenterNotification) UI.HideCenterNotification();
+            if (player == LocalPlayer && SelectedCharacter != null) RefreshSelectedCharacter();
         }
 
         /// <summary>

@@ -349,6 +349,7 @@ namespace CaptureTheFlag
         public override float WalkingAptitude => SkillValues.WALKING_APTITUDE[GetSkillLevel(SkillDefOf.Speed)];
         public float StaminaRegeneration => SkillValues.STAMINA_REGENERATION[GetSkillLevel(SkillDefOf.Stamina)];
         public override float VisionRange => SkillValues.VISION_RANGE[GetSkillLevel(SkillDefOf.Vision)];
+        public float ThrowingAptitude => SkillValues.THROWING_APTITUDE[GetSkillLevel(SkillDefOf.Interaction)];
         public bool CanHoldItems => InteractionSkill >= SkillValues.INTERACTION_HOLD_ITEMS;
         public override InteractionCategory InteractionSkill => SkillValues.INTERACTION_CATEGORY[GetSkillLevel(SkillDefOf.Interaction)];
 

@@ -33,11 +33,16 @@ namespace CaptureTheFlag
         public virtual string GetLabel(CtfCharacter character, Entity target) => Def.LabelCap;
         public virtual string GetDescription(CtfCharacter character, Entity target) => Def.Description;
         public virtual Sprite GetIcon(CtfCharacter character, Entity target) => Def.UiSprite;
-        public virtual float GetCost(CtfCharacter character, Entity target) => Def.Cost;
+
+        /// <summary>
+        /// Returns how many action points this ability costs. The chosen node is null if the ability doesn't need one or as long as none is chosen, then it's the lowest possible cost.
+        /// </summary>
+        public virtual float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => Def.Cost;
+
         /// <summary>
         /// Returns how much stamina this ability costs, which is usually the same as the action points. Negative if it restores stamina.
         /// </summary>
-        public virtual float GetStaminaCost(CtfCharacter character, Entity target) => GetCost(character, target);
+        public virtual float GetStaminaCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => GetCost(character, target, chosenNode);
         public virtual InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => Def.RequiredInteraction;
 
         /// <summary>
@@ -48,7 +53,8 @@ namespace CaptureTheFlag
         /// <summary>
         /// Returns all nodes the player can choose from when using this ability, or null if no node needs to be chosen.
         /// </summary>
-        public virtual HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target) => null;
+        /// <param name="onlyVisible">If false, nodes that the player doesn't see are included too if the ability would only exclude them because of that. Needed to check an action from the network, because vision doesn't change at the same tick for all clients.</param>
+        public virtual HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target, bool onlyVisible) => null;
 
         /// <summary>
         /// Returns how the entity that this ability places in the world would be spawned at the given position, or null if it doesn't place anything.

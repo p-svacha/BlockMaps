@@ -7,7 +7,7 @@ namespace CaptureTheFlag
 {
     /// <summary>
     /// Lets the player choose a node with the mouse for an ability that needs one. Only exists while the player is choosing.
-    /// <br/>If the ability places an entity, a preview of it is shown.
+    /// <br/>If the ability places an entity, a preview of it is shown, else the hovered node is marked.
     /// </summary>
     public class AbilityTargeting
     {
@@ -21,12 +21,13 @@ namespace CaptureTheFlag
 
         private World World => Action.Character.World;
         private EntityPlacementPreview Preview;
+        private BlockmapNode MarkedNode;
         private bool IsShowingTooltip;
 
         public AbilityTargeting(Action_UseAbility action)
         {
             Action = action;
-            ChoosableNodes = action.Def.Ability.GetChoosableNodes(action.Character, action.Target);
+            ChoosableNodes = action.Def.Ability.GetChoosableNodes(action.Character, action.Target, onlyVisible: true);
         }
 
         /// <summary>
@@ -40,14 +41,32 @@ namespace CaptureTheFlag
             {
                 if (Preview != null) Preview.Hide();
                 HideTooltip();
-                return;
             }
+            else UpdateHoveredChoice();
 
+            MarkNode(Preview == null ? HoveredChoice : null);
+            Action.ChosenNode = HoveredChoice; // Updates the cost
+        }
+
+        private void UpdateHoveredChoice()
+        {
             EntitySpawnPositionProperties_CenteredOnPosition position = new EntitySpawnPositionProperties_CenteredOnPosition(World.HoveredNode, World.HoveredWorldPosition);
             EntitySpawnProperties placement = Action.Def.Ability.GetPlacement(Action.Character, Action.Target, position);
 
             if (placement != null) UpdatePlacement(placement, position);
-            else if (ChoosableNodes.Contains(World.HoveredNode)) HoveredChoice = World.HoveredNode;
+            else if (!World.IsHoveringNodeSide && ChoosableNodes.Contains(World.HoveredNode)) HoveredChoice = World.HoveredNode;
+        }
+
+        /// <summary>
+        /// Marks the given node, so that it is clear what a click would choose. Null for none.
+        /// </summary>
+        private void MarkNode(BlockmapNode node)
+        {
+            if (node == MarkedNode) return;
+
+            if (MarkedNode != null) MarkedNode.ShowOverlay(false);
+            if (node != null) node.ShowOverlay(ResourceManager.FullTileSelector, Color.white);
+            MarkedNode = node;
         }
 
         private void UpdatePlacement(EntitySpawnProperties placement, EntitySpawnPositionProperties_CenteredOnPosition position)
@@ -79,6 +98,7 @@ namespace CaptureTheFlag
         public void End()
         {
             if (Preview != null) Preview.Destroy();
+            MarkNode(null);
             HideTooltip();
         }
 

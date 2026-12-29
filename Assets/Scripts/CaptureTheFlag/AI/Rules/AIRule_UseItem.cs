@@ -88,7 +88,7 @@ namespace CaptureTheFlag.AI
             NavigationPath path = Pathfinder.GetPath(opponent, from, to);
             if (path == null) return null;
 
-            HashSet<BlockmapNode> choosableNodes = action.Def.Ability.GetChoosableNodes(c.Character, action.Target);
+            HashSet<BlockmapNode> choosableNodes = action.Def.Ability.GetChoosableNodes(c.Character, action.Target, onlyVisible: true);
             List<BlockmapNode> candidates = path.Nodes.Where(n => n != from && n != to && choosableNodes.Contains(n) && CanPlaceOn(c, action, n)).ToList();
             return candidates.Count == 0 ? null : candidates.RandomElement();
         }

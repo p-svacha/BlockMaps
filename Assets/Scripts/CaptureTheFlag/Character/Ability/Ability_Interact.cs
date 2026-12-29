@@ -28,7 +28,7 @@ namespace CaptureTheFlag
         public override string GetLabel(CtfCharacter character, Entity target) => $"{GetInteractionLabel(target)} {target.Label}".CapitalizeFirst();
         public override string GetDescription(CtfCharacter character, Entity target) => $"{GetInteractionLabel(target)} this {target.Label}.".CapitalizeFirst();
         public override Sprite GetIcon(CtfCharacter character, Entity target) => target.Interactable.Props.Icon;
-        public override float GetCost(CtfCharacter character, Entity target) => target.Interactable.Props.Cost;
+        public override float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => target.Interactable.Props.Cost;
         public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => target.Interactable.Props.RequiredSkill;
 
         private string GetInteractionLabel(Entity target) => target.Interactable.Props.States[target.Interactable.NextStateIndex].InteractionLabel;

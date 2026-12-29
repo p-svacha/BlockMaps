@@ -23,6 +23,12 @@ namespace CaptureTheFlag
         private const float BOB_HEIGHT = 0.1f;
         private float BobOffset;
 
+        // Throw
+        private const float THROW_SPEED = 10f; // Tiles per second
+        private const float THROW_HEIGHT = 0.3f; // Highest point of the curve, relative to the distance
+        private Vector3 ThrowStartPosition;
+        private float ThrowStartTime = float.MinValue;
+
         #region Init
 
         protected override void OnCompInitialized(EntityComp comp)
@@ -90,6 +96,28 @@ namespace CaptureTheFlag
 
         #region Render
 
+        /// <summary>
+        /// Lets this item fly from the given position to where it lies now. Only visual, it already is there.
+        /// </summary>
+        public void ShowThrow(Vector3 startPosition)
+        {
+            ThrowStartPosition = startPosition;
+            ThrowStartTime = Time.time;
+        }
+
+        /// <summary>
+        /// Returns where on its way to the given position this item is while it is flying.
+        /// </summary>
+        protected Vector3 GetPositionInThrow(Vector3 position)
+        {
+            float distance = Vector3.Distance(ThrowStartPosition, position);
+            float progress = (Time.time - ThrowStartTime) * THROW_SPEED;
+            if (progress >= distance) return position;
+
+            progress /= distance;
+            return Vector3.Lerp(ThrowStartPosition, position, progress) + new Vector3(0f, 4f * progress * (1f - progress) * distance * THROW_HEIGHT, 0f);
+        }
+
         public override void Render(float alpha)
         {
             UpdateMeshObjectTransform();
@@ -97,6 +125,8 @@ namespace CaptureTheFlag
 
         protected override void SetMeshObjectTransform(Vector3 position, Quaternion rotation)
         {
+            position = GetPositionInThrow(position);
+
             // Rotate the object
             RotationOffset += ROTATION_SPEED * Time.deltaTime;
             if (RotationOffset > 360) RotationOffset -= 360;

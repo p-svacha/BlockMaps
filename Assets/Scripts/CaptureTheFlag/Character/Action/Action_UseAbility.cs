@@ -19,10 +19,19 @@ namespace CaptureTheFlag
         public Entity Target { get; private set; }
 
         /// <summary>
-        /// The node the player chose for this ability. Needs to be set before performing it if NeedsChosenNode is true.
+        /// The node the player chose for this ability. Needs to be set before performing it if NeedsChosenNode is true. The cost can depend on it.
         /// </summary>
-        public BlockmapNode ChosenNode { get; set; }
-        public bool NeedsChosenNode => Def.Ability.GetChoosableNodes(Character, Target) != null;
+        public BlockmapNode ChosenNode
+        {
+            get => chosenNode;
+            set
+            {
+                chosenNode = value;
+                UpdateCost();
+            }
+        }
+        private BlockmapNode chosenNode;
+        public bool NeedsChosenNode => Def.Ability.GetChoosableNodes(Character, Target, onlyVisible: true) != null;
 
         public string Label { get; private set; }
         public string Description { get; private set; }
@@ -34,15 +43,21 @@ namespace CaptureTheFlag
         private BlockmapNode targetNode;
         public override BlockmapNode TargetNode => targetNode;
 
-        public Action_UseAbility(CtfCharacter c, AbilityDef def, Entity target) : base(c, def.Ability.GetCost(c, target))
+        public Action_UseAbility(CtfCharacter c, AbilityDef def, Entity target) : base(c, def.Ability.GetCost(c, target, chosenNode: null))
         {
             Def = def;
             Target = target;
             Label = def.Ability.GetLabel(c, target);
             Description = def.Ability.GetDescription(c, target);
             Icon = def.Ability.GetIcon(c, target);
-            staminaCost = def.Ability.GetStaminaCost(c, target);
             targetNode = def.Ability.GetTargetNode(c, target);
+            UpdateCost();
+        }
+
+        private void UpdateCost()
+        {
+            Cost = Def.Ability.GetCost(Character, Target, ChosenNode);
+            staminaCost = Def.Ability.GetStaminaCost(Character, Target, ChosenNode);
         }
 
         public override string GetUnavailableReason()

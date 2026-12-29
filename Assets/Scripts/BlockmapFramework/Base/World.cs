@@ -166,6 +166,7 @@ namespace BlockmapFramework
         public Vector3 HoveredWorldPosition { get; private set; }
         public Vector2Int HoveredWorldCoordinates { get; private set; }
         public BlockmapNode HoveredNode { get; private set; }
+        public bool IsHoveringNodeSide { get; private set; } // If a vertical side below the hovered node is hovered, for example at the edge of the world, and not the node itself
         public DynamicNode HoveredAirNode { get; private set; }
         public DynamicNode HoveredGroundNode { get; private set; }
         public DynamicNode HoveredDynamicNode { get; private set; }
@@ -432,6 +433,7 @@ namespace BlockmapFramework
 
             BlockmapNode oldHoveredNode = HoveredNode;
             BlockmapNode newHoveredNode = null;
+            bool newIsHoveringNodeSide = false;
 
             DynamicNode oldHoveredGroundNode = HoveredGroundNode;
             DynamicNode newHoveredGroundNode = null;
@@ -483,6 +485,7 @@ namespace BlockmapFramework
                         if (hitNode.IsGround) newHoveredGroundNode = hitNode;
                         if (!hitNode.HasBody) newHoveredAirNode = hitNode;
                         newHoveredNode = hitNode;
+                        newIsHoveringNodeSide = Mathf.Abs(hit.normal.y) < 0.01f;
                         newHoveredDynamicNode = hitNode;
                         HoveredWorldCoordinates = hitNode.WorldCoordinates;
                         newHoveredChunk = hitNode.Chunk;
@@ -541,6 +544,7 @@ namespace BlockmapFramework
                         {
                             if (hitWall.BlockNode.IsGround) newHoveredGroundNode = hitWall.BlockNode;
                             newHoveredNode = hitWall.BlockNode;
+                            newIsHoveringNodeSide = Mathf.Abs(hit.normal.y) < 0.01f;
                             newHoveredDynamicNode = hitWall.BlockNode;
                         }
                         break;
@@ -583,6 +587,7 @@ namespace BlockmapFramework
 
             // Update currently hovered objects
             HoveredNode = newHoveredNode;
+            IsHoveringNodeSide = newIsHoveringNodeSide;
             HoveredGroundNode = newHoveredGroundNode;
             HoveredAirNode = newHoveredAirNode;
             HoveredDynamicNode = newHoveredDynamicNode;

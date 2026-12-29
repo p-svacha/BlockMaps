@@ -27,16 +27,16 @@ namespace CaptureTheFlag
             return $"Use {target.LabelCap}";
         }
         public override Sprite GetIcon(CtfCharacter character, Entity target) => IsConsumable(target) ? Def.UiSprite : target.UiSprite;
-        public override float GetCost(CtfCharacter character, Entity target) => ((CtfItem)target).ItemComp.UseCost;
+        public override float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => ((CtfItem)target).ItemComp.UseCost;
         public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => ((CtfItem)target).Category.RequiredInteraction;
 
         private bool IsConsumable(Entity item) => ((CtfItem)item).Category == ItemCategoryDefOf.Consumable;
         private EntityDef GetPlacedEntity(Entity item) => ((CtfItem)item).ItemComp.PlacedEntity;
 
         /// <summary>
-        /// Returns all nodes close to the character that are visible right now.
+        /// Returns all nodes close to the character.
         /// </summary>
-        public override HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target)
+        public override HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target, bool onlyVisible)
         {
             if (GetPlacedEntity(target) == null) return null;
 
@@ -47,14 +47,15 @@ namespace CaptureTheFlag
                 {
                     foreach (BlockmapNode node in character.World.GetNodes(character.WorldCoordinates + new Vector2Int(x, y)))
                     {
-                        if (node.IsVisibleBy(character.Actor)) nodes.Add(node);
+                        if (!onlyVisible || node.IsVisibleBy(character.Actor)) nodes.Add(node);
                     }
                 }
             }
             return nodes;
         }
 
-        public override EntitySpawnProperties GetPlacement(CtfCharacter character, Entity target, EntitySpawnPositionProperties position)
+        public override EntitySpawnProperties GetPlacement(CtfCharacter character, Entity target, EntitySpawnPositionProperties position) => GetPlacement(character, target, position, onlyVisible: true);
+        private EntitySpawnProperties GetPlacement(CtfCharacter character, Entity target, EntitySpawnPositionProperties position, bool onlyVisible)
         {
             if (GetPlacedEntity(target) == null) return null;
 
@@ -63,7 +64,7 @@ namespace CaptureTheFlag
                 Def = GetPlacedEntity(target),
                 Actor = character.Actor,
                 PositionProperties = position,
-                AllowedNodes = GetChoosableNodes(character, target),
+                AllowedNodes = GetChoosableNodes(character, target, onlyVisible),
             };
         }
 
@@ -78,7 +79,7 @@ namespace CaptureTheFlag
 
         private void PlaceEntity(CtfCharacter character, Entity item, BlockmapNode originNode)
         {
-            Entity entity = EntitySpawner.TrySpawnEntity(GetPlacement(character, item, new EntitySpawnPositionProperties_ExactlyOnNode(originNode)), inWorldGen: false);
+            Entity entity = EntitySpawner.TrySpawnEntity(GetPlacement(character, item, new EntitySpawnPositionProperties_ExactlyOnNode(originNode), onlyVisible: false), inWorldGen: false);
             if (entity == null) throw new System.Exception($"{item.LabelCap} can't be placed on {originNode}.");
 
             character.World.UpdateVisionOfNearbyEntitiesDelayed(originNode.MeshCenterWorldPosition, callback: () => { if (originNode.Entities.Contains(entity)) entity.UpdateVisibility(); }); // Someone can already have stepped on it

@@ -173,7 +173,8 @@ namespace BlockmapFramework
         /// available to move around (for the given entity if != null).
         /// <br/>Useful to check if entities are stuck in enclosed or blocked spaces.
         /// </summary>
-        public static bool HasRoamingArea(BlockmapNode startNode, int numNodes, MovingEntity e = null)
+        /// <param name="onlyWithWayBack">If true, only connections that lead in both directions count. Useful to check if the start node can be reached.</param>
+        public static bool HasRoamingArea(BlockmapNode startNode, int numNodes, MovingEntity e = null, bool onlyWithWayBack = false)
         {
             // 1) Get the node where the entity currently stands.
             if (startNode == null) return false;
@@ -205,6 +206,7 @@ namespace BlockmapFramework
                     // The neighbor must be passable, and not yet visited
                     if (visited.Contains(neighbour)) continue;
                     if (e != null && !neighbour.IsPassable(e)) continue;
+                    if (onlyWithWayBack && !neighbour.TransitionsByTarget.ContainsKey(current)) continue;
 
                     // Valid
                     visited.Add(neighbour);

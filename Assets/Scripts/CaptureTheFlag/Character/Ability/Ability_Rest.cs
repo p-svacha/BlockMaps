@@ -14,7 +14,7 @@ namespace CaptureTheFlag
 
         public override string GetUnavailableReason(CtfCharacter character, Entity target) => character.Stamina >= character.MaxStamina ? "Stamina is already full" : null;
 
-        public override float GetStaminaCost(CtfCharacter character, Entity target) => -Mathf.Min(character.StaminaRegeneration, character.MaxStamina - character.Stamina);
+        public override float GetStaminaCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => -Mathf.Min(character.StaminaRegeneration, character.MaxStamina - character.Stamina);
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {

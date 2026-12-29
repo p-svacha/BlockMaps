@@ -62,6 +62,16 @@ namespace CaptureTheFlag
 
                 new AbilityDef()
                 {
+                    DefName = "ThrowItem",
+                    Label = "throw item",
+                    Description = "Throw the held item onto a visible tile. Costs more the farther and higher it is.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Throw"),
+                    AbilityClass = typeof(Ability_ThrowItem),
+                    RequiredInteraction = InteractionCategory.Basic,
+                },
+
+                new AbilityDef()
+                {
                     DefName = "PlaceFlag",
                     Label = "place flag",
                     Description = "Put your flag on this tile, with a new flag zone around it.",
@@ -122,6 +132,7 @@ namespace CaptureTheFlag
         public static AbilityDef PickUpItem;
         public static AbilityDef SwapItem;
         public static AbilityDef DropItem;
+        public static AbilityDef ThrowItem;
         public static AbilityDef PlaceFlag;
         public static AbilityDef UseItem;
         public static AbilityDef Rest;

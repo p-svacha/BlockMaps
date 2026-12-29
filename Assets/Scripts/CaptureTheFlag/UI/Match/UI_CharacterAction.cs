@@ -36,7 +36,6 @@ namespace CaptureTheFlag
 
             TitleText.text = action.Label;
             Icon.sprite = action.Icon;
-            CostText.text = $"Cost: {action.Cost.ToString("0.#")}";
 
             GetComponent<TooltipTarget>().Type = Tooltip.TooltipType.TitleAndText;
             GetComponent<TooltipTarget>().Title = action.Label;
@@ -53,6 +52,8 @@ namespace CaptureTheFlag
         /// </summary>
         private void Refresh()
         {
+            CostText.text = $"Cost: {Action.Cost.ToString("0.#")}"; // Can depend on the hovered node
+
             string unavailableReason = Action.GetUnavailableReason();
             bool isAvailable = unavailableReason == null;
 

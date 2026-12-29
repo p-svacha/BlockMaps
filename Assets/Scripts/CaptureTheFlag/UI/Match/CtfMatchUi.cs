@@ -72,7 +72,7 @@ namespace CaptureTheFlag.UI
             VisionCutoffUpButton.onClick.AddListener(() => Match.ChangeVisionCutoffAltitude(1));
             VisionCutoffDownButton.onClick.AddListener(() => Match.ChangeVisionCutoffAltitude(-1));
             StopOnSightButton.Button.onClick.AddListener(() => Match.ToggleStopOnSight());
-            EndTurnButton.onClick.AddListener(() => Match.EndPlayerTurn());
+            EndTurnButton.onClick.AddListener(EndTurnButton_OnClick);
         }
 
         /// <summary>
@@ -120,6 +120,7 @@ namespace CaptureTheFlag.UI
 
             CharacterInfo.UpdateCharacterInfo();
             UpdateOptionButtons();
+            UpdateEndTurnButton();
             UpdateHoveredCharacter();
             UpdateCenterNotification();
         }
@@ -139,6 +140,25 @@ namespace CaptureTheFlag.UI
 
             // Stop on sight
             StopOnSightButton.SetToggle(Match.IsStopOnSightEnabled);
+        }
+
+        /// <summary>
+        /// Once the player has ended their turn, the button is green and takes it back.
+        /// </summary>
+        private void UpdateEndTurnButton()
+        {
+            UI_ToggleButton button = EndTurnButton.GetComponent<UI_ToggleButton>();
+            bool canResume = Match.CanResumePlayerTurn;
+
+            EndTurnButton.interactable = canResume || Match.State == MatchState.PlayerTurn;
+            button.InnerFrame.color = canResume ? UiColors.GOOD : EndTurnButton.interactable ? button.OffColor : UiColors.NOT_INTERACTABLE;
+            EndTurnButton.GetComponentInChildren<TextMeshProUGUI>().text = canResume ? "Resume" : $"End {(Match.CurrentPhase == TurnPhase.All ? "Turn" : Match.CurrentPhase)}";
+        }
+
+        private void EndTurnButton_OnClick()
+        {
+            if (Match.CanResumePlayerTurn) Match.ResumePlayerTurn();
+            else Match.EndPlayerTurn();
         }
 
         private void UpdateHoveredCharacter()
@@ -274,7 +294,6 @@ namespace CaptureTheFlag.UI
         public void UpdateTurn()
         {
             TurnText.text = Match.TurnLabel;
-            EndTurnButton.GetComponentInChildren<TextMeshProUGUI>().text = Match.CurrentPhase == TurnPhase.All ? "End Turn" : $"End {Match.CurrentPhase}";
         }
 
         /// <summary>
