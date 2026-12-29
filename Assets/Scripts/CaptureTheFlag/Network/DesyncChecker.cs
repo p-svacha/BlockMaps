@@ -78,7 +78,7 @@ namespace CaptureTheFlag.Network
 
             foreach (Entity e in Match.World.GetAllEntities())
             {
-                if (e is Door door) summary.Add($"Door {door.Id}: {(door.IsOpen ? "open" : "closed")}");
+                if (e.Interactable != null) summary.Add($"{e.Def.DefName} {e.Id}: state {e.Interactable.StateIndex}");
                 if (e is CtfItem || e.HasComponent<Comp_Trap>()) summary.Add($"{e.Def.DefName} {e.Id}: node {GetNodeText(e)}");
             }
             summary.Add($"{Match.World.GetAllEntities().Count} entities");

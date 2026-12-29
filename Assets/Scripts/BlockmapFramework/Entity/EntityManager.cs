@@ -85,7 +85,7 @@ namespace BlockmapFramework
             {
                 Vector2Int localCoordinates = node.WorldCoordinates - originNode.WorldCoordinates;
                 localCoordinates = EntityManager.GetTranslatedPosition(localCoordinates, new Vector2Int(def.Dimensions.x, def.Dimensions.z), rotation, isMirrored);
-                if (def.OverrideHeights.TryGetValue(localCoordinates, out int overrideHeight) && overrideHeight == 0)
+                if (def.Shape.GetHeight(localCoordinates, def.Dimensions.y) == 0)
                 {
                     nodesToRemove.Add(node);
                 }

@@ -8,7 +8,7 @@ Mini-wiki for the BlockMaps framework and the projects using it. One page per te
 
 ## Entities
 - [[Entity]] · [[Entity Shape]] · [[Component]] · [[Inventory]] · [[Attachment]]
-- [[Moving Entity]] · [[Door]] · [[Ladder]]
+- [[Moving Entity]] · [[Interactable]] · [[Door]] · [[Ladder]]
 
 ## Pathfinding
 - [[Pathfinding]] · [[Navmesh]] · [[Transition]] · [[Climbing]]

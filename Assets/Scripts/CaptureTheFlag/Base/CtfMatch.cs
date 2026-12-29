@@ -1146,7 +1146,7 @@ namespace CaptureTheFlag
 
                 foreach (Transition t in node.Transitions)
                 {
-                    if (t is AdjacentWalkTransition and not DoorTransition && t.To is not WaterNode && t.To.IsPassable() && visited.Add(t.To)) queue.Enqueue(t.To);
+                    if (t is AdjacentWalkTransition and not InteractTransition && t.To is not WaterNode && t.To.IsPassable() && visited.Add(t.To)) queue.Enqueue(t.To);
                 }
             }
 

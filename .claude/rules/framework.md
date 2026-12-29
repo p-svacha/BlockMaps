@@ -23,7 +23,7 @@ Paths are relative to `Assets/Scripts/BlockmapFramework`.
 - `Wall` = `WallShapeDef` + `WallMaterialDef` on a side or corner of a 3D cell, independent of nodes. Walls stacked on the same side are grouped into a `WallColumn` (split at floors, gaps and see-through changes), which is derived state and not saved.
 - Block walls: the outside faces of a `DynamicNode`'s solid body are also `Wall`s (`IsBlockWall`, `DynamicNode.BlockWalls`). They are generated automatically (`RebuildBlockWalls`), not saved, not in `World.Walls` and not found by `GetWall(s)`. Default material is `World.CliffMaterial`, single walls can be changed with `World.SetBlockWallMaterial` (saved in the node).
 - `Fence` is bound to a node and follows its shape.
-- `Entity` > `MovingEntity` (needs `Comp_Movement`, must be 1x1, max height 5). `Door` and `Ladder` are entities. `OriginNode` is the SW corner.
+- `Entity` > `MovingEntity` (needs `Comp_Movement`, must be 1x1, max height 5). `Ladder` is an entity with its own class, doors are normal entities with `Comp_Interactable`. `OriginNode` is the SW corner.
 - `Actor`: owner of entities and of a vision state. Id 0 is Gaia (neutral), 1 and 2 are the players.
 - `Zone` (set of coordinates per actor, `ForbidsOwnEntities` keeps out entities of its actor, except the ones already inside when it was added, checked in `IsPassable(entity)`, `Transition.CanPass()` and `EntitySpawner`; can be removed at runtime with `World.RemoveZone()`), `Room` (nodes + interior walls).
 
@@ -42,6 +42,7 @@ For lighter updates: `UpdateNavmesh(parcel)`, `UpdateVisionOfNearbyEntitiesDelay
 - Comps react to what happens to their own entity through empty virtual hooks in `EntityComp` (`Tick()`, `OnEntityEntered()` when a moving entity reaches the center of one of its nodes), forwarded by `Entity`. Add new hooks there the same way when needed. Use C# events only to inform others.
 - To randomly place entities use `EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(world) { Def, PositionProperties, Actor, ... })`.
 - To place entities with the mouse use the same with `EntitySpawnPositionProperties_CenteredOnPosition`, and `EntityPlacementPreview` for the green/red model. Entities hidden from the placing actor (`Entity.IsHiddenFrom()`) never block. `SpawnObjectTool` is the example.
+- `Comp_Interactable` (`Entity.Interactable`, null if none): entity with several `InteractableState`s, each with its own blocked parts, model rotation and vision collider. `ChangeState()` animates, `StateIndex` changes at the end together with the navmesh.
 - To remove an entity during a tick use `World.MarkEntityToBeRemovedThisTick(e)`.
 - `WorldPosition`/`WorldRotation` are the simulation state. Rendering interpolates from the `Prev` values.
 - Attachments: `Entity.SetAttachments()` draws models on the `AttachmentPoints` of the entity's `EntityRenderProperties` (models look towards -z). Purely visual and not saved. `LastSeenInfo` remembers them for actors that don't see the entity anymore.
@@ -64,8 +65,8 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 
 ## Navmesh and pathfinding
 
-- Each node holds `Transitions` to other nodes: `AdjacentWalkTransition`, `DoorTransition` (through a closed door, opens it on the way if `MovingEntity.CanOpenDoors`; not in `WalkTransitions`), `HopTransition`, `SingleClimbTransition`, `DoubleClimbTransition`. Each implements passability, cost and the per-tick entity movement.
-- What an entity blocks: everything (`EntityDef.Impassable`) or only some parts of its nodes (`EntityDef.Shape`: center, sides, corners, defined for rotation N). Always ask with `Entity.Blocks(node, part)`, don't check for special entity types.
+- Each node holds `Transitions` to other nodes: `AdjacentWalkTransition`, `InteractTransition` (an interactable entity like a closed door is in the way and gets changed first, if `MovingEntity.InteractionSkill` is enough; not in `WalkTransitions`), `HopTransition`, `SingleClimbTransition`, `DoubleClimbTransition`. Each implements passability, cost and the per-tick entity movement.
+- What an entity blocks: everything (`EntityDef.Impassable`) or only some parts of its nodes (`EntityDef.Shape.BlockedParts`: center, sides, corners, defined for rotation N). Always ask with `Entity.Blocks(node, part)`, don't check for special entity types.
 - Transitions are recreated on navmesh updates, so never keep references to them long-term.
 - Walls (including block walls), fences and ladders implement `IClimbable`.
 - `Pathfinder.GetPath(entity, from, to, ...)` returns a `NavigationPath` or null. Move entities with `Comp_Movement.MoveTo(node)` / `MoveAlong(path)` and the event `OnStopMoving` (also fired when stopped before the target). `Stop()` ends a movement immediately, clean only when a node is reached. `StopAtNextNode()` can be called anytime (`MovingEntity.CanStopOn()` decides which nodes are allowed).

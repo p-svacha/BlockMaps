@@ -86,7 +86,7 @@ namespace BlockmapFramework.WorldGeneration
 
             // Ends of stairs and bridges, and floors behind doors
             List<DynamicNode> connectedNodes = pathNodes.SelectMany(n => HelperFunctions.GetSides().Select(s => (Node: world.GetAdjacentGroundNode(n, s), Side: HelperFunctions.GetOppositeDirection(s))))
-                .Where(x => x.Node != null && (x.Node.Doors.ContainsKey(x.Side) || (x.Node.SurfaceDef.HasStairsOnSlopes && !x.Node.Fences.ContainsKey(x.Side)))).Select(x => x.Node).Distinct().ToList();
+                .Where(x => x.Node != null && (x.Node.Entities.Any(e => e.Interactable != null && e.IsBuiltOn(x.Node, x.Side)) || (x.Node.SurfaceDef.HasStairsOnSlopes && !x.Node.Fences.ContainsKey(x.Side)))).Select(x => x.Node).Distinct().ToList();
 
             List<DynamicNode> diagonalNodes = new List<DynamicNode>();
             foreach (DynamicNode node in pathNodes)

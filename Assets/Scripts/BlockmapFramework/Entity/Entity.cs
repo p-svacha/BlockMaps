@@ -99,12 +99,22 @@ namespace BlockmapFramework
         /// The exact world rotation this entity is rotated at at the moment.
         /// <br/> Equals transform.position when the entity is visible (in vision system).
         /// </summary>
-        public Quaternion WorldRotation { get; protected set; }
+        public Quaternion WorldRotation { get; private set; }
+
+        /// <summary>
+        /// The world rotation this entity has according to its Rotation, without the effect of its current state.
+        /// </summary>
+        public Quaternion BaseWorldRotation => HelperFunctions.Get2dRotationByDirection(Rotation);
 
         /// <summary>
         /// Exact world rotation of the previous tick. Used for smooth render interpolation.
         /// </summary>
-        public Quaternion WorldRotationPrev { get; protected set; }
+        public Quaternion WorldRotationPrev { get; private set; }
+
+        /// <summary>
+        /// The component that lets this entity have different states. Null for entities that can't be interacted with.
+        /// </summary>
+        public Comp_Interactable Interactable { get; private set; }
 
         /// <summary>
         /// List of tiles that this entity is currently on.
@@ -323,6 +333,7 @@ namespace BlockmapFramework
                         throw new System.Exception($"The EntityComp {newComp.GetType()} is not valid on the entity {Label} (DefName={Def.DefName}).\nReason: {e.Message}");
                     }
 
+                    if (newComp is Comp_Interactable interactable) Interactable = interactable;
                     OnCompInitialized(newComp);
                 }
                 catch(System.Exception e)
@@ -406,29 +417,53 @@ namespace BlockmapFramework
         /// <summary>
         /// Creates the box collider(s) for this entity that are used to calculate the vision of other entities around it and adds them to the wrapper.
         /// </summary>
-        protected virtual void CreateVisionCollider()
+        private void CreateVisionCollider()
         {
             VisionColliderObject = new GameObject("visionCollider");
             VisionColliderObject.layer = World.Layer_EntityVisionCollider;
             VisionColliderObject.transform.SetParent(Wrapper.transform);
 
-            if (Def.VisionColliderType == VisionColliderType.FullBox || (Def.VisionColliderType == VisionColliderType.EntityShape && Def.OverrideHeights.Count == 0)) // Create a single box collider with the bounds of the whole entity
+            if (Interactable == null)
             {
-                BoxCollider collider = VisionColliderObject.AddComponent<BoxCollider>();
+                AddVisionColliders(VisionColliderObject, state: 0);
+                return;
+            }
+
+            // Interactable entities have non-moving colliders in place for each state. Because if you see one of those, you know the state for sure.
+            for (int i = 0; i < Interactable.Props.States.Count; i++)
+            {
+                GameObject stateColliderObject = new GameObject($"visionCollider_state{i}");
+                stateColliderObject.layer = World.Layer_EntityVisionCollider;
+                stateColliderObject.transform.SetParent(VisionColliderObject.transform);
+                stateColliderObject.transform.localRotation = Interactable.GetRotation(i);
+                AddVisionColliders(stateColliderObject, i);
+            }
+        }
+
+        /// <summary>
+        /// Adds the vision collider(s) for one state of this entity to the given object, according to the VisionColliderType.
+        /// </summary>
+        private void AddVisionColliders(GameObject colliderObject, int state)
+        {
+            if (Def.VisionColliderType == VisionColliderType.FullBox || (Def.VisionColliderType == VisionColliderType.EntityShape && Def.Shape.OverrideHeights.Count == 0)) // Create a single box collider with the bounds of the whole entity
+            {
+                BoxCollider collider = colliderObject.AddComponent<BoxCollider>();
                 collider.size = new Vector3(Dimensions.x, (Dimensions.y * World.NodeHeight), Dimensions.z);
                 collider.center = new Vector3(0f, collider.size.y / 2, 0f);
 
-                WorldObjectCollider evc = VisionColliderObject.AddComponent<WorldObjectCollider>();
+                WorldObjectCollider evc = colliderObject.AddComponent<WorldObjectCollider>();
                 evc.Object = this;
+                evc.State = state;
             }
             else if (Def.VisionColliderType == VisionColliderType.MeshCollider) // Create a vision collider that is the same as the entitys mesh collider
             {
-                if (MeshObject != null) VisionColliderObject.transform.localScale = MeshObject.transform.localScale;
-                MeshCollider collider = VisionColliderObject.AddComponent<MeshCollider>();
+                if (MeshObject != null) colliderObject.transform.localScale = MeshObject.transform.localScale;
+                MeshCollider collider = colliderObject.AddComponent<MeshCollider>();
                 collider.sharedMesh = MeshCollider.sharedMesh;
 
-                WorldObjectCollider evc = VisionColliderObject.AddComponent<WorldObjectCollider>();
+                WorldObjectCollider evc = colliderObject.AddComponent<WorldObjectCollider>();
                 evc.Object = this;
+                evc.State = state;
             }
             else if(Def.VisionColliderType == VisionColliderType.EntityShape) // Create a box collider per node, each one with its own height, according the entity shape
             {
@@ -438,13 +473,12 @@ namespace BlockmapFramework
                     {
                         Vector2Int localCoords = new Vector2Int(x, y);
 
-                        float height = Dimensions.y; // default height
-                        if (Def.OverrideHeights.TryGetValue(localCoords, out int overwrittenHeight)) height = overwrittenHeight; // overwritten height
+                        float height = Def.Shape.GetHeight(localCoords, defaultHeight: Dimensions.y);
                         if (height == 0) continue; // no vision collider needed here
 
                         GameObject perNodeColliderObject = new GameObject("visionCollider_" + x + "_" + y);
                         perNodeColliderObject.layer = World.Layer_EntityVisionCollider;
-                        perNodeColliderObject.transform.SetParent(VisionColliderObject.transform);
+                        perNodeColliderObject.transform.SetParent(colliderObject.transform);
                         BoxCollider collider = perNodeColliderObject.AddComponent<BoxCollider>();
 
                         if (MeshObject != null) collider.size = new Vector3(1f, height * World.NodeHeight, 1f);
@@ -453,12 +487,9 @@ namespace BlockmapFramework
 
                         WorldObjectCollider evc = perNodeColliderObject.AddComponent<WorldObjectCollider>();
                         evc.Object = this;
+                        evc.State = state;
                     }
                 }
-            }
-            else if(Def.VisionColliderType == VisionColliderType.CustomImplementation)
-            {
-                throw new System.NotImplementedException($"No custom implementation found. CreateVisionCollider() seems to not be overriden for entity with DefName={Def.DefName}.");
             }
         }
 
@@ -918,15 +949,11 @@ namespace BlockmapFramework
         public virtual Sprite UiSprite => Def.UiSprite;
 
         public virtual bool Impassable => Def.Impassable;
-        /// <summary>
-        /// In what rotation the Shape currently blocks its nodes.
-        /// </summary>
-        protected virtual Direction ShapeRotation => Rotation;
         public virtual float MovementSlowdown => Def.MovementSlowdown;
 
         public virtual float VisionRange => Def.VisionRange;
         public virtual bool BlocksVision() => Def.BlocksVision;
-        public virtual bool BlocksVision(WorldObjectCollider collider) => BlocksVision();
+        public bool BlocksVision(WorldObjectCollider collider) => BlocksVision() && (Interactable == null || Interactable.StateIndex == collider.State);
         public virtual bool RequiresFlatTerrain => Def.RequiresFlatTerrain;
         public virtual Vector3Int Dimensions => Def.VariableHeight ? new Vector3Int(Def.Dimensions.x, overrideHeight, Def.Dimensions.z) : Def.Dimensions;
         public Vector2Int Dimensions2d => new Vector2Int(Dimensions.x, Dimensions.z);
@@ -961,8 +988,7 @@ namespace BlockmapFramework
             if (!OccupiedNodes.Contains(node)) throw new System.Exception("Can't return height for a node that is entity is not on.");
             Vector2Int localCoordinates = node.WorldCoordinates - OriginNode.WorldCoordinates;
             localCoordinates = EntityManager.GetTranslatedPosition(localCoordinates, Dimensions2d, Rotation, IsMirrored);
-            if (Def.OverrideHeights.TryGetValue(localCoordinates, out int overrideHeight)) return overrideHeight;
-            else return Height;
+            return Def.Shape.GetHeight(localCoordinates, defaultHeight: Height);
         }
 
         /// <summary>
@@ -973,13 +999,24 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns if this entity blocks the given part (None = center, side or corner) of a node it is on.
         /// </summary>
-        public bool Blocks(BlockmapNode node, Direction part)
-        {
-            if (Def.Shape == null) return Impassable;
+        public bool Blocks(BlockmapNode node, Direction part) => Blocks(node, part, Interactable == null ? Def.Shape : Interactable.GetShape(Interactable.StateIndex));
 
-            Vector2Int localCoordinates = EntityManager.GetTranslatedPosition(node.WorldCoordinates - OriginNode.WorldCoordinates, Dimensions2d, ShapeRotation, IsMirrored);
-            return Def.Shape.Blocks(localCoordinates, EntityManager.GetTranslatedDirection(part, ShapeRotation, IsMirrored));
+        /// <summary>
+        /// Returns if this entity would block the given part (None = center, side or corner) of a node it is on if it had the given shape.
+        /// </summary>
+        public bool Blocks(BlockmapNode node, Direction part, EntityShape shape)
+        {
+            if (Impassable) return true;
+            if (shape.BlockedParts.Count == 0) return false;
+
+            Vector2Int localCoordinates = EntityManager.GetTranslatedPosition(node.WorldCoordinates - OriginNode.WorldCoordinates, Dimensions2d, Rotation, IsMirrored);
+            return shape.Blocks(localCoordinates, EntityManager.GetTranslatedDirection(part, Rotation, IsMirrored));
         }
+
+        /// <summary>
+        /// Returns if this entity was built on the given side or corner of a node, no matter in which state it currently is.
+        /// </summary>
+        public bool IsBuiltOn(BlockmapNode node, Direction side) => !Impassable && Blocks(node, side, Def.Shape);
 
         /// <summary>
         /// Returns the dimensions of this object taking into account its current rotation.
@@ -1693,12 +1730,12 @@ namespace BlockmapFramework
         /// <summary>
         /// Updates the position of all vision colliders according to the current OriginNode and rotation of this entity.
         /// </summary>
-        public virtual void UpdateVisionColliderPosition()
+        public void UpdateVisionColliderPosition()
         {
             VisionColliderObject.transform.position = GetWorldPosition(OriginNode, Rotation, Height, IsMirrored);
 
-            if (Dimensions.x == 1 && Dimensions.z == 1) VisionColliderObject.transform.rotation = Quaternion.Euler(Vector3.zero);
-            else VisionColliderObject.transform.rotation = WorldRotation;
+            if (Dimensions.x == 1 && Dimensions.z == 1 && Def.VisionColliderType != VisionColliderType.MeshCollider) VisionColliderObject.transform.rotation = Quaternion.Euler(Vector3.zero);
+            else VisionColliderObject.transform.rotation = BaseWorldRotation;
         }
 
         /// <summary>
@@ -1708,6 +1745,14 @@ namespace BlockmapFramework
         public void SetWorldPosition(Vector3 pos)
         {
             WorldPosition = pos;
+        }
+        /// <summary>
+        /// Sets the exact rotation the entity's transform currently has.
+        /// <br/> Only gets rendered in that rotation if actually visible.
+        /// </summary>
+        public void SetWorldRotation(Quaternion rotation)
+        {
+            WorldRotation = rotation;
         }
         /// <summary>
         /// Sets the rotation and updates the WorldRotation accordingly.
@@ -1720,12 +1765,12 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Sets the WorldPosition and WorldRotation to the default position according to the current OriginNode and Rotation.
+        /// Sets the WorldPosition and WorldRotation to the default position according to the current OriginNode, Rotation and state.
         /// </summary>
-        public virtual void ResetWorldPositonAndRotation()
+        public void ResetWorldPositonAndRotation()
         {
             WorldPosition = GetWorldPosition(OriginNode, Rotation, Height, IsMirrored);
-            WorldRotation = HelperFunctions.Get2dRotationByDirection(Rotation);
+            WorldRotation = Interactable == null ? BaseWorldRotation : BaseWorldRotation * Interactable.GetRotation(Interactable.StateIndex);
         }
 
         /// <summary>

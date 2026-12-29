@@ -1921,12 +1921,12 @@ namespace BlockmapFramework
                     }
                 }
 
-                // Check if we would overlap a door
-                foreach (Door door in nodeOnCoordinate.Doors.Values)
+                // Check if we would overlap another entity on that side (i.e. a door)
+                foreach (Entity e in nodeOnCoordinate.Entities)
                 {
-                    if (affectedSides.Contains(door.Rotation))
+                    if (affectedSides.Any(s => e.IsBuiltOn(nodeOnCoordinate, s)))
                     {
-                        if (door.MinAltitude <= altitude && door.MaxAltitude >= altitude) return false;
+                        if (e.MinAltitude <= altitude && e.MaxAltitude >= altitude) return false;
                     }
                 }
             }
@@ -2034,8 +2034,7 @@ namespace BlockmapFramework
             // Check if source node is viable for a ladder
             if (!source.IsFlat(side)) return possibleTargetNodes;
             if (source.Fences.ContainsKey(side)) return possibleTargetNodes;
-            if (source.SourceLadders.ContainsKey(side)) return possibleTargetNodes;
-            if (source.Doors.ContainsKey(side)) return possibleTargetNodes;
+            if (source.Entities.Any(e => e.IsBuiltOn(source, side))) return possibleTargetNodes; // i.e. another ladder or a door
 
             // Get target node (need to be adjacent, higher up and flat on the target direction)
             int sourceAltitude = source.GetMinAltitude(side);
@@ -2084,9 +2083,9 @@ namespace BlockmapFramework
         {
             return CanBuildOnNodeSide(node, side, height, allowSlopes: false);
         }
-        public Door BuildDoor(BlockmapNode node, Direction side, int height, bool isMirrored, bool updateWorld)
+        public Entity BuildDoor(BlockmapNode node, Direction side, int height, bool isMirrored, bool updateWorld)
         {
-            return (Door)(SpawnEntity(EntityDefOf.Door, node, side, isMirrored, Gaia, updateWorld, height));
+            return SpawnEntity(EntityDefOf.Door, node, side, isMirrored, Gaia, updateWorld, height);
         }
 
         public Zone AddZone(HashSet<Vector2Int> coordinates, Actor actor, bool providesVision, ZoneVisibility visibility, bool forbidsOwnEntities = false)
@@ -2164,11 +2163,8 @@ namespace BlockmapFramework
             foreach (Direction dir in affectedSides)
                 if (node.Fences.ContainsKey(dir)) return false;
 
-            // Check if a ladder is already there
-            if (node.SourceLadders.ContainsKey(side)) return false;
-
-            // Check if a door is already there
-            if (node.Doors.ContainsKey(side)) return false;
+            // Check if an entity (ladder or door) is already there
+            if (node.Entities.Any(e => e.IsBuiltOn(node, side))) return false;
 
             // Check if we are on a slope without being allowed
             if (!allowSlopes && !node.IsFlat(side)) return false;

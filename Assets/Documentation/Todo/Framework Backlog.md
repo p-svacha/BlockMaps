@@ -109,19 +109,13 @@ What works now: [[Entity Shape]]. Still open:
 - Vision hitbox per cell [Full/None/Wall_N/E/S/W]
 
 ## Interactable entities
-One general system for everything that a [[Moving Entity]] can use to change its state, and that changes the [[Navmesh]] and [[Vision]] with it. Replaces the special code of the [[Door]]. Planned steps:
-- Component for interactable entities
-	- A state = rotation + position offset (both from the original position), and its own [[Entity Shape]] only if it really needs one
-		- Door: same shape, other rotation. Sliding gate: same shape, other offset
-		- The entity must count as being on all nodes that any of its states needs
-	- Changing the state: animation (just moves from the old rotation and offset to the new ones), then navmesh + vision update at the end, then callback. Locked while moving
-	- One vision collider per state, so the ones of the door are no longer special
-	- Settings: duration, cost, required interaction skill (new attribute of moving entities, like climbing skill)
-	- The door transition becomes a general "interact first, then walk" transition, whenever another state would free the way. So characters can also close an open door that blocks their way
-	- Only for entities right at the way, no levers far away
+One general system for everything that a [[Moving Entity]] can use to change its state. What works now: [[Interactable]]. Planned next steps:
 - Sliding gate, 2-3 tiles wide: proves that the system is general
-- One general interact ability in [[Capture The Flag]] instead of "use door", and interacting in the [[Block Editor]]
+	- States get a position offset next to the rotation, the animation moves between them
+	- The entity must count as being on all nodes that any of its states needs
+- One general interact ability in [[Capture The Flag]] instead of "use door", and interacting with everything in the [[Block Editor]] instead of only doors
 - Later: elevators and moving platforms (need entity nodes)
+- Only for entities right at the way, no levers far away
 
 ## Entities
 - Static entities types: Like high grass, maize, foliage, debris, puddle

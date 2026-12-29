@@ -11,6 +11,6 @@ namespace BlockmapFramework
     {
         public WorldDatabaseObject Object;
 
-        public int State; // Flag is used for entities with vision colliders for individual states (i.e. door)
+        public int State; // The index of the state this collider is for, for vision colliders of interactable entities (i.e. door)
     }
 }

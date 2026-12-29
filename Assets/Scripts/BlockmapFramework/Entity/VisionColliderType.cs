@@ -17,7 +17,7 @@ namespace BlockmapFramework
         NodeBased,
 
         /// <summary>
-        /// One BoxCollider per node, where the height of each considers the OverrideHeights of the EntityDef.
+        /// One BoxCollider per node, where the height of each considers the OverrideHeights of the EntityShape.
         /// </summary>
         EntityShape,
 
@@ -25,11 +25,6 @@ namespace BlockmapFramework
         /// The VisionCollider uses the same mesh as the MeshObject of the entity.
         /// <br/>Only works on standalone rendered entities and should be avoided for entities with complicated meshes.
         /// </summary>
-        MeshCollider,
-
-        /// <summary>
-        /// VisionCollider is created with custom logic in the entity subclass.
-        /// </summary>
-        CustomImplementation
+        MeshCollider
     }
 }

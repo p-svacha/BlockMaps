@@ -73,14 +73,9 @@ namespace BlockmapFramework
         public float HoppingAptitude { get; init; } = 1f;
 
         /// <summary>
-        /// Flag if the entity opens closed doors that are on its way.
+        /// Decides which interactable entities (like doors) the entity can use, also to free its way. Each of them defines how much skill it requires.
         /// </summary>
-        public bool CanOpenDoors { get; init; } = true;
-
-        /// <summary>
-        /// The movement cost of opening a door, in addition to the cost of walking through.
-        /// </summary>
-        public float DoorOpeningCost { get; init; } = 1f;
+        public int InteractionSkill { get; init; } = 3;
 
         public override bool Validate(EntityDef parent)
         {
@@ -106,8 +101,7 @@ namespace BlockmapFramework
                 HoppingAptitude = this.HoppingAptitude,
                 MaxSlope = this.MaxSlope,
                 MaxStairSlope = this.MaxStairSlope,
-                CanOpenDoors = this.CanOpenDoors,
-                DoorOpeningCost = this.DoorOpeningCost
+                InteractionSkill = this.InteractionSkill
             };
         }
     }

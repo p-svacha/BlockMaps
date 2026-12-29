@@ -19,7 +19,7 @@ When going to a random place, characters prefer places away from their teammates
 - The cloak to sneak into opponent territory, or up on opponents in their own
 - Traps on the way of an opponent, to them or to their flag. If they see nobody, defenders guess a way
 
-**Doors**: characters open [[Door|doors]] on their way like everyone else. When fleeing from someone who can't open doors, like dogs, they sometimes close the door behind them.
+**Doors**: characters open [[Door|doors]] on their way like everyone else. When fleeing from someone who can't use doors, like dogs, they sometimes close the door behind them.
 
 In dev mode, the label shows role and job of each character. Hovering a character shows how they decided last: which rules didn't fit and why, and which one did. The console shows every new job.
 

@@ -444,7 +444,7 @@ namespace BlockmapFramework
         /// <param name="isMirrored">If true, mirror geometry along side.</param>
         /// <param name="updateWorld">If true, updates world systems around the node.</param>
         /// <returns>The created door entity.</returns>
-        Door BuildDoor(BlockmapNode node, Direction side, int height, bool isMirrored, bool updateWorld);
+        Entity BuildDoor(BlockmapNode node, Direction side, int height, bool isMirrored, bool updateWorld);
 
         // --- Zones & Rooms ---
 

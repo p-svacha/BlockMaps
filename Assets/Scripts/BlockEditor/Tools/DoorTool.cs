@@ -72,7 +72,7 @@ namespace WorldEditor
                 MeshBuilder previewMeshBuilder = new MeshBuilder(BuildPreview);
                 BuildPreview.transform.position = SelectedDoor.RenderProperties.GetWorldPositionFunction(SelectedDoor, World, node, side, Height, MirrorToggle.isOn);
                 BuildPreview.transform.rotation = HelperFunctions.Get2dRotationByDirection(side);
-                Door.GenerateDoorMesh(previewMeshBuilder, Height, MirrorToggle.isOn, isPreview: true);
+                DoorMeshGenerator.GenerateDoorMesh(previewMeshBuilder, Height, MirrorToggle.isOn, isPreview: true);
                 previewMeshBuilder.ApplyMesh();
                 BuildPreview.GetComponent<MeshRenderer>().enabled = true;
                 BuildPreview.GetComponent<MeshRenderer>().material.color = c;
@@ -94,7 +94,7 @@ namespace WorldEditor
         public override void HandleRightClick()
         {
             if (World.HoveredEntity == null) return;
-            if (!(World.HoveredEntity is Door)) return;
+            if (World.HoveredEntity.Def != SelectedDoor) return;
 
             World.RemoveEntity(World.HoveredEntity, updateWorld: true);
         }
@@ -102,9 +102,10 @@ namespace WorldEditor
         public override void HandleMiddleClick()
         {
             if (World.HoveredEntity == null) return;
-            if (!(World.HoveredEntity is Door)) return;
+            if (World.HoveredEntity.Def != SelectedDoor) return;
 
-            (World.HoveredEntity as Door).Toggle();
+            Comp_Interactable interactable = World.HoveredEntity.Interactable;
+            interactable.ChangeState(interactable.NextStateIndex);
         }
 
 

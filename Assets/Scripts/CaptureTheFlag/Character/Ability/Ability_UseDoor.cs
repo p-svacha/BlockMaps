@@ -12,21 +12,23 @@ namespace CaptureTheFlag
 
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            return character.World.GetNearbyEntities(character.WorldPosition, MAX_DISTANCE).Where(e => e is Door && e.IsExploredBy(character.Actor)).ToList();
+            return character.World.GetNearbyEntities(character.WorldPosition, MAX_DISTANCE).Where(e => e.Interactable != null && e.IsExploredBy(character.Actor)).ToList();
         }
 
         public override string GetUnavailableReason(CtfCharacter character, Entity target)
         {
-            if (((Door)target).IsRotating) return "Someone is already using it";
+            if (target.Interactable.IsChanging) return "Someone is already using it";
 
             return null;
         }
 
-        public override string GetLabel(CtfCharacter character, Entity target) => ((Door)target).IsOpen ? "Close door" : "Open door";
+        public override string GetLabel(CtfCharacter character, Entity target) => $"{target.Interactable.Props.States[target.Interactable.NextStateIndex].InteractionLabel} {target.Label}".CapitalizeFirst();
+        public override float GetCost(CtfCharacter character, Entity target) => target.Interactable.Props.Cost;
+        public override int GetRequiredInteraction(CtfCharacter character, Entity target) => target.Interactable.Props.RequiredSkill;
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
-            ((Door)target).Toggle(callback);
+            target.Interactable.ChangeState(target.Interactable.NextStateIndex, callback);
         }
     }
 }

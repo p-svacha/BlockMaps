@@ -71,14 +71,17 @@ namespace BlockmapFramework
                     DefName = "Rock_01_Big",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "rocks/desert_rock_01_fbx"),
                     Dimensions = new Vector3Int(3, 6, 3),
-                    OverrideHeights = new Dictionary<Vector2Int, int>()
+                    Shape = new EntityShape()
                     {
-                        { new Vector2Int(0, 0), 4 },
-                        { new Vector2Int(0, 1), 4 },
-                        { new Vector2Int(0, 2), 4 },
-                        { new Vector2Int(1, 0), 5 },
-                        { new Vector2Int(2, 0), 5 },
-                        { new Vector2Int(2, 2), 5 },
+                        OverrideHeights = new Dictionary<Vector2Int, int>()
+                        {
+                            { new Vector2Int(0, 0), 4 },
+                            { new Vector2Int(0, 1), 4 },
+                            { new Vector2Int(0, 2), 4 },
+                            { new Vector2Int(1, 0), 5 },
+                            { new Vector2Int(2, 0), 5 },
+                            { new Vector2Int(2, 2), 5 },
+                        },
                     },
                     RenderProperties = new EntityRenderProperties(RockBase.RenderProperties)
                     {
@@ -91,17 +94,20 @@ namespace BlockmapFramework
                     DefName = "Rock_01_Large",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "rocks/desert_rock_01_fbx"),
                     Dimensions = new Vector3Int(4, 8, 4),
-                    OverrideHeights = new Dictionary<Vector2Int, int>()
+                    Shape = new EntityShape()
                     {
-                        { new Vector2Int(0, 0), 0 },
-                        { new Vector2Int(2, 0), 0 },
-                        { new Vector2Int(3, 0), 0 },
-                        { new Vector2Int(0, 3), 0 },
-                        { new Vector2Int(0, 1), 5 },
-                        { new Vector2Int(0, 2), 5 },
-                        { new Vector2Int(3, 3), 6 },
-                        { new Vector2Int(3, 1), 7 },
-                        { new Vector2Int(3, 2), 7 },
+                        OverrideHeights = new Dictionary<Vector2Int, int>()
+                        {
+                            { new Vector2Int(0, 0), 0 },
+                            { new Vector2Int(2, 0), 0 },
+                            { new Vector2Int(3, 0), 0 },
+                            { new Vector2Int(0, 3), 0 },
+                            { new Vector2Int(0, 1), 5 },
+                            { new Vector2Int(0, 2), 5 },
+                            { new Vector2Int(3, 3), 6 },
+                            { new Vector2Int(3, 1), 7 },
+                            { new Vector2Int(3, 2), 7 },
+                        },
                     },
                     RenderProperties = new EntityRenderProperties(RockBase.RenderProperties)
                     {

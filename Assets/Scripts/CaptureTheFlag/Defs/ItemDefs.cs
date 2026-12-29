@@ -166,6 +166,7 @@ namespace CaptureTheFlag
                     Description = "Bring the enemy flag to neutral territory to win.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     EntityClass = typeof(CtfFlag),
+                    Dimensions = new Vector3Int(1, 4, 1),
                     WaterBehaviour = WaterBehaviour.AboveWater,
                     RenderProperties = new EntityRenderProperties()
                     {

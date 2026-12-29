@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/Framework Backlog.md",
+                "file": "Todo/Block Editor Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Framework Backlog"
+              "title": "Block Editor Backlog"
             }
           }
         ]
@@ -193,11 +193,14 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Framework/Entity/Interactable.md.meta",
+    "Framework/Entity/Interactable.md",
+    "Todo/CTF Backlog.md",
+    "Todo/Block Editor Backlog.md",
+    "Projects/Capture The Flag/Multiplayer.md",
+    "Todo/Framework Backlog.md",
     "Framework/Entity/Entity Shape.md.meta",
     "Framework/Entity/Entity Shape.md",
-    "Todo/CTF Backlog.md",
-    "Todo/Framework Backlog.md",
-    "Todo/Block Editor Backlog.md",
     "Framework/sedjbor95",
     "Framework/Walkway.md.meta",
     "Framework/Walkway.md",
@@ -209,9 +212,7 @@
     "Framework/Entity/Attachment.md.meta",
     "Framework/Entity/Attachment.md",
     "Projects/Capture The Flag/Multiplayer.md.meta",
-    "Projects/Capture The Flag/Multiplayer.md",
     "Todo/Block Editor Backlog.md.meta",
-    "Projects/Capture The Flag/Notification.md.meta",
     "Projects/Capture The Flag/Notification.md",
     "Projects/Capture The Flag/Capture The Flag.md",
     "Todo/Current Work.md",
@@ -228,7 +229,6 @@
     "Home.md",
     "Framework/Wall/Wall.md",
     "Framework/Entity/Entity.md",
-    "Projects/Capture The Flag/CTF Ideas.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

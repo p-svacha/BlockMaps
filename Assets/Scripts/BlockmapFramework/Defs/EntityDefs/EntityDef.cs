@@ -37,22 +37,15 @@ namespace BlockmapFramework
         public Vector3Int Dimensions { get; init; } = new Vector3Int(1, 1, 1);
 
         /// <summary>
-        /// If the height of some nodes of the entity differs from the default height (Dimensions.y), it can be overwritten here.
-        /// <br/>If a node within the dimensions of an shouldn't be affected at all by it, overwrite that coordinate with a height of 0.
-        /// <br/>The key refers to the local coordinate within the entity, and the value to the overwritten height.
+        /// The exact shape of the entity within its dimensions, if it isn't a simple box: different heights and blocked parts per node.
         /// </summary>
-        public Dictionary<Vector2Int, int> OverrideHeights { get; init; } = new Dictionary<Vector2Int, int>();
+        public EntityShape Shape { get; init; } = new();
 
         /// <summary>
         /// If true, characters can never move on nodes that the entity occupies.
-        /// <br/>Needs to be false for entities that only block some parts of their nodes, see Shape.
+        /// <br/>Needs to be false for entities that only block some parts of their nodes, see EntityShape.BlockedParts.
         /// </summary>
         public bool Impassable { get; init; } = true;
-
-        /// <summary>
-        /// If the entity only blocks some parts of its nodes (like a single side), they are defined here. Else null.
-        /// </summary>
-        public EntityShape Shape { get; init; } = null;
 
         /// <summary>
         /// The amount the entity increases the cost when traversing a node that it is on.
@@ -124,9 +117,8 @@ namespace BlockmapFramework
             VisibilityMode = orig.VisibilityMode;
             VisionRange = orig.VisionRange;
             Dimensions = new Vector3Int(orig.Dimensions.x, orig.Dimensions.y, orig.Dimensions.z);
-            OverrideHeights = orig.OverrideHeights.ToDictionary(x => new Vector2Int(x.Key.x, x.Key.y), x => x.Value);
+            Shape = new EntityShape(orig.Shape);
             Impassable = orig.Impassable;
-            Shape = orig.Shape == null ? null : new EntityShape(orig.Shape);
             MovementSlowdown = orig.MovementSlowdown;
             RequiresFlatTerrain = orig.RequiresFlatTerrain;
             VariableHeight = orig.VariableHeight;
@@ -165,10 +157,10 @@ namespace BlockmapFramework
         public override bool Validate()
         {
             if (RenderProperties.RenderType == EntityRenderType.Batch && (Dimensions.x > 1 || Dimensions.z > 1)) ThrowValidationError("x and z dimensions must be 1 for batch-rendered entities.");
-            if (VisionColliderType == VisionColliderType.EntityShape && OverrideHeights.Any(x => x.Value > Dimensions.y)) ThrowValidationError("The height of a vision collider cannot be higher than the height of the entity.");
+            if (VisionColliderType == VisionColliderType.EntityShape && Shape.OverrideHeights.Any(x => x.Value > Dimensions.y)) ThrowValidationError("The height of a vision collider cannot be higher than the height of the entity.");
             if (Impassable && MovementSlowdown > 0f) ThrowValidationError("An EntityDef can not have a MovementSlowdown when it is impassable. It's either or.");
-            if (Impassable && Shape != null) ThrowValidationError("An EntityDef can not have a Shape when it is impassable, since it already blocks everything. It's either or.");
-            if (Shape != null && Shape.BlockedParts.Keys.Any(c => c.x < 0 || c.y < 0 || c.x >= Dimensions.x || c.y >= Dimensions.z)) ThrowValidationError("The Shape can not block anything outside of the dimensions of the entity.");
+            if (Impassable && Shape.BlockedParts.Count > 0) ThrowValidationError("An EntityDef can not have blocked parts when it is impassable, since it already blocks everything. It's either or.");
+            if (!Shape.FitsInto(Dimensions)) ThrowValidationError("The Shape can not define anything outside of the dimensions of the entity.");
             if (VisionColliderType == VisionColliderType.NodeBased && BlocksVision) ThrowValidationError("Can not block vision when the visibility is node-based.");
 
             if (RenderProperties.PositionType == PositionType.Custom && RenderProperties.GetWorldPositionFunction == EntityManager.GetWorldPosition) ThrowValidationError("GetWorldPositionFunction needs to be set to a custom function if PositionType is set to Custom.");

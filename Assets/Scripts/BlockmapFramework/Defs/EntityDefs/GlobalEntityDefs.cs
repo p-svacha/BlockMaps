@@ -33,7 +33,6 @@ namespace BlockmapFramework
                     DefName = "Door",
                     Label = "door",
                     Description = "A simple door that can be opened and closed.",
-                    EntityClass = typeof(Door),
                     VariableHeight = true,
                     Impassable = false,
                     Shape = new EntityShape()
@@ -43,13 +42,39 @@ namespace BlockmapFramework
                             { new Vector2Int(0, 0), new List<Direction>() { Direction.N } },
                         },
                     },
-                    VisionColliderType = VisionColliderType.CustomImplementation,
+                    VisionColliderType = VisionColliderType.MeshCollider,
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneGenerated,
-                        StandaloneRenderFunction = Door.GenerateDoorMesh,
+                        StandaloneRenderFunction = DoorMeshGenerator.GenerateDoorMesh,
                         PositionType = PositionType.Custom,
-                        GetWorldPositionFunction = Door.GetWorldPosition,
+                        GetWorldPositionFunction = DoorMeshGenerator.GetWorldPosition,
+                    },
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_Interactable()
+                        {
+                            RequiredSkill = 2,
+                            States = new List<InteractableState>()
+                            {
+                                new InteractableState()
+                                {
+                                    InteractionLabel = "close",
+                                },
+                                new InteractableState()
+                                {
+                                    InteractionLabel = "open",
+                                    Rotation = -90f,
+                                    Shape = new EntityShape()
+                                    {
+                                        BlockedParts = new Dictionary<Vector2Int, List<Direction>>()
+                                        {
+                                            { new Vector2Int(0, 0), new List<Direction>() { Direction.E } },
+                                        },
+                                    },
+                                },
+                            },
+                        },
                     },
                 },
 
@@ -85,10 +110,13 @@ namespace BlockmapFramework
                     Description = "A car.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "car/car1_fbx"),
                     Dimensions = new Vector3Int(4, 3, 2),
-                    OverrideHeights = new Dictionary<Vector2Int, int>()
+                    Shape = new EntityShape()
                     {
-                        { new Vector2Int(0, 0), 2 },
-                        { new Vector2Int(0, 1), 2 },
+                        OverrideHeights = new Dictionary<Vector2Int, int>()
+                        {
+                            { new Vector2Int(0, 0), 2 },
+                            { new Vector2Int(0, 1), 2 },
+                        },
                     },
                     RequiresFlatTerrain = true,
                     RenderProperties = new EntityRenderProperties()
@@ -105,10 +133,13 @@ namespace BlockmapFramework
                     Description = "A car.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "car/car2_fbx"),
                     Dimensions = new Vector3Int(3, 3, 2),
-                    OverrideHeights = new Dictionary<Vector2Int, int>()
+                    Shape = new EntityShape()
                     {
-                        { new Vector2Int(0, 0), 2 },
-                        { new Vector2Int(0, 1), 2 },
+                        OverrideHeights = new Dictionary<Vector2Int, int>()
+                        {
+                            { new Vector2Int(0, 0), 2 },
+                            { new Vector2Int(0, 1), 2 },
+                        },
                     },
                     RequiresFlatTerrain = true,
                     RenderProperties = new EntityRenderProperties()
@@ -125,10 +156,13 @@ namespace BlockmapFramework
                     Description = "A car.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "car/car3_fbx"),
                     Dimensions = new Vector3Int(4, 4, 2),
-                    OverrideHeights = new Dictionary<Vector2Int, int>()
+                    Shape = new EntityShape()
                     {
-                        { new Vector2Int(0, 0), 3 },
-                        { new Vector2Int(0, 1), 3 },
+                        OverrideHeights = new Dictionary<Vector2Int, int>()
+                        {
+                            { new Vector2Int(0, 0), 3 },
+                            { new Vector2Int(0, 1), 3 },
+                        },
                     },
                     RequiresFlatTerrain = true,
                     RenderProperties = new EntityRenderProperties()
@@ -159,7 +193,7 @@ namespace BlockmapFramework
                     Label = "crate",
                     Description = "A crate.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "crate/crate01_fbx"),
-                    Dimensions = new Vector3Int(2, 2, 2),
+                    Dimensions = new Vector3Int(2, 4, 2),
                     RequiresFlatTerrain = true,
                     RenderProperties = new EntityRenderProperties()
                     {

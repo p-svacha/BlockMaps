@@ -124,11 +124,6 @@ namespace BlockmapFramework
         public Dictionary<Direction, Ladder> TargetLadders = new Dictionary<Direction, Ladder>();
 
         /// <summary>
-        /// Doors on this node.
-        /// </summary>
-        public Dictionary<Direction, Door> Doors = new Dictionary<Direction, Door>();
-
-        /// <summary>
         /// The mesh in the world that this node is drawn on.
         /// </summary>
         public ChunkMesh Mesh { get; private set; }
@@ -427,37 +422,51 @@ namespace BlockmapFramework
         /// </summary>
         private void SetStraightAdjacentTransition(Direction dir)
         {
-            if (!IsPassable(dir) && !Doors.ContainsKey(dir)) return;
-
             Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
             List<BlockmapNode> adjNodes = World.GetAdjacentNodes(WorldCoordinates, dir);
             foreach (BlockmapNode adjNode in adjNodes)
             {
                 if (!adjNode.IsPassable()) continue;
 
-                Door closedDoor = GetClosedDoorTowards(adjNode, dir);
-                if (closedDoor == null && (!IsPassable(dir) || !adjNode.IsPassable(oppositeDir))) continue;
+                // If the way is blocked, the only way through is an interactable entity that can free it
+                Comp_Interactable interactable = null;
+                int neededState = -1;
+                if (!IsPassable(dir) || !adjNode.IsPassable(oppositeDir))
+                {
+                    interactable = GetBlockingInteractable(adjNode, dir, out neededState);
+                    if (interactable == null) continue;
+                }
 
                 if (ShouldConnectToNodeDirectly(adjNode, dir)) // Connect to node directly
                 {
                     int maxHeight = Mathf.Min(FreeHeadSpace[dir], adjNode.FreeHeadSpace[oppositeDir]);
+                    if (maxHeight <= 0) continue; // Something else is in the way too
 
-                    if (closedDoor != null) AddTransition(new DoorTransition(this, adjNode, dir, maxHeight, closedDoor), isWalkTransition: false);
+                    if (interactable != null) AddTransition(new InteractTransition(this, adjNode, dir, maxHeight, interactable, neededState), isWalkTransition: false);
                     else AddTransition(new AdjacentWalkTransition(this, adjNode, dir, maxHeight), isWalkTransition: true);
                 }
             }
         }
         /// <summary>
-        /// Returns the closed door between this node and the given one (that is adjacent in the given direction). Null if there is none or if something else blocks the way too.
+        /// Returns the interactable entity (like a closed door) that is the only thing blocking the way to the given node (that is adjacent in the given direction), and the state it needs to be in so that the way is free.
+        /// <br/>Null if there is none or if something else blocks the way too.
         /// </summary>
-        private Door GetClosedDoorTowards(BlockmapNode adjNode, Direction dir)
+        private Comp_Interactable GetBlockingInteractable(BlockmapNode adjNode, Direction dir, out int neededState)
         {
             Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
-            if (!Doors.TryGetValue(dir, out Door door) && !adjNode.Doors.TryGetValue(oppositeDir, out door)) return null;
-            if (door.IsOpen) return null;
-            if (IsSideBlocked(dir, ignoredEntity: door) || adjNode.IsSideBlocked(oppositeDir, ignoredEntity: door)) return null;
+            foreach (Entity e in Entities.Concat(adjNode.Entities))
+            {
+                if (e.Interactable == null) continue;
 
-            return door;
+                neededState = e.Interactable.GetStateWithFreeWay(this, adjNode, dir);
+                if (neededState == -1) continue;
+                if (IsSideBlocked(dir, ignoredEntity: e) || adjNode.IsSideBlocked(oppositeDir, ignoredEntity: e)) continue;
+
+                return e.Interactable;
+            }
+
+            neededState = -1;
+            return null;
         }
         /// <summary>
         /// Returns if this node should be directly connected to the given node (that is adjacent in the given direction)

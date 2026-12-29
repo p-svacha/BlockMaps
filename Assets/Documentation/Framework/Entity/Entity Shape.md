@@ -1,9 +1,8 @@
-Which parts of its [[Node|nodes]] an [[Entity]] blocks for [[Pathfinding]]. Most entities don't need one, they block everything (rocks) or nothing (bushes).
+The exact shape of an [[Entity]] within its dimensions. Only needed if it isn't a simple box.
 
-- Possible parts: the **center** (nobody can stand there), each **side** and each **corner**. A blocked side also blocks its two corners.
-- Defined for each node of the entity. It turns and mirrors together with the entity.
-- Counts for the full height of the entity. A character that hops high enough gets over it.
+- **Heights**: single [[Node|nodes]] can be lower than the rest, or not part of the entity at all (height 0).
+- **Blocked parts**: what is blocked for [[Pathfinding]] on each node: the **center** (nobody can stand there), **sides** and **corners**. A blocked side also blocks its two corners. Only for entities that don't already block everything, like the [[Door]] and the [[Ladder]].
 
-Used by the [[Door]] and the [[Ladder]], which both block one side.
+It turns and mirrors together with the entity. Blocked parts count for its full height. A character that hops high enough gets over it.
 
 Code: `EntityShape.cs`, `EntityDef.Shape`, `Entity.Blocks()`
