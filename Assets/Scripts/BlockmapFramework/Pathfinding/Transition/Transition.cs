@@ -49,6 +49,16 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Returns if the given actor knows that this transition exists.
+        /// </summary>
+        public virtual bool IsExploredBy(Actor actor) => To.IsExploredBy(actor);
+
+        /// <summary>
+        /// Returns if using this transition changes the world so that the given one is not possible right afterwards.
+        /// </summary>
+        public virtual bool BlocksNext(Transition next) => false;
+
+        /// <summary>
         /// Returns the amount of energy is required for the given entity to use this transition.
         /// <br/>Walking to one adjacent tile has a cost of about 1 - 4 depending on surface. (1.1 for tarmac, 2 for grass, 3.3 for sand).
         /// </summary>

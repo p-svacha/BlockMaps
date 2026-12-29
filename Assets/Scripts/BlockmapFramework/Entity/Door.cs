@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace BlockmapFramework
@@ -16,7 +17,12 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns the direction on its OriginNode that this bloor is currently blocking, based on if it is open or closed.
         /// </summary>
-        public Direction CurrentBlockingDirection => IsOpen ? (IsMirrored ? HelperFunctions.GetPreviousSideDirection(Rotation) : HelperFunctions.GetNextSideDirection(Rotation)) : Rotation;
+        public Direction CurrentBlockingDirection => IsOpen ? OpenBlockingDirection : Rotation;
+
+        /// <summary>
+        /// The direction on its OriginNode that this door blocks when it is open.
+        /// </summary>
+        public Direction OpenBlockingDirection => IsMirrored ? HelperFunctions.GetPreviousSideDirection(Rotation) : HelperFunctions.GetNextSideDirection(Rotation);
 
         private Quaternion ClosedRotation => HelperFunctions.Get2dRotationByDirection(Rotation);
         private Quaternion OpenRotation => IsMirrored ? HelperFunctions.Get2dRotationByDirection(HelperFunctions.GetNextSideDirection(Rotation)) : HelperFunctions.Get2dRotationByDirection(HelperFunctions.GetPreviousSideDirection(Rotation));
@@ -106,6 +112,14 @@ namespace BlockmapFramework
             World.UpdateNavmesh(new Parcel(OriginNode));
         }
 
+        /// <summary>
+        /// Opens the door if it is closed. Does nothing while it is still moving.
+        /// </summary>
+        public void Open()
+        {
+            if (!IsOpen) Toggle();
+        }
+
         protected override void OnTick()
         {
             if (!isRotating) return;
@@ -145,6 +159,11 @@ namespace BlockmapFramework
         }
 
         #region Getters
+
+        /// <summary>
+        /// Returns if a path leads through the doorway of this door.
+        /// </summary>
+        public bool IsOnPath(NavigationPath path) => path.Transitions.Any(t => (t.From == OriginNode && t.Direction == Rotation) || (t.To == OriginNode && t.OppositeDirection == Rotation));
 
         public override bool BlocksVision(WorldObjectCollider collider)
         {

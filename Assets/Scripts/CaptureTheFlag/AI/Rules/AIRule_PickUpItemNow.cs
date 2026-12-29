@@ -16,7 +16,7 @@ namespace CaptureTheFlag.AI
         public override AICharacterJob GetJob(AICharacter c, out string reason)
         {
             Action_UseAbility action = c.GetPickUpAction();
-            reason = action == null ? "there is no item here that we can pick up" : $"we are standing on the {action.Target.Label}";
+            reason = action == null ? "there is no item here that we want" : $"we are standing on the {action.Target.Label}";
             return action == null ? null : new AIJob_SingleAction(c, action, action.Label);
         }
     }

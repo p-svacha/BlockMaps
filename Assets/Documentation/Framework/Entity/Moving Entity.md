@@ -1,6 +1,6 @@
 An [[Entity]] that can move, using the movement [[Component]]. Always 1x1 and max. 5 altitudes high.
 
-Its attributes decide which [[Transition|transitions]] it can use and what they cost: speed, swimming, [[Climbing]] skill, max. hop height, max. [[Slope]], and how well it moves on each [[Surface]].
+Its attributes decide which [[Transition|transitions]] it can use and what they cost: speed, swimming, [[Climbing]] skill, max. hop height, max. [[Slope]], opening [[Door|doors]], and how well it moves on each [[Surface]].
 
 Projects can calculate them in their own way, like [[Capture The Flag]] does with [[Skills]].
 

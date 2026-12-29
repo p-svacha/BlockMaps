@@ -70,13 +70,15 @@ namespace BlockmapFramework
 
         private void SearchNeighbours(BlockmapNode node)
         {
+            LastTransitions.TryGetValue(node, out Transition lastTransition);
             foreach (Transition transition in node.Transitions)
             {
                 BlockmapNode neighbour = transition.To;
 
                 if (HasPathTo(neighbour)) continue;
-                if (OnlyExploredNodes && !neighbour.IsExploredBy(Entity.Actor)) continue;
+                if (OnlyExploredNodes && !transition.IsExploredBy(Entity.Actor)) continue;
                 if (Entity != null && !transition.CanPass(Entity)) continue;
+                if (lastTransition != null && lastTransition.BlocksNext(transition)) continue;
 
                 float transitionCost = transition.GetMovementCost(Entity);
                 if (transitionCost > MaxTransitionCost) continue;

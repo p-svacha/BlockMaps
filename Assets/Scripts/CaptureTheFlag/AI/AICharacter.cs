@@ -18,6 +18,8 @@ namespace CaptureTheFlag.AI
         private const float MAX_REST_CHANCE_EACH_TURN = 0.9f; // Without any stamina
 
         private const float USE_ITEM_CHANCE_EACH_TURN = 0.6f;
+        private const float SWAP_ITEM_CHANCE_EACH_TURN = 0.7f;
+        private const float CLOSE_DOOR_CHANCE_EACH_TURN = 0.7f;
         private const float MIN_ITEM_DISTANCE = 10; // Path cost
         private const float MAX_ITEM_DISTANCE = 30;
         private const float NEW_COURAGE_CHANCE_EACH_TURN = 0.15f;
@@ -60,6 +62,16 @@ namespace CaptureTheFlag.AI
         public bool WantsToUseItem { get; private set; }
 
         /// <summary>
+        /// If this character swaps the held item for a better one when standing on it this turn. Is decided at the start of each turn.
+        /// </summary>
+        private bool WantsToSwapItem;
+
+        /// <summary>
+        /// If this character closes doors behind them when in danger this turn. Is decided at the start of each turn.
+        /// </summary>
+        public bool WantsToCloseDoors { get; private set; }
+
+        /// <summary>
         /// The path cost up to which this character goes to items. Is decided at the start of each turn.
         /// </summary>
         public float ItemDistance { get; private set; }
@@ -100,6 +112,8 @@ namespace CaptureTheFlag.AI
             WantsToRest = Character.StaminaRatio < MAX_STAMINA_FOR_REST && Random.value < restChance;
 
             WantsToUseItem = Random.value < USE_ITEM_CHANCE_EACH_TURN;
+            WantsToSwapItem = Random.value < SWAP_ITEM_CHANCE_EACH_TURN;
+            WantsToCloseDoors = Random.value < CLOSE_DOOR_CHANCE_EACH_TURN;
             ItemDistance = Random.Range(MIN_ITEM_DISTANCE, MAX_ITEM_DISTANCE);
             if (Random.value < NEW_COURAGE_CHANCE_EACH_TURN) Courage = Random.value;
 
@@ -262,13 +276,22 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns the action to pick up an item from the node this character is on, or null if that's not possible right now.
-        /// <br/>For flags, the held item gets left behind.
+        /// Returns the action to pick up a useful item from the node this character is on, or null if that's not possible right now.
+        /// <br/>The held item gets left behind for flags, and sometimes for rarer items.
         /// </summary>
         public Action_UseAbility GetPickUpAction()
         {
-            Action_UseAbility flagAction = Character.ShownAbilities.FirstOrDefault(a => (a.Def == AbilityDefOf.PickUpItem || a.Def == AbilityDefOf.SwapItem) && a.Target is CtfFlag && a.CanPerformNow());
-            return flagAction ?? Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.PickUpItem && a.CanPerformNow());
+            List<Action_UseAbility> actions = Character.ShownAbilities.Where(a => (a.Def == AbilityDefOf.PickUpItem || a.Def == AbilityDefOf.SwapItem) && a.CanPerformNow()).ToList();
+            return actions.FirstOrDefault(a => a.Target is CtfFlag) ?? actions.FirstOrDefault(a => WantsItem((CtfItem)a.Target));
+        }
+
+        /// <summary>
+        /// Returns if this character would take an item when standing on it.
+        /// </summary>
+        private bool WantsItem(CtfItem item)
+        {
+            if (!Character.CanUseItem(item)) return false;
+            return Character.HeldItem == null || (WantsToSwapItem && item.Rarity.Commonness < Character.HeldItem.Rarity.Commonness);
         }
 
         /// <summary>

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Get the closest item we know about, if it's not far away.
+    /// Get the closest useful item we know about, if it's not far away.
     /// </summary>
     public class AIRule_PickUpItem : AIRule
     {
@@ -26,6 +26,7 @@ namespace CaptureTheFlag.AI
             foreach (CtfItem item in c.Match.Items)
             {
                 if (item is CtfFlag) continue; // Has its own rules
+                if (!c.Character.CanUseItem(item)) continue;
 
                 BlockmapNode node = c.GetItemNode(item);
                 if (node == null) continue;

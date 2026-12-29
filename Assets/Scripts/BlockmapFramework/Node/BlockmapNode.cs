@@ -427,23 +427,37 @@ namespace BlockmapFramework
         /// </summary>
         private void SetStraightAdjacentTransition(Direction dir)
         {
-            if (!IsPassable(dir)) return;
+            if (!IsPassable(dir) && !Doors.ContainsKey(dir)) return;
 
             Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
             List<BlockmapNode> adjNodes = World.GetAdjacentNodes(WorldCoordinates, dir);
             foreach (BlockmapNode adjNode in adjNodes)
             {
                 if (!adjNode.IsPassable()) continue;
-                if (!adjNode.IsPassable(oppositeDir)) continue;
+
+                Door closedDoor = GetClosedDoorTowards(adjNode, dir);
+                if (closedDoor == null && (!IsPassable(dir) || !adjNode.IsPassable(oppositeDir))) continue;
 
                 if (ShouldConnectToNodeDirectly(adjNode, dir)) // Connect to node directly
                 {
                     int maxHeight = Mathf.Min(FreeHeadSpace[dir], adjNode.FreeHeadSpace[oppositeDir]);
 
-                    AdjacentWalkTransition t = new AdjacentWalkTransition(this, adjNode, dir, maxHeight);
-                    AddTransition(t, isWalkTransition: true);
+                    if (closedDoor != null) AddTransition(new DoorTransition(this, adjNode, dir, maxHeight, closedDoor), isWalkTransition: false);
+                    else AddTransition(new AdjacentWalkTransition(this, adjNode, dir, maxHeight), isWalkTransition: true);
                 }
             }
+        }
+        /// <summary>
+        /// Returns the closed door between this node and the given one (that is adjacent in the given direction). Null if there is none or if something else blocks the way too.
+        /// </summary>
+        private Door GetClosedDoorTowards(BlockmapNode adjNode, Direction dir)
+        {
+            Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
+            if (!Doors.TryGetValue(dir, out Door door) && !adjNode.Doors.TryGetValue(oppositeDir, out door)) return null;
+            if (door.IsOpen) return null;
+            if (IsSideBlocked(dir, ignoredDoor: door) || adjNode.IsSideBlocked(oppositeDir, ignoredDoor: door)) return null;
+
+            return door;
         }
         /// <summary>
         /// Returns if this node should be directly connected to the given node (that is adjacent in the given direction)
@@ -1141,7 +1155,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns if there is a ladder, fence or door directly blocking this side of the node.
         /// </summary>
-        private bool IsSideBlocked(Direction side)
+        private bool IsSideBlocked(Direction side, Door ignoredDoor = null)
         {
             // Ladders
             if (SourceLadders.ContainsKey(side)) return true;
@@ -1151,7 +1165,7 @@ namespace BlockmapFramework
 
             // Doors
             foreach (Door door in Doors.Values)
-                if (door.CurrentBlockingDirection == side)
+                if (door != ignoredDoor && door.CurrentBlockingDirection == side)
                     return true;
 
             // Walls (in sloped nodes, this checks is a wall within the slope, for flat slopes this for loop gets skipped)

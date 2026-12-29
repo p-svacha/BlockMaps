@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/Framework Backlog.md",
+                "file": "Todo/CTF Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Framework Backlog"
+              "title": "CTF Backlog"
             }
           }
         ]
@@ -193,6 +193,7 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Todo/Framework Backlog.md",
     "Todo/Block Editor Backlog.md",
     "Framework/sedjbor95",
     "Framework/Walkway.md.meta",
@@ -203,7 +204,6 @@
     "sedRVMzt9",
     "Framework/Shack.md",
     "Todo/CTF Backlog.md",
-    "Todo/Framework Backlog.md",
     "Framework/Entity/Attachment.md.meta",
     "Framework/Entity/Attachment.md",
     "Projects/Capture The Flag/Multiplayer.md.meta",

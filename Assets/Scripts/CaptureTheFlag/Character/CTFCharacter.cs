@@ -345,6 +345,13 @@ namespace CaptureTheFlag
         public float StaminaRegeneration => SkillValues.STAMINA_REGENERATION[GetSkillLevel(SkillDefOf.Stamina)];
         public override float VisionRange => SkillValues.VISION_RANGE[GetSkillLevel(SkillDefOf.Vision)];
         public bool CanHoldItems => GetSkillLevel(SkillDefOf.Interaction) >= SkillValues.INTERACTION_HOLD_ITEMS;
+        public override bool CanOpenDoors => GetSkillLevel(SkillDefOf.Interaction) >= AbilityDefOf.UseDoor.RequiredInteraction;
+        public override float DoorOpeningCost => AbilityDefOf.UseDoor.Cost;
+
+        /// <summary>
+        /// Returns if this character is able to make use of the given item.
+        /// </summary>
+        public bool CanUseItem(CtfItem item) => GetSkillLevel(SkillDefOf.Interaction) >= item.Category.RequiredInteraction;
 
         // Attributes from movement skills
         public override ClimbingCategory ClimbingSkill => SkillValues.CLIMBING_CATEGORY[GetSkillLevel(SkillDefOf.Climbing)];

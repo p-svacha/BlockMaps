@@ -20,7 +20,7 @@ namespace CaptureTheFlag
                     Description = "Open or close a nearby door.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Door"),
                     AbilityClass = typeof(Ability_UseDoor),
-                    Cost = 0.5f,
+                    Cost = 1f,
                     RequiredInteraction = 2,
                 },
 

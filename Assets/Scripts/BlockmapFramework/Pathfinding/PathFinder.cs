@@ -59,6 +59,7 @@ namespace BlockmapFramework
                 closedSet.Add(currentNode);
 
                 // Explore neighbours
+                transitionToNodes.TryGetValue(currentNode, out Transition lastTransition);
                 foreach (Transition transition in currentNode.Transitions)
                 {
                     BlockmapNode neighbour = transition.To;
@@ -66,7 +67,8 @@ namespace BlockmapFramework
                     // Skip any invalid or closed neighbours
                     if (closedSet.Contains(neighbour)) continue;
                     if (!transition.CanPass(entity)) continue;
-                    if (considerUnexploredNodes && !neighbour.IsExploredBy(entity.Actor)) continue;
+                    if (lastTransition != null && lastTransition.BlocksNext(transition)) continue;
+                    if (considerUnexploredNodes && !transition.IsExploredBy(entity.Actor)) continue;
 
                     float tentativeGCost = gCosts[currentNode] + GetCCost(transition, entity);
 

@@ -14,10 +14,12 @@ When going to a random place, characters prefer places away from their teammates
 
 **Flag**: attackers take the enemy flag whenever they can and run to neutral on a short way with few opponents. They end their turn where nobody they see can easily get to, but take more risk each turn. Teammates stay around them. When an opponent has their own flag, everyone except attackers in enemy territory hunts them, no matter how far away, and defenders patrol along the border. If it lies around, they get it. Then they bring it to a new place, away from neutral and from opponents they see.
 
-**Items**: characters get items close by that their team has seen, how far they go changes every turn. If they happen to stand on one, they always pick it up. Each turn there is a chance that they use their item as soon as it makes some sense:
+**Items**: characters get items close by that their team has seen and that they can use, how far they go changes every turn. If they happen to stand on one, they always pick it up. If they already hold one, they sometimes swap it for a rarer one. Each turn there is a chance that they use their item as soon as it makes some sense:
 - Food when enough stamina is missing
 - The cloak to sneak into opponent territory, or up on opponents in their own
 - Traps on the way of an opponent, to them or to their flag. If they see nobody, defenders guess a way
+
+**Doors**: characters open [[Door|doors]] on their way like everyone else. When fleeing from someone who can't open doors, like dogs, they sometimes close the door behind them.
 
 In dev mode, the label shows role and job of each character. Hovering a character shows how they decided last: which rules didn't fit and why, and which one did. The console shows every new job.
 

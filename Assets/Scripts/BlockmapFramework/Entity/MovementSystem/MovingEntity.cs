@@ -64,12 +64,14 @@ namespace BlockmapFramework
         public virtual int MaxHopDownDistance => MovementComp.Props.MaxHopDownDistance;
         public virtual int MaxSlope => MovementComp.Props.MaxSlope;
         public virtual int MaxStairSlope => MovementComp.Props.MaxStairSlope;
+        public virtual bool CanOpenDoors => MovementComp.Props.CanOpenDoors;
 
         // Aptitudes (affect the cost of using transitions)
         public virtual float WalkingAptitude => MovementComp.Props.WalkingAptitude;
         public virtual float SwimmingAptitude => MovementComp.Props.SwimmingAptitude;
         public virtual float ClimbingAptitude => MovementComp.Props.ClimbingAptitude;
         public virtual float HoppingAptitude => MovementComp.Props.HoppingAptitude;
+        public virtual float DoorOpeningCost => MovementComp.Props.DoorOpeningCost;
 
         /// <summary>
         /// Returns if this entity can end a movement early on the given node, or if it can only pass through.

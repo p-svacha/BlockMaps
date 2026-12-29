@@ -20,11 +20,15 @@ namespace BlockmapFramework
 
         public override bool CanPass(MovingEntity entity)
         {
-            if (!From.IsPassable(Direction, entity)) return false;
-            if (!To.IsPassable(HelperFunctions.GetOppositeDirection(Direction), entity)) return false;
+            if (!CanPassSides(entity)) return false;
 
             return base.CanPass(entity);
         }
+
+        /// <summary>
+        /// Returns if nothing between the two nodes blocks the given entity.
+        /// </summary>
+        protected virtual bool CanPassSides(MovingEntity entity) => From.IsPassable(Direction, entity) && To.IsPassable(OppositeDirection, entity);
 
         public override void OnTransitionStart(MovingEntity entity)
         {

@@ -5,6 +5,7 @@ An ability is something a character in [[Capture The Flag]] can do by button, li
 - Some abilities need a certain level of the interaction [[Skills|skill]].
 - Using it costs action points and stamina, some are free.
 - **Rest** costs a full turn of action points but no stamina. It gives the stamina regeneration of a turn one more time.
+- **Use door** is only needed to close doors, or to open one without walking through. When walking, characters open doors on their way for the same cost.
 - For some a [[Node]] has to be chosen first, like for placing an [[Item]]: the possible nodes are yellow. Left click confirms, right click or Esc cancels.
 - Characters that are in jail or trapped can't do anything. After jail, they can only respawn.
 

@@ -26,6 +26,7 @@ namespace CaptureTheFlag.AI
             new AIRule_GetOwnFlagBack(),
 
             // Danger
+            new AIRule_CloseDoor(),
             new AIRule_MakeARun(),
             new AIRule_Flee(),
             new AIRule_ChaseOpponent(),

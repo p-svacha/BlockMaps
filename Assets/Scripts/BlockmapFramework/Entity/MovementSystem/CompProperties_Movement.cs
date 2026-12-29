@@ -72,6 +72,16 @@ namespace BlockmapFramework
         /// </summary>
         public float HoppingAptitude { get; init; } = 1f;
 
+        /// <summary>
+        /// Flag if the entity opens closed doors that are on its way.
+        /// </summary>
+        public bool CanOpenDoors { get; init; } = true;
+
+        /// <summary>
+        /// The movement cost of opening a door, in addition to the cost of walking through.
+        /// </summary>
+        public float DoorOpeningCost { get; init; } = 1f;
+
         public override bool Validate(EntityDef parent)
         {
             if (parent.Impassable) parent.ThrowValidationError("Entities capable of movement cannot be impassable.");
@@ -95,7 +105,9 @@ namespace BlockmapFramework
                 MaxHopDownDistance = this.MaxHopDownDistance,
                 HoppingAptitude = this.HoppingAptitude,
                 MaxSlope = this.MaxSlope,
-                MaxStairSlope = this.MaxStairSlope
+                MaxStairSlope = this.MaxStairSlope,
+                CanOpenDoors = this.CanOpenDoors,
+                DoorOpeningCost = this.DoorOpeningCost
             };
         }
     }

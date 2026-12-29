@@ -92,10 +92,6 @@ Todo's for [[Capture The Flag]].
 - When trying to tag an enemy inside the own territory, currently the characters just chase the tag target, which makes it kind of easy to get away by just running away.
 	- It would make sense to have a job/rule, that defenders that are currently closer the own flag than the tag target, (may) try to instead go in between the flag and the tag target.
 	- Alternatively, or additionally, there could also be a job/rule, that if multiple characters are assigned to tag someone, only 1 is a chaser, and the other ones try to block path / surround somehow, instead of all blindly chasing.
-- Bots should be able to use doors. Characters that can interact with doors should not see doors as an obstacle, and simply use the door ability on their way.
-- Bots should be able to use more abilities (not just jail), goes hand in hand with other to-do's
-- Dogs currently pick up items they will never use, clogging up their item space.
-	- Maybe characters should ignore items they can not use because of interaction skill
 
 ## Change Game Setup "Character Spawns"
 - Add 1 new options to game setup option "character spawns":
