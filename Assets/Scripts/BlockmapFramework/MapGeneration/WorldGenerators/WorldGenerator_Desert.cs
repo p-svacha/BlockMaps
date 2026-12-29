@@ -469,19 +469,7 @@ namespace BlockmapFramework.WorldGeneration
 
         public static void ScatterIndividualObjects(World world)
         {
-            float CHANCE = 0.002f;
-            foreach(DynamicNode groundNode in world.GetAllGroundNodes())
-            {
-                if(Random.value < CHANCE)
-                {
-                    EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(world)
-                    {
-                        DefProbabilities = ScatteredObjectsProbabilities,
-                        PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(groundNode),
-                        VariantName = "Desert",
-                    });
-                }
-            }
+            ScatterEntities(world, ScatteredObjectsProbabilities, chance: 0.002f, variantName: "Desert");
         }
 
         public static void AddOasis(World world, HashSet<Vector2Int> forbiddenCoordinates = null)

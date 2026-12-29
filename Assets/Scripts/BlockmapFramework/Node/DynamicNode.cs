@@ -62,8 +62,8 @@ namespace BlockmapFramework
 
         protected override bool ShouldConnectToNodeDirectly(BlockmapNode adjNode, Direction dir)
         {
-            // Always connect to water if this has water as well.
-            if (WaterNode != null && adjNode.Type == NodeType.Water) return true;
+            // Always connect to water if this is a diagonal shore
+            if (IsShore && adjNode.Type == NodeType.Water) return true;
 
             return base.ShouldConnectToNodeDirectly(adjNode, dir);
         }
@@ -527,6 +527,11 @@ namespace BlockmapFramework
         }
 
         public bool IsCenterUnderWater => (WaterNode != null && MeshCenterWorldPosition.y < WaterNode.WaterBody.WaterSurfaceWorldHeight);
+
+        /// <summary>
+        /// Returns if this node leads out of the water that covers a part of it.
+        /// </summary>
+        public bool IsShore => WaterNode != null && !IsCenterUnderWater && BaseAltitude <= WaterNode.WaterBody.ShoreHeight;
 
         public List<DynamicNode> GetAdjacentGroundNodes8()
         {

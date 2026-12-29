@@ -247,6 +247,26 @@ namespace BlockmapFramework
         /// </summary>
         protected static int[,] CreateEmptyHeightMap(World world) => new int[world.MaxX - world.MinX + 2, world.MaxY - world.MinY + 2];
 
+        /// <summary>
+        /// Spawns random entities on random ground nodes. The chance is per node.
+        /// </summary>
+        protected static void ScatterEntities(World world, Dictionary<EntityDef, float> probabilities, float chance, string variantName, bool randomRotation = false)
+        {
+            foreach (DynamicNode groundNode in world.GetAllGroundNodes())
+            {
+                if (Random.value < chance)
+                {
+                    EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(world)
+                    {
+                        DefProbabilities = probabilities,
+                        PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(groundNode),
+                        VariantName = variantName,
+                        RandomRotation = randomRotation,
+                    });
+                }
+            }
+        }
+
         protected void Log(string message)
         {
             Debug.Log($"[Map Generation] {message}");

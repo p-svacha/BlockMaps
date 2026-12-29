@@ -28,10 +28,7 @@ namespace BlockmapFramework
         protected override bool ShouldConnectToNodeDirectly(BlockmapNode adjNode, Direction dir)
         {
             // Always connect to diagonal shore
-            if(adjNode is DynamicNode surfaceNode)
-            {
-                if(surfaceNode.WaterNode != null && !surfaceNode.IsCenterUnderWater) return true;
-            }
+            if (adjNode is DynamicNode groundNode && groundNode.IsShore) return true;
 
             return base.ShouldConnectToNodeDirectly(adjNode, dir);
         }

@@ -7,6 +7,8 @@ namespace BlockmapFramework.WorldGeneration
 {
     public static class TerrainFunctions
     {
+        private const int MAX_SHORE_HEIGHT_CHANGE = 2; // Everything higher is a cliff
+
         public static void SmoothOutside(DynamicNode node, int smoothStep, List<SurfaceDef> ignoredSurfaces = null, List<string> ignoredTags = null)
         {
             if (ignoredSurfaces != null && ignoredSurfaces.Contains(node.SurfaceDef)) return;
@@ -356,11 +358,112 @@ namespace BlockmapFramework.WorldGeneration
                             if (land == null || land.WaterNode != null || ignoredSurfaces.Contains(land.SurfaceDef)) continue;
 
                             int altitude = land.Altitude[HelperFunctions.GetMirroredCorner(corner, side)];
-                            if (altitude >= node.WaterNode.WaterBody.ShoreHeight && altitude != node.Altitude[corner]) node.SetAltitude(corner, altitude);
+                            if (altitude >= node.WaterNode.WaterBody.ShoreHeight && altitude <= node.WaterNode.WaterBody.ShoreHeight + MAX_SHORE_HEIGHT_CHANGE && altitude != node.Altitude[corner]) node.SetAltitude(corner, altitude);
                         }
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Adjusts the terrain so that all given nodes are connected and nowhere steeper than the smooth step. Everything too steep, like a cliff, becomes a ramp, the rest stays as it is.
+        /// <br/>The nodes next to them get adjusted too, except the ones to connect to, below something or with an ignored surface.
+        /// </summary>
+        public static void SmoothAlong(World world, List<DynamicNode> nodes, int smoothStep, List<DynamicNode> connectedNodes, List<SurfaceDef> ignoredSurfaces)
+        {
+            List<DynamicNode> adjustableNodes = nodes.Where(CanAdjust).Distinct().ToList();
+
+            // Current altitudes of all corner positions
+            Dictionary<Vector2Int, int> lowest = GetCornerAltitudes(adjustableNodes, Mathf.Min);
+            Dictionary<Vector2Int, int> highest = GetCornerAltitudes(adjustableNodes, Mathf.Max);
+
+            // Positions that can't change
+            List<DynamicNode> surroundingNodes = adjustableNodes.SelectMany(n => n.GetAdjacentGroundNodes8()).Distinct().Except(adjustableNodes).ToList();
+            Dictionary<Vector2Int, int> fixedAltitudes = GetCornerAltitudes(connectedNodes, Mathf.Min);
+            foreach (Vector2Int position in GetCornerAltitudes(surroundingNodes.Where(n => !CanAdjust(n)), Mathf.Min).Keys)
+            {
+                if (lowest.ContainsKey(position) && !fixedAltitudes.ContainsKey(position)) fixedAltitudes.Add(position, lowest[position]);
+            }
+
+            // The new altitudes are in the middle between only digging and only filling up
+            Dictionary<Vector2Int, int> digged = SpreadAltitudes(adjustableNodes, lowest, smoothStep, Mathf.Min);
+            Dictionary<Vector2Int, int> filled = SpreadAltitudes(adjustableNodes, highest, -smoothStep, Mathf.Max);
+            Dictionary<Vector2Int, int> maxAltitudes = SpreadAltitudes(adjustableNodes, fixedAltitudes, smoothStep, Mathf.Min);
+            Dictionary<Vector2Int, int> minAltitudes = SpreadAltitudes(adjustableNodes, fixedAltitudes, -smoothStep, Mathf.Max);
+
+            Dictionary<Vector2Int, int> changedAltitudes = new Dictionary<Vector2Int, int>();
+            foreach (Vector2Int position in lowest.Keys)
+            {
+                int altitude = Mathf.FloorToInt((digged[position] + filled[position]) / 2f);
+                if (maxAltitudes.ContainsKey(position)) altitude = Mathf.Max(Mathf.Min(altitude, maxAltitudes[position]), minAltitudes[position]);
+                if (altitude != lowest[position] || altitude != highest[position]) changedAltitudes.Add(position, altitude);
+            }
+
+            // Apply
+            foreach (DynamicNode node in adjustableNodes.Concat(surroundingNodes.Where(CanAdjust)))
+            {
+                Dictionary<Direction, int> altitude = HelperFunctions.GetCorners().ToDictionary(c => c, c => changedAltitudes.TryGetValue(GetCornerCoordinates(node.WorldCoordinates, c), out int changed) ? changed : node.Altitude[c]);
+                if (altitude.Any(x => x.Value != node.Altitude[x.Key])) node.SetAltitude(altitude);
+            }
+
+            bool CanAdjust(DynamicNode node) => !connectedNodes.Contains(node) && !ignoredSurfaces.Contains(node.SurfaceDef) && world.GetNodes(node.WorldCoordinates).Count == 1;
+        }
+
+        /// <summary>
+        /// Returns the altitude at each corner position of the given nodes. The selector decides between two nodes with different altitudes.
+        /// </summary>
+        private static Dictionary<Vector2Int, int> GetCornerAltitudes(IEnumerable<DynamicNode> nodes, System.Func<int, int, int> selector)
+        {
+            Dictionary<Vector2Int, int> altitudes = new Dictionary<Vector2Int, int>();
+            foreach (DynamicNode node in nodes)
+            {
+                foreach (Direction corner in HelperFunctions.GetCorners())
+                {
+                    Vector2Int position = GetCornerCoordinates(node.WorldCoordinates, corner);
+                    altitudes[position] = altitudes.TryGetValue(position, out int altitude) ? selector(altitude, node.Altitude[corner]) : node.Altitude[corner];
+                }
+            }
+            return altitudes;
+        }
+
+        /// <summary>
+        /// Spreads altitudes from corner to corner along the given nodes, changing by the given amount with each node. The selector decides if the lowest or highest one is used.
+        /// </summary>
+        private static Dictionary<Vector2Int, int> SpreadAltitudes(List<DynamicNode> nodes, Dictionary<Vector2Int, int> startAltitudes, int changePerNode, System.Func<int, int, int> selector)
+        {
+            Dictionary<Vector2Int, int> altitudes = new Dictionary<Vector2Int, int>(startAltitudes);
+            bool hasChanged;
+            do
+            {
+                hasChanged = false;
+                foreach (DynamicNode node in nodes)
+                {
+                    List<Vector2Int> corners = HelperFunctions.GetCorners().Select(c => GetCornerCoordinates(node.WorldCoordinates, c)).ToList();
+                    List<Vector2Int> knownCorners = corners.Where(c => altitudes.ContainsKey(c)).ToList();
+                    if (knownCorners.Count == 0) continue;
+
+                    int spreadAltitude = knownCorners.Select(c => altitudes[c]).Aggregate(selector) + changePerNode;
+                    foreach (Vector2Int corner in corners)
+                    {
+                        int altitude = altitudes.TryGetValue(corner, out int current) ? selector(current, spreadAltitude) : spreadAltitude;
+                        if (altitudes.ContainsKey(corner) && altitude == current) continue;
+
+                        altitudes[corner] = altitude;
+                        hasChanged = true;
+                    }
+                }
+            } while (hasChanged);
+            return altitudes;
+        }
+
+        /// <summary>
+        /// Returns the position of a node corner, which is the same for all nodes sharing it.
+        /// </summary>
+        public static Vector2Int GetCornerCoordinates(Vector2Int nodeCoordinates, Direction corner)
+        {
+            int x = HelperFunctions.GetAffectedSides(corner).Contains(Direction.E) ? 1 : 0;
+            int y = HelperFunctions.GetAffectedSides(corner).Contains(Direction.N) ? 1 : 0;
+            return nodeCoordinates + new Vector2Int(x, y);
         }
 
         private static bool ShouldSkip(DynamicNode node, List<SurfaceDef> ignoredSurfaces, List<string> ignoredTags)

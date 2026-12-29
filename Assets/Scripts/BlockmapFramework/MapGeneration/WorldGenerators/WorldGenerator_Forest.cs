@@ -11,10 +11,8 @@ namespace BlockmapFramework.WorldGeneration
     public class WorldGenerator_Forest : WorldGenerator
     {
         public override string Label => "Forest";
-        public override string Description => "A forest with varying density across different regions. Dirt paths make moving throught the forest easier. Some shacks and ponds may be scattered throughout the forest.";
+        public override string Description => "A forest with varying density across different regions. Dirt paths make moving throught the forest easier. Some shacks, ponds and cliffs may be scattered throughout the forest.";
         public override bool StartAsVoid => false;
-
-        private int[,] HeightMap;
 
         private static Dictionary<EntityDef, float> TreeProbabilities = new Dictionary<EntityDef, float>()
         {
@@ -22,16 +20,28 @@ namespace BlockmapFramework.WorldGeneration
             { EntityDefOf.Pine_01_Small, 1f },
             { EntityDefOf.Pine_01_Medium, 1f },
             { EntityDefOf.Pine_01_Big, 1f },
-            { EntityDefOf.Log_01_Small, 0.3f },
+        };
+
+        private static Dictionary<EntityDef, float> RockProbabilities = new Dictionary<EntityDef, float>()
+        {
+            { EntityDefOf.Rock_01_Small, 1f },
+            { EntityDefOf.Rock_02_Small, 1f },
+            { EntityDefOf.Rock_03_Small, 1f },
+            { EntityDefOf.Rock_04_Small, 1f },
+            { EntityDefOf.Rock_05_Small, 1f },
+            { EntityDefOf.Rock_06_Small, 1f },
+            { EntityDefOf.Rock_01_Medium, 2f },
+            { EntityDefOf.Rock_01_Big, 1f },
+            { EntityDefOf.Rock_01_Large, 0.5f },
         };
 
         protected override List<System.Action> GetGenerationSteps()
         {
             return new List<System.Action>()
             {
-                GenerateNoise,
-                ApplyHeightmap,
+                ShapeTerrain,
                 AddWaterBodies,
+                AddRocks,
                 AddHedges,
                 AddForests,
                 AddPaths,
@@ -40,40 +50,18 @@ namespace BlockmapFramework.WorldGeneration
             };
         }
 
-        #region HeightMap
+        #region Terrain
 
-        private void GenerateNoise()
+        private const float MAX_ALTITUDE = 20f;
+        private const int TERRAIN_STEP_HEIGHT = 6;
+
+        private void ShapeTerrain()
         {
-            PerlinNoise noise = new PerlinNoise(scale: 0.02f);
-            LayerOperation op = new LayerOperation(4, 2, 0.5f);
+            GradientNoise height = new ModularGradientNoise(new GradientNoise[] { new PerlinNoise(scale: 0.02f) }, new LayerOperation(4, 2, 0.5f));
+            GradientNoise slopeMask = new ModularGradientNoise(new GradientNoise[] { new PerlinNoise(scale: 0.04f) }, new CutoffOperation(0.6f, 0.72f));
+            GradientNoise cliffMask = new ModularGradientNoise(new GradientNoise[] { new PerlinNoise(scale: 0.04f) }, new CutoffOperation(0.6f, 0.72f));
 
-            float heightModifier = 20f;
-            HeightMap = new int[WorldSize + 1, WorldSize + 1];
-            for (int x = 0; x < WorldSize + 1; x++)
-            {
-                for (int y = 0; y < WorldSize + 1; y++)
-                {
-                    float value = op.DoOperation(new GradientNoise[] { noise }, x, y);
-                    value *= heightModifier;
-                    HeightMap[x, y] = (int)(value);
-                }
-            }
-        }
-
-        private void ApplyHeightmap()
-        {
-
-            foreach (DynamicNode n in World.GetAllGroundNodes())
-            {
-                Dictionary<Direction, int> nodeHeights = new Dictionary<Direction, int>()
-                    {
-                        { Direction.SW, HeightMap[n.WorldCoordinates.x, n.WorldCoordinates.y] },
-                        { Direction.SE, HeightMap[n.WorldCoordinates.x + 1, n.WorldCoordinates.y] },
-                        { Direction.NE, HeightMap[n.WorldCoordinates.x + 1, n.WorldCoordinates.y + 1] },
-                        { Direction.NW, HeightMap[n.WorldCoordinates.x, n.WorldCoordinates.y + 1] },
-                    };
-                n.SetAltitude(nodeHeights);
-            }
+            TerrainShaper.ApplyHeight(World, height, MAX_ALTITUDE, TERRAIN_STEP_HEIGHT, slopeMask, cliffMask);
         }
 
         #endregion
@@ -105,6 +93,17 @@ namespace BlockmapFramework.WorldGeneration
 
         #endregion
 
+        #region Rocks
+
+        private const float ROCK_CHANCE = 0.0015f; // Per node
+
+        private void AddRocks()
+        {
+            ScatterEntities(World, RockProbabilities, ROCK_CHANCE, variantName: "Temperate", randomRotation: true);
+        }
+
+        #endregion
+
         #region Hedges
 
         private int MIN_HEDGE_LENGTH = 3;
@@ -113,39 +112,41 @@ namespace BlockmapFramework.WorldGeneration
         private int MIN_HEDGE_HEIGHT = 2;
         private int MAX_HEDGE_HEIGHT = 4;
 
+        private float HEDGE_TURN_CHANCE = 0.12f; // Per node
+
         private void AddHedges()
         {
             int numHedges = TotalNumChunks / 2;
-            for(int i = 0; i < numHedges; i++)
+            for (int i = 0; i < numHedges; i++) AddHedge();
+        }
+
+        /// <summary>
+        /// Adds a mostly straight hedge starting at a random position. It ends early if something is in the way.
+        /// </summary>
+        private void AddHedge()
+        {
+            int length = Random.Range(MIN_HEDGE_LENGTH, MAX_HEDGE_LENGTH + 1);
+            int height = Random.Range(MIN_HEDGE_HEIGHT, MAX_HEDGE_HEIGHT + 1);
+
+            Vector2Int position = GetRandomWorldCoordinates();
+            Direction direction = HelperFunctions.GetRandomSide();
+
+            for (int i = 0; i < length; i++)
             {
-                int hedgeLength = Random.Range(MIN_HEDGE_LENGTH, MAX_HEDGE_LENGTH + 1);
-                int hedgeHeight = Random.Range(MIN_HEDGE_HEIGHT, MAX_HEDGE_HEIGHT + 1);
+                DynamicNode node = World.GetGroundNode(position);
+                if (node == null) return;
 
-                Vector2Int position = GetRandomWorldCoordinates();
-                List<Vector2Int> previousPositions = new List<Vector2Int>();
-
-                for(int j = 0; j < hedgeLength; j++)
+                Entity hedge = EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
                 {
-                    previousPositions.Add(position);
-                    if (!World.IsInWorld(position)) break;
+                    Def = EntityDefOf.ProcHedge,
+                    PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(node),
+                    CustomHeight = height,
+                });
+                if (hedge == null) return;
 
-                    DynamicNode node = World.GetGroundNode(position);
-                    EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
-                    {
-                        Def = EntityDefOf.ProcHedge,
-                        PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(node),
-                        CustomHeight = hedgeHeight,
-                    });
-
-                    // Next position
-                    int numAttempts = 0;
-                    Vector2Int nextPosition = position;
-                    while (previousPositions.Contains(nextPosition) && numAttempts++ < 10)
-                    {
-                        nextPosition = HelperFunctions.GetCoordinatesInDirection(position, HelperFunctions.GetRandomSide());
-                    }
-                    position = nextPosition;
-                }
+                // Next position
+                if (Random.value < HEDGE_TURN_CHANCE) direction = Random.value < 0.5f ? HelperFunctions.GetNextSideDirection(direction) : HelperFunctions.GetPreviousSideDirection(direction);
+                position = HelperFunctions.GetCoordinatesInDirection(position, direction);
             }
         }
 

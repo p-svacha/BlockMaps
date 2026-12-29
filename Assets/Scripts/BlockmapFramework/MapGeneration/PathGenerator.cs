@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BlockmapFramework.WorldGeneration
 {
     /// <summary>
-    /// Class containing logic for paths that randomly wind through the world and cross water with bridges.
+    /// Class containing logic for paths that randomly wind through the world, make ramps through steep terrain and cross water with bridges.
     /// </summary>
     public static class PathGenerator
     {
@@ -15,6 +15,7 @@ namespace BlockmapFramework.WorldGeneration
         private const float MAX_ANGLE_CHANGE = 30f;
         private const float MAX_BRIDGE_ANGLE_CHANGE = 30f; // Bridges are always straight, so the path has to turn a bit
         private const int MAX_SEGMENTS = 500;
+        private const int MAX_STEEPNESS = 1;
 
         /// <summary>
         /// Draws a path until reaching another path with the same surface, the map edge or water that's not possible to cross.
@@ -73,7 +74,37 @@ namespace BlockmapFramework.WorldGeneration
                 if (!world.IsInWorld(Vector2Int.RoundToInt(currentPosition))) break; // Reached world edge
             }
 
+            MakeWalkable(world, pathNodes, surface, ignoredSurfaces);
             return pathNodes;
+        }
+
+        /// <summary>
+        /// Makes ramps where the path is too steep and removes everything next to its diagonal parts, because it's not possible to walk diagonally around obstacles.
+        /// </summary>
+        private static void MakeWalkable(World world, List<DynamicNode> pathNodes, SurfaceDef surface, List<SurfaceDef> ignoredSurfaces)
+        {
+            List<DynamicNode> connectedNodes = pathNodes.SelectMany(n => n.GetAdjacentGroundNodes8()).Where(n => n.SurfaceDef == surface).Distinct().Except(pathNodes).ToList(); // Other paths
+
+            List<DynamicNode> diagonalNodes = new List<DynamicNode>();
+            foreach (DynamicNode node in pathNodes)
+            {
+                foreach (Direction corner in HelperFunctions.GetCorners())
+                {
+                    if (world.GetAdjacentGroundNode(node, corner)?.SurfaceDef == surface) diagonalNodes.AddRange(GetAdjacentNodes(world, node, corner));
+                }
+            }
+            diagonalNodes = diagonalNodes.Distinct().Where(n => n.SurfaceDef != surface && !ignoredSurfaces.Contains(n.SurfaceDef)).ToList();
+            foreach (DynamicNode node in diagonalNodes) world.RemoveEntities(node, updateWorld: false);
+
+            TerrainFunctions.SmoothAlong(world, pathNodes.Concat(diagonalNodes).ToList(), MAX_STEEPNESS, connectedNodes, ignoredSurfaces);
+        }
+
+        /// <summary>
+        /// Returns the nodes on both sides of the given corner.
+        /// </summary>
+        private static List<DynamicNode> GetAdjacentNodes(World world, DynamicNode node, Direction corner)
+        {
+            return HelperFunctions.GetAffectedSides(corner).Select(s => world.GetAdjacentGroundNode(node, s)).Where(n => n != null).ToList();
         }
 
         /// <summary>
