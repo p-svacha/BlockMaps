@@ -59,7 +59,7 @@ namespace BlockmapFramework.WorldGeneration
         private static HashSet<Vector2Int> RoofCoordinates;
         private static HashSet<Vector2Int> TerraceCoordinates;
         private static HashSet<Vector2Int> BigPillars;
-        private static Dictionary<Vector2Int, Direction> SmallPillars; // Value is the corner on the node
+        private static HashSet<(Vector2Int Coordinates, Direction Corner)> SmallPillars;
         private static List<List<Vector2Int>> Rooms;
         private static List<ShackOpening> InnerOpenings;
         private static List<ShackOpening> OutsideDoors;
@@ -111,7 +111,7 @@ namespace BlockmapFramework.WorldGeneration
             RoofCoordinates = new HashSet<Vector2Int>();
             TerraceCoordinates = new HashSet<Vector2Int>();
             BigPillars = new HashSet<Vector2Int>();
-            SmallPillars = new Dictionary<Vector2Int, Direction>();
+            SmallPillars = new HashSet<(Vector2Int Coordinates, Direction Corner)>();
 
             Vector2Int size = new Vector2Int(Random.Range(MIN_SIZE, parcel.Dimensions.x + 1), Random.Range(MIN_SIZE, parcel.Dimensions.y + 1));
             Parcel building = new Parcel(parcel.Position + parcel.Dimensions / 2 - size / 2, size);
@@ -130,10 +130,30 @@ namespace BlockmapFramework.WorldGeneration
             {
                 CutCorner(building, corner);
             }
+
+            AddPillars();
         }
 
         /// <summary>
-        /// Cuts a corner out of the footprint. It may still have a roof with a pillar, and a terrace below.
+        /// Adds a pillar below each corner of the roof that is outside of the building, so that it never floats.
+        /// </summary>
+        private static void AddPillars()
+        {
+            bool useBigPillars = Random.value < 0.5f;
+            foreach (Vector2Int coordinates in RoofCoordinates.Where(c => !InsideCoordinates.Contains(c)))
+            {
+                foreach (Direction corner in HelperFunctions.GetCorners())
+                {
+                    if (HelperFunctions.GetAffectedSides(corner).Any(s => RoofCoordinates.Contains(HelperFunctions.GetCoordinatesInDirection(coordinates, s)))) continue;
+
+                    if (useBigPillars) BigPillars.Add(coordinates);
+                    else SmallPillars.Add((coordinates, corner));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Cuts a corner out of the footprint. It may still have a roof, and a terrace below.
         /// </summary>
         private static void CutCorner(Parcel building, Direction corner)
         {
@@ -154,15 +174,7 @@ namespace BlockmapFramework.WorldGeneration
             InsideCoordinates.ExceptWith(cutCoordinates);
 
             bool keepRoof = Random.value < 0.5f;
-            if (keepRoof)
-            {
-                RoofCoordinates.UnionWith(cutCoordinates);
-
-                Vector2Int cornerCoordinates = building.GetWorldCoordinates(HelperFunctions.GetCornerCoordinates(size, corner));
-                PillarType pillar = new List<PillarType>() { PillarType.None, PillarType.Small, PillarType.Big }.RandomElement();
-                if (pillar == PillarType.Small) SmallPillars.Add(cornerCoordinates, corner);
-                if (pillar == PillarType.Big) BigPillars.Add(cornerCoordinates);
-            }
+            if (keepRoof) RoofCoordinates.UnionWith(cutCoordinates);
             else RoofCoordinates.ExceptWith(cutCoordinates);
 
             bool makeTerrace = Random.value < 0.5f;
@@ -250,7 +262,7 @@ namespace BlockmapFramework.WorldGeneration
         private static void ChooseOutsideDoors()
         {
             // Find all possible doors
-            HashSet<Vector2Int> buildingCoordinates = InsideCoordinates.Union(BigPillars).Union(SmallPillars.Keys).ToHashSet();
+            HashSet<Vector2Int> buildingCoordinates = InsideCoordinates.Union(BigPillars).Union(SmallPillars.Select(p => p.Coordinates)).ToHashSet();
             List<ShackOpening> candidates = new List<ShackOpening>();
             foreach (Vector2Int coordinates in InsideCoordinates)
             {
@@ -329,14 +341,14 @@ namespace BlockmapFramework.WorldGeneration
             List<ShackEntrance> entrances = new List<ShackEntrance>();
             foreach (ShackOpening door in OutsideDoors)
             {
-                DynamicNode groundNode = TerrainFunctions.BuildStairs(World, door.StairsCoordinates, door.Side, FloorAltitude, StairsSurface, WallMaterialDefOf.WoodPlanks, Surfaces);
+                DynamicNode groundNode = TerrainFunctions.BuildStairs(World, door.StairsCoordinates, door.Side, FloorAltitude, StairsSurface, WallMaterialDefOf.WoodPlanks, FenceDefOf.WoodenFence, Surfaces);
                 entrances.Add(new ShackEntrance() { GroundNode = groundNode, Direction = door.Side });
             }
             return entrances;
         }
 
         /// <summary>
-        /// Lowers the ground or creates air nodes for the floor.
+        /// Raises or lowers the ground to the floor altitude.
         /// </summary>
         private static Dictionary<Vector2Int, BlockmapNode> BuildFloor(bool isClosed)
         {
@@ -344,20 +356,11 @@ namespace BlockmapFramework.WorldGeneration
             foreach (Vector2Int coordinates in InsideCoordinates)
             {
                 DynamicNode ground = World.GetGroundNode(coordinates);
-                if (ground.BaseAltitude >= FloorAltitude) // Adjust ground
-                {
-                    ground.SetAltitude(FloorAltitude);
-                    ground.SetSurface(FloorSurface);
-                    floorNodes.Add(coordinates, ground);
-                }
-                else // Create air node
-                {
-                    if (ground.MaxAltitude >= FloorAltitude) ground.SetAltitude(FloorAltitude - 1); // Lower ground if it would intersect new air node
-                    ground.AddTag(NodeTags.NO_SPAWN); // Can't be reached
-                    floorNodes.Add(coordinates, World.BuildAirNode(coordinates, FloorAltitude, FloorSurface, updateWorld: false));
-                }
-
-                if (isClosed) floorNodes[coordinates].AddTag(NodeTags.NO_SPAWN);
+                ground.SetAltitude(FloorAltitude);
+                ground.SetSurface(FloorSurface);
+                ground.SetBlockWallMaterials(FoundationMaterial);
+                if (isClosed) ground.AddTag(NodeTags.NO_SPAWN);
+                floorNodes.Add(coordinates, ground);
             }
             return floorNodes;
         }
@@ -396,13 +399,13 @@ namespace BlockmapFramework.WorldGeneration
                             if (builtCoordinates.Contains(adjacentCoordinates)) continue;
 
                             ShackOpening opening = InnerOpenings.FirstOrDefault(o => o.IsBetween(coordinates, adjacentCoordinates));
-                            walls.AddRange(BuildWall(floorNodes[coordinates], side, FloorAltitude, WallMaterial, opening, hasWindow: false));
+                            walls.AddRange(BuildWall(floorNodes[coordinates], side, WallMaterial, opening, hasWindow: false));
                         }
                         else // Wall to outside
                         {
                             ShackOpening door = OutsideDoors.FirstOrDefault(o => o.IsBetween(coordinates, adjacentCoordinates));
                             bool hasWindow = hasWindows && windowNoises[side].GetValue(coordinates.x, coordinates.y) > WINDOW_NOISE_THRESHOLD;
-                            walls.AddRange(BuildWall(floorNodes[coordinates], side, World.GetGroundNode(coordinates).BaseAltitude, FoundationMaterial, door, hasWindow));
+                            walls.AddRange(BuildWall(floorNodes[coordinates], side, FoundationMaterial, door, hasWindow));
 
                             if (Random.value < LADDER_CHANCE) TryBuildLadder(adjacentCoordinates, HelperFunctions.GetOppositeDirection(side), roofNodes[coordinates]);
                         }
@@ -415,22 +418,21 @@ namespace BlockmapFramework.WorldGeneration
         }
 
         /// <summary>
-        /// Builds the full wall on one side of a floor node, from the given altitude up to the roof.
+        /// Builds the full wall on one side of a floor node, from the floor up to the roof.
         /// </summary>
-        private static List<Wall> BuildWall(BlockmapNode floorNode, Direction side, int startAltitude, WallMaterialDef foundationMaterial, ShackOpening opening, bool hasWindow)
+        private static List<Wall> BuildWall(BlockmapNode floorNode, Direction side, WallMaterialDef baseMaterial, ShackOpening opening, bool hasWindow)
         {
             if (opening != null && opening.HasDoor) World.BuildDoor(floorNode, side, DOOR_HEIGHT, isMirrored: Random.value < 0.5f, updateWorld: false);
 
             List<Wall> walls = new List<Wall>();
-            for (int y = startAltitude; y < FloorAltitude + HEIGHT; y++)
+            for (int height = 0; height < HEIGHT; height++)
             {
-                int height = y - FloorAltitude;
-                if (opening != null && height >= 0 && height < DOOR_HEIGHT) continue;
+                if (opening != null && height < DOOR_HEIGHT) continue;
 
                 bool isWindow = hasWindow && opening == null && height >= WINDOW_LOWER_MARGIN && height < WINDOW_LOWER_MARGIN + WINDOW_HEIGHT;
                 WallShapeDef shape = isWindow ? WallShapeDefOf.Window : WallShapeDefOf.Solid;
-                WallMaterialDef material = height <= 0 ? foundationMaterial : WallMaterial;
-                walls.Add(World.BuildWall(new Vector3Int(floorNode.WorldCoordinates.x, y, floorNode.WorldCoordinates.y), side, shape, material, updateWorld: false));
+                WallMaterialDef material = height == 0 ? baseMaterial : WallMaterial;
+                walls.Add(World.BuildWall(new Vector3Int(floorNode.WorldCoordinates.x, FloorAltitude + height, floorNode.WorldCoordinates.y), side, shape, material, updateWorld: false));
             }
             return walls;
         }
@@ -439,6 +441,7 @@ namespace BlockmapFramework.WorldGeneration
         {
             DynamicNode groundNode = World.GetGroundNode(coordinates);
             if (groundNode == null || groundNode.IsImpassable()) return;
+            if (BigPillars.Contains(coordinates)) return;
             if (OutsideDoors.Any(d => d.StairsCoordinates.Contains(coordinates))) return;
             if (!World.CanBuildLadder(groundNode, side, roofNode)) return;
 
@@ -447,16 +450,16 @@ namespace BlockmapFramework.WorldGeneration
 
         private static void BuildPillars()
         {
-            foreach (Vector2Int coordinates in BigPillars.Where(c => RoofCoordinates.Contains(c)))
+            foreach (Vector2Int coordinates in BigPillars)
             {
                 DynamicNode groundNode = World.GetGroundNode(coordinates);
                 groundNode.AddTag(NodeTags.NO_SPAWN); // Can't be reached
                 foreach (Direction side in HelperFunctions.GetSides()) BuildPillarWall(groundNode, side, groundNode.BaseAltitude, WallShapeDefOf.Solid);
             }
-            foreach (KeyValuePair<Vector2Int, Direction> pillar in SmallPillars.Where(p => RoofCoordinates.Contains(p.Key)))
+            foreach ((Vector2Int Coordinates, Direction Corner) pillar in SmallPillars)
             {
-                DynamicNode groundNode = World.GetGroundNode(pillar.Key);
-                BuildPillarWall(groundNode, pillar.Value, groundNode.Altitude[pillar.Value], WallShapeDefOf.Corner);
+                DynamicNode groundNode = World.GetGroundNode(pillar.Coordinates);
+                BuildPillarWall(groundNode, pillar.Corner, groundNode.Altitude[pillar.Corner], WallShapeDefOf.Corner);
             }
         }
 
@@ -531,15 +534,4 @@ namespace BlockmapFramework.WorldGeneration
         /// </summary>
         public Direction Direction;
     }
-
-    #region Enums
-
-    public enum PillarType
-    {
-        None,
-        Big,
-        Small
-    }
-
-    #endregion
 }

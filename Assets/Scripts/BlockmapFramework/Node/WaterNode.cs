@@ -44,6 +44,17 @@ namespace BlockmapFramework
 
         #region Getters
 
+        /// <summary>
+        /// Returns if the water is not drawn because its surface is above the current vision cutoff.
+        /// </summary>
+        public bool IsHiddenByVisionCutoff => World.DisplaySettings.IsVisionCutoffEnabled && BaseAltitude > World.DisplaySettings.VisionCutoffAltitude + 1;
+
+        public override VisibilityType GetVisibility(Actor activeVisionActor)
+        {
+            if (IsHiddenByVisionCutoff) return VisibilityType.Unrevealed;
+            return base.GetVisibility(activeVisionActor);
+        }
+
         protected override Vector3 GetMeshCenter()
         {
             return new Vector3(WorldCoordinates.x + 0.5f, WaterBody.WaterSurfaceWorldHeight, WorldCoordinates.y + 0.5f);

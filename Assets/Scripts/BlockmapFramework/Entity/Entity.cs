@@ -866,6 +866,7 @@ namespace BlockmapFramework
 
             BlockmapNode lastSeenNode = GetLastSeenInfo(activeVisionActor).OriginNode; // Entities in an inventory have no origin node themselves
             if (GetMinAltitude(lastSeenNode) <= World.DisplaySettings.VisionCutoffAltitude) return false;
+            if (lastSeenNode is WaterNode waterNode && !waterNode.IsHiddenByVisionCutoff) return false; // same for entities in water
             if (lastSeenNode is DynamicNode dynamicNode && dynamicNode.HasBody && !dynamicNode.IsHiddenByVisionCutoff) return false; // we always render entities attached to solid bodies that are drawn
 
             return true;

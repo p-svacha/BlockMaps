@@ -41,27 +41,32 @@ namespace BlockmapFramework.WorldGeneration
         }
 
         /// <summary>
-        /// Builds stairs on the given coordinates (see GetStairsCoordinates) by raising the ground, and adjusts the terrain at the end of them.
+        /// Builds stairs on the given coordinates (see GetStairsCoordinates) and adjusts the terrain at the end of them. They have a fence on both sides.
+        /// <br/>Where they are above the terrain they are made of air nodes, else the ground gets raised.
         /// <br/>Returns the ground node after the stairs.
         /// </summary>
-        public static DynamicNode BuildStairs(World world, List<Vector2Int> coordinates, Direction direction, int altitude, SurfaceDef surface, WallMaterialDef wallMaterial, List<SurfaceDef> ignoredSurfaces = null)
+        public static DynamicNode BuildStairs(World world, List<Vector2Int> coordinates, Direction direction, int altitude, SurfaceDef surface, WallMaterialDef wallMaterial, FenceDef fence, List<SurfaceDef> ignoredSurfaces = null)
         {
             for (int i = 0; i < coordinates.Count - 1; i++)
             {
+                bool isPlatform = i == 0;
+                bool isLast = i == coordinates.Count - 2; // Always on the ground, so that there is no gap below that connects to the same node as the stairs
+                if (!isPlatform) altitude--;
+
                 DynamicNode node = world.GetGroundNode(coordinates[i]);
                 world.RemoveEntities(node, updateWorld: false);
+                foreach (Fence oldFence in node.Fences.Values.ToList()) world.RemoveFence(oldFence, updateWorld: false);
 
-                int lowestAltitude = node.GetAdjacentGroundNodes8().Min(n => n.BaseAltitude);
-                if (i == 0) node.SetAltitude(altitude);
-                else
-                {
-                    altitude--;
-                    node.SetAltitude(HelperFunctions.GetSlopeHeights(altitude, HelperFunctions.GetOppositeDirection(direction)));
-                }
+                bool isAboveTerrain = !isLast && node.MaxAltitude < altitude;
+                if (isAboveTerrain) node = world.BuildAirNode(coordinates[i], altitude + 1, surface, updateWorld: false);
+
+                if (isPlatform) node.SetAltitude(altitude);
+                else node.SetAltitude(HelperFunctions.GetSlopeHeights(altitude, HelperFunctions.GetOppositeDirection(direction)));
                 node.SetSurface(surface);
-                foreach (Direction side in HelperFunctions.GetSides())
-                    for (int y = lowestAltitude; y <= altitude; y++)
-                        node.SetBlockWallMaterial(side, y, wallMaterial);
+                if (!isAboveTerrain) node.SetBlockWallMaterials(wallMaterial);
+
+                world.BuildFence(fence, node, HelperFunctions.GetNextSideDirection(direction), height: 1, updateWorld: false);
+                world.BuildFence(fence, node, HelperFunctions.GetPreviousSideDirection(direction), height: 1, updateWorld: false);
             }
 
             DynamicNode endNode = world.GetGroundNode(coordinates.Last());

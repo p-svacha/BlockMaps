@@ -194,6 +194,17 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Sets the material of all block walls that are higher than the ground around this node.
+        /// </summary>
+        public void SetBlockWallMaterials(WallMaterialDef material)
+        {
+            int lowestAltitude = GetAdjacentGroundNodes8().Min(n => n.BaseAltitude);
+            foreach (Direction side in HelperFunctions.GetSides())
+                for (int i = lowestAltitude; i < MaxAltitude; i++)
+                    SetBlockWallMaterial(side, i, material);
+        }
+
+        /// <summary>
         /// Hands over the changed materials of all block walls below the given altitude to another node on the same coordinate.
         /// </summary>
         public void TransferBlockWallMaterials(DynamicNode targetNode, int maxAltitude)

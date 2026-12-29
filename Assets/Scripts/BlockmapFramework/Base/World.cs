@@ -495,7 +495,7 @@ namespace BlockmapFramework
                 {
                     WaterNode hitNode = GetWaterNode(HoveredWorldCoordinates);
 
-                    if (hitNode != null && hitNode.IsExploredBy(ActiveVisionActor))
+                    if (hitNode != null && hitNode.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
                     {
                         if (hitNode.GroundNode.IsCenterUnderWater)
                         {

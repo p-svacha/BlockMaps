@@ -42,7 +42,8 @@ namespace BlockmapFramework
                     DynamicNode targetNode = Chunk.World.GetGroundNode(Chunk.GetWorldCoordinates(new Vector2Int(x, y)));
 
                     int visibility;
-                    if (targetNode != null && targetNode.IsVisibleBy(player)) visibility = 2; // 2 = visible
+                    if (targetNode?.WaterNode != null && targetNode.WaterNode.IsHiddenByVisionCutoff) visibility = 0;
+                    else if (targetNode != null && targetNode.IsVisibleBy(player)) visibility = 2; // 2 = visible
                     else if (targetNode != null && targetNode.IsExploredBy(player)) visibility = 1; // 1 = fog of war
                     else visibility = 0; // 0 = unexplored
                     surfaceVisibilityArray.Add(visibility);
