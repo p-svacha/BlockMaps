@@ -20,6 +20,7 @@ namespace BlockmapFramework
 
         public MeshRenderer Renderer { get; private set; }
         private float[] MultiOverlayColorIndices;
+        private float[] TileVisibility;
 
         protected void OnInit(Chunk chunk)
         {
@@ -30,6 +31,7 @@ namespace BlockmapFramework
 
             MultiOverlayColorIndices = new float[256];
             for (int i = 0; i < MultiOverlayColorIndices.Length; i++) MultiOverlayColorIndices[i] = -1;
+            TileVisibility = new float[(chunk.Size + 2) * (chunk.Size + 2)];
         }
 
         public virtual void OnMeshApplied()
@@ -40,7 +42,51 @@ namespace BlockmapFramework
             SetChunkShaderValues();
             Renderer.SetPropertyBlock(MaterialPropertyBlock);
         }
+
+        /// <summary>
+        /// Shows, hides or darkens (fog of war) everything in this mesh according to the vision of the given actor.
+        /// </summary>
         public abstract void SetVisibility(Actor activeVisionActor);
+
+        /// <summary>
+        /// Passes the visibility of all coordinates on the chunk and right next to it to the shader. The function returns the visibility of a world coordinate.
+        /// </summary>
+        protected void SetTileVisibility(System.Func<Vector2Int, VisibilityType> getVisibility)
+        {
+            int index = 0;
+            for (int x = -1; x <= Chunk.Size; x++)
+            {
+                for (int y = -1; y <= Chunk.Size; y++)
+                {
+                    TileVisibility[index] = (int)getVisibility(Chunk.GetWorldCoordinates(new Vector2Int(x, y))); // The shader uses the values of the enum
+                    index++;
+                }
+            }
+
+            Renderer.GetPropertyBlock(MaterialPropertyBlock);
+
+            MaterialPropertyBlock.SetVectorArray("_PlayerColors", World.GetAllActors().Select(x => HelperFunctions.ColorToVec4(x.Color)).ToArray());
+            MaterialPropertyBlock.SetFloat("_FullVisibility", 0);
+            MaterialPropertyBlock.SetFloatArray("_TileVisibility", TileVisibility);
+
+            Renderer.SetPropertyBlock(MaterialPropertyBlock);
+        }
+
+        /// <summary>
+        /// Returns the best visibility of all nodes on the given coordinate and altitude.
+        /// </summary>
+        protected VisibilityType GetVisibilityOnAltitude(Vector2Int worldCoordinates, int altitude, Actor activeVisionActor)
+        {
+            VisibilityType visibility = VisibilityType.Unrevealed;
+            foreach (BlockmapNode node in World.GetNodes(worldCoordinates))
+            {
+                if (node.BaseAltitude != altitude) continue;
+
+                VisibilityType nodeVisibility = node.GetVisibility(activeVisionActor);
+                if (nodeVisibility > visibility) visibility = nodeVisibility;
+            }
+            return visibility;
+        }
 
         public void ShowTextures(bool show)
         {
@@ -132,16 +178,6 @@ namespace BlockmapFramework
 
             // Initial values
             MaterialPropertyBlock.SetFloatArray("_MultiOverlayColorIndices", MultiOverlayColorIndices);
-
-            Renderer.SetPropertyBlock(MaterialPropertyBlock);
-        }
-        protected void SetShaderVisibilityData(List<float> visibilityArray)
-        {
-            Renderer.GetPropertyBlock(MaterialPropertyBlock);
-
-            MaterialPropertyBlock.SetVectorArray("_PlayerColors", World.GetAllActors().Select(x => HelperFunctions.ColorToVec4(x.Color)).ToArray());
-            MaterialPropertyBlock.SetFloat("_FullVisibility", 0);
-            MaterialPropertyBlock.SetFloatArray("_TileVisibility", visibilityArray);
 
             Renderer.SetPropertyBlock(MaterialPropertyBlock);
         }

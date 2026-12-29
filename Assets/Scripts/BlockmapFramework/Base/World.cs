@@ -1661,18 +1661,10 @@ namespace BlockmapFramework
         }
         public void RemoveGhostMarkers(Actor actor, HashSet<BlockmapNode> nodes) // Removes all ghost markers for the given actor that touch one of the given nodes
         {
-            foreach (BlockmapNode n in nodes)
+            foreach (Entity ghostMarker in actor.GhostMarkers.Where(g => g.OccupiedNodes.Any(n => nodes.Contains(n))).ToList())
             {
-                List<Entity> removedGhostMarkers = new List<Entity>();
-                foreach (Entity ghostMarker in actor.GhostMarkers)
-                {
-                    if (ghostMarker.OccupiedNodes.Contains(n))
-                    {
-                        ghostMarker.DestroyGameObject();
-                        removedGhostMarkers.Add(ghostMarker);
-                    }
-                }
-                foreach (Entity removedGhostMarker in removedGhostMarkers) actor.GhostMarkers.Remove(removedGhostMarker);
+                ghostMarker.DestroyGameObject();
+                actor.GhostMarkers.Remove(ghostMarker);
             }
         }
 

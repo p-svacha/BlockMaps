@@ -777,7 +777,11 @@ namespace BlockmapFramework
         /// Returns if this entity is currently being seen by any entity of the given actor. 
         /// <br/>ATTENTION: Use IsVisibleBy to check full visibility - this is just for checking entity to entity vision.
         /// </summary>
-        public bool IsSeenByEntityFrom(Actor actor) => SeenBy.Any(e => e.Actor == actor);
+        public bool IsSeenByEntityFrom(Actor actor)
+        {
+            foreach (Entity e in SeenBy) if (e.Actor == actor) return true;
+            return false;
+        }
 
         public void AddVisionBy(Entity e)
         {
@@ -797,12 +801,12 @@ namespace BlockmapFramework
             ExploredBy.Remove(p);
         }
 
-        public bool IsVisibleBy(Actor actor)
+        public bool IsVisibleBy(Actor actor) // Called for each node when drawing a chunk, so no LINQ
         {
             if (actor == null) return true; // Everything is visible
-            if (Zones.Any(x => x.ProvidesVision && x.Actor == actor)) return true; // Node is in a zone of actor that provides vision
+            foreach (Zone z in Zones) if (z.ProvidesVision && z.Actor == actor) return true; // Node is in a zone of actor that provides vision
             if (IsSeenByEntityFrom(actor)) return true; // Node is seen by an entity of given actor
-            if (Entities.Where(e => e.BlocksVision()).Any(e => e.IsVisibleBy(actor))) return true; // A vision-blocking entity on this node is visible
+            foreach (Entity e in Entities) if (e.BlocksVision() && e.IsVisibleBy(actor)) return true; // A vision-blocking entity on this node is visible
 
             return false;
         }

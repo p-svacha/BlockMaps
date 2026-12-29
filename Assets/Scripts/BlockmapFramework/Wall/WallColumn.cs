@@ -161,10 +161,6 @@ namespace BlockmapFramework
         {
             foreach (Wall wall in Walls) wall.RemoveVisionBy(e);
         }
-        public void AddExploredBy(Actor actor)
-        {
-            foreach (Wall wall in Walls) wall.AddExploredBy(actor);
-        }
 
         #endregion
 

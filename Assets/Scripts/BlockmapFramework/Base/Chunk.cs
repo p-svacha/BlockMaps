@@ -422,7 +422,7 @@ namespace BlockmapFramework
         }
         public DynamicNode GetGroundNode(int x, int y)
         {
-            return DynamicNodes[x, y].FirstOrDefault(n => n.IsGround);
+            return DynamicNodes[x, y].Find(n => n.IsGround);
         }
         public DynamicNode GetGroundNode(Vector2Int localCoordinates)
         {

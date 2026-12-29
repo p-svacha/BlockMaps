@@ -205,14 +205,8 @@ namespace BlockmapFramework
         // Performance Profilers
         static readonly ProfilerMarker pm_SetOriginNode = new ProfilerMarker("SetOriginNode");
         static readonly ProfilerMarker pm_UpdateVision = new ProfilerMarker("UpdateVision");
-        static readonly ProfilerMarker pm_GetCurrentVision = new ProfilerMarker("GetCurrentVision");
-        static readonly ProfilerMarker pm_Look = new ProfilerMarker("Look");
-        static readonly ProfilerMarker pm_AggregateVisionData = new ProfilerMarker("Aggregate Vision Data");
-        static readonly ProfilerMarker pm_GetWorldCenters = new ProfilerMarker("Get World Centers");
-        static readonly ProfilerMarker pm_GetTargetNodes = new ProfilerMarker("Get Target Nodes");
-        static readonly ProfilerMarker pm_GetTargetWalls = new ProfilerMarker("Get Target Walls");
+        static readonly ProfilerMarker pm_CalculateVision = new ProfilerMarker("CalculateVision");
         static readonly ProfilerMarker pm_HandleVisibilityChange = new ProfilerMarker("HandleVisibilityChange");
-        static readonly ProfilerMarker pm_ResetExploredUntilNotSeenOnLastKnownPositionEntities = new ProfilerMarker("ResetExploredUntilNotSeenOnLastKnownPositionEntities");
 
         #region Initialize
 
@@ -1166,71 +1160,30 @@ namespace BlockmapFramework
 
             HashSet<Chunk> changedVisibilityChunks = new HashSet<Chunk>();
 
-            // Remove entity vision from previously visible nodes, entities and walls
-            VisionData previousVision = CurrentVision;
-            foreach (BlockmapNode n in previousVision.VisibleNodes) n.RemoveVisionBy(this);
-            foreach (Entity e in previousVision.VisibleEntities) e.RemoveVisionBy(this);
-            foreach (WallColumn c in previousVision.VisibleWallColumns) c.RemoveVisionBy(this);
+            // Remove entity vision from everything that was visible before
+            foreach (BlockmapNode n in CurrentVision.VisibleNodes) n.RemoveVisionBy(this);
+            foreach (Entity e in CurrentVision.VisibleEntities) e.RemoveVisionBy(this);
+            foreach (WallColumn c in CurrentVision.VisibleWallColumns) c.RemoveVisionBy(this);
+            AddChunksWithVision(changedVisibilityChunks);
 
-            // Add chunks from old vision to changedVisibilityChunks
-            foreach (BlockmapNode n in previousVision.VisibleNodes) changedVisibilityChunks.Add(n.Chunk);
-            foreach (Entity e in previousVision.VisibleEntities.Where(e => e.IsInWorld)) changedVisibilityChunks.Add(e.Chunk);
-            foreach (WallColumn c in previousVision.VisibleWallColumns) changedVisibilityChunks.Add(c.Chunk);
+            // Get everything that this entity currently sees
+            pm_CalculateVision.Begin();
+            CurrentVision = CanSee ? new VisionCalculator(this, debugVisionRays).GetVision() : new VisionData();
+            pm_CalculateVision.End();
 
-            // Get list of everything that this entity currently sees
-            pm_GetCurrentVision.Begin();
-            CurrentVision = GetCurrentVision(debugVisionRays);
-            //Debug.Log($"Vision for {Label}:\n{CurrentVision}");
-            pm_GetCurrentVision.End();
-
+            // Add entity vision to everything that is visible now
             pm_HandleVisibilityChange.Begin();
-            // Add entitiy vision to visible nodes
-
-            // Set nodes from vision as visible
             foreach (BlockmapNode n in CurrentVision.VisibleNodes) n.AddVisionBy(this);
+            foreach (Entity e in CurrentVision.VisibleEntities) e.AddVisionBy(this);
+            foreach (WallColumn c in CurrentVision.VisibleWallColumns) c.AddVisionBy(this);
+            AddChunksWithVision(changedVisibilityChunks);
 
             // Set nodes as explored that are explored by this entity but not visible (in fog of war)
             foreach (BlockmapNode n in CurrentVision.ExploredNodes) n.AddExploredBy(Actor);
 
-            // Update last known position and rotation of all currently visible entities
-            foreach (Entity e in CurrentVision.VisibleEntities) e.AddVisionBy(this);
-
-            // Add entity vision to visible walls
-            foreach (WallColumn c in CurrentVision.VisibleWallColumns) c.AddVisionBy(this);
-
-            // Set walls as explored
-            foreach (WallColumn c in CurrentVision.ExploredWallColumns) c.AddExploredBy(Actor);
-
-            // If we see a node that had "ExploredUntilNotSeenOnLastKnownPosition" entities on it that we have last seen there, remove their last known position
-            pm_ResetExploredUntilNotSeenOnLastKnownPositionEntities.Begin();
-            foreach (BlockmapNode n in CurrentVision.VisibleNodes)
-            {
-                foreach (Entity e in World.GetAllEntities())
-                {
-                    if (e.ExploredBehaviour == ExploredBehaviour.ExploredUntilNotSeenOnLastKnownPosition)
-                    {
-                        if (e.IsExploredBy(Actor))
-                        {
-                            if (!e.IsVisibleBy(Actor))
-                            {
-                                if (e.GetLastSeenInfo(Actor).OriginNode == n)
-                                {
-                                    e.RemoveLastSeenInformationFor(Actor);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            pm_ResetExploredUntilNotSeenOnLastKnownPositionEntities.End();
-
-            // Remove ghost markers on nodes that are now visible
+            // Forget everything that is not where we last saw it anymore
+            foreach (Entity e in World.GetAllEntities()) e.ForgetIfGone(Actor, CurrentVision.VisibleNodes);
             World.RemoveGhostMarkers(Actor, CurrentVision.VisibleNodes);
-
-            // Add chunks from new vision to changedVisibilityChunks
-            foreach (BlockmapNode n in CurrentVision.VisibleNodes) changedVisibilityChunks.Add(n.Chunk);
-            foreach (Entity e in CurrentVision.VisibleEntities) changedVisibilityChunks.Add(e.Chunk);
-            foreach (WallColumn c in CurrentVision.VisibleWallColumns) changedVisibilityChunks.Add(c.Chunk);
 
             foreach (Chunk c in changedVisibilityChunks) World.OnVisibilityChanged(c, Actor);
 
@@ -1239,294 +1192,13 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Shoots rays from the entity's current position towards all nodes, entities and walls within vision range.
-        /// <br/>Returns several lists containing information about what objects are currenlty visible or should be marked as explored.
+        /// Adds all chunks to the given set that contain something this entity currently sees.
         /// </summary>
-        private VisionData GetCurrentVision(bool debugVisionRays = false)
+        private void AddChunksWithVision(HashSet<Chunk> chunks)
         {
-            VisionData finalVision = new VisionData();
-            if (!CanSee) return finalVision; // This entity cannot see
-
-            // Cache some values
-            float visionRangeSquared = VisionRange * VisionRange;
-            Vector2Int originCoordinates = OriginNode.WorldCoordinates;
-            List<Entity> checkedEntities = new List<Entity>();
-            Vector3 visionRaySource = GetEyePosition();
-
-            // Iterate through all world coordinates that could possibly be within vision range
-            int start = (int)(-VisionRange - 1);
-            for (int x = start; x <= VisionRange; x++)
-            {
-                for (int y = start; y <= VisionRange; y++)
-                {
-                    Vector2Int targetWorldCoordinates = new Vector2Int(originCoordinates.x + x, originCoordinates.y + y);
-                    if (!World.IsInWorld(targetWorldCoordinates)) continue;
-
-                    // Shoot ray at all nodes on coordinate
-                    pm_GetTargetNodes.Begin();
-                    List<BlockmapNode> targetNodes = World.GetNodes(targetWorldCoordinates);
-                    pm_GetTargetNodes.End();
-                    foreach (BlockmapNode targetNode in targetNodes)
-                    {
-                        Vector3 nodeRayTargetPosition = targetNode.MeshCenterWorldPosition;
-                        if ((nodeRayTargetPosition - visionRaySource).sqrMagnitude > visionRangeSquared) continue;
-
-                        pm_Look.Begin();
-                        VisionData nodeRayVision = Look(visionRaySource, nodeRayTargetPosition, debugVisionRays);
-                        pm_Look.End();
-
-                        pm_AggregateVisionData.Begin();
-                        finalVision.AddVisionData(nodeRayVision);
-                        pm_AggregateVisionData.End();
-
-                        // Shoot ray at all entities on node
-                        foreach (Entity e in targetNode.Entities)
-                        {
-                            if (e.Actor == Actor) continue; // Don't check for entities of the same actor since they see them anyway
-                            if (checkedEntities.Contains(e)) continue;
-
-                            pm_GetWorldCenters.Begin();
-                            Vector3 entityCenter = e.GetWorldCenter();
-                            pm_GetWorldCenters.End();
-                            if ((entityCenter - visionRaySource).sqrMagnitude > visionRangeSquared) continue;
-                            
-
-                            pm_Look.Begin();
-                            VisionData entityRayVision = Look(visionRaySource, entityCenter, debugVisionRays);
-                            pm_Look.End();
-
-                            pm_AggregateVisionData.Begin();
-                            finalVision.AddVisionData(entityRayVision);
-                            checkedEntities.Add(e);
-                            pm_AggregateVisionData.End();
-                        }
-                    }
-
-                    // Shoot rays at all wall columns on coordinate, one wall after the other until the column is seen
-                    pm_GetTargetWalls.Begin();
-                    List<WallColumn> targetWallColumns = World.GetWallColumns(targetWorldCoordinates);
-                    pm_GetTargetWalls.End();
-                    foreach (WallColumn wallColumn in targetWallColumns)
-                    {
-                        if (!wallColumn.IsFacing(visionRaySource)) continue; // Column can't be seen from here
-
-                        foreach (Wall wall in wallColumn.Walls)
-                        {
-                            if (finalVision.WallColumnVision.ContainsKey(wallColumn)) break; // Column is already seen
-
-                            pm_GetWorldCenters.Begin();
-                            Vector3 wallCenter = wall.GetCenterWorldPosition();
-                            pm_GetWorldCenters.End();
-                            if ((wallCenter - visionRaySource).sqrMagnitude > visionRangeSquared) continue;
-
-                            pm_Look.Begin();
-                            VisionData wallRayVision = Look(visionRaySource, wallCenter, debugVisionRays);
-                            pm_Look.End();
-
-                            pm_AggregateVisionData.Begin();
-                            finalVision.AddVisionData(wallRayVision);
-                            pm_AggregateVisionData.End();
-                        }
-                    }
-                }
-            }
-
-            // Add all nodes to the current vision that are reachable from the entity's current position
-            foreach(Transition t in OriginNode.Transitions)
-            {
-                BlockmapNode reachableNode = t.To;
-                finalVision.AddVisibleNode(reachableNode);
-            }
-
-            // Add all entities on the same node. The rays never hit them because they start inside of them.
-            foreach (Entity e in OriginNode.Entities)
-            {
-                if (e != this && e.OccupiedNodes.Contains(OriginNode)) finalVision.AddVisibleEntity(e); // Entities moving towards this node are already in the list too
-            }
-
-            // Return final vision
-            return finalVision;
-        }
-
-        /// <summary>
-        /// Shoots a vision ray from this entity's eyes at the given target world position with a range equal to this entity's vision range.
-        /// <br/> Returns the vision data containing all objects that are visible and explored from this raycast.
-        /// </summary>
-        private VisionData Look(Vector3 sourcePosition, Vector3 targetPosition, bool debugVisionRay = false)
-        {
-            VisionData vision = new VisionData();
-
-            // Create a ray from eye to target with VisionRange as max range
-            Vector3 direction = targetPosition - sourcePosition;
-
-            Ray ray = new Ray(sourcePosition, direction);
-            int layerMask = (1 << World.Layer_NodeMesh) |
-                    (1 << World.Layer_WaterMesh) | (1 << World.Layer_EntityVisionCollider) |
-                    (1 << World.Layer_FenceMesh) | (1 << World.Layer_WallVisionCollider);
-            RaycastHit[] hits = Physics.RaycastAll(ray, VisionRange, layerMask);
-
-            // Things standing on a node start at the exact same height as the underside of an air node, so make sure that the node always comes first
-            System.Array.Sort(hits, (a, b) => GetVisionHitDistance(a).CompareTo(GetVisionHitDistance(b)));
-
-            foreach (RaycastHit hit in hits)
-            {
-                GameObject objectHit = hit.transform.gameObject;
-
-                // Hit node
-                if (objectHit.layer == World.Layer_NodeMesh)
-                {
-                    DynamicNode hitNode = World.GetDynamicNodeFromRaycastHit(hit);
-
-                    if (hitNode == null) return vision; // Somehow we couldn't detect what node we hit => just stop search
-
-                    // Seeing a node from below (its underside or its side from a lower position) only marks it as explored
-                    if (hit.normal.y < -0.01f || (hit.normal.y < 0.01f && sourcePosition.y < hitNode.BaseWorldAltitude))
-                    {
-                        vision.AddExploredNode(hitNode);
-
-                        if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
-                        return vision;
-                    }
-
-                    // Mark this node as visible
-                    vision.AddVisibleNode(hitNode);
-
-                    // If the node has an entity with node-based visibility on it, add it to the vision too
-                    foreach (Entity e in hitNode.Entities.Where(e => e.Def.VisionColliderType == VisionColliderType.NodeBased))
-                        vision.AddVisibleEntity(e);
-
-                    // Stop search as nodes always block vision
-                    if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
-                    return vision;
-                }
-
-                // Hit water node
-                if (objectHit.layer == World.Layer_WaterMesh)
-                {
-                    // Get position of where we hit
-                    Vector3 hitPosition = hit.point;
-                    Vector2Int hitWorldCoordinates = World.GetWorldCoordinates(hitPosition);
-                    WaterNode hitWaterNode = World.GetWaterNode(hitWorldCoordinates);
-
-                    if(hitWaterNode == null) return vision; // Somehow we couldn't detect what water node we hit => just stop search
-
-                    // Mark the water node as visible
-                    vision.AddVisibleNode(hitWaterNode);
-
-                    // Mark the ground node below the water node as visible
-                    vision.AddVisibleNode(hitWaterNode.GroundNode);
-
-                    // If the node has an entity with node-based visibility on it, add it to the vision too
-                    foreach (Entity e in hitWaterNode.Entities.Where(e => e.Def.VisionColliderType == VisionColliderType.NodeBased))
-                        vision.AddVisibleEntity(e);
-
-                    // Stop search as water nodes always block vision
-                    if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
-                    return vision;
-                }
-
-                // Hit entity (vision collider)
-                if (objectHit.layer == World.Layer_EntityVisionCollider)
-                {
-                    // Get the entity we hit from the collider
-                    WorldObjectCollider worldObjectColliderHit = objectHit.GetComponent<WorldObjectCollider>();
-                    Entity hitEntity = (Entity)worldObjectColliderHit.Object;
-
-                    // If the thing we hit is ourselves, go to the next thing
-                    if (hitEntity == this) continue;
-
-                    // Mark entity as visible
-                    vision.AddVisibleEntity(hitEntity);
-
-                    // Mark all nodes that the entity stands on as explored
-                    foreach (BlockmapNode n in hitEntity.OccupiedNodes) vision.AddExploredNode(n);
-
-                    if (!hitEntity.BlocksVision(worldObjectColliderHit)) continue; // Continue search if entity doesn't block vision
-                    else
-                    {
-                        if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
-                        return vision; // End search if entity blocks vision
-                    }
-                }
-
-                // Hit fence
-                if (objectHit.layer == World.Layer_FenceMesh)
-                {
-                    Fence hitFence = World.GetFenceFromRaycastHit(hit);
-
-                    if (hitFence == null) return vision; // Somehow we couldn't detect what fence we hit => just stop search
-
-                    // Mark node that fence is on as explored
-                    vision.AddExploredNode(hitFence.Node);
-
-                    if (!hitFence.BlocksVision) continue; // Continue search if fence doesn't block vision
-                    else
-                    {
-                        if(debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
-                        return vision; // End search if fence blocks vision
-                    }
-                }
-
-                // Hit wall
-                if (objectHit.layer == World.Layer_WallVisionCollider)
-                {
-                    WallColumn hitWallColumn = World.GetWallColumnFromRaycastHit(hit);
-
-                    // Mark full wall column as visible
-                    vision.AddVisibleWallColumn(hitWallColumn);
-
-                    // Mark all nodes next to block walls as explored
-                    foreach (BlockmapNode n in hitWallColumn.RevealingNodes) vision.AddExploredNode(n);
-
-                    if (!hitWallColumn.BlocksVision) continue; // Continue search if wall doesn't block vision
-                    else
-                    {
-                        if (debugVisionRay) ShowDebugBlockedVisionRay(sourcePosition, targetPosition, hit.point);
-                        return vision; // End search if wall blocks vision
-                    }
-                }
-            }
-
-            // Nothing more to see
-            if (debugVisionRay) ShowDebugUnblockedVisionRay(sourcePosition, targetPosition, vision.ExploredNodes.Count > 0 || vision.ExploredWallColumns.Count > 0 ? Color.green : Color.blue);
-            return vision;
-        }
-
-        /// <summary>
-        /// Returns the distance used to order the hits of a vision ray. Nodes count as slightly closer, so they come before everything that starts at the same position.
-        /// </summary>
-        private float GetVisionHitDistance(RaycastHit hit) => hit.transform.gameObject.layer == World.Layer_NodeMesh ? hit.distance - 0.001f : hit.distance;
-
-        private void ShowDebugBlockedVisionRay(Vector3 source, Vector3 rayTarget, Vector3 blockedHitPoint)
-        {
-            float debugDrawDuration = 60f; // seconds
-
-            Color segment1Color = Color.yellow;
-            Vector3 segment1Source = source;
-            Vector3 segment1Target = blockedHitPoint;
-            Debug.DrawRay(segment1Source, segment1Target - segment1Source, segment1Color, debugDrawDuration);
-
-            Color segment2Color = Color.red;
-            Vector3 segment2Source = blockedHitPoint;
-            Vector3 segment2Target = rayTarget;
-            Debug.DrawRay(segment2Source, segment2Target - segment2Source, segment2Color, debugDrawDuration);
-        }
-        private void ShowDebugUnblockedVisionRay(Vector3 source, Vector3 rayTarget, Color c)
-        {
-            float debugDrawDuration = 60f; // seconds
-            Debug.DrawRay(source, rayTarget - source, c, debugDrawDuration);
-
-        }
-
-        /// <summary>
-        /// Returns the world position at which the "eyes" of this entity currently located.
-        /// <br/> Rays for calculating vision are shot from this position.
-        /// </summary>
-        private Vector3 GetEyePosition()
-        {
-            if (Dimensions.x != 1 || Dimensions.z != 1) throw new System.Exception("Eye position not yet implemented for entities bigger than 1x1");
-
-            return GetWorldPosition(OriginNode, Rotation, Height, IsMirrored) + new Vector3(0f, (Dimensions.y * World.NodeHeight) - (World.NodeHeight * 0.4f), 0f);
+            foreach (BlockmapNode n in CurrentVision.VisibleNodes) chunks.Add(n.Chunk);
+            foreach (Entity e in CurrentVision.VisibleEntities) if (e.IsInWorld) chunks.Add(e.Chunk);
+            foreach (WallColumn c in CurrentVision.VisibleWallColumns) chunks.Add(c.Chunk);
         }
 
         #endregion
@@ -1838,6 +1510,18 @@ namespace BlockmapFramework
         public void RemoveLastSeenInformationFor(Actor actor)
         {
             LastSeenInfo[actor] = null;
+        }
+
+        /// <summary>
+        /// Removes the "last seen information" for the given actor if they now see the node where they last saw this entity, but not the entity itself.
+        /// </summary>
+        private void ForgetIfGone(Actor actor, HashSet<BlockmapNode> visibleNodes)
+        {
+            if (ExploredBehaviour != ExploredBehaviour.ExploredUntilNotSeenOnLastKnownPosition) return;
+            if (LastSeenInfo[actor] == null || !visibleNodes.Contains(LastSeenInfo[actor].OriginNode)) return;
+            if (IsVisibleBy(actor)) return;
+
+            RemoveLastSeenInformationFor(actor);
         }
 
         #endregion

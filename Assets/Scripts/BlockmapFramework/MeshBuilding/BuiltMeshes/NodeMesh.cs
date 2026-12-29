@@ -141,28 +141,13 @@ namespace BlockmapFramework
 
         public override void SetVisibility(Actor activeVisionActor)
         {
-            // Define visibility array, for each world coordinate (including all world coordinates of chunk):
-            // 0 = not rendered
-            // 1 = fog of war (tinted / sometimes transparent)
-            // 2 = visible
-            List<float> visibilityArray = new List<float>();
-            for (int x = -1; x <= Chunk.Size; x++)
-            {
-                for (int y = -1; y <= Chunk.Size; y++)
-                {
-                    DynamicNode node = World.GetDynamicNode(Chunk.GetWorldCoordinates(new Vector2Int(x, y)), Layer);
-                    VisibilityType nodeVisibility = node == null ? VisibilityType.Unrevealed : node.GetVisibility(activeVisionActor);
+            SetTileVisibility(coordinates => GetVisibility(coordinates, activeVisionActor));
+        }
 
-                    int visibility = 0;
-                    if (nodeVisibility == VisibilityType.Visible) visibility = 2;
-                    else if (nodeVisibility == VisibilityType.FogOfWar) visibility = 1;
-
-                    visibilityArray.Add(visibility);
-                }
-            }
-
-            // Pass to shader
-            SetShaderVisibilityData(visibilityArray);
+        private VisibilityType GetVisibility(Vector2Int worldCoordinates, Actor activeVisionActor)
+        {
+            DynamicNode node = World.GetDynamicNode(worldCoordinates, Layer);
+            return node == null ? VisibilityType.Unrevealed : node.GetVisibility(activeVisionActor);
         }
 
         private DynamicNode GetNode(Vector2Int localCoordinates) => Chunk.GetDynamicNode(localCoordinates, Layer);

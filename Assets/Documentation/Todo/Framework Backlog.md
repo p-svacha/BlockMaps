@@ -18,23 +18,14 @@
 ## Vision
 - Do the points below together as one bigger vision rework
 - See more in general, playtests feel too restricted (more lenient rays, maybe also a higher vision range in CTF)
-- Currently there are 2 main issues with vision
-	- It is not very performant, sometimes there's slightly noticeable FPS spikes when updating vision
-	- It is too strict. Often things, that feel like should be visible from a characters perspective, are not. Mostly due to the 1-ray-rule per object. It should be a bit more lenient
+- It is too strict. Often things, that feel like should be visible from a characters perspective, are not. Mostly due to the 1-ray-rule per object. It should be a bit more lenient
 - Walls adjacent to vision blocking entities should be visible if node is visible
 	- maybe make walls on explored nodes also explored by default
 - Vision blind spots: single nodes or wall columns sometimes stay hidden although they should be visible, because only their center is checked
 	- shoot more rays at other points of the node / wall column, but only if the first one missed (idea was retired before because of performance). or use different ray source point, but target probably makes more sense.
 	- Especially big entities should have multiple rays shot at them
 	- nodes maybe shoot nodes at corners too?
-- Make vision system optional
-	- i.e. Ecosystem sim won't need it / can't afford its performance cost
 - Make vision radius of entities based on their dimensions
-- Currently, vision rays ALWAYS use Raycast.All. Check if that is really needed.
-	- When thinking about it, checking vision on a vision-blocking object, Raycast should be enough. Either you hit the desired object and it is visible, or you don't and it is not.
-		- This would go hand in hand with changing the vision system, so that vision is really checked for individual objects, and Look could no longer give vision to a random other thing when actually checking for a different thing. Because currently you might get vision to something, just because another thing is where it is and the ray to there hits the first thing. Or that was the case, not sure if it still is.
-	- RaycastAll is still needed for see-through things ofc.
-	- Also because vision updates can be kinda slow at times right now with many elements in range
 - When standing on a rooftop at the very edge, inner walls below you on the same coordinate aren't visible currently. This feels wrong, and came up again in a CTF playtest. Standing at an edge with a wall underneath you, that wall should be visible. Generally you should be able to look "straight down" from an edge.
 	- Also the node adjacent below should be visible for climb down (already is if right adjacent, so is ok)
 

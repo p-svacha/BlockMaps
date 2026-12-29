@@ -31,27 +31,22 @@ namespace BlockmapFramework
         }
 
 
-        public override void SetVisibility(Actor player) // same as SurfaceNode
+        public override void SetVisibility(Actor activeVisionActor)
         {
-            // Define surface visibility array based on node visibility
-            List<float> surfaceVisibilityArray = new List<float>();
-            for (int x = -1; x <= Chunk.Size; x++)
-            {
-                for (int y = -1; y <= Chunk.Size; y++)
-                {
-                    DynamicNode targetNode = Chunk.World.GetGroundNode(Chunk.GetWorldCoordinates(new Vector2Int(x, y)));
+            SetTileVisibility(coordinates => GetVisibility(coordinates, activeVisionActor));
+        }
 
-                    int visibility;
-                    if (targetNode?.WaterNode != null && targetNode.WaterNode.IsHiddenByVisionCutoff) visibility = 0;
-                    else if (targetNode != null && targetNode.IsVisibleBy(player)) visibility = 2; // 2 = visible
-                    else if (targetNode != null && targetNode.IsExploredBy(player)) visibility = 1; // 1 = fog of war
-                    else visibility = 0; // 0 = unexplored
-                    surfaceVisibilityArray.Add(visibility);
-                }
-            }
-
-            // Pass to shader
-            SetShaderVisibilityData(surfaceVisibilityArray);
+        /// <summary>
+        /// Water is drawn according to the visibility of the ground below.
+        /// </summary>
+        private VisibilityType GetVisibility(Vector2Int worldCoordinates, Actor activeVisionActor)
+        {
+            DynamicNode groundNode = World.GetGroundNode(worldCoordinates);
+            if (groundNode == null) return VisibilityType.Unrevealed;
+            if (groundNode.WaterNode != null && groundNode.WaterNode.IsHiddenByVisionCutoff) return VisibilityType.Unrevealed;
+            if (groundNode.IsVisibleBy(activeVisionActor)) return VisibilityType.Visible;
+            if (groundNode.IsExploredBy(activeVisionActor)) return VisibilityType.FogOfWar;
+            return VisibilityType.Unrevealed;
         }
     }
 }

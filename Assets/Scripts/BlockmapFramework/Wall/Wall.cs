@@ -184,12 +184,12 @@ namespace BlockmapFramework
             ExploredBy.Remove(p);
         }
 
-        public bool IsVisibleBy(Actor actor)
+        public bool IsVisibleBy(Actor actor) // Called for each wall when drawing a chunk, so no LINQ
         {
             if (actor == null) return true; // Everything is visible
-            if (Zones.Any(x => x.ProvidesVision && x.Actor == actor)) return true; // Node is in a zone of actor that provides vision
-            if (SeenBy.FirstOrDefault(x => x.Actor == actor) != null) return true; // Wall is seen by an entity of given actor
-            if (RevealingNodes.Any(x => x.IsVisibleBy(actor))) return true; // A node next to this block wall is visible
+            foreach (Zone z in Zones) if (z.ProvidesVision && z.Actor == actor) return true; // Wall is in a zone of actor that provides vision
+            foreach (Entity e in SeenBy) if (e.Actor == actor) return true; // Wall is seen by an entity of given actor
+            foreach (BlockmapNode n in RevealingNodes) if (n.IsVisibleBy(actor)) return true; // A node next to this block wall is visible
 
             return false;
         }
@@ -197,7 +197,7 @@ namespace BlockmapFramework
         {
             if (actor == null) return true; // Everything is visible
             if (ExploredBy.Contains(actor)) return true;
-            if (RevealingNodes.Any(x => x.IsExploredBy(actor))) return true; // A node next to this block wall is explored
+            foreach (BlockmapNode n in RevealingNodes) if (n.IsExploredBy(actor)) return true; // A node next to this block wall is explored
 
             return false;
         }

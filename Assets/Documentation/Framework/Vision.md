@@ -18,4 +18,4 @@ The **visibility mode** of an entity decides how other actors can see it. Its ow
 - **Invisible**: never. Drawn slightly transparent for its own actor if it can move.
 - **Revealed**: always, no matter where it is.
 
-Code: `Entity.SetVisibilityMode()`, `Entity.GetCurrentVision()`, `Entity.Look()`
+Code: `Entity.SetVisibilityMode()`, `VisionCalculator` (what an entity sees), `Entity.UpdateVision()` (applies it)

@@ -76,8 +76,8 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 
 ## Vision
 
-- Ray-based against dedicated vision collider layers. Per actor: `Visible`, `FogOfWar` (explored), `Unrevealed`. Targets implement `IVisionTarget`.
-- Walls are seen per `WallColumn`: seeing one wall reveals the whole column, which also has the vision collider. The vision state itself is stored in the walls, so it survives rebuilding the columns. Block walls are also revealed by the node on top and the node in front of them, and seeing one explores these nodes. Nodes hit from below are only explored and end the ray, so nothing on them is revealed (`Entity.Look` orders nodes before things starting at the same height).
+- Ray-based against dedicated vision collider layers. Per actor: `Visible`, `FogOfWar` (explored), `Unrevealed`. Targets implement `IVisionTarget`. `VisionCalculator` shoots the rays and collects what an entity sees (`VisionData`), `Entity.UpdateVision()` applies it.
+- Walls are seen per `WallColumn`: seeing one wall reveals the whole column, which also has the vision collider. The vision state itself is stored in the walls, so it survives rebuilding the columns. Block walls are also revealed by the node on top and the node in front of them, and seeing one explores these nodes. Nodes hit from below are only explored and end the ray, so nothing on them is revealed (`VisionCalculator` orders nodes before things starting at the same height).
 - Vision cutoff also cuts solid bodies (`DynamicNode.IsHiddenByVisionCutoff`), `WallMeshGenerator` closes them with a flat face.
 - `World.ActiveVisionActor` is whose view is rendered; null means everything is shown.
 - `Entity.VisibilityMode` (starting value from the `EntityDef`, changed with `SetVisibilityMode()`): `Normal`, `Invisible` (only seen by its own actor) or `Revealed` (seen by everyone). Ask with `IsVisibleBy(actor)` / `IsHiddenFrom(actor)`.
