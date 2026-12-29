@@ -14,9 +14,12 @@ namespace BlockmapFramework.WorldGeneration
         public const int MAX_STAIRS_LENGTH = 8;
         private const int MAX_STAIRS_DIG_DEPTH = 2;
         private const int MAX_BRIDGE_LENGTH = 24; // Without stairs
-        private const int BRIDGE_CLEARANCE = 3; // Space between water and bridge, so that small characters can swim below
+        private const int THICKNESS = 1; // Of the solid blocks above the terrain
+        private const int MIN_BRIDGE_CLEARANCE = 1; // Space between water and underside of a bridge
+        private const int MAX_BRIDGE_CLEARANCE = 3; // High enough that small characters can swim below
         private const int PILLAR_INTERVAL = 4;
-        private const int MIN_BRIDGE_DISTANCE = 2; // To other walkways, because adjusting the terrain at the ends could disconnect them
+        private const float LADDER_CHANCE = 0.15f; // Per bridge
+        private const int MIN_BRIDGE_DISTANCE = 2; // To buildings and other walkways, because adjusting the terrain at the ends could disconnect them
 
         #region Plan
 
@@ -57,14 +60,21 @@ namespace BlockmapFramework.WorldGeneration
         }
 
         /// <summary>
-        /// Returns the plan for a bridge that leads over the water on the given coordinates, with stairs on both ends.
+        /// Returns the plan for a bridge with a random height that leads over the water on the given coordinates, with stairs on both ends.
+        /// <br/>It keeps some distance to nodes with one of the avoided surfaces.
         /// </summary>
-        public static Walkway GetBridge(World world, Vector2Int waterCoordinates, Direction direction, int width)
+        public static Walkway GetBridge(World world, Vector2Int waterCoordinates, Direction direction, int width, List<SurfaceDef> avoidedSurfaces = null)
+        {
+            List<int> clearances = Enumerable.Range(MIN_BRIDGE_CLEARANCE, MAX_BRIDGE_CLEARANCE - MIN_BRIDGE_CLEARANCE + 1).ToList().GetShuffledList();
+            return clearances.Select(c => GetBridge(world, waterCoordinates, direction, width, avoidedSurfaces, c)).FirstOrDefault(b => b != null);
+        }
+
+        private static Walkway GetBridge(World world, Vector2Int waterCoordinates, Direction direction, int width, List<SurfaceDef> avoidedSurfaces, int clearance)
         {
             WaterNode water = world.GetWaterNode(waterCoordinates);
             if (water == null) return null;
 
-            int altitude = water.WaterBody.ShoreHeight + BRIDGE_CLEARANCE;
+            int altitude = water.WaterBody.ShoreHeight + clearance + THICKNESS;
             WalkwayRow firstRow = new WalkwayRow(GetRow(waterCoordinates, direction, width), altitude, altitude);
             if (!CanBridgeOver(world, firstRow)) return null;
 
@@ -85,7 +95,7 @@ namespace BlockmapFramework.WorldGeneration
             Walkway bridge = new Walkway(direction, allRows, startStairs.EndGround.GetReversed(), endStairs.EndGround);
 
             Parcel area = Parcel.GetBounds(bridge.Coordinates).GetExpanded(world, MIN_BRIDGE_DISTANCE);
-            if (area.HasAny(world, n => n.SurfaceDef.HasStairsOnSlopes)) return null;
+            if (area.HasAny(world, n => n.SurfaceDef.HasStairsOnSlopes || (avoidedSurfaces != null && avoidedSurfaces.Contains(n.SurfaceDef)))) return null;
 
             return bridge;
         }
@@ -120,12 +130,18 @@ namespace BlockmapFramework.WorldGeneration
                 DynamicNode ground = world.GetGroundNode(coordinates);
                 if (ground == null || ground.IsVoid) return false;
                 if (ground.MaxAltitude >= row.MinAltitude) return false;
-                if (ground.WaterNode != null && ground.WaterNode.WaterBody.ShoreHeight >= row.MinAltitude) return false;
+                if (ground.WaterNode != null && !IsAboveTerrain(row, ground)) return false; // The ground below water can't be raised
+                if (ground.WaterNode != null && ground.WaterNode.WaterBody.ShoreHeight >= row.MinAltitude - THICKNESS) return false;
                 if (ground.SurfaceDef.HasStairsOnSlopes) return false; // Something built
                 if (world.GetNodes(coordinates).Any(n => n != ground && n != ground.WaterNode)) return false; // Something built
             }
             return true;
         }
+
+        /// <summary>
+        /// Returns if there is enough space between a row and the ground for floating blocks.
+        /// </summary>
+        private static bool IsAboveTerrain(WalkwayRow row, DynamicNode ground) => !row.IsOnGround && ground.MaxAltitude < row.MinAltitude - THICKNESS;
 
         /// <summary>
         /// Returns coordinates next to each other around a center, from left to right when looking in the given direction.
@@ -146,12 +162,10 @@ namespace BlockmapFramework.WorldGeneration
         #region Build
 
         /// <summary>
-        /// Builds a planned walkway and adjusts the terrain at its ends. It is made of air nodes where it is above the terrain, else the ground gets raised.
+        /// Builds a planned walkway and adjusts the terrain at its ends. It is made of floating blocks where it is above the terrain, else the ground gets raised.
         /// </summary>
         public static void Build(World world, Walkway walkway, WalkwayStyle style, List<SurfaceDef> ignoredSurfaces = null)
         {
-            foreach (WalkwayRow row in walkway.Rows) BuildRow(world, row, walkway.Direction, style);
-
             // Water is ignored too, because the terrain below it must not change
             List<SurfaceDef> ignoredWhenSmoothing = new List<SurfaceDef>() { style.Surface, SurfaceDefOf.Water };
             if (ignoredSurfaces != null) ignoredWhenSmoothing.AddRange(ignoredSurfaces);
@@ -165,6 +179,11 @@ namespace BlockmapFramework.WorldGeneration
                 }
                 TerrainFunctions.SmoothOutside(world, Parcel.GetBounds(ground.Coordinates), smoothStep: 1, ignoredWhenSmoothing);
             }
+
+            // Has to be after smoothing, else the terrain next to the stairs would be raised to their altitude
+            foreach (WalkwayRow row in walkway.Rows) BuildRow(world, row, walkway.Direction, style);
+
+            if (walkway.IsBridge && Random.value < LADDER_CHANCE) TryBuildLadder(world, walkway);
         }
 
         private static void BuildRow(World world, WalkwayRow row, Direction direction, WalkwayStyle style)
@@ -176,14 +195,13 @@ namespace BlockmapFramework.WorldGeneration
                 RemoveObstacles(world, coordinates);
 
                 DynamicNode node = world.GetGroundNode(coordinates);
-                bool isAboveTerrain = !row.IsOnGround && node.MaxAltitude < row.MinAltitude;
-                if (isAboveTerrain) node = world.BuildAirNode(coordinates, row.MinAltitude + 1, style.Surface, updateWorld: false);
+                if (IsAboveTerrain(row, node)) node = world.BuildBlock(coordinates, row.MinAltitude - THICKNESS, style.Surface, style.WallMaterial, updateWorld: false);
 
                 Direction upwards = row.EndAltitude > row.StartAltitude ? direction : HelperFunctions.GetOppositeDirection(direction);
                 if (row.IsFlat) node.SetAltitude(row.MinAltitude);
                 else node.SetAltitude(HelperFunctions.GetSlopeHeights(row.MinAltitude, upwards));
                 node.SetSurface(style.Surface);
-                if (!isAboveTerrain) node.SetBlockWallMaterials(style.WallMaterial);
+                node.SetBlockWallMaterials(style.WallMaterial);
 
                 nodes.Add(node);
             }
@@ -201,9 +219,33 @@ namespace BlockmapFramework.WorldGeneration
 
             DynamicNode ground = world.GetGroundNode(node.WorldCoordinates);
             Direction corner = HelperFunctions.GetCorners().First(c => HelperFunctions.GetAffectedSides(c).Contains(side) && HelperFunctions.GetAffectedSides(c).Contains(direction));
-            for (int y = ground.Altitude[corner]; y < row.MinAltitude; y++)
+            for (int y = ground.Altitude[corner]; y < row.MinAltitude - THICKNESS; y++)
             {
                 world.BuildWall(new Vector3Int(node.WorldCoordinates.x, y, node.WorldCoordinates.y), corner, WallShapeDefOf.Corner, style.WallMaterial, updateWorld: false);
+            }
+        }
+
+        /// <summary>
+        /// Builds a ladder leading up to a random flat part of the bridge, from the water or ground next to it. That part has no fence then.
+        /// </summary>
+        private static void TryBuildLadder(World world, Walkway bridge)
+        {
+            foreach (WalkwayRow row in bridge.Rows.Where(r => r.IsFlat && !r.HasPillars).ToList().GetShuffledList())
+            {
+                bool isLeft = Random.value < 0.5f;
+                Direction side = isLeft ? HelperFunctions.GetPreviousSideDirection(bridge.Direction) : HelperFunctions.GetNextSideDirection(bridge.Direction);
+                Direction ladderSide = HelperFunctions.GetOppositeDirection(side); // On the node below
+                DynamicNode bridgeNode = world.GetDynamicNodes(isLeft ? row.Coordinates.First() : row.Coordinates.Last()).Last();
+
+                DynamicNode ground = world.GetAdjacentGroundNode(bridgeNode, side);
+                if (ground == null) continue;
+                BlockmapNode bottomNode = ground.IsCenterUnderWater ? ground.WaterNode : ground;
+                bottomNode.RecalculatePassability(); // Not done yet in world generation
+                if (bottomNode.IsImpassable() || !world.CanBuildLadder(bottomNode, ladderSide, bridgeNode)) continue;
+
+                world.RemoveFence(bridgeNode.Fences[side], updateWorld: false);
+                world.BuildLadder(bottomNode, bridgeNode, ladderSide, updateWorld: false);
+                return;
             }
         }
 

@@ -82,6 +82,7 @@ namespace BlockmapFramework
             while (remainingDistance > 0f && !finishedTransition)
             {
                 Vector3 segmentEnd = HopArc[moveComp.TransitionPathIndex + 1];
+                if (moveComp.TransitionPathIndex + 1 == HopArc.Count - 1) segmentEnd = To.MeshCenterWorldPosition + Vector3.down * GetWaterDepth(entity, To);
                 float segmentDistance = Vector3.Distance(newPosition, segmentEnd);
 
                 if (segmentDistance > remainingDistance) newPosition = Vector3.MoveTowards(newPosition, segmentEnd, remainingDistance);
@@ -89,11 +90,7 @@ namespace BlockmapFramework
                 {
                     newPosition = segmentEnd;
                     moveComp.TransitionPathIndex++;
-                    if (moveComp.TransitionPathIndex == HopArc.Count - 1)
-                    {
-                        finishedTransition = true;
-                        newPosition = To.MeshCenterWorldPosition;
-                    }
+                    if (moveComp.TransitionPathIndex == HopArc.Count - 1) finishedTransition = true;
                 }
                 remainingDistance -= segmentDistance;
             }

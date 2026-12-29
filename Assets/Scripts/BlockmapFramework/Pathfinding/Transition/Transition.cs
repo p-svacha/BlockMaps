@@ -66,6 +66,14 @@ namespace BlockmapFramework
         public abstract void EntityMovementTick(MovingEntity entity, out bool finishedTransition, out BlockmapNode currentNode);
 
         /// <summary>
+        /// Returns how far the given entity is below the surface of a node, which is only the case when swimming.
+        /// </summary>
+        protected float GetWaterDepth(MovingEntity entity, BlockmapNode node)
+        {
+            return node.Type == NodeType.Water && entity.Def.WaterBehaviour == WaterBehaviour.HalfBelowWaterSurface ? entity.WorldHeight / 2f : 0f;
+        }
+
+        /// <summary>
         /// Returns a list of points that approximately show the path within this transition.
         /// <br/> Used for navmesh preview.
         /// </summary>

@@ -593,8 +593,9 @@ namespace BlockmapFramework
             if (hopUpDistance > HopTransition.MaxHopUpDistance) return false; // Hop up would be greater than the max allowed height
             if (hopDownDistance > HopTransition.MaxHopDownDistance) return false; // Hop down would be greater than the max allowed height
 
-            if (FreeHeadSpace[Direction.None] <= hopUpDistance) return false; // not enough space above this node for hop up
-            if (to.FreeHeadSpace[Direction.None] <= hopDownDistance) return false; // not enough space above adjacent node node for hop down
+            // Nodes above also limit the height, since the entity is above both nodes at the top of the hop
+            maxAllowedEntityHeight = Mathf.Min(maxAllowedEntityHeight, FreeHeadSpace[Direction.None] - hopUpDistance, to.FreeHeadSpace[Direction.None] - hopDownDistance);
+            if (maxAllowedEntityHeight < entityHeight) return false; // not enough space for the hop
 
             t = new HopTransition(this, to, dir, maxAllowedEntityHeight, hopUpDistance, hopDownDistance);
             return true;

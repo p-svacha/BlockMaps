@@ -280,6 +280,7 @@ namespace BlockmapFramework.WorldGeneration
 
         private const int MIN_SHACK_PARCEL_SIZE = 5;
         private const int MAX_SHACK_PARCEL_SIZE = 15;
+        private const int MIN_SHACK_DISTANCE = 3; // To other shacks and bridges, because adjusting the terrain could disconnect them
 
         private void AddShacks()
         {
@@ -333,7 +334,7 @@ namespace BlockmapFramework.WorldGeneration
         {
             if (!parcel.IsInWorld(World)) return false;
             if (parcel.HasAnyWater(World)) return false;
-            if (ShackGenerator.Surfaces.Any(s => parcel.HasAnyNodesWithSurface(World, s))) return false;
+            if (ShackGenerator.Surfaces.Any(s => parcel.GetExpanded(World, MIN_SHACK_DISTANCE).HasAnyNodesWithSurface(World, s))) return false;
             if (parcel.HasAnyNodesWithSurface(World, SurfaceDefOf.DirtPath)) return false;
             return true;
         }

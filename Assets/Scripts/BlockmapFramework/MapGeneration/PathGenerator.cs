@@ -46,7 +46,7 @@ namespace BlockmapFramework.WorldGeneration
                 Walkway bridge = null;
                 if (waterIndex >= 0)
                 {
-                    bridge = GetBridge(world, centerLine[waterIndex], currentAngle, thickness);
+                    bridge = GetBridge(world, centerLine[waterIndex], currentAngle, thickness, ignoredSurfaces);
                     if (bridge != null) segmentEndPosition = bridge.StartGround.Center;
                     else segmentEndPosition = centerLine[Mathf.Max(waterIndex - 1, 0)];
                 }
@@ -99,7 +99,7 @@ namespace BlockmapFramework.WorldGeneration
         /// <summary>
         /// Returns the bridge that fits best to the angle of the path. Null if none is possible.
         /// </summary>
-        private static Walkway GetBridge(World world, Vector2Int waterCoordinates, float angle, int width)
+        private static Walkway GetBridge(World world, Vector2Int waterCoordinates, float angle, int width, List<SurfaceDef> avoidedSurfaces)
         {
             List<Direction> directions = new List<Direction>()
             {
@@ -107,7 +107,7 @@ namespace BlockmapFramework.WorldGeneration
                 HelperFunctions.GetDirection4FromAngle(angle - MAX_BRIDGE_ANGLE_CHANGE),
                 HelperFunctions.GetDirection4FromAngle(angle + MAX_BRIDGE_ANGLE_CHANGE),
             };
-            return directions.Distinct().Select(d => WalkwayGenerator.GetBridge(world, waterCoordinates, d, width)).FirstOrDefault(b => b != null);
+            return directions.Distinct().Select(d => WalkwayGenerator.GetBridge(world, waterCoordinates, d, width, avoidedSurfaces)).FirstOrDefault(b => b != null);
         }
 
         /// <summary>

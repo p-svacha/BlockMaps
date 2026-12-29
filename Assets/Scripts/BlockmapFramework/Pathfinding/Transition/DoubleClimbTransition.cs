@@ -77,8 +77,7 @@ namespace BlockmapFramework
                         Vector2 newPosition2d = Vector2.MoveTowards(entityPosition2d, startClimbPoint2d, entity.GetCurrentWalkingSpeed(Direction.None, Direction));
 
                         // Calculate altitude
-                        float y = World.GetWorldAltitudeAt(newPosition2d, From);
-                        if (From.Type == NodeType.Water) y -= entity.WorldHeight / 2f;
+                        float y = World.GetWorldAltitudeAt(newPosition2d, From) - GetWaterDepth(entity, From);
 
                         // Set new position
                         Vector3 newPosition = new Vector3(newPosition2d.x, y, newPosition2d.y);
@@ -198,8 +197,7 @@ namespace BlockmapFramework
                         Vector2 newPosition2d = Vector2.MoveTowards(entityPosition2d, endPosition2d, entity.GetCurrentWalkingSpeed(OppositeDirection, Direction.None));
 
                         // Calculate altitude
-                        float y = World.GetWorldAltitudeAt(newPosition2d, To);
-                        if (To.Type == NodeType.Water) y -= entity.WorldHeight / 2f;
+                        float y = World.GetWorldAltitudeAt(newPosition2d, To) - GetWaterDepth(entity, To);
 
                         // Set new position
                         Vector3 newPosition = new Vector3(newPosition2d.x, y, newPosition2d.y);

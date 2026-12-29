@@ -35,6 +35,11 @@ namespace BlockmapFramework.WorldGeneration
         }
 
         /// <summary>
+        /// Bridges start and end on the ground, stairs only end there.
+        /// </summary>
+        public bool IsBridge => StartGround != null;
+
+        /// <summary>
         /// Both ends that are on the ground.
         /// </summary>
         public List<WalkwayRow> Grounds => new List<WalkwayRow>() { StartGround, EndGround }.Where(g => g != null).ToList();
@@ -55,7 +60,7 @@ namespace BlockmapFramework.WorldGeneration
         public int EndAltitude { get; private set; }
 
         /// <summary>
-        /// If true, the ground always gets raised instead of using air nodes.
+        /// If true, the ground always gets raised instead of using floating blocks.
         /// </summary>
         public bool IsOnGround { get; set; }
 
@@ -95,7 +100,7 @@ namespace BlockmapFramework.WorldGeneration
         public SurfaceDef Surface { get; init; }
 
         /// <summary>
-        /// Used for pillars and where the ground gets raised.
+        /// Used for pillars and the sides.
         /// </summary>
         public WallMaterialDef WallMaterial { get; init; }
 
