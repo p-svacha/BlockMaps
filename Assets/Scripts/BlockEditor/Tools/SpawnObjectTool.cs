@@ -46,7 +46,8 @@ namespace WorldEditor
         private bool CanBeSpawned(EntityDef def)
         {
             if (def.HasCompProperties<CompProperties_Movement>()) return false; // Has its own tool
-            if (def.RenderProperties.PositionType == PositionType.Custom) return false; // Doors and ladders have their own tools
+            if (def.HasCompProperties<CompProperties_Interactable>()) return false; // Has its own tool
+            if (def.RenderProperties.PositionType == PositionType.Custom) return false; // Ladders have their own tool
 
             return def.RenderProperties.RenderType == EntityRenderType.StandaloneModel || def.RenderProperties.RenderType == EntityRenderType.StandaloneGenerated;
         }

@@ -235,5 +235,14 @@ namespace BlockmapFramework
 
             return HelperFunctions.GetAdjacentDirection(Vector2Int.zero, new Vector2Int(x, y));
         }
+
+        /// <summary>
+        /// Returns if an entity with the given shape and properties would block the given part (None = center, side or corner) of a node when placed on the given originNode.
+        /// </summary>
+        public static bool IsBlockedByShape(EntityShape shape, Vector2Int dimensions, BlockmapNode originNode, Direction rotation, bool isMirrored, BlockmapNode node, Direction part)
+        {
+            Vector2Int localCoordinates = GetTranslatedPosition(node.WorldCoordinates - originNode.WorldCoordinates, dimensions, rotation, isMirrored);
+            return shape.Blocks(localCoordinates, GetTranslatedDirection(part, rotation, isMirrored));
+        }
     }
 }

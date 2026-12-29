@@ -425,7 +425,7 @@ namespace BlockmapFramework.WorldGeneration
         /// </summary>
         private static List<Wall> BuildWall(BlockmapNode floorNode, Direction side, WallMaterialDef baseMaterial, ShackOpening opening, bool hasWindow)
         {
-            if (opening != null && opening.HasDoor) World.BuildDoor(floorNode, side, DOOR_HEIGHT, isMirrored: Random.value < 0.5f, updateWorld: false);
+            if (opening != null && opening.HasDoor) World.SpawnEntity(EntityDefOf.Door, floorNode, side, isMirrored: Random.value < 0.5f, World.Gaia, updateWorld: false, height: DOOR_HEIGHT);
 
             List<Wall> walls = new List<Wall>();
             for (int height = 0; height < HEIGHT; height++)

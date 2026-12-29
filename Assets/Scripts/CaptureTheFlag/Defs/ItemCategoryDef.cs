@@ -11,9 +11,9 @@ namespace CaptureTheFlag
     public class ItemCategoryDef : Def
     {
         /// <summary>
-        /// The level of the interaction skill (0-3) a character needs to make use of items of this category.
+        /// The interaction skill a character needs to make use of items of this category.
         /// </summary>
-        public int RequiredInteraction { get; init; } = 1;
+        public InteractionCategory RequiredInteraction { get; init; } = InteractionCategory.Basic;
     }
 
     public static class ItemCategoryDefs
@@ -27,7 +27,7 @@ namespace CaptureTheFlag
                     DefName = "Passive",
                     Label = "passive",
                     Description = "Has an effect while being held.",
-                    RequiredInteraction = 1,
+                    RequiredInteraction = InteractionCategory.Basic,
                 },
 
                 new ItemCategoryDef()
@@ -35,7 +35,7 @@ namespace CaptureTheFlag
                     DefName = "Consumable",
                     Label = "consumable",
                     Description = "Can be consumed once by the holder.",
-                    RequiredInteraction = 1,
+                    RequiredInteraction = InteractionCategory.Basic,
                 },
 
                 new ItemCategoryDef()
@@ -43,7 +43,7 @@ namespace CaptureTheFlag
                     DefName = "Simple",
                     Label = "simple",
                     Description = "Can be used by most characters.",
-                    RequiredInteraction = 2,
+                    RequiredInteraction = InteractionCategory.Intermediate,
                 },
 
                 new ItemCategoryDef()
@@ -51,7 +51,7 @@ namespace CaptureTheFlag
                     DefName = "Complex",
                     Label = "complex",
                     Description = "Can only be used by characters with full interaction.",
-                    RequiredInteraction = 3,
+                    RequiredInteraction = InteractionCategory.Advanced,
                 },
             };
         }

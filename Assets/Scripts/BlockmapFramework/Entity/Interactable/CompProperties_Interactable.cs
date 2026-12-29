@@ -30,7 +30,7 @@ namespace BlockmapFramework
         /// <summary>
         /// The interaction skill a moving entity needs to change the state.
         /// </summary>
-        public int RequiredSkill { get; init; } = 1;
+        public InteractionCategory RequiredSkill { get; init; } = InteractionCategory.Basic;
 
         public override bool Validate(EntityDef parent)
         {

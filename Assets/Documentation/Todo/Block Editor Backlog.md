@@ -9,6 +9,7 @@
 - Show entity stats in static entity tool in editor
 	- same way as moving entities
 	- IsPassable, BlocksVision, Dimensions, RequiresFlatTerrain
+	- for all entity tool types
 
 Editor improvements:
 - pipette: press a button when hovering a wall/air node/fence etc. to instantly switch selection to that type
@@ -19,3 +20,5 @@ Editor improvements:
 - fence drag (same side along direction, i.e. if placed east you can drag along x axis and always place east)
 - camera height (target y) should be pannable with y and x (y to lower, x to go higher), swiss keyboard so keys next to each other
 - Pressing 'v' in editor should cycle through vision cutoff modes
+- show interaction skill in character tool
+- in select & move tool, add checkbox to ignore undiscovered nodes for selected character's actor

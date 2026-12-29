@@ -22,9 +22,9 @@ namespace CaptureTheFlag
         public float Cost { get; init; } = 0f;
 
         /// <summary>
-        /// The level of the interaction skill (0-3) a character needs to use this ability, unless the ability class calculates it.
+        /// The interaction skill a character needs to use this ability, unless the ability class calculates it.
         /// </summary>
-        public int RequiredInteraction { get; init; } = 0;
+        public InteractionCategory RequiredInteraction { get; init; } = InteractionCategory.None;
 
         /// <summary>
         /// If true, the player has to confirm after clicking the button, so that this ability doesn't get used by accident.
@@ -50,7 +50,6 @@ namespace CaptureTheFlag
         public override bool Validate()
         {
             if (AbilityClass == null || !AbilityClass.IsSubclassOf(typeof(Ability))) ThrowValidationError("AbilityClass must be a subclass of Ability.");
-            if (RequiredInteraction < 0 || RequiredInteraction > SkillDef.MAX_LEVEL) ThrowValidationError($"RequiredInteraction must be between 0 and {SkillDef.MAX_LEVEL} but is {RequiredInteraction}.");
 
             return base.Validate();
         }

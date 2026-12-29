@@ -38,7 +38,7 @@ namespace CaptureTheFlag
                     Description = "Pick up the item on this tile.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "PickUp"),
                     AbilityClass = typeof(Ability_PickUpItem),
-                    RequiredInteraction = 1,
+                    RequiredInteraction = InteractionCategory.Basic,
                 },
 
                 new AbilityDef()
@@ -48,7 +48,7 @@ namespace CaptureTheFlag
                     Description = "Drop the held item and pick up the one on this tile.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Swap"),
                     AbilityClass = typeof(Ability_SwapItem),
-                    RequiredInteraction = 1,
+                    RequiredInteraction = InteractionCategory.Basic,
                 },
 
                 new AbilityDef()
@@ -58,7 +58,7 @@ namespace CaptureTheFlag
                     Description = "Put the held item on this tile.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Drop"),
                     AbilityClass = typeof(Ability_DropItem),
-                    RequiredInteraction = 1,
+                    RequiredInteraction = InteractionCategory.Basic,
                 },
 
                 new AbilityDef()
@@ -68,7 +68,7 @@ namespace CaptureTheFlag
                     Description = "Put your flag on this tile, with a new flag zone around it.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     AbilityClass = typeof(Ability_PlaceFlag),
-                    RequiredInteraction = 1,
+                    RequiredInteraction = InteractionCategory.Basic,
                 },
 
                 new AbilityDef()

@@ -138,7 +138,7 @@ namespace CaptureTheFlag.UI
         private string GetCategoryText(ItemCategoryDef category)
         {
             string text = UiColors.Highlight(category.LabelCap);
-            if (category.RequiredInteraction > SkillValues.INTERACTION_HOLD_ITEMS) text += UiColors.SetColor($" (requires {SkillDefOf.Interaction.LabelCap} {category.RequiredInteraction})", UiColors.NOT_INTERACTABLE);
+            if (category.RequiredInteraction > SkillValues.INTERACTION_HOLD_ITEMS) text += UiColors.SetColor($" (requires {SkillDefOf.Interaction.LabelCap} {(int)category.RequiredInteraction})", UiColors.NOT_INTERACTABLE);
             return text;
         }
 

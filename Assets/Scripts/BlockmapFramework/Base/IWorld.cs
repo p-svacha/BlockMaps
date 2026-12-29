@@ -424,27 +424,17 @@ namespace BlockmapFramework
         /// <param name="updateWorld">If true, updates world systems around affected area.</param>
         void BuildLadder(BlockmapNode from, BlockmapNode to, Direction side, bool updateWorld);
 
-        // --- Doors ---
+        // --- Node sides ---
 
         /// <summary>
-        /// Checks whether a door can be built on a node side with a given height.
+        /// Checks whether something that stands on a node side (like a fence, ladder or door) can be built there with a given height.
         /// </summary>
         /// <param name="node">Target node.</param>
         /// <param name="side">Node side.</param>
-        /// <param name="height">Door height.</param>
+        /// <param name="height">Height in altitude levels.</param>
+        /// <param name="allowSlopes">If false, the side needs to be flat.</param>
         /// <returns>True if build is valid.</returns>
-        bool CanBuildDoor(BlockmapNode node, Direction side, int height);
-
-        /// <summary>
-        /// Builds a door on a node side and optionally updates nearby systems.
-        /// </summary>
-        /// <param name="node">Target node.</param>
-        /// <param name="side">Node side.</param>
-        /// <param name="height">Door height.</param>
-        /// <param name="isMirrored">If true, mirror geometry along side.</param>
-        /// <param name="updateWorld">If true, updates world systems around the node.</param>
-        /// <returns>The created door entity.</returns>
-        Entity BuildDoor(BlockmapNode node, Direction side, int height, bool isMirrored, bool updateWorld);
+        bool CanBuildOnNodeSide(BlockmapNode node, Direction side, int height, bool allowSlopes);
 
         // --- Zones & Rooms ---
 

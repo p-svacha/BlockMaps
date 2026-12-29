@@ -28,7 +28,7 @@ namespace CaptureTheFlag
         }
         public override Sprite GetIcon(CtfCharacter character, Entity target) => IsConsumable(target) ? Def.UiSprite : target.UiSprite;
         public override float GetCost(CtfCharacter character, Entity target) => ((CtfItem)target).ItemComp.UseCost;
-        public override int GetRequiredInteraction(CtfCharacter character, Entity target) => ((CtfItem)target).Category.RequiredInteraction;
+        public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => ((CtfItem)target).Category.RequiredInteraction;
 
         private bool IsConsumable(Entity item) => ((CtfItem)item).Category == ItemCategoryDefOf.Consumable;
         private EntityDef GetPlacedEntity(Entity item) => ((CtfItem)item).ItemComp.PlacedEntity;

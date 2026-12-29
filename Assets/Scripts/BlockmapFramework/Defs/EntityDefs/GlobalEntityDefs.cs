@@ -30,56 +30,6 @@ namespace BlockmapFramework
 
                 new EntityDef()
                 {
-                    DefName = "Door",
-                    Label = "door",
-                    Description = "A simple door that can be opened and closed.",
-                    VariableHeight = true,
-                    Impassable = false,
-                    Shape = new EntityShape()
-                    {
-                        BlockedParts = new Dictionary<Vector2Int, List<Direction>>()
-                        {
-                            { new Vector2Int(0, 0), new List<Direction>() { Direction.N } },
-                        },
-                    },
-                    VisionColliderType = VisionColliderType.MeshCollider,
-                    RenderProperties = new EntityRenderProperties()
-                    {
-                        RenderType = EntityRenderType.StandaloneGenerated,
-                        StandaloneRenderFunction = DoorMeshGenerator.GenerateDoorMesh,
-                        PositionType = PositionType.Custom,
-                        GetWorldPositionFunction = DoorMeshGenerator.GetWorldPosition,
-                    },
-                    Components = new List<CompProperties>()
-                    {
-                        new CompProperties_Interactable()
-                        {
-                            RequiredSkill = 2,
-                            States = new List<InteractableState>()
-                            {
-                                new InteractableState()
-                                {
-                                    InteractionLabel = "close",
-                                },
-                                new InteractableState()
-                                {
-                                    InteractionLabel = "open",
-                                    Rotation = -90f,
-                                    Shape = new EntityShape()
-                                    {
-                                        BlockedParts = new Dictionary<Vector2Int, List<Direction>>()
-                                        {
-                                            { new Vector2Int(0, 0), new List<Direction>() { Direction.E } },
-                                        },
-                                    },
-                                },
-                            },
-                        },
-                    },
-                },
-
-                new EntityDef()
-                {
                     DefName = "Ladder",
                     Label = "ladder",
                     Description = "A climbable ladder.",
@@ -247,6 +197,7 @@ namespace BlockmapFramework
                 },
             };
 
+            Defs.AddRange(InteractableEntityDefs.GetDefs());
             Defs.AddRange(RockEntityDefs.GetDefs());
             Defs.AddRange(ShrubEntityDefs.GetDefs());
             Defs.AddRange(TreeEntityDefs.GetDefs());
@@ -258,7 +209,6 @@ namespace BlockmapFramework
     [DefOf]
     public static partial class EntityDefOf
     {
-        public static EntityDef Door;
         public static EntityDef ProcHedge;
         public static EntityDef Ladder;
 

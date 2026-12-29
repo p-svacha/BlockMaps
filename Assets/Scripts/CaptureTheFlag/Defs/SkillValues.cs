@@ -27,6 +27,7 @@ namespace CaptureTheFlag
         public static readonly int[] MAX_STAIR_SLOPE = { 0, 2, 3, 4 };
 
         // Interaction (what abilities need is defined in AbilityDefs, what doors need in their EntityDef)
-        public const int INTERACTION_HOLD_ITEMS = 1;
+        public static readonly InteractionCategory[] INTERACTION_CATEGORY = { InteractionCategory.None, InteractionCategory.Basic, InteractionCategory.Intermediate, InteractionCategory.Advanced };
+        public const InteractionCategory INTERACTION_HOLD_ITEMS = InteractionCategory.Basic;
     }
 }

@@ -20,7 +20,7 @@ namespace WorldEditor
         Fence,
         Ladder,
         Wall,
-        Door,
+        Interactable,
         Void,
         MapGenFeature,
         WorldModifier,

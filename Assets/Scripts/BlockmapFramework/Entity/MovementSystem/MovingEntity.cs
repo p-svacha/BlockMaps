@@ -64,7 +64,7 @@ namespace BlockmapFramework
         public virtual int MaxHopDownDistance => MovementComp.Props.MaxHopDownDistance;
         public virtual int MaxSlope => MovementComp.Props.MaxSlope;
         public virtual int MaxStairSlope => MovementComp.Props.MaxStairSlope;
-        public virtual int InteractionSkill => MovementComp.Props.InteractionSkill;
+        public virtual InteractionCategory InteractionSkill => MovementComp.Props.InteractionSkill;
 
         // Aptitudes (affect the cost of using transitions)
         public virtual float WalkingAptitude => MovementComp.Props.WalkingAptitude;

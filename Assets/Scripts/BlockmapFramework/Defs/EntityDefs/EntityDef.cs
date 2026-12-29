@@ -130,6 +130,11 @@ namespace BlockmapFramework
         }
 
 
+        /// <summary>
+        /// If true, the entity only stands on some sides of its nodes (like a door), so there can be several such entities on the same node.
+        /// </summary>
+        public bool IsOnNodeSides => Shape.BlockedParts.Count > 0 && Shape.BlockedParts.Values.All(parts => !parts.Contains(Direction.None));
+
         public bool HasCompProperties<T>()
         {
             return Components != null && Components.Any(c => c is T);

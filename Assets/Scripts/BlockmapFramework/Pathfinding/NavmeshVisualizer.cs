@@ -17,6 +17,7 @@ namespace BlockmapFramework
         private Material ImpassableNodeMat;
 
         private Material WalkTransitionMat;
+        private Material InteractTransitionMat;
         private Material SingleClimbTransitionMat;
         private Material DoubleClimbTransitionMat;
         private Material HopTransitionMat;
@@ -36,10 +37,12 @@ namespace BlockmapFramework
             ImpassableNodeMat.color = Color.red;
 
             WalkTransitionMat = new Material(Shader.Find("Sprites/Default"));
+            InteractTransitionMat = new Material(Shader.Find("Sprites/Default"));
             SingleClimbTransitionMat = new Material(Shader.Find("Sprites/Default"));
             DoubleClimbTransitionMat = new Material(Shader.Find("Sprites/Default"));
             HopTransitionMat = new Material(Shader.Find("Sprites/Default"));
             WalkTransitionMat.color = Color.white;
+            InteractTransitionMat.color = Color.magenta;
             SingleClimbTransitionMat.color = Color.cyan;
             DoubleClimbTransitionMat.color = Color.blue;
             HopTransitionMat.color = Color.yellow;
@@ -124,6 +127,7 @@ namespace BlockmapFramework
 
         private Material GetTransitionSubmeshMaterial(Transition t)
         {
+            if (t is InteractTransition) return InteractTransitionMat; // Before AdjacentWalkTransition, because it is a subclass of it
             if (t is AdjacentWalkTransition) return WalkTransitionMat;
             if (t is SingleClimbTransition) return SingleClimbTransitionMat;
             if (t is DoubleClimbTransition) return DoubleClimbTransitionMat;

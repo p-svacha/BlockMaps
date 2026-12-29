@@ -110,10 +110,8 @@ What works now: [[Entity Shape]]. Still open:
 
 ## Interactable entities
 One general system for everything that a [[Moving Entity]] can use to change its state. What works now: [[Interactable]]. Planned next steps:
-- Sliding gate, 2-3 tiles wide: proves that the system is general
-	- States get a position offset next to the rotation, the animation moves between them
-	- The entity must count as being on all nodes that any of its states needs
-- One general interact ability in [[Capture The Flag]] instead of "use door", and interacting with everything in the [[Block Editor]] instead of only doors
+- One general interact ability in [[Capture The Flag]] instead of "use door"
+- Later: use the [[Sliding Gate]] on maps
 - Later: elevators and moving platforms (need entity nodes)
 - Only for entities right at the way, no levers far away
 

@@ -40,8 +40,6 @@ namespace BlockmapFramework
             Vector3 handle_pos = new Vector3(handleX + anchorPoint.x, handleY, (-(HANDLE_SIZE - DOOR_WIDTH) / 2) + anchorPoint.y);
             Vector3 handle_dim = new Vector3(HANDLE_SIZE, HANDLE_SIZE, HANDLE_SIZE);
             meshBuilder.BuildCube(handleSubmesh, handle_pos, handle_dim);
-
-            meshBuilder.ApplyMesh();
         }
 
         public static Vector3 GetWorldPosition(EntityDef def, World world, BlockmapNode originNode, Direction rotation, int height, bool isMirrored)

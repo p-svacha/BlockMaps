@@ -37,7 +37,7 @@ namespace CaptureTheFlag
         /// Returns how much stamina this ability costs, which is usually the same as the action points. Negative if it restores stamina.
         /// </summary>
         public virtual float GetStaminaCost(CtfCharacter character, Entity target) => GetCost(character, target);
-        public virtual int GetRequiredInteraction(CtfCharacter character, Entity target) => Def.RequiredInteraction;
+        public virtual InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => Def.RequiredInteraction;
 
         /// <summary>
         /// Returns the node the character will be on after using this ability, or null if it doesn't move them.

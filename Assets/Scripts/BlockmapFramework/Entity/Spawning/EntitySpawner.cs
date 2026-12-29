@@ -79,8 +79,8 @@ namespace BlockmapFramework
                     return false;
                 }
 
-                // Check if node already has an entity. Hidden ones are ignored, else the actor would find out about them
-                if (!spawnProps.AllowCollisionWithOtherEntities && occupiedNode.Entities.Any(e => !e.IsHiddenFrom(spawnProps.ResolvedActor)))
+                // Check if node already has an entity. Hidden ones are ignored, else the actor would find out about them. Entities that only stand on sides can share a node
+                if (!spawnProps.AllowCollisionWithOtherEntities && occupiedNode.Entities.Any(e => !(e.Def.IsOnNodeSides && spawnProps.ResolvedDef.IsOnNodeSides) && !e.IsHiddenFrom(spawnProps.ResolvedActor)))
                 {
                     failReason = "Something is in the way";
                     return false;
@@ -91,6 +91,17 @@ namespace BlockmapFramework
                 {
                     failReason = "Not flat";
                     return false;
+                }
+
+                // Check if the sides that the entity blocks are free
+                foreach (Direction side in HelperFunctions.GetSides())
+                {
+                    if (!EntityManager.IsBlockedByShape(spawnProps.ResolvedDef.Shape, new Vector2Int(spawnProps.ResolvedDef.Dimensions.x, spawnProps.ResolvedDef.Dimensions.z), spawnProps.ResolvedTargetNode, spawnProps.ResolvedRotation, spawnProps.ResolvedMirrored, occupiedNode, side)) continue;
+                    if (!spawnProps.World.CanBuildOnNodeSide(occupiedNode, side, spawnProps.ResolvedHeight, allowSlopes: false))
+                    {
+                        failReason = "Side is not free";
+                        return false;
+                    }
                 }
 
                 // Node is in a zone that doesn't allow entities of this actor

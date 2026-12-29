@@ -13,6 +13,7 @@ namespace BlockmapFramework
         private GameObject PreviewObject;
         private MeshFilter MeshFilter;
         private MeshRenderer MeshRenderer;
+        private int GeneratedHeight;
 
         public EntityPlacementPreview(EntityDef def)
         {
@@ -29,7 +30,7 @@ namespace BlockmapFramework
         public void SetDef(EntityDef def)
         {
             if (def.RenderProperties.RenderType == EntityRenderType.StandaloneModel) SetModel(def);
-            else if (def.RenderProperties.RenderType == EntityRenderType.StandaloneGenerated) SetGeneratedMesh(def);
+            else if (def.RenderProperties.RenderType == EntityRenderType.StandaloneGenerated) SetGeneratedMesh(def, def.Dimensions.y);
             else throw new System.Exception($"There is no placement preview for entities with RenderType {def.RenderProperties.RenderType}.");
 
             Hide();
@@ -49,10 +50,11 @@ namespace BlockmapFramework
             }
         }
 
-        private void SetGeneratedMesh(EntityDef def)
+        private void SetGeneratedMesh(EntityDef def, int height)
         {
+            GeneratedHeight = height;
             MeshBuilder meshBuilder = new MeshBuilder(PreviewObject);
-            def.RenderProperties.StandaloneRenderFunction(meshBuilder, def.Dimensions.y, false, true);
+            def.RenderProperties.StandaloneRenderFunction(meshBuilder, height, false, true);
             meshBuilder.ApplyMesh(addCollider: false);
         }
 
@@ -63,6 +65,9 @@ namespace BlockmapFramework
         {
             EntityDef def = spawnProps.ResolvedDef;
             PreviewObject.SetActive(true);
+
+            // Mesh
+            if (def.RenderProperties.RenderType == EntityRenderType.StandaloneGenerated && spawnProps.ResolvedHeight != GeneratedHeight) SetGeneratedMesh(def, spawnProps.ResolvedHeight);
 
             // Transform
             if (spawnProps.ResolvedTargetNode == null) PreviewObject.transform.position = positionProps.GetFootprintCenter(spawnProps);

@@ -75,7 +75,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Decides which interactable entities (like doors) the entity can use, also to free its way. Each of them defines how much skill it requires.
         /// </summary>
-        public int InteractionSkill { get; init; } = 3;
+        public InteractionCategory InteractionSkill { get; init; } = InteractionCategory.Advanced;
 
         public override bool Validate(EntityDef parent)
         {

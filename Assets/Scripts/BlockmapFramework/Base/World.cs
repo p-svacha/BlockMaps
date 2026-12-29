@@ -2079,15 +2079,6 @@ namespace BlockmapFramework
             SpawnEntity(EntityDefOf.Ladder, from, side, isMirrored: false, Gaia, preInit: e => ((Ladder)e).PreInit(to), updateWorld: updateWorld);
         }
 
-        public bool CanBuildDoor(BlockmapNode node, Direction side, int height)
-        {
-            return CanBuildOnNodeSide(node, side, height, allowSlopes: false);
-        }
-        public Entity BuildDoor(BlockmapNode node, Direction side, int height, bool isMirrored, bool updateWorld)
-        {
-            return SpawnEntity(EntityDefOf.Door, node, side, isMirrored, Gaia, updateWorld, height);
-        }
-
         public Zone AddZone(HashSet<Vector2Int> coordinates, Actor actor, bool providesVision, ZoneVisibility visibility, bool forbidsOwnEntities = false)
         {
             int id = ZoneIdCounter++;
@@ -2155,7 +2146,7 @@ namespace BlockmapFramework
         }
 
         // Helpers
-        private bool CanBuildOnNodeSide(BlockmapNode node, Direction side, int height, bool allowSlopes)
+        public bool CanBuildOnNodeSide(BlockmapNode node, Direction side, int height, bool allowSlopes)
         {
             List<Direction> affectedSides = HelperFunctions.GetAffectedDirections(side);
 

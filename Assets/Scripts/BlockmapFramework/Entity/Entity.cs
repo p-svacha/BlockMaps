@@ -102,6 +102,11 @@ namespace BlockmapFramework
         public Quaternion WorldRotation { get; private set; }
 
         /// <summary>
+        /// The world position this entity has according to its OriginNode, without the effect of its current state or movement.
+        /// </summary>
+        public Vector3 BaseWorldPosition => GetWorldPosition(OriginNode, Rotation, Height, IsMirrored);
+
+        /// <summary>
         /// The world rotation this entity has according to its Rotation, without the effect of its current state.
         /// </summary>
         public Quaternion BaseWorldRotation => HelperFunctions.Get2dRotationByDirection(Rotation);
@@ -435,6 +440,7 @@ namespace BlockmapFramework
                 GameObject stateColliderObject = new GameObject($"visionCollider_state{i}");
                 stateColliderObject.layer = World.Layer_EntityVisionCollider;
                 stateColliderObject.transform.SetParent(VisionColliderObject.transform);
+                stateColliderObject.transform.localPosition = Interactable.GetOffset(i);
                 stateColliderObject.transform.localRotation = Interactable.GetRotation(i);
                 AddVisionColliders(stateColliderObject, i);
             }
@@ -1009,8 +1015,7 @@ namespace BlockmapFramework
             if (Impassable) return true;
             if (shape.BlockedParts.Count == 0) return false;
 
-            Vector2Int localCoordinates = EntityManager.GetTranslatedPosition(node.WorldCoordinates - OriginNode.WorldCoordinates, Dimensions2d, Rotation, IsMirrored);
-            return shape.Blocks(localCoordinates, EntityManager.GetTranslatedDirection(part, Rotation, IsMirrored));
+            return EntityManager.IsBlockedByShape(shape, Dimensions2d, OriginNode, Rotation, IsMirrored, node, part);
         }
 
         /// <summary>
@@ -1732,9 +1737,9 @@ namespace BlockmapFramework
         /// </summary>
         public void UpdateVisionColliderPosition()
         {
-            VisionColliderObject.transform.position = GetWorldPosition(OriginNode, Rotation, Height, IsMirrored);
+            VisionColliderObject.transform.position = BaseWorldPosition;
 
-            if (Dimensions.x == 1 && Dimensions.z == 1 && Def.VisionColliderType != VisionColliderType.MeshCollider) VisionColliderObject.transform.rotation = Quaternion.Euler(Vector3.zero);
+            if (Interactable == null && Dimensions.x == 1 && Dimensions.z == 1 && Def.VisionColliderType != VisionColliderType.MeshCollider) VisionColliderObject.transform.rotation = Quaternion.Euler(Vector3.zero);
             else VisionColliderObject.transform.rotation = BaseWorldRotation;
         }
 
@@ -1769,8 +1774,14 @@ namespace BlockmapFramework
         /// </summary>
         public void ResetWorldPositonAndRotation()
         {
-            WorldPosition = GetWorldPosition(OriginNode, Rotation, Height, IsMirrored);
-            WorldRotation = Interactable == null ? BaseWorldRotation : BaseWorldRotation * Interactable.GetRotation(Interactable.StateIndex);
+            WorldPosition = BaseWorldPosition;
+            WorldRotation = BaseWorldRotation;
+
+            if (Interactable != null)
+            {
+                WorldPosition += BaseWorldRotation * Interactable.GetOffset(Interactable.StateIndex);
+                WorldRotation *= Interactable.GetRotation(Interactable.StateIndex);
+            }
         }
 
         /// <summary>

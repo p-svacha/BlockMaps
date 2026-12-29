@@ -59,7 +59,9 @@ namespace BlockmapFramework
             // Animation
             if (ElapsedTime < Props.Duration)
             {
-                entity.SetWorldRotation(entity.BaseWorldRotation * Quaternion.Slerp(GetRotation(StateIndex), GetRotation(TargetStateIndex), ElapsedTime / Props.Duration));
+                float progress = ElapsedTime / Props.Duration;
+                entity.SetWorldPosition(entity.BaseWorldPosition + entity.BaseWorldRotation * Vector3.Lerp(GetOffset(StateIndex), GetOffset(TargetStateIndex), progress));
+                entity.SetWorldRotation(entity.BaseWorldRotation * Quaternion.Slerp(GetRotation(StateIndex), GetRotation(TargetStateIndex), progress));
                 entity.UpdateVisibility();
             }
 
@@ -101,6 +103,15 @@ namespace BlockmapFramework
         /// Returns how much the entity is turned in the given state, relative to its normal rotation.
         /// </summary>
         public Quaternion GetRotation(int state) => Quaternion.Euler(0f, entity.IsMirrored ? -Props.States[state].Rotation : Props.States[state].Rotation, 0f);
+
+        /// <summary>
+        /// Returns how far the entity is moved in the given state, relative to its normal position and world rotation.
+        /// </summary>
+        public Vector3 GetOffset(int state)
+        {
+            Vector3 offset = Props.States[state].Offset;
+            return new Vector3(entity.IsMirrored ? offset.x : -offset.x, offset.y, -offset.z); // Models look south when their rotation is N
+        }
 
         /// <summary>
         /// Returns if the entity would block the way between two adjacent nodes in the given state.

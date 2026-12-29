@@ -50,7 +50,7 @@ Owner's docs: `README.md` (public overview) and the Obsidian vault `Assets/Docum
 
 - Check for an existing helper first: `HelperFunctions` (directions, corners, colors, UI), `ListExtensions` (`RandomElement`, `GetShuffledList`), `DictionaryExtensions` (`GetWeightedRandomElement`), `ResourceManager`/`MaterialManager` (cached loading).
 - Compile check after changing C#: `bash .claude/scripts/compile-check.sh` (~2 seconds, works while Unity is open). It proves compilation only; behaviour, visuals and scenes must be checked by the owner in Unity.
-- UI references and prefabs are wired in the inspector. Don't hand-edit `.unity`, `.prefab` or `.meta` files; tell the owner what to hook up.
+- UI references and prefabs are wired in the inspector. Small hookups can be edited directly in the `.unity` file; tell the owner to reload the scene. Don't hand-edit `.prefab` or `.meta` files; tell the owner what to hook up.
 - When moving, renaming or deleting an asset or script, do the same with its `.meta`.
 - C# files use CRLF. `ISaveAndLoadable.cs`, `HelperFunctions.cs` and `RidgedMultifractalNoise.cs` are not valid UTF-8: avoid rewriting them whole.
 - Large files, grep before reading: `World.cs` (2600 lines), `Entity.cs` (1600), `BlockmapNode.cs` (1300), `HelperFunctions.cs` (900), `CtfMatch.cs` (830).

@@ -345,7 +345,7 @@ namespace CaptureTheFlag
         public float StaminaRegeneration => SkillValues.STAMINA_REGENERATION[GetSkillLevel(SkillDefOf.Stamina)];
         public override float VisionRange => SkillValues.VISION_RANGE[GetSkillLevel(SkillDefOf.Vision)];
         public bool CanHoldItems => InteractionSkill >= SkillValues.INTERACTION_HOLD_ITEMS;
-        public override int InteractionSkill => GetSkillLevel(SkillDefOf.Interaction);
+        public override InteractionCategory InteractionSkill => SkillValues.INTERACTION_CATEGORY[GetSkillLevel(SkillDefOf.Interaction)];
 
         /// <summary>
         /// Returns if this character is able to make use of the given item.

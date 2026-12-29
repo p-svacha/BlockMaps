@@ -21,6 +21,12 @@ namespace BlockmapFramework
         public float Rotation { get; init; } = 0f;
 
         /// <summary>
+        /// How far the model is moved from its normal position in this state. Like in the EntityShape, x goes east and z goes north for an unmirrored entity with rotation N.
+        /// <br/>Like the rotation this only affects the model. The entity counts as being on all nodes within its dimensions in every state, so they need to include the space for all states.
+        /// </summary>
+        public Vector3 Offset { get; init; } = Vector3.zero;
+
+        /// <summary>
         /// The shape the entity has in this state, if it is not the one from the EntityDef. Only the blocked parts can be different.
         /// </summary>
         public EntityShape Shape { get; init; } = null;
@@ -37,6 +43,7 @@ namespace BlockmapFramework
         {
             InteractionLabel = orig.InteractionLabel;
             Rotation = orig.Rotation;
+            Offset = orig.Offset;
             Shape = orig.Shape == null ? null : new EntityShape(orig.Shape);
         }
     }
