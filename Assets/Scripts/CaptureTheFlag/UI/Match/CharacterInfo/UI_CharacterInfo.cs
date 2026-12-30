@@ -84,7 +84,7 @@ namespace CaptureTheFlag.UI
                 CarrySlot.Refresh(c);
                 EquipmentSlot.Refresh(c);
 
-                if (Match.HoveredAction != null && Match.HoveredAction.Character == c)
+                if (Match.HoveredAction != null && Match.HoveredAction.Character == c && !Match.HoveredAction.IsDone) // The cost of a done action is already paid
                 {
                     // Moves are also shown if they are not possible because of an opponent that the player can't see
                     if (Match.HoveredAction is Action_Movement || Match.HoveredAction.CanPerformNow() || c.CurrentAction == Match.HoveredAction)

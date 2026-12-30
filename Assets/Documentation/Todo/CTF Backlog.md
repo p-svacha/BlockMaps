@@ -3,13 +3,6 @@ Todo's for [[Capture The Flag]].
 ## Outside Match
 - Instructions page or tutorial that explains the game
 
-## Bugs
-- "Not enough action points" even though 2 AP are shown and the action costs 2
-	- The shown value is rounded: 1.96 AP is shown as 2. Many steps can also add up to 1.9999 instead of 2
-	- Same for energy
-- The automatic vision cutoff should start as soon as the selected character reaches a node inside a building, not only when they stop moving
-- In semi-simultaneous mode, notifications should be removed at the end of each phase, not only at the end of the turn
-
 ## List of planned items
 - Note: The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.
 - **Active**: Items that can be activated any time
@@ -73,7 +66,7 @@ Todo's for [[Capture The Flag]].
 	- Or if you want that a specific node always has an item, just give it a unique groupid
 
 ## Modifiers
-- Add visual effects to most modifiers
+- Add visual effects to most modifiers, so that they are visible by looking at character (also for opponent), not just by small icon in selected character panel
 - New modifiers:
 	- "Slimed": -1 to all skills, but not below 1 (from this)
 	- "Zoomies": +1 to speed, +5 starting AP
@@ -91,17 +84,10 @@ Things in the world that are part of map generation, but can be interact with in
 - Tooltip jumps on first frame after being shown sometimes
 - Notification when a character in your vision activates a camouflage cloak
 - Notification when enemy flag was placed again after they recovered it (even when out of sight, but only jump there if it visible)
-- Warning when ending the turn (or phase) while a character still has all their AP, because they could rest
-	- Not for characters with full energy
-- Selected character panel
-	- AP and energy bar must have the same length
-	- Smaller text in the bars, maybe the cost in brackets instead of the arrow
-	- Item slots above each other on the right side (carry on top, equipment below), the panel might need to be a bit higher
 - Somehow have an indicator that shows if an opponent character you can currently see, sees your character
 	- This includes a character with xray seeing an inivisible characters of yours, since xray is always visible anyway (glasses are visible))
 
 ## Movement & Skills
-- Reduce the vision range of Vision 3 by 1 (14 to 13)
 - Jump over gaps (needs new jumping transition type in framework, pathfinding support)
 - Probably remove the Vaulting skill, all characters can hop the same height (2 up 4 down)
 	- Replace it with a new non-movement skill, so there are 4 movement skills (Speed, Swimming, Climbing, Hiking) and 4 utility skills (vision, endurance, interaction, ?)

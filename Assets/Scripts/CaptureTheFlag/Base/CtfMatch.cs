@@ -100,12 +100,13 @@ namespace CaptureTheFlag
         private HashSet<CtfCharacter> VisibleOpponents = new(); // Opponents that the local player saw in the last tick
         private HashSet<CtfCharacter> VisibleOpponentsInFlagZone = new();
         private HashSet<CtfCharacter> OpponentsSpottedThisPhase = new(); // Gets cleared at the start of the player turn and the NPC turn
-        private int NumSeenNotifications; // How many there were when the local player ended their turn
+        private int NumSeenNotifications; // How many there were when the local player ended their turn (or phase)
         public Dictionary<Player, Vector3> KnownFlagPositions { get; private set; } = new(); // Where the local player has last seen each flag, also while someone carried it. Empty for flags they haven't seen yet.
 
         // Display options
         public bool IsVisionCutoffEnabled { get; private set; }
         private bool IsVisionCutoffFromCharacter; // If it was enabled because the selected character is below a roof, and not by the player
+        private bool IsSelectedCharacterBelowRoof;
         private int VisionCutoffAltitude;
         private int? CharacterCutoffAltitude; // The last altitude that was set because of the position of the selected character
 
@@ -514,11 +515,19 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// Clears the list of notifications, except for the ones that came after the local player ended their turn (or phase). They stay until the end of the next one.
+        /// </summary>
+        private void RemoveSeenNotifications()
+        {
+            UI.RemoveNotifications(Notifications.Take(NumSeenNotifications).ToList());
+        }
+
+        /// <summary>
         /// Starts the turn where all bots and neutral characters make their move.
         /// </summary>
         public void StartNpcTurn()
         {
-            UI.RemoveNotifications(Notifications.Take(NumSeenNotifications).ToList()); // Everything after that stays until the end of the next player turn
+            RemoveSeenNotifications();
             State = MatchState.NpcTurn;
             OpponentsSpottedThisPhase.Clear();
 
@@ -691,7 +700,11 @@ namespace CaptureTheFlag
                     {
                         foreach (Player p in Players) RespawnRemainingCharacters(p); // Not earlier, because players can still take back that they ended their turn
                         int nextPhaseIndex = Phases.IndexOf(CurrentPhase) + 1;
-                        if (nextPhaseIndex < Phases.Count) StartPhase(Phases[nextPhaseIndex]);
+                        if (nextPhaseIndex < Phases.Count)
+                        {
+                            RemoveSeenNotifications();
+                            StartPhase(Phases[nextPhaseIndex]);
+                        }
                         else StartNpcTurn();
                     }
                     break;
@@ -974,6 +987,15 @@ namespace CaptureTheFlag
 
         private void UpdateVisionCutoff()
         {
+            // Enable it when the selected character gets below a roof, disable it when they leave (except if the player enabled it)
+            bool isBelowRoof = SelectedCharacter != null && SelectedCharacter.IsInWorld && World.GetNodes(SelectedCharacter.OriginNode.WorldCoordinates).Any(n => n.BaseAltitude > SelectedCharacter.OriginNode.MaxAltitude);
+            if (isBelowRoof != IsSelectedCharacterBelowRoof)
+            {
+                IsSelectedCharacterBelowRoof = isBelowRoof;
+                if (isBelowRoof && !IsVisionCutoffEnabled) SetVisionCutoff(true, isFromCharacter: true);
+                else if (!isBelowRoof && IsVisionCutoffFromCharacter) SetVisionCutoff(false);
+            }
+
             // Disabled
             if (!IsVisionCutoffEnabled)
             {
@@ -1033,6 +1055,7 @@ namespace CaptureTheFlag
             HoveredPath = null;
             PathPreview.gameObject.SetActive(false);
             if (IsVisionCutoffFromCharacter) SetVisionCutoff(false);
+            IsSelectedCharacterBelowRoof = false;
             CharacterCutoffAltitude = null;
             if (SelectedCharacter != null)
             {
@@ -1051,11 +1074,6 @@ namespace CaptureTheFlag
             // UI
             UI.SelectCharacter(SelectedCharacter);
             SelectedCharacter.ShowSelectionIndicator(SelectedCharacter.IsInWorld);
-
-            // Enable vision cutoff if below air node, else disable it (except if the player enabled it)
-            bool isBelowRoof = SelectedCharacter.IsInWorld && World.GetNodes(SelectedCharacter.OriginNode.WorldCoordinates).Any(n => n.BaseAltitude > SelectedCharacter.OriginNode.MaxAltitude);
-            if (isBelowRoof && !IsVisionCutoffEnabled) SetVisionCutoff(true, isFromCharacter: true);
-            else if (!isBelowRoof && IsVisionCutoffFromCharacter) SetVisionCutoff(false);
 
             HighlightPossibleMoves();
         }

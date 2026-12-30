@@ -7,7 +7,7 @@ Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 o
 - **Flag zone**: a [[Zone]] around each flag. The own team can't enter it. It disappears when an opponent takes the flag, and comes back once the flag has a new place. The opponent sees it as soon as they have seen the flag.
 - **Flag buttons**: in the top row, they move the camera to where you have last seen a flag. The one of the enemy flag is there once you found it. The own one is red while the flag is not placed.
 - **Characters**: humans and dogs with different [[Skills]].
-- **Action points**: 10 per turn. Each spent point also costs energy, which regenerates slowly.
+- **Action points**: 10 per turn. Each spent point also costs energy, which regenerates slowly. Both are rounded to one decimal after every action, so what is shown is exactly what is left. Ending the turn while someone could still rest gives a warning.
 - **Moving**: hovering a [[Node]] shows the path there. White is what the selected character walks with a right click (holding and dragging rotates the camera instead), yellow needs more turns, red means someone is already there.
 - **Vision Preview**: a button, or hold Left Alt. Hovering a [[Node]] shows what the selected character would see from there. If nobody is selected, hovering an own character shows what they see right now. Hovering a character in the top row always does. Everything else is drawn as fog of war, see [[Vision]].
 - **Stop On Sight**: a button. While it is on, a moving character stops at the next [[Node]] when they spot a new opponent (exactly when the [[Notification]] comes). The rest of the way costs nothing.

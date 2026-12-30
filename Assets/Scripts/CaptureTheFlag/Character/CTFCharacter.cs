@@ -112,11 +112,15 @@ namespace CaptureTheFlag
             ShownAbilities = GetShownAbilities();
         }
 
+        /// <summary>
+        /// The result is rounded to the one decimal that the player sees, so that something can never be too expensive by an amount that isn't shown.
+        /// </summary>
         public void ReduceActionAndEnergy(float actionPoints, float energy)
         {
-            ActionPoints -= actionPoints;
-            Energy -= energy;
+            ActionPoints = RoundToShownValue(ActionPoints - actionPoints);
+            Energy = RoundToShownValue(Energy - energy);
         }
+        private float RoundToShownValue(float value) => Mathf.Round(value * 10f) / 10f;
 
         /// <summary>
         /// Lets this character move very fast, so that the player doesn't have to wait for characters they can't see.

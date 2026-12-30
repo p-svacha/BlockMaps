@@ -54,6 +54,7 @@ namespace BlockmapFramework
                                 {
                                     Label = "open",
                                     Rotation = new Vector3(0f, -90f, 0f),
+                                    Offset = new Vector3(-DoorMeshGenerator.OPEN_OFFSET, 0f, 0f),
                                     Shape = new EntityShape()
                                     {
                                         BlockedParts = new Dictionary<Vector2Int, List<Direction>>()

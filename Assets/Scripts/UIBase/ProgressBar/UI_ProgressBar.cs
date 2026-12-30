@@ -8,7 +8,6 @@ using TMPro;
 public class UI_ProgressBar : MonoBehaviour
 {
     private const float BLINK_SPEED = 1f; // blinks per second
-    private const string ARROW = "<voffset=0.15em>→</voffset>"; // Too low in the font without the offset
 
     [Header("Elements")]
     public GameObject Container;
@@ -49,7 +48,7 @@ public class UI_ProgressBar : MonoBehaviour
     }
 
     /// <summary>
-    /// Shows a pending value by making the difference blink. The text shows both values.
+    /// Shows a pending value by making the difference blink. The text shows the difference in brackets.
     /// </summary>
     public void SetPendingValue(float oldValue, float newValue, float maxValue, string valueFormat, Color blinkColor1, Color blinkColor2)
     {
@@ -59,14 +58,15 @@ public class UI_ProgressBar : MonoBehaviour
         BlinkingBar.SetActive(IsBlinking);
 
         float oldRatio = oldValue / maxValue;
-        float newRatio = newValue / maxValue;
+        float newRatio = Mathf.Clamp01(newValue / maxValue); // Never draw outside of the bar
         
         ProgressBar.GetComponent<RectTransform>().anchorMax = new Vector2(oldRatio, 1f);
 
         BlinkingBar.GetComponent<RectTransform>().anchorMin = new Vector2(Mathf.Min(oldRatio, newRatio), 0f);
         BlinkingBar.GetComponent<RectTransform>().anchorMax = new Vector2(Mathf.Max(oldRatio, newRatio), 1f);
 
-        ProgressText.text = (IsBlinking ? oldValue.ToString(valueFormat) + $" {ARROW} " : "") + newValue.ToString(valueFormat) + " / " + maxValue.ToString(valueFormat);
+        ProgressText.text = oldValue.ToString(valueFormat) + " / " + maxValue.ToString(valueFormat);
+        if (IsBlinking) ProgressText.text += $" ({(newValue > oldValue ? "+" : "")}{(newValue - oldValue).ToString(valueFormat)})";
     }
 
     public void SetBarColor(Color color)

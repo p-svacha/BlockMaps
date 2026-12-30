@@ -10,6 +10,8 @@ namespace BlockmapFramework
     public static class DoorMeshGenerator
     {
         private const float DOOR_WIDTH = 0.05f;
+        private const float DOOR_MARGIN = 0.01f; // Distance to the edges of the node, so that no face is at the same place as one of a wall (z-fighting)
+        public const float OPEN_OFFSET = WallMeshGenerator.WallWidth + 0.04f; // An open door stands in front of a wall on that side, including the handle
 
         private const float HANDLE_Y_ABSOLUTE = 1f;
         private const float MIN_HANDLE_MARGIN_TOP = 0.2f;
@@ -30,14 +32,14 @@ namespace BlockmapFramework
 
             // Door
             float doorHeight = height * World.NodeHeight;
-            Vector3 pos = new Vector3(anchorPoint.x, 0f, anchorPoint.y);
-            Vector3 dim = new Vector3(1f, doorHeight, DOOR_WIDTH);
+            Vector3 pos = new Vector3(anchorPoint.x + DOOR_MARGIN, 0f, anchorPoint.y + DOOR_MARGIN);
+            Vector3 dim = new Vector3(1f - 2f * DOOR_MARGIN, doorHeight, DOOR_WIDTH);
             meshBuilder.BuildCube(doorSubmesh, pos, dim);
 
             // Handle
             float handleX = isMirrored ? HANDLE_MARGIN_X : (1f - HANDLE_MARGIN_X - HANDLE_SIZE);
             float handleY = (doorHeight < (HANDLE_Y_ABSOLUTE + MIN_HANDLE_MARGIN_TOP) ? doorHeight - MIN_HANDLE_MARGIN_TOP : HANDLE_Y_ABSOLUTE);
-            Vector3 handle_pos = new Vector3(handleX + anchorPoint.x, handleY, (-(HANDLE_SIZE - DOOR_WIDTH) / 2) + anchorPoint.y);
+            Vector3 handle_pos = new Vector3(handleX + anchorPoint.x, handleY, (-(HANDLE_SIZE - DOOR_WIDTH) / 2) + anchorPoint.y + DOOR_MARGIN);
             Vector3 handle_dim = new Vector3(HANDLE_SIZE, HANDLE_SIZE, HANDLE_SIZE);
             meshBuilder.BuildCube(handleSubmesh, handle_pos, handle_dim);
         }

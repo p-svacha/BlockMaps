@@ -63,7 +63,7 @@ namespace CaptureTheFlag.UI
         private const float WARNING_DURATION = 3f; // Seconds
         private const int PHASE_MESSAGE_SIZE = 150; // % of the normal text
 
-        private bool IsConfirmingEndTurn; // After the warning that someone can still respawn
+        private bool IsConfirmingEndTurn; // After the warning that someone can still respawn or rest
 
         private const int MAX_NOTIFICATIONS = 14; // As many as fit on the screen
 
@@ -159,13 +159,13 @@ namespace CaptureTheFlag.UI
         }
 
         /// <summary>
-        /// Once the player has ended their turn, the button is green and takes it back. After the warning, it is red until nobody can respawn anymore.
+        /// Once the player has ended their turn, the button is green and takes it back. After the warning, it is red until there is nothing left to warn about.
         /// </summary>
         private void UpdateEndTurnButton()
         {
             UI_ToggleButton button = EndTurnButton.GetComponent<UI_ToggleButton>();
             bool canResume = Match.CanResumePlayerTurn;
-            if (IsConfirmingEndTurn && CharactersToRespawn.Count == 0)
+            if (IsConfirmingEndTurn && GetEndTurnWarnings().Count == 0)
             {
                 IsConfirmingEndTurn = false;
                 if (IsShowingTimedCenterNotification) HideCenterNotification(); // The warning is no longer true
@@ -179,15 +179,30 @@ namespace CaptureTheFlag.UI
         private void EndTurnButton_OnClick()
         {
             if (Match.CanResumePlayerTurn) Match.ResumePlayerTurn();
-            else if (CharactersToRespawn.Count > 0 && !IsConfirmingEndTurn)
+            else if (GetEndTurnWarnings().Count > 0 && !IsConfirmingEndTurn)
             {
                 IsConfirmingEndTurn = true;
-                ShowCenterNotification($"{string.Join(", ", CharactersToRespawn.Select(c => c.LabelCap))} can still respawn", UiColors.BAD, WARNING_DURATION);
+                ShowCenterNotification(string.Join("\n", GetEndTurnWarnings()), UiColors.BAD, WARNING_DURATION);
             }
             else Match.EndPlayerTurn();
         }
 
-        private List<CtfCharacter> CharactersToRespawn => Match.IsMatchRunning ? Match.LocalPlayer.Characters.Where(c => c.NeedsToRespawn && c.IsOurTurn).ToList() : new List<CtfCharacter>();
+        /// <summary>
+        /// Returns what the player probably forgot to do before ending their turn (or phase).
+        /// </summary>
+        private List<string> GetEndTurnWarnings()
+        {
+            List<string> warnings = new List<string>();
+            AddEndTurnWarning(warnings, AbilityDefOf.Respawn, "can still respawn");
+            AddEndTurnWarning(warnings, AbilityDefOf.Rest, "can still rest"); // Needs all action points, so only characters that did nothing
+            return warnings;
+        }
+        private void AddEndTurnWarning(List<string> warnings, AbilityDef ability, string text)
+        {
+            if (!Match.IsMatchRunning) return;
+            List<CtfCharacter> characters = Match.LocalPlayer.Characters.Where(c => c.ShownAbilities.Any(a => a.Def == ability && a.CanPerformNow())).ToList();
+            if (characters.Count > 0) warnings.Add($"{string.Join(", ", characters.Select(c => c.LabelCap))} {text}");
+        }
 
         private void UpdateHoveredCharacter()
         {

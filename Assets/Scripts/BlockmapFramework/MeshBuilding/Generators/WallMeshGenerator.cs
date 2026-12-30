@@ -6,7 +6,7 @@ namespace BlockmapFramework
 {
     public static class WallMeshGenerator
     {
-        private const float WallWidth = 0.1f;
+        public const float WallWidth = 0.1f;
 
         /// <summary>
         /// Block walls are drawn this much inside of the block, so that everything else lying on the border between two nodes (stairs, curbs, walls) is always drawn in front of them without z-fighting.
