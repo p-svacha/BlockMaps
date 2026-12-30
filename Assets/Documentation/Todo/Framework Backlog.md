@@ -18,6 +18,8 @@
 ## Vision
 - Make vision radius of entities based on their dimensions (so i.e. 2x2 entities dont only use their origin node as source, giving more vision in that direction)
 - Increase vision slightly when looking at things lower than you
+- Vision preview: show what an entity sees now, or would see from another node, without changing what is visible or explored
+	- Must only use what the actor already knows, else it gives away things that aren't explored yet
 
 ## Diagonals
 - Allow diagonally cut nodes

@@ -40,7 +40,7 @@ namespace CaptureTheFlag
         {
             { "Tiny", 4 },
             { "Small", 5 },
-            { "Medium", 6 },
+            { "Standard", 6 },
             { "Big", 7 },
             { "Large", 8 },
         };
