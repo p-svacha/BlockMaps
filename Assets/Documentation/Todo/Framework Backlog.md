@@ -16,7 +16,6 @@
 - find better solution for z fighting (instead of offset)
 
 ## Vision
-- Make the MultiRay mode faster (see [[Vision]]). It takes about 3 times as long as SingleRay, mostly noticeable with a big vision range
 - Maybe make walls on explored nodes also explored by default
 - Make vision radius of entities based on their dimensions
 - Increase vision slightly when looking at things lower than you
