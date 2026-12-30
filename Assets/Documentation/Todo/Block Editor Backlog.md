@@ -22,3 +22,4 @@ Editor improvements:
 - Pressing 'v' in editor should cycle through vision cutoff modes
 - show interaction skill in character tool
 - in select & move tool, add checkbox to ignore undiscovered nodes for selected character's actor
+- bug: in the select&move tool, when teleporting while moving, the move doesnt stop

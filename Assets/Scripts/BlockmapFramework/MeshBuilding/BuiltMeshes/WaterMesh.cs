@@ -44,9 +44,7 @@ namespace BlockmapFramework
             DynamicNode groundNode = World.GetGroundNode(worldCoordinates);
             if (groundNode == null) return VisibilityType.Unrevealed;
             if (groundNode.WaterNode != null && groundNode.WaterNode.IsHiddenByVisionCutoff) return VisibilityType.Unrevealed;
-            if (groundNode.IsVisibleBy(activeVisionActor)) return VisibilityType.Visible;
-            if (groundNode.IsExploredBy(activeVisionActor)) return VisibilityType.FogOfWar;
-            return VisibilityType.Unrevealed;
+            return groundNode.GetVisibilityInVision(activeVisionActor);
         }
     }
 }

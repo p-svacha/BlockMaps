@@ -285,10 +285,12 @@ namespace BlockmapFramework
                 }
             }
 
-            // Else visibility is based on vision of actor
-            if (IsVisibleBy(activeVisionActor)) return VisibilityType.Visible;
-            else if (IsExploredBy(activeVisionActor)) return VisibilityType.FogOfWar;
-            return VisibilityType.Unrevealed;
+            // Else visibility is based on vision of actor (or the vision preview)
+            bool isVisible = IsVisibleBy(activeVisionActor);
+            if (!isVisible && !IsExploredBy(activeVisionActor)) return VisibilityType.Unrevealed;
+
+            if (World.VisionPreview != null) isVisible = World.VisionPreview.IsWallVisible(this);
+            return isVisible ? VisibilityType.Visible : VisibilityType.FogOfWar;
         }
 
         public override string ToString()

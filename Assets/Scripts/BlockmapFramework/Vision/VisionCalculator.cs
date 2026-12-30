@@ -7,7 +7,7 @@ using UnityEngine;
 namespace BlockmapFramework
 {
     /// <summary>
-    /// Finds out what an entity sees from its current position, according to its VisionMode.
+    /// Finds out what an entity sees from its current position, or would see from another node, according to its VisionMode.
     /// <br/>Each ray is aimed at one target and only decides if that one is seen. Whatever else it hits can only be in the way.
     /// <br/>Only collects the result, Entity.UpdateVision() applies it to the world.
     /// </summary>
@@ -32,11 +32,25 @@ namespace BlockmapFramework
         /// </summary>
         private const float RAY_TOLERANCE = 0.05f;
 
+        /// <summary>
+        /// How far behind an ignored thing a ray continues.
+        /// </summary>
+        private const float RAY_CONTINUE_OFFSET = 0.001f;
+
         private const float DEBUG_RAY_DURATION = 60f; // seconds
 
         private Entity Entity;
         private World World;
         private bool DebugVisionRays;
+
+        /// <summary>
+        /// The node the entity looks from.
+        /// </summary>
+        private BlockmapNode OriginNode;
+        /// <summary>
+        /// If true, everything that the actor of the entity hasn't explored yet is ignored, because the result would give it away.
+        /// </summary>
+        private bool IsPreview;
 
         private Vector3 EyePosition;
         private float VisionRange;
@@ -52,12 +66,15 @@ namespace BlockmapFramework
         /// </summary>
         private Dictionary<object, Collider> Targets = new();
 
+        /// <param name="previewNode">If set, the entity looks from there and only uses what its actor knows about the world.</param>
         /// <param name="debugVisionRays">If true, all rays are drawn in the scene view.</param>
-        public VisionCalculator(Entity entity, bool debugVisionRays = false)
+        public VisionCalculator(Entity entity, BlockmapNode previewNode = null, bool debugVisionRays = false)
         {
             Entity = entity;
             World = entity.World;
             DebugVisionRays = debugVisionRays;
+            IsPreview = previewNode != null;
+            OriginNode = previewNode ?? entity.OriginNode;
 
             EyePosition = GetEyePosition();
             VisionRange = entity.VisionRange;
@@ -91,13 +108,13 @@ namespace BlockmapFramework
                     throw new System.Exception($"VisionMode {Entity.VisionMode} of {Entity.LabelCap} is not handled.");
             }
 
-            // Add all nodes that are reachable from the entity's current position
-            foreach (Transition t in Entity.OriginNode.Transitions) Vision.AddVisibleNode(t.To);
+            // Add all nodes that are reachable from the origin node
+            foreach (Transition t in OriginNode.Transitions) Vision.AddVisibleNode(t.To);
 
             // Add all entities on the same node. The rays never hit them because they start inside of them.
-            foreach (Entity e in Entity.OriginNode.Entities)
+            foreach (Entity e in OriginNode.Entities)
             {
-                if (e != Entity && e.OccupiedNodes.Contains(Entity.OriginNode)) Vision.AddVisibleEntity(e); // Entities moving towards this node are already in the list too
+                if (e != Entity && e.OccupiedNodes.Contains(OriginNode)) Vision.AddVisibleEntity(e); // Entities moving towards this node are already in the list too
             }
 
             return Vision;
@@ -124,6 +141,7 @@ namespace BlockmapFramework
                     {
                         if (e.Actor == Entity.Actor) continue; // Don't check for entities of the same actor since they see them anyway
                         if (e.Def.VisionColliderType == VisionColliderType.NodeBased) continue; // Only visible together with its node
+                        if (IsPreview && !e.IsExploredBy(Entity.Actor)) continue;
                         if (Targets.ContainsKey(e)) continue;
 
                         looks.Add((e, GetCentralCollider(e).bounds.center));
@@ -243,7 +261,7 @@ namespace BlockmapFramework
             if (blocker != null)
             {
                 Vector3 toPoint = point - sourcePosition;
-                if (blocker.Raycast(new Ray(sourcePosition, toPoint), out _, toPoint.magnitude - RAY_TOLERANCE)) return blocker;
+                if (blocker.Raycast(new Ray(sourcePosition, toPoint), out RaycastHit hit, toPoint.magnitude - RAY_TOLERANCE) && !IsIgnored(hit)) return blocker;
             }
             return LookAt(target, sourcePosition, point);
         }
@@ -257,7 +275,7 @@ namespace BlockmapFramework
             foreach (Direction side in HelperFunctions.GetSides())
             {
                 Vector3 direction = GetDirectionVector(side);
-                bool isBlocked = Physics.RaycastAll(EyePosition, direction, LEAN_DISTANCE, LayerMask).Any(hit => !IsOwnCollider(hit));
+                bool isBlocked = Physics.RaycastAll(EyePosition, direction, LEAN_DISTANCE, LayerMask).Any(hit => !IsOwnCollider(hit) && !IsIgnored(hit));
                 if (!isBlocked) positions.Add(EyePosition + direction * LEAN_DISTANCE);
             }
             return positions;
@@ -383,6 +401,7 @@ namespace BlockmapFramework
             {
                 bool isTarget = IsTarget(hit, target);
                 if (!isTarget && !BlocksVision(hit)) continue;
+                if (!isTarget && IsIgnored(hit)) return LookBehind(hit, target, sourcePosition, point);
 
                 if (isTarget && target is DynamicNode node && IsHitFromBelow(hit, node)) Vision.AddExploredNode(node);
                 else if (isTarget) See(target);
@@ -397,6 +416,37 @@ namespace BlockmapFramework
             if (DebugVisionRays) DrawDebugRay(sourcePosition, point, point, isTarget: true);
             return null;
         }
+
+        /// <summary>
+        /// Continues a ray behind something that gets ignored. Needed because a ray hits each mesh only once, even if there is something else of it further behind.
+        /// </summary>
+        private Collider LookBehind(RaycastHit hit, object target, Vector3 sourcePosition, Vector3 point)
+        {
+            Vector3 direction = (point - sourcePosition).normalized;
+            Vector3 newSourcePosition = hit.point + direction * RAY_CONTINUE_OFFSET;
+            if (Vector3.Dot(point - newSourcePosition, direction) > 0f) return LookAt(target, newSourcePosition, point);
+
+            // Already reached the point
+            if (target is not BlockmapNode) See(target);
+            return null;
+        }
+
+        /// <summary>
+        /// Returns if the thing that was hit can't be in the way because the actor doesn't know about it yet. Only happens in previews.
+        /// </summary>
+        private bool IsIgnored(RaycastHit hit)
+        {
+            if (!IsPreview) return false;
+
+            int layer = hit.transform.gameObject.layer;
+            if (layer == World.Layer_NodeMesh) return IsUnexplored(World.GetDynamicNodeFromRaycastHit(hit));
+            if (layer == World.Layer_WaterMesh) return IsUnexplored(World.GetGroundNode(World.GetWorldCoordinates(hit.point)));
+            if (layer == World.Layer_WallVisionCollider) return !World.GetWallColumnFromRaycastHit(hit).Walls.Any(w => w.IsExploredBy(Entity.Actor));
+            if (layer == World.Layer_EntityVisionCollider) return !((Entity)hit.transform.GetComponent<WorldObjectCollider>().Object).IsExploredBy(Entity.Actor);
+            if (layer == World.Layer_FenceMesh) return IsUnexplored(World.GetFenceFromRaycastHit(hit)?.Node);
+            throw new System.Exception($"Vision ray hit an object on layer {layer}, which is not handled.");
+        }
+        private bool IsUnexplored(BlockmapNode node) => node != null && !node.IsExploredBy(Entity.Actor);
 
         private bool IsTarget(RaycastHit hit, object target)
         {
@@ -483,7 +533,7 @@ namespace BlockmapFramework
             {
                 for (int y = start; y <= VisionRange; y++)
                 {
-                    Vector2Int worldCoordinates = Entity.OriginNode.WorldCoordinates + new Vector2Int(x, y);
+                    Vector2Int worldCoordinates = OriginNode.WorldCoordinates + new Vector2Int(x, y);
                     if (World.IsInWorld(worldCoordinates)) coordinates.Add(worldCoordinates);
                 }
             }
@@ -518,13 +568,13 @@ namespace BlockmapFramework
         private float GetHitDistance(RaycastHit hit) => hit.transform.gameObject.layer == World.Layer_NodeMesh ? hit.distance - 0.001f : hit.distance;
 
         /// <summary>
-        /// Returns the world position at which the "eyes" of the entity are currently located.
+        /// Returns the world position at which the "eyes" of the entity are when it stands on the origin node.
         /// </summary>
         private Vector3 GetEyePosition()
         {
             if (Entity.Dimensions.x != 1 || Entity.Dimensions.z != 1) throw new System.Exception("Eye position not yet implemented for entities bigger than 1x1");
 
-            return Entity.GetWorldPosition(Entity.OriginNode, Entity.Rotation, Entity.Height, Entity.IsMirrored) + new Vector3(0f, (Entity.Dimensions.y * World.NodeHeight) - (World.NodeHeight * 0.4f), 0f);
+            return Entity.GetWorldPosition(OriginNode, Entity.Rotation, Entity.Height, Entity.IsMirrored) + new Vector3(0f, (Entity.Dimensions.y * World.NodeHeight) - (World.NodeHeight * 0.4f), 0f);
         }
 
         #endregion

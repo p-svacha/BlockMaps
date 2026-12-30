@@ -11,6 +11,8 @@
 - Camera MSAA Anti-Aliasing is causing black pixel artifacts on air node mesh seams that use the surface shader
 	- so MSAA is turned off for now
 - Surface blending in SurfaceShader isn't perfect (but good enough so it's usually not noticable)
+- The preview in [[Vision]] gives away changes that weren't seen: if a known door was opened (or a known object moved or removed) out of sight, the preview already uses its real state
+	- It should use what the actor last saw, but the rays only know the real world
 
 ## Misc
 - find better solution for z fighting (instead of offset)
@@ -18,8 +20,6 @@
 ## Vision
 - Make vision radius of entities based on their dimensions (so i.e. 2x2 entities dont only use their origin node as source, giving more vision in that direction)
 - Increase vision slightly when looking at things lower than you
-- Vision preview: show what an entity sees now, or would see from another node, without changing what is visible or explored
-	- Must only use what the actor already knows, else it gives away things that aren't explored yet
 
 ## Diagonals
 - Allow diagonally cut nodes

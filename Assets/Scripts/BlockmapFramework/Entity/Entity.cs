@@ -1188,17 +1188,15 @@ namespace BlockmapFramework
             if (!CanSee && CurrentVision.IsEmpty) return; // This entity cannot see and also didn't before
             pm_UpdateVision.Begin();
 
-            HashSet<Chunk> changedVisibilityChunks = new HashSet<Chunk>();
-
             // Remove entity vision from everything that was visible before
             foreach (BlockmapNode n in CurrentVision.VisibleNodes) n.RemoveVisionBy(this);
             foreach (Entity e in CurrentVision.VisibleEntities) e.RemoveVisionBy(this);
             foreach (WallColumn c in CurrentVision.VisibleWallColumns) c.RemoveVisionBy(this);
-            AddChunksWithVision(changedVisibilityChunks);
+            HashSet<Chunk> changedVisibilityChunks = CurrentVision.GetVisibleChunks();
 
             // Get everything that this entity currently sees
             pm_CalculateVision.Begin();
-            CurrentVision = CanSee ? new VisionCalculator(this, debugVisionRays).GetVision() : new VisionData();
+            CurrentVision = CanSee ? new VisionCalculator(this, debugVisionRays: debugVisionRays).GetVision() : new VisionData();
             pm_CalculateVision.End();
 
             // Add entity vision to everything that is visible now
@@ -1206,7 +1204,7 @@ namespace BlockmapFramework
             foreach (BlockmapNode n in CurrentVision.VisibleNodes) n.AddVisionBy(this);
             foreach (Entity e in CurrentVision.VisibleEntities) e.AddVisionBy(this);
             foreach (WallColumn c in CurrentVision.VisibleWallColumns) c.AddVisionBy(this);
-            AddChunksWithVision(changedVisibilityChunks);
+            changedVisibilityChunks.UnionWith(CurrentVision.GetVisibleChunks());
 
             // Set nodes as explored that are explored by this entity but not visible (in fog of war)
             foreach (BlockmapNode n in CurrentVision.ExploredNodes) n.AddExploredBy(Actor);
@@ -1234,13 +1232,12 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Adds all chunks to the given set that contain something this entity currently sees.
+        /// Returns what this entity would see from the given node, as far as its actor knows the world. Doesn't change anything.
         /// </summary>
-        private void AddChunksWithVision(HashSet<Chunk> chunks)
+        public VisionData GetVisionFrom(BlockmapNode node)
         {
-            foreach (BlockmapNode n in CurrentVision.VisibleNodes) chunks.Add(n.Chunk);
-            foreach (Entity e in CurrentVision.VisibleEntities) if (e.IsInWorld) chunks.Add(e.Chunk);
-            foreach (WallColumn c in CurrentVision.VisibleWallColumns) chunks.Add(c.Chunk);
+            if (node == OriginNode) return CurrentVision;
+            return CanSee ? new VisionCalculator(this, previewNode: node).GetVision() : new VisionData();
         }
 
         #endregion

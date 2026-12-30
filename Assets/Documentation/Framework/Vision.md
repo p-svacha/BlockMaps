@@ -28,4 +28,6 @@ The **visibility mode** of an entity decides how other actors can see it. Its ow
 - **Invisible**: never. Drawn slightly transparent for its own actor if it can move.
 - **Revealed**: always, no matter where it is.
 
-Code: `Entity.SetVisibilityMode()`, `VisionCalculator` (what an entity sees), `Entity.UpdateVision()` (applies it), `World.SetVisionMode()`, `Entity.SetVisionModeOverride()`
+A **vision preview** shows what an entity sees now, or would see from another node. Everything else that is known is drawn as fog of war. It's only drawn, nothing gets revealed or explored. Unexplored things are ignored and don't block the view in it, so it never gives them away. Objects and characters look the same as without it. Try it in the Select & Move tool of the [[Block Editor]].
+
+Code: `Entity.SetVisibilityMode()`, `VisionCalculator` (what an entity sees), `Entity.UpdateVision()` (applies it), `World.SetVisionMode()`, `Entity.SetVisionModeOverride()`, `World.ShowVisionPreview()`

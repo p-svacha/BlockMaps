@@ -1223,12 +1223,18 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns the visibility of this node taking into account the given active vision actor and current world display settings.
         /// </summary>
-        public virtual VisibilityType GetVisibility(Actor activeVisionActor)
+        public virtual VisibilityType GetVisibility(Actor activeVisionActor) => GetVisibilityInVision(activeVisionActor);
+
+        /// <summary>
+        /// Same as GetVisibility(), but only based on the vision of the actor (or the vision preview), without the display settings.
+        /// </summary>
+        public VisibilityType GetVisibilityInVision(Actor activeVisionActor)
         {
-            // Visibility is based on vision of actor
-            if (IsVisibleBy(activeVisionActor)) return VisibilityType.Visible;
-            else if (IsExploredBy(activeVisionActor)) return VisibilityType.FogOfWar;
-            return VisibilityType.Unrevealed;
+            bool isVisible = IsVisibleBy(activeVisionActor);
+            if (!isVisible && !IsExploredBy(activeVisionActor)) return VisibilityType.Unrevealed;
+
+            if (World.VisionPreview != null) isVisible = World.VisionPreview.IsNodeVisible(this);
+            return isVisible ? VisibilityType.Visible : VisibilityType.FogOfWar;
         }
 
         /// <summary>

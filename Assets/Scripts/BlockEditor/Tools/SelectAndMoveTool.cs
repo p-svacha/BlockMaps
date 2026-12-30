@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 using System.Linq;
 
 namespace WorldEditor
@@ -27,6 +28,7 @@ namespace WorldEditor
         public TextMeshProUGUI SelectedEntity_NameText;
         public TextMeshProUGUI SelectedEntity_OwnerText;
         public TMP_Dropdown SelectedEntity_VisionModeDropdown;
+        public Toggle SelectedEntity_VisionPreviewToggle;
         public GameObject SelectedEntity_InventoryContainer;
 
         [Header("Prefabs")]
@@ -89,6 +91,7 @@ namespace WorldEditor
         public override void UpdateTool()
         {
             UpdatePathPreview();
+            UpdateVisionPreview();
         }
 
         public override void HandleKeyboardInputs()
@@ -140,6 +143,21 @@ namespace WorldEditor
             HoveredPathCostInput.text = TargetPath.GetCost(SelectedEntity).ToString("0.##");
         }
 
+        /// <summary>
+        /// Shows what the selected entity would see from the hovered node, or what it sees now when hovering itself or nothing.
+        /// </summary>
+        private void UpdateVisionPreview()
+        {
+            if (SelectedEntity == null || !SelectedEntity_VisionPreviewToggle.isOn)
+            {
+                World.HideVisionPreview();
+                return;
+            }
+
+            bool isHoveringOtherNode = World.HoveredNode != null && World.HoveredEntity != SelectedEntity;
+            World.ShowVisionPreview(SelectedEntity, isHoveringOtherNode ? World.HoveredNode : SelectedEntity.OriginNode);
+        }
+
         public override void HandleLeftClick()
         {
             // De-select entity
@@ -180,6 +198,7 @@ namespace WorldEditor
         {
             SelectEntity(null);
             PathPreview.gameObject.SetActive(false);
+            World.HideVisionPreview();
         }
     }
 }

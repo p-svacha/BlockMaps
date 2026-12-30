@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/CTF Backlog.md",
+                "file": "Todo/Block Editor Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CTF Backlog"
+              "title": "Block Editor Backlog"
             }
           }
         ]
@@ -193,13 +193,13 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Todo/CTF Backlog.md",
     "Framework/Entity/Entity State.md.meta",
     "Framework/Entity/Entity State.md",
     "Todo/sedfdSTSZ",
     "Todo/sed2nlgNn",
     "Todo/Framework Backlog.md",
     "Todo/Framework Backlog.md.tmp.37608.68588967b017",
-    "Todo/CTF Backlog.md",
     "Guides/sedLc9TON",
     "Todo/Block Editor Backlog.md",
     "Framework/Entity/Sliding Gate.md.meta",
@@ -211,7 +211,6 @@
     "Framework/Entity/Entity Shape.md.meta",
     "Framework/Entity/Entity Shape.md",
     "Framework/sedjbor95",
-    "Framework/Walkway.md.meta",
     "Framework/Walkway.md",
     "Framework/Shack.md",
     "Framework/Entity/Attachment.md",

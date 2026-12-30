@@ -149,6 +149,12 @@ namespace BlockmapFramework
         /// </summary>
         public Actor ActiveVisionActor { get; private set; }
         /// <summary>
+        /// If set, everything known is drawn as if only this was visible right now. Purely visual, so never use it for anything else.
+        /// <br/>Change with ShowVisionPreview() and HideVisionPreview().
+        /// </summary>
+        public VisionData VisionPreview { get; private set; }
+        private (Entity Entity, BlockmapNode Node, VisionData CurrentVision) VisionPreviewSource;
+        /// <summary>
         /// How all entities see that don't override it. Change with SetVisionMode().
         /// </summary>
         public VisionMode VisionMode => visionMode;
@@ -2417,6 +2423,41 @@ namespace BlockmapFramework
         {
             ActiveVisionActor = actor;
             UpdateVisibility();
+        }
+
+        /// <summary>
+        /// Draws the world as if only the things were visible that the given entity would see from the given node. Its current node shows what it sees right now.
+        /// <br/>Can be called every frame, it only does something if the preview changes.
+        /// </summary>
+        public void ShowVisionPreview(Entity entity, BlockmapNode node)
+        {
+            if (VisionMode == VisionMode.Off) // Everything is always visible
+            {
+                HideVisionPreview();
+                return;
+            }
+
+            // The current vision is replaced whenever something around the entity changes, then the preview is outdated too
+            (Entity, BlockmapNode, VisionData) source = (entity, node, entity.CurrentVision);
+            if (VisionPreview != null && source == VisionPreviewSource) return;
+
+            VisionPreviewSource = source;
+            SetVisionPreview(entity.GetVisionFrom(node));
+        }
+        public void HideVisionPreview()
+        {
+            if (VisionPreview == null) return;
+
+            VisionPreviewSource = default;
+            SetVisionPreview(null);
+        }
+        private void SetVisionPreview(VisionData preview)
+        {
+            VisionData oldPreview = VisionPreview;
+            VisionPreview = preview;
+
+            if (oldPreview == null || preview == null) UpdateVisibility();
+            else foreach (Chunk c in oldPreview.GetVisibleChunks().Union(preview.GetVisibleChunks())) UpdateVisibility(c);
         }
 
         public void CameraJumpToFocusEntity(Entity e)

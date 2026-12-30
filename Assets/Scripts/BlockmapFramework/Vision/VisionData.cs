@@ -20,6 +20,38 @@ namespace BlockmapFramework
 
         public bool IsEmpty => VisibleNodes.Count == 0 && VisibleEntities.Count == 0 && VisibleWallColumns.Count == 0 && ExploredNodes.Count == 0;
 
+        /// <summary>
+        /// Returns if the node is visible with only this vision, either itself or because of something on it. Same rules as BlockmapNode.IsVisibleBy().
+        /// </summary>
+        public bool IsNodeVisible(BlockmapNode node)
+        {
+            if (VisibleNodes.Contains(node)) return true;
+            foreach (Entity e in node.Entities) if (e.BlocksVision() && VisibleEntities.Contains(e)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Returns if the wall is visible with only this vision, either itself or because of a node next to it. Same rules as Wall.IsVisibleBy().
+        /// </summary>
+        public bool IsWallVisible(Wall wall)
+        {
+            if (VisibleWallColumns.Contains(wall.Column)) return true;
+            foreach (BlockmapNode n in wall.RevealingNodes) if (IsNodeVisible(n)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Returns all chunks that contain something visible.
+        /// </summary>
+        public HashSet<Chunk> GetVisibleChunks()
+        {
+            HashSet<Chunk> chunks = new HashSet<Chunk>();
+            foreach (BlockmapNode n in VisibleNodes) chunks.Add(n.Chunk);
+            foreach (Entity e in VisibleEntities) if (e.IsInWorld) chunks.Add(e.Chunk);
+            foreach (WallColumn c in VisibleWallColumns) chunks.Add(c.Chunk);
+            return chunks;
+        }
+
         public void AddVisibleNode(BlockmapNode n)
         {
             VisibleNodes.Add(n);
