@@ -68,9 +68,11 @@ namespace BlockmapFramework
 
         // Aptitudes (affect the cost of using transitions)
         public virtual float WalkingAptitude => MovementComp.Props.WalkingAptitude;
+        public virtual float RoughGroundAptitude => MovementComp.Props.RoughGroundAptitude;
         public virtual float SwimmingAptitude => MovementComp.Props.SwimmingAptitude;
         public virtual float ClimbingAptitude => MovementComp.Props.ClimbingAptitude;
         public virtual float HoppingAptitude => MovementComp.Props.HoppingAptitude;
+        public virtual float InteractionAptitude => MovementComp.Props.InteractionAptitude;
 
         /// <summary>
         /// Returns if this entity can end a movement early on the given node, or if it can only pass through.

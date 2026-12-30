@@ -28,6 +28,11 @@ namespace BlockmapFramework
         public float WalkingAptitude { get; init; } = 1f;
 
         /// <summary>
+        /// How well the entity handles everything that slows it down while walking, like slow surfaces and shrubs. The higher the value, the lower the additional cost.
+        /// </summary>
+        public float RoughGroundAptitude { get; init; } = 1f;
+
+        /// <summary>
         /// Flag if the entity can pass water nodes.
         /// </summary>
         public bool CanSwim { get; init; } = true;
@@ -77,6 +82,11 @@ namespace BlockmapFramework
         /// </summary>
         public InteractionCategory InteractionSkill { get; init; } = InteractionCategory.Advanced;
 
+        /// <summary>
+        /// How well the entity uses interactable entities. The higher the value, the lower the cost.
+        /// </summary>
+        public float InteractionAptitude { get; init; } = 1f;
+
         public override bool Validate(EntityDef parent)
         {
             if (parent.Impassable) parent.ThrowValidationError("Entities capable of movement cannot be impassable.");
@@ -92,6 +102,7 @@ namespace BlockmapFramework
                 CanMove = this.CanMove,
                 MovementSpeed = this.MovementSpeed,
                 WalkingAptitude = this.WalkingAptitude,
+                RoughGroundAptitude = this.RoughGroundAptitude,
                 CanSwim = this.CanSwim,
                 SwimmingAptitude = this.SwimmingAptitude,
                 ClimbingSkill = this.ClimbingSkill,
@@ -101,7 +112,8 @@ namespace BlockmapFramework
                 HoppingAptitude = this.HoppingAptitude,
                 MaxSlope = this.MaxSlope,
                 MaxStairSlope = this.MaxStairSlope,
-                InteractionSkill = this.InteractionSkill
+                InteractionSkill = this.InteractionSkill,
+                InteractionAptitude = this.InteractionAptitude,
             };
         }
     }

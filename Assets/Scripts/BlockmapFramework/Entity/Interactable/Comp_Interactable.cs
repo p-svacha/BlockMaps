@@ -32,5 +32,10 @@ namespace BlockmapFramework
         /// Returns if the given entity is skilled enough to change the state.
         /// </summary>
         public bool CanBeUsedBy(MovingEntity user) => user.InteractionSkill >= Props.RequiredSkill;
+
+        /// <summary>
+        /// Returns what it costs the given entity to change the state.
+        /// </summary>
+        public float GetCost(MovingEntity user) => user == null ? Props.Cost : Props.Cost / user.InteractionAptitude;
     }
 }

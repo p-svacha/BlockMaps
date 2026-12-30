@@ -233,7 +233,7 @@ namespace CaptureTheFlag.UI
             {
                 if (Match.World != null && Match.World.HoveredNode != null)
                 {
-                    text = $"{Match.World.HoveredNode.SurfaceDef.LabelCap} ({Match.World.HoveredNode.SurfaceDef.MovementSpeedModifier.ToString("P0")} speed)";
+                    text = $"{Match.World.HoveredNode.SurfaceDef.LabelCap} ({GetSpeedText(Match.World.HoveredNode)})";
                 }
             }
 
@@ -257,6 +257,17 @@ namespace CaptureTheFlag.UI
             if (Match.IsPreviewingVision && Match.VisionPreviewCharacter != null) text += "\n" + GetVisionPreviewText();
 
             TileInfoText.text = text;
+        }
+
+        /// <summary>
+        /// Returns how fast the selected character can move on a node, in green if they are better at it than others. If nobody is selected, it is the normal speed.
+        /// </summary>
+        private string GetSpeedText(BlockmapNode node)
+        {
+            float normalSpeed = node.GetMovementSpeedModifier(entity: null);
+            float speed = node.GetMovementSpeedModifier(Match.SelectedCharacter);
+            string text = $"{speed.ToString("P0")} speed";
+            return speed > normalSpeed ? UiColors.SetColor(text, UiColors.GOOD) : text;
         }
 
         /// <summary>

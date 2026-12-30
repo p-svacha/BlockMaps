@@ -29,7 +29,7 @@ namespace CaptureTheFlag
             return $"Use {target.LabelCapWord}";
         }
         public override Sprite GetIcon(CtfCharacter character, Entity target) => IsConsumable(target) ? Def.UiSprite : target.UiSprite;
-        public override float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => ((CtfItem)target).ItemComp.UseCost;
+        public override float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => ((CtfItem)target).ItemComp.UseCost / character.InteractionAptitude;
         public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => ((CtfItem)target).Category.RequiredInteraction;
 
         private bool IsConsumable(Entity item) => ((CtfItem)item).Category == ItemCategoryDefOf.Consumable;

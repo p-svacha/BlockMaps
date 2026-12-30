@@ -150,7 +150,7 @@ namespace CaptureTheFlag
                     {
                         new CompProperties_CtfItem()
                         {
-                            Category = ItemCategoryDefOf.Simple,
+                            Category = ItemCategoryDefOf.Utility,
                             Rarity = ItemRarityDefOf.Epic,
                             UseCost = 2f,
                             GivenModifier = ModifierDefOf.Invisible,
@@ -169,7 +169,7 @@ namespace CaptureTheFlag
                     {
                         new CompProperties_CtfItem()
                         {
-                            Category = ItemCategoryDefOf.Simple,
+                            Category = ItemCategoryDefOf.Utility,
                             Rarity = ItemRarityDefOf.Rare,
                             UseCost = 2f,
                             PlacedEntity = EntityDefOf.ColorTrap,
@@ -187,7 +187,7 @@ namespace CaptureTheFlag
                     {
                         new CompProperties_CtfItem()
                         {
-                            Category = ItemCategoryDefOf.Simple,
+                            Category = ItemCategoryDefOf.Utility,
                             Rarity = ItemRarityDefOf.Epic,
                             UseCost = 2f,
                             PlacedEntity = EntityDefOf.BearTrap,
@@ -205,7 +205,7 @@ namespace CaptureTheFlag
                     {
                         new CompProperties_CtfItem()
                         {
-                            Category = ItemCategoryDefOf.Simple,
+                            Category = ItemCategoryDefOf.Utility,
                             Rarity = ItemRarityDefOf.Legendary,
                             UseCost = 2f,
                             PlacedEntity = EntityDefOf.JailTrap,

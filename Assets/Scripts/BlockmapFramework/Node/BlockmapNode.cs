@@ -1248,19 +1248,28 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Returns how fast the given entity can move on this node because of its surface and the entities on it, where 1 is the normal speed. If the entity is null, it is the speed without any aptitudes.
+        /// <br/>Doesn't include slopes and how fast the entity is in general.
+        /// </summary>
+        public float GetMovementSpeedModifier(MovingEntity entity)
+        {
+            float cost = 1f / SurfaceDef.MovementSpeedModifier;
+            foreach (Entity entityOnNode in Entities) cost += entityOnNode.MovementSlowdown;
+
+            // Only what is added to the normal cost gets lower, so it never gets faster than normal
+            if (entity != null && cost > 1f && SurfaceDef != SurfaceDefOf.Water) cost = 1f + (cost - 1f) / entity.RoughGroundAptitude;
+
+            return 1f / cost;
+        }
+
+        /// <summary>
         /// Returns the movement cost for walking from the given point to the given point on this node.
         /// <br/>Either from or to must be the center of the node.
         /// </summary>
         public float GetMovementCost(MovingEntity entity, Direction from, Direction to)
         {
-            // Base cost from surface
-            float value = 1f / SurfaceDef.MovementSpeedModifier;
-
-            // Modifiers from entities on the node (additive)
-            foreach (Entity entityOnNode in Entities)
-            {
-                value += entityOnNode.MovementSlowdown;
-            }
+            // Base cost from surface and entities on the node
+            float value = 1f / GetMovementSpeedModifier(entity);
 
             // Modifiers from slope (multiplicative)
             if (from != Direction.None && to != Direction.None) throw new System.Exception($"Either from or to must be the center of the node (Direction.None). from = {from}, to = {to}.");

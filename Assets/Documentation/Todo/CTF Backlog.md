@@ -27,8 +27,10 @@ Todo's for [[Capture The Flag]].
 			- **Scout Bot:** (epic)
 				- Speed 1 Vision 3
 - **Passive**:
-	- **Equipment**: Items that are worn by the character and visible.
+	- **Carried**: Items that work while being in the carry slot.
 		- **name tbd**: (rare) Auto-used (not dropped!) when going to jail to instantly respawn next turn.
+	- **Equipment**: Items that are worn by the character and visible.
+		- **Trekking Poles**: (rare) +1 Hiking
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
@@ -75,12 +77,15 @@ Todo's for [[Capture The Flag]].
 ## Neutral Entities
 Things in the world that are part of map generation, but can be interact with in an interesting manner
 - Tent item could maybe already spawn as a pitched tent, and be usable from start, but also packable to carry as item
+- Neutral characters like wolves (count as dogs)
+	- would require a new "Neutral Turn", that is active  in both singleplayer and multiplayer AFTER player and NPC turn.
+	- Wander randomly
+	- Convert them for 5 turns when throwing any kind of consumable at them (10 if it is a treat or zauberläckerli)
 
 ## UI / UX
 - Small note next to the mouse when hovering a node that can't be reached because of a missing skill, like "Can't swim" or "Too steep"
 	- Reuse the one that shows "Not flat" when placing a trap
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
-- The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
 - Tooltip jumps on first frame after being shown sometimes
 - Notification when a character in your vision activates a camouflage cloak
 - Notification when enemy flag was placed again after they recovered it (even when out of sight, but only jump there if it visible)
@@ -89,29 +94,15 @@ Things in the world that are part of map generation, but can be interact with in
 
 ## Movement & Skills
 - Jump over gaps (needs new jumping transition type in framework, pathfinding support)
-- Probably remove the Vaulting skill, all characters can hop the same height (2 up 4 down)
-	- Replace it with a new non-movement skill, so there are 4 movement skills (Speed, Swimming, Climbing, Hiking) and 4 utility skills (vision, endurance, interaction, ?)
-	- What could the new skill be?
-		- Strength?
-- Simplify the Interaction skill
-	- 0: none
-	- 1: hold, consume, drop, throw
-	- 2: can use equipment, use items, interact world interactables, throw further
-	- 3: cheaper item costs, longer item effects?, cheaper interactions, throw further, (maybe extra ability)
-		- this one is still tbg together with the skill&character rework
-- Make clear in the skill texts that Speed doesn't affect swimming, only the Swimming skill does
-- Find another use for the Hiking skill or replace it, it feels a little underwhelming atm compared to others, which all have a clear use and strength.
 
 ## Characters
-- Replace the Jumper with something more interesting
-	- Maybe "Gunner": bonus with guns and immune to them (needs gun items)
-	- Or maybe something along the lines of a "Builder"
-	- Or more general someone who is good with items, maybe can craft random ones
-	- Redunce standard human interaction to 2, and maybe new character could be only one with 3
-	- Could also be tied to the new 4th utility skill
-
+- Replace the Jumper with the Scavenger (decided)
+	- Ability "Scavenge": get a random item for the carry slot (never equipment), with the normal rarities
+	- Only in enemy territory and with an empty carry slot
+	- Costs 6 AP, can be used again after 5 turns
 
 ## Maps
+- Desert: sometimes slopes and cliffs cut characters with Hiking 1 off from most of the map (1 of 5 tested maps)
 - Make the maps more interesting in general, with more work on the map generators
 - Port
 	- many containers
@@ -174,4 +165,8 @@ Things in the world that are part of map generation, but can be interact with in
 - Sound
 	- Check if standard AudioManager template from other projects fits here
 		- Spatial sound might be relevant here (where does a sound come from)
--  Passive "scenting" ability for dogs
+- Tracking as the 8th skill (utility): characters leave footprints on the tiles they walk on, and characters with this skill see the ones of opponents
+	- Only on tiles that the character sees anyway, so there are no separate vision rules
+	- 0: none, 1: from the last turn, 2: from the last 3 turns, 3: from the last 6 turns
+	- 3 for dogs ("scenting")
+	- Must not crowd the map with too many footprints

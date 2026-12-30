@@ -147,7 +147,7 @@ namespace BlockmapFramework
             new SurfaceDef()
             {
                 DefName = "DirtPath",
-                Label = "dith path",
+                Label = "dirt path",
                 Description = "A foresty dirt path",
                 MovementSpeedModifier = 0.85f,
                 RenderProperties = new SurfaceRenderProperties()

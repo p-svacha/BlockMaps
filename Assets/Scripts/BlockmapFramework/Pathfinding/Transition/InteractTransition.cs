@@ -28,7 +28,7 @@ namespace BlockmapFramework
         public override float GetMovementCost(MovingEntity entity)
         {
             float value = base.GetMovementCost(entity);
-            if (IsBlocked) value += Interactable.Props.Cost;
+            if (IsBlocked) value += Interactable.GetCost(entity);
             return value;
         }
 

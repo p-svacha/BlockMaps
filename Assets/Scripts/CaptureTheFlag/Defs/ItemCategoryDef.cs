@@ -67,18 +67,10 @@ namespace CaptureTheFlag
 
                 new ItemCategoryDef()
                 {
-                    DefName = "Simple",
-                    Label = "simple",
-                    Description = "Can be used by most characters.",
+                    DefName = "Utility",
+                    Label = "utility",
+                    Description = "Can be used once.",
                     RequiredInteraction = InteractionCategory.Intermediate,
-                },
-
-                new ItemCategoryDef()
-                {
-                    DefName = "Complex",
-                    Label = "complex",
-                    Description = "Can only be used by characters with full interaction.",
-                    RequiredInteraction = InteractionCategory.Advanced,
                 },
             };
         }
@@ -90,7 +82,6 @@ namespace CaptureTheFlag
         public static ItemCategoryDef Passive;
         public static ItemCategoryDef Equipment;
         public static ItemCategoryDef Consumable;
-        public static ItemCategoryDef Simple;
-        public static ItemCategoryDef Complex;
+        public static ItemCategoryDef Utility;
     }
 }

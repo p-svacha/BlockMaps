@@ -35,6 +35,9 @@ namespace CaptureTheFlag
         // Movement speed (only affects how fast it looks, not the cost)
         private const float MOVEMENT_SPEED = 2f;
         private const float FAST_FORWARD_MOVEMENT_SPEED = 25f;
+        private const int MAX_HOP_UP_DISTANCE = 2;
+        private const int MAX_HOP_DOWN_DISTANCE = 4;
+        private const float HOPPING_APTITUDE = 1.5f;
         private bool IsFastForwarded;
 
         // Items
@@ -358,14 +361,12 @@ namespace CaptureTheFlag
         }
 
         // Attributes from general skills
-        public override bool CanMove => GetSkillLevel(SkillDefOf.Speed) > 0;
-        public override float MovementSpeed => IsFastForwarded ? FAST_FORWARD_MOVEMENT_SPEED : MOVEMENT_SPEED;
-        public override float WalkingAptitude => SkillValues.WALKING_APTITUDE[GetSkillLevel(SkillDefOf.Speed)];
         public float EnergyRegeneration => SkillValues.ENERGY_REGENERATION[GetSkillLevel(SkillDefOf.Endurance)];
         public override float VisionRange => SkillValues.VISION_RANGE[GetSkillLevel(SkillDefOf.Vision)];
         public override bool SeesInvisible => Def.SeesInvisible || Modifiers.Any(m => m.Def.SeesInvisible);
         public float ThrowingAptitude => SkillValues.THROWING_APTITUDE[GetSkillLevel(SkillDefOf.Interaction)];
         public override InteractionCategory InteractionSkill => SkillValues.INTERACTION_CATEGORY[GetSkillLevel(SkillDefOf.Interaction)];
+        public override float InteractionAptitude => SkillValues.INTERACTION_APTITUDE[GetSkillLevel(SkillDefOf.Interaction)];
 
         /// <summary>
         /// Returns the item held in the given slot, or null if it is empty.
@@ -381,15 +382,21 @@ namespace CaptureTheFlag
         public bool CanUseItem(CtfItem item) => InteractionSkill >= item.Category.RequiredInteraction;
 
         // Attributes from movement skills
+        public override bool CanMove => GetSkillLevel(SkillDefOf.Speed) > 0;
+        public override float MovementSpeed => IsFastForwarded ? FAST_FORWARD_MOVEMENT_SPEED : MOVEMENT_SPEED;
+        public override float WalkingAptitude => SkillValues.WALKING_APTITUDE[GetSkillLevel(SkillDefOf.Speed)];
         public override ClimbingCategory ClimbingSkill => SkillValues.CLIMBING_CATEGORY[GetSkillLevel(SkillDefOf.Climbing)];
         public override float ClimbingAptitude => SkillValues.CLIMBING_APTITUDE[GetSkillLevel(SkillDefOf.Climbing)];
         public override bool CanSwim => GetSkillLevel(SkillDefOf.Swimming) > 0;
         public override float SwimmingAptitude => SkillValues.SWIMMING_APTITUDE[GetSkillLevel(SkillDefOf.Swimming)];
-        public override int MaxHopUpDistance => SkillValues.HOP_UP_DISTANCE[GetSkillLevel(SkillDefOf.Vaulting)];
-        public override int MaxHopDownDistance => SkillValues.HOP_DOWN_DISTANCE[GetSkillLevel(SkillDefOf.Vaulting)];
-        public override float HoppingAptitude => SkillValues.HOPPING_APTITUDE[GetSkillLevel(SkillDefOf.Vaulting)];
         public override int MaxSlope => SkillValues.MAX_SLOPE[GetSkillLevel(SkillDefOf.Hiking)];
         public override int MaxStairSlope => SkillValues.MAX_STAIR_SLOPE[GetSkillLevel(SkillDefOf.Hiking)];
+        public override float RoughGroundAptitude => SkillValues.ROUGH_GROUND_APTITUDE[GetSkillLevel(SkillDefOf.Hiking)];
+
+        // Attributes that are the same for all characters
+        public override int MaxHopUpDistance => MAX_HOP_UP_DISTANCE;
+        public override int MaxHopDownDistance => MAX_HOP_DOWN_DISTANCE;
+        public override float HoppingAptitude => HOPPING_APTITUDE;
 
         /// <summary>
         /// Returns a skill of this character in the form that is displayed in the UI.
