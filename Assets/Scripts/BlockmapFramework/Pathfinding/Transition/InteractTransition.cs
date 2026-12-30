@@ -17,7 +17,7 @@ namespace BlockmapFramework
         /// </summary>
         private int NeededState;
 
-        private bool IsBlocked => Interactable.Entity.IsInWorld && Interactable.BlocksWay(From, To, Direction, Interactable.StateIndex);
+        private bool IsBlocked => Interactable.Entity.IsInWorld && Interactable.States.BlocksWay(From, To, Direction, Interactable.Entity.StateIndex);
 
         public InteractTransition(BlockmapNode from, BlockmapNode to, Direction dir, int maxHeight, Comp_Interactable interactable, int neededState) : base(from, to, dir, maxHeight)
         {
@@ -39,14 +39,14 @@ namespace BlockmapFramework
         /// </summary>
         public override bool IsExploredBy(Actor actor) => base.IsExploredBy(actor) || Interactable.Entity.IsExploredBy(actor);
 
-        public override bool BlocksNext(Transition next) => IsBlocked && Interactable.BlocksWay(next.From, next.To, next.Direction, NeededState);
+        public override bool BlocksNext(Transition next) => IsBlocked && Interactable.States.BlocksWay(next.From, next.To, next.Direction, NeededState);
 
         public override void EntityMovementTick(MovingEntity entity, out bool finishedTransition, out BlockmapNode originNode)
         {
             // Change the state and wait for it. Also if someone changes it again before we are through
-            if (entity.OriginNode == From && Interactable.Entity.IsInWorld && (IsBlocked || Interactable.IsChanging))
+            if (entity.OriginNode == From && Interactable.Entity.IsInWorld && (IsBlocked || Interactable.States.IsChanging))
             {
-                Interactable.ChangeState(NeededState);
+                Interactable.States.ChangeState(NeededState);
                 finishedTransition = false;
                 originNode = From;
                 return;

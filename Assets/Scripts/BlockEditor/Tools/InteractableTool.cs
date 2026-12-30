@@ -123,8 +123,7 @@ namespace WorldEditor
             if (World.HoveredEntity == null) return;
             if (World.HoveredEntity.Interactable == null) return;
 
-            Comp_Interactable interactable = World.HoveredEntity.Interactable;
-            interactable.ChangeState(interactable.NextStateIndex);
+            World.HoveredEntity.Interactable.Interact();
         }
 
         public override void OnSelect()

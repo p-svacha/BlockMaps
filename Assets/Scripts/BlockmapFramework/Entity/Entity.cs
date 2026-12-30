@@ -123,7 +123,12 @@ namespace BlockmapFramework
         public Quaternion WorldRotationPrev { get; private set; }
 
         /// <summary>
-        /// The component that lets this entity have different states. Null for entities that can't be interacted with.
+        /// The component that lets this entity have different states. Null for entities that always stay the same.
+        /// </summary>
+        public Comp_States States { get; private set; }
+
+        /// <summary>
+        /// The component that lets characters use this entity to change its state. Null for entities that can't be interacted with.
         /// </summary>
         public Comp_Interactable Interactable { get; private set; }
 
@@ -341,6 +346,7 @@ namespace BlockmapFramework
                         throw new System.Exception($"The EntityComp {newComp.GetType()} is not valid on the entity {Label} (DefName={Def.DefName}).\nReason: {e.Message}");
                     }
 
+                    if (newComp is Comp_States states) States = states;
                     if (newComp is Comp_Interactable interactable) Interactable = interactable;
                     OnCompInitialized(newComp);
                 }
@@ -431,20 +437,20 @@ namespace BlockmapFramework
             VisionColliderObject.layer = World.Layer_EntityVisionCollider;
             VisionColliderObject.transform.SetParent(Wrapper.transform);
 
-            if (Interactable == null)
+            if (States == null)
             {
                 AddVisionColliders(VisionColliderObject, state: 0);
                 return;
             }
 
-            // Interactable entities have non-moving colliders in place for each state. Because if you see one of those, you know the state for sure.
-            for (int i = 0; i < Interactable.Props.States.Count; i++)
+            // Entities with states have non-moving colliders in place for each of them. Because if you see one of those, you know the state for sure.
+            for (int i = 0; i < States.Props.States.Count; i++)
             {
                 GameObject stateColliderObject = new GameObject($"visionCollider_state{i}");
                 stateColliderObject.layer = World.Layer_EntityVisionCollider;
                 stateColliderObject.transform.SetParent(VisionColliderObject.transform);
-                stateColliderObject.transform.localPosition = Interactable.GetOffset(i);
-                stateColliderObject.transform.localRotation = Interactable.GetRotation(i);
+                stateColliderObject.transform.localPosition = States.GetOffset(i);
+                stateColliderObject.transform.localRotation = States.GetRotation(i);
                 AddVisionColliders(stateColliderObject, i);
             }
         }
@@ -981,7 +987,7 @@ namespace BlockmapFramework
 
         public virtual float VisionRange => Def.VisionRange;
         public virtual bool BlocksVision() => Def.BlocksVision;
-        public bool BlocksVision(WorldObjectCollider collider) => BlocksVision() && (Interactable == null || Interactable.StateIndex == collider.State);
+        public bool BlocksVision(WorldObjectCollider collider) => BlocksVision() && collider.State == StateIndex;
         public virtual bool RequiresFlatTerrain => Def.RequiresFlatTerrain;
         public virtual Vector3Int Dimensions => Def.VariableHeight ? new Vector3Int(Def.Dimensions.x, overrideHeight, Def.Dimensions.z) : Def.Dimensions;
         public Vector2Int Dimensions2d => new Vector2Int(Dimensions.x, Dimensions.z);
@@ -996,9 +1002,13 @@ namespace BlockmapFramework
         public virtual ExploredBehaviour ExploredBehaviour => Def.ExploredBehaviour;
         public VisionMode VisionMode => World.VisionMode == VisionMode.Off ? VisionMode.Off : (VisionModeOverride ?? World.VisionMode);
         /// <summary>
+        /// The index of the state the entity is in right now. Always 0 for entities without states.
+        /// </summary>
+        public int StateIndex => States == null ? 0 : States.StateIndex;
+        /// <summary>
         /// The vision colliders of the state the entity is in right now. Empty if its visibility is node-based.
         /// </summary>
-        public List<Collider> VisionColliders => VisionCollidersByState[Interactable == null ? 0 : Interactable.StateIndex];
+        public List<Collider> VisionColliders => VisionCollidersByState[StateIndex];
         public bool CanSee => IsInWorld && VisionRange > 0 && VisionMode != VisionMode.Off;
         public virtual bool CanBeHeldByOtherEntities => Def.CanBeHeldByOtherEntities;
         public bool IsInInventory => Holder != null;
@@ -1042,7 +1052,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns if this entity blocks the given part (None = center, side or corner) of a node it is on.
         /// </summary>
-        public bool Blocks(BlockmapNode node, Direction part) => Blocks(node, part, Interactable == null ? Def.Shape : Interactable.GetShape(Interactable.StateIndex));
+        public bool Blocks(BlockmapNode node, Direction part) => Blocks(node, part, States == null ? Def.Shape : States.GetShape(StateIndex));
 
         /// <summary>
         /// Returns if this entity would block the given part (None = center, side or corner) of a node it is on if it had the given shape.
@@ -1121,7 +1131,7 @@ namespace BlockmapFramework
         /// </summary>
         public LastSeenInfo GetLastSeenInfo(Actor actor)
         {
-            if (IsVisibleBy(actor)) return new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, Attachments, World.CurrentTick);
+            if (IsVisibleBy(actor)) return new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, StateIndex, Attachments, World.CurrentTick);
             if (World.SeesEverything(actor)) return null; // It has no position at the moment
             return LastSeenInfo[actor];
         }
@@ -1467,7 +1477,7 @@ namespace BlockmapFramework
         {
             VisionColliderObject.transform.position = BaseWorldPosition;
 
-            if (Interactable == null && Dimensions.x == 1 && Dimensions.z == 1 && Def.VisionColliderType != VisionColliderType.MeshCollider) VisionColliderObject.transform.rotation = Quaternion.Euler(Vector3.zero);
+            if (States == null && Dimensions.x == 1 && Dimensions.z == 1 && Def.VisionColliderType != VisionColliderType.MeshCollider) VisionColliderObject.transform.rotation = Quaternion.Euler(Vector3.zero);
             else VisionColliderObject.transform.rotation = BaseWorldRotation;
         }
 
@@ -1505,10 +1515,10 @@ namespace BlockmapFramework
             WorldPosition = BaseWorldPosition;
             WorldRotation = BaseWorldRotation;
 
-            if (Interactable != null)
+            if (States != null)
             {
-                WorldPosition += BaseWorldRotation * Interactable.GetOffset(Interactable.StateIndex);
-                WorldRotation *= Interactable.GetRotation(Interactable.StateIndex);
+                WorldPosition += BaseWorldRotation * States.GetOffset(StateIndex);
+                WorldRotation *= States.GetRotation(StateIndex);
             }
         }
 
@@ -1533,7 +1543,7 @@ namespace BlockmapFramework
             if (ExploredBehaviour == ExploredBehaviour.None) return; // Don't save last known positions for entities that can't be explored (They are either visible or not)
             if (IsHiddenFrom(actor) && !evenIfHidden) return;
 
-            LastSeenInfo[actor] = new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, Attachments, World.CurrentTick);
+            LastSeenInfo[actor] = new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, StateIndex, Attachments, World.CurrentTick);
         }
 
         /// <summary>

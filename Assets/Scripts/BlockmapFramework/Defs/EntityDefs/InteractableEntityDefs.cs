@@ -42,20 +42,18 @@ namespace BlockmapFramework
                     },
                     Components = new List<CompProperties>()
                     {
-                        new CompProperties_Interactable()
+                        new CompProperties_States()
                         {
-                            Icon = ResourceManager.LoadSprite(IconPath + "Door"),
-                            RequiredSkill = InteractionCategory.Intermediate,
-                            States = new List<InteractableState>()
+                            States = new List<EntityState>()
                             {
-                                new InteractableState()
+                                new EntityState()
                                 {
-                                    InteractionLabel = "close",
+                                    Label = "closed",
                                 },
-                                new InteractableState()
+                                new EntityState()
                                 {
-                                    InteractionLabel = "open",
-                                    Rotation = -90f,
+                                    Label = "open",
+                                    Rotation = new Vector3(0f, -90f, 0f),
                                     Shape = new EntityShape()
                                     {
                                         BlockedParts = new Dictionary<Vector2Int, List<Direction>>()
@@ -65,6 +63,12 @@ namespace BlockmapFramework
                                     },
                                 },
                             },
+                        },
+                        new CompProperties_Interactable()
+                        {
+                            Icon = ResourceManager.LoadSprite(IconPath + "Door"),
+                            RequiredSkill = InteractionCategory.Intermediate,
+                            InteractionLabels = new List<string>() { "close", "open" },
                         },
                     },
                 },
@@ -98,24 +102,28 @@ namespace BlockmapFramework
                 },
                 Components = new List<CompProperties>()
                 {
-                    new CompProperties_Interactable()
+                    new CompProperties_States()
                     {
-                        Icon = ResourceManager.LoadSprite(IconPath + "SlidingGate"),
-                        RequiredSkill = InteractionCategory.Intermediate,
                         Duration = 1f,
-                        States = new List<InteractableState>()
+                        States = new List<EntityState>()
                         {
-                            new InteractableState()
+                            new EntityState()
                             {
-                                InteractionLabel = "close",
+                                Label = "closed",
                             },
-                            new InteractableState()
+                            new EntityState()
                             {
-                                InteractionLabel = "open",
+                                Label = "open",
                                 Offset = new Vector3(width, 0f, 0f),
                                 Shape = GetSlidingGateShape(startX: width, width),
                             },
                         },
+                    },
+                    new CompProperties_Interactable()
+                    {
+                        Icon = ResourceManager.LoadSprite(IconPath + "SlidingGate"),
+                        RequiredSkill = InteractionCategory.Intermediate,
+                        InteractionLabels = new List<string>() { "close", "open" },
                     },
                 },
             };

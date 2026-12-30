@@ -42,6 +42,6 @@ namespace CaptureTheFlag.AI
         /// <summary>
         /// Returns if using the given entity would block the given path.
         /// </summary>
-        private bool WouldBlock(Comp_Interactable interactable, NavigationPath path) => path.Transitions.Any(t => interactable.BlocksWay(t.From, t.To, t.Direction, interactable.NextStateIndex));
+        private bool WouldBlock(Comp_Interactable interactable, NavigationPath path) => path.Transitions.Any(t => interactable.States.BlocksWay(t.From, t.To, t.Direction, interactable.NextStateIndex));
     }
 }

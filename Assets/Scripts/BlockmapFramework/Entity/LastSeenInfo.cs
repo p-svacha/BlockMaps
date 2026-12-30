@@ -30,6 +30,11 @@ namespace BlockmapFramework
         public HashSet<BlockmapNode> OccupiedNodes { get; private set; }
 
         /// <summary>
+        /// Index of the state the entity was in when it has last been seen. Always 0 for entities without states.
+        /// </summary>
+        public int StateIndex { get; private set; }
+
+        /// <summary>
         /// All models that were attached to the entity when it has last been seen.
         /// </summary>
         public List<Attachment> Attachments { get; private set; }
@@ -39,12 +44,13 @@ namespace BlockmapFramework
         /// </summary>
         public int Tick { get; private set; }
 
-        public LastSeenInfo(Vector3 position, Quaternion rotation, BlockmapNode node, HashSet<BlockmapNode> occupiedNodes, List<Attachment> attachments, int tick)
+        public LastSeenInfo(Vector3 position, Quaternion rotation, BlockmapNode node, HashSet<BlockmapNode> occupiedNodes, int stateIndex, List<Attachment> attachments, int tick)
         {
             Position = position;
             Rotation = rotation;
             OriginNode = node;
             OccupiedNodes = new HashSet<BlockmapNode>(occupiedNodes);
+            StateIndex = stateIndex;
             Attachments = new List<Attachment>(attachments);
             Tick = tick;
         }

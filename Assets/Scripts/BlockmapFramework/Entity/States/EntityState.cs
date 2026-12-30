@@ -5,20 +5,20 @@ using UnityEngine;
 namespace BlockmapFramework
 {
     /// <summary>
-    /// One of the states an interactable entity can be in, like an open door.
+    /// One of the states an entity can be in, like an open door.
     /// </summary>
-    public class InteractableState
+    public class EntityState
     {
         /// <summary>
-        /// What someone does to bring the entity into this state, like "open".
+        /// The name of the state, like "open".
         /// </summary>
-        public string InteractionLabel { get; init; } = "";
+        public string Label { get; init; } = "";
 
         /// <summary>
-        /// How much the model is turned around its position in this state, in degrees clockwise and relative to the normal rotation of the entity.
+        /// How much the model is turned around its position in this state, in degrees and relative to the normal rotation of the entity. The axes are the same as for the offset, so y turns it clockwise and x and z tip it over.
         /// <br/>Doesn't affect what the entity blocks, that is only defined by the shape.
         /// </summary>
-        public float Rotation { get; init; } = 0f;
+        public Vector3 Rotation { get; init; } = Vector3.zero;
 
         /// <summary>
         /// How far the model is moved from its normal position in this state. Like in the EntityShape, x goes east and z goes north for an unmirrored entity with rotation N.
@@ -32,16 +32,16 @@ namespace BlockmapFramework
         public EntityShape Shape { get; init; } = null;
 
         /// <summary>
-        /// Creates a new InteractableState.
+        /// Creates a new EntityState.
         /// </summary>
-        public InteractableState() { }
+        public EntityState() { }
 
         /// <summary>
-        /// Creates a deep copy of another InteractableState.
+        /// Creates a deep copy of another EntityState.
         /// </summary>
-        public InteractableState(InteractableState orig)
+        public EntityState(EntityState orig)
         {
-            InteractionLabel = orig.InteractionLabel;
+            Label = orig.Label;
             Rotation = orig.Rotation;
             Offset = orig.Offset;
             Shape = orig.Shape == null ? null : new EntityShape(orig.Shape);

@@ -458,7 +458,7 @@ namespace BlockmapFramework
             {
                 if (e.Interactable == null) continue;
 
-                neededState = e.Interactable.GetStateWithFreeWay(this, adjNode, dir);
+                neededState = e.States.GetStateWithFreeWay(this, adjNode, dir);
                 if (neededState == -1) continue;
                 if (IsSideBlocked(dir, ignoredEntity: e) || adjNode.IsSideBlocked(oppositeDir, ignoredEntity: e)) continue;
 

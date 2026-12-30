@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace BlockmapFramework
@@ -13,19 +12,14 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// All states the entity can be in. It starts in the first one.
+        /// What someone does to bring the entity into each of its states, in the same order as in CompProperties_States. For example "close" for the state "closed".
         /// </summary>
-        public List<InteractableState> States { get; init; } = new();
+        public List<string> InteractionLabels { get; init; } = new();
 
         /// <summary>
         /// The icon that shows players what they interact with.
         /// </summary>
         public Sprite Icon { get; init; } = null;
-
-        /// <summary>
-        /// How long it takes to change the state, in seconds.
-        /// </summary>
-        public float Duration { get; init; } = 0.5f;
 
         /// <summary>
         /// The cost of changing the state. If done while moving, it gets added to the movement cost.
@@ -40,14 +34,8 @@ namespace BlockmapFramework
         public override bool Validate(EntityDef parent)
         {
             if (Icon == null) parent.ThrowValidationError("Interactable entities need an icon.");
-            if (States.Count < 2) parent.ThrowValidationError("Interactable entities need at least 2 states.");
-            if (parent.Impassable) parent.ThrowValidationError("Interactable entities cannot be impassable. What they block is defined by the shape of their states.");
-            if (parent.RenderProperties.RenderType != EntityRenderType.StandaloneModel && parent.RenderProperties.RenderType != EntityRenderType.StandaloneGenerated) parent.ThrowValidationError("Interactable entities must have standalone rendering.");
-            foreach (InteractableState state in States.Where(s => s.Shape != null))
-            {
-                if (state.Shape.OverrideHeights.Count > 0) parent.ThrowValidationError("The heights of an interactable entity must be the same in all states.");
-                if (!state.Shape.FitsInto(parent.Dimensions)) parent.ThrowValidationError("The shape of a state can not define anything outside of the dimensions of the entity.");
-            }
+            if (!parent.HasCompProperties<CompProperties_States>()) parent.ThrowValidationError("Interactable entities need CompProperties_States.");
+            if (InteractionLabels.Count != parent.GetCompProperties<CompProperties_States>().States.Count) parent.ThrowValidationError("Interactable entities need an interaction label for each state.");
 
             return base.Validate(parent);
         }
@@ -57,9 +45,8 @@ namespace BlockmapFramework
             return new CompProperties_Interactable()
             {
                 CompClass = this.CompClass,
-                States = this.States.Select(s => new InteractableState(s)).ToList(),
+                InteractionLabels = new List<string>(this.InteractionLabels),
                 Icon = this.Icon,
-                Duration = this.Duration,
                 Cost = this.Cost,
                 RequiredSkill = this.RequiredSkill
             };
