@@ -72,6 +72,25 @@ namespace CaptureTheFlag
 
                 new EntityDef(ItemBaseDef)
                 {
+                    DefName = "CtfItem_Banana",
+                    Label = "Banana",
+                    Description = "+10 Energy, +1 Endurance for 5 turns",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Banana"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Consumable,
+                            Rarity = ItemRarityDefOf.Common,
+                            EnergyRestored = 10f,
+                            GivenModifier = ModifierDefOf.Banana,
+                            ModifierTurns = 5,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
                     DefName = "CtfItem_EnergyDrink",
                     Label = "Energy Drink",
                     Description = "+6 Action Points",
@@ -100,6 +119,23 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Equipment,
                             Rarity = ItemRarityDefOf.Rare,
                             GivenModifier = ModifierDefOf.RunningShoes,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_XRayGlasses",
+                    Label = "X-Ray Glasses",
+                    Description = "See invisible things and through walls.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "XRayGlasses"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Equipment,
+                            Rarity = ItemRarityDefOf.Legendary,
+                            GivenModifier = ModifierDefOf.XRayGlasses,
                         },
                     },
                 },
@@ -217,8 +253,10 @@ namespace CaptureTheFlag
     {
         public static EntityDef CtfItem_Apple;
         public static EntityDef CtfItem_Carrot;
+        public static EntityDef CtfItem_Banana;
         public static EntityDef CtfItem_EnergyDrink;
         public static EntityDef CtfItem_RunningShoes;
+        public static EntityDef CtfItem_XRayGlasses;
         public static EntityDef CtfItem_CamouflageCloak;
         public static EntityDef CtfItem_ColorTrap;
         public static EntityDef CtfItem_BearTrap;

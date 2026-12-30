@@ -37,6 +37,11 @@ namespace BlockmapFramework
         public VisionMode? VisionModeOverride { get; init; } = null;
 
         /// <summary>
+        /// If true, this entity also sees invisible entities within its vision.
+        /// </summary>
+        public bool SeesInvisible { get; init; } = false;
+
+        /// <summary>
         /// The maximum bounds of this entity in all 3 dimensions.
         /// </summary>
         public Vector3Int Dimensions { get; init; } = new Vector3Int(1, 1, 1);
@@ -122,6 +127,7 @@ namespace BlockmapFramework
             VisibilityMode = orig.VisibilityMode;
             VisionRange = orig.VisionRange;
             VisionModeOverride = orig.VisionModeOverride;
+            SeesInvisible = orig.SeesInvisible;
             Dimensions = new Vector3Int(orig.Dimensions.x, orig.Dimensions.y, orig.Dimensions.z);
             Shape = new EntityShape(orig.Shape);
             Impassable = orig.Impassable;

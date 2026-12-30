@@ -25,7 +25,7 @@ For entities, each actor remembers where it last saw them. They are drawn darker
 
 The **visibility mode** of an entity decides how other actors can see it. Its own actor always sees it.
 - **Normal**: when it is in their vision.
-- **Invisible**: never. Drawn slightly transparent for its own actor if it can move.
+- **Invisible**: only when it is in the vision of an entity that sees invisible things (`EntityDef.SeesInvisible`). Drawn slightly transparent if it can move.
 - **Revealed**: always, no matter where it is.
 
 A **vision preview** shows what an entity sees now, or would see from another node. Everything else that is known is drawn as fog of war. It's only drawn, nothing gets revealed or explored. Unexplored things are ignored and don't block the view in it, so it never gives them away. Objects and characters look the same as without it. Try it in the Select & Move tool of the [[Block Editor]].

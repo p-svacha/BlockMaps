@@ -18,6 +18,16 @@ namespace BlockmapFramework
         /// </summary>
         public HashSet<BlockmapNode> ExploredNodes { get; private set; } = new();
 
+        /// <summary>
+        /// If the visible entities are also visible if they are invisible.
+        /// </summary>
+        public bool SeesInvisible { get; private set; }
+
+        public VisionData(bool seesInvisible = false)
+        {
+            SeesInvisible = seesInvisible;
+        }
+
         public bool IsEmpty => VisibleNodes.Count == 0 && VisibleEntities.Count == 0 && VisibleWallColumns.Count == 0 && ExploredNodes.Count == 0;
 
         /// <summary>

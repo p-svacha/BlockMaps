@@ -33,6 +33,7 @@ namespace CaptureTheFlag
                 foreach (KeyValuePair<ModifierDef, int> modifier in Props.GivenModifiers) victim.AddModifier(modifier.Key, modifier.Value);
             }
 
+            entity.RemoveLastSeenInformationFor(victim.Actor); // If they knew about the trap, they know that it is gone now
             World.MarkEntityToBeRemovedThisTick(entity, updateWorld: false); // Nothing around it depends on a trap
         }
     }

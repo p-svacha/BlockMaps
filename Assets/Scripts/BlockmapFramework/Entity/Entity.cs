@@ -644,8 +644,8 @@ namespace BlockmapFramework
 
         public void AddVisionBy(Entity e)
         {
-            UpdateLastSeenInformationFor(e.Actor);
             SeenBy.Add(e);
+            UpdateLastSeenInformationFor(e.Actor);
         }
         public void RemoveVisionBy(Entity e)
         {
@@ -655,7 +655,7 @@ namespace BlockmapFramework
 
         public bool IsVisibleBy(Entity e)
         {
-            return SeenBy.Contains(e) && !IsHiddenFrom(e.Actor);
+            return SeenBy.Contains(e) && (e.CurrentVision.SeesInvisible || !IsInvisibleFor(e.Actor));
         }
         public bool IsVisibleBy(Actor actor)
         {
@@ -664,7 +664,7 @@ namespace BlockmapFramework
 
             if (World.SeesEverything(actor)) return true;
             if (Actor == actor) return true; // This entity belongs to the given actor
-            if (IsHiddenFrom(actor)) return false; // Entity is invisible for the given actor
+            if (IsHiddenFrom(actor)) return false; // Entity is invisible and the given actor can't see that
             if (VisibilityMode == VisibilityMode.Revealed) return true; // Entity is always visible for everyone
             if (SeenBy.FirstOrDefault(x => x.Actor == actor) != null) return true; // Entity is seen by an entity of given actor
             if (OccupiedNodes.Any(n => n.Zones.Any(z => z.ProvidesVision && z.Actor == actor))) return true; // Entity is inside a zone of actor that provides vision
@@ -674,9 +674,14 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if the given actor can't see this entity, even if it is within the vision of their entities.
+        /// Returns if this entity is invisible for the given actor, no matter if someone of them sees it anyway. The same for all clients in multiplayer, so use this for rules.
         /// </summary>
-        public bool IsHiddenFrom(Actor actor) => VisibilityMode == VisibilityMode.Invisible && actor != Actor && World.VisionMode != VisionMode.Off;
+        public bool IsInvisibleFor(Actor actor) => VisibilityMode == VisibilityMode.Invisible && actor != Actor && World.VisionMode != VisionMode.Off;
+
+        /// <summary>
+        /// Returns if this entity is invisible for the given actor and none of their entities that see invisible things sees it right now.
+        /// </summary>
+        public bool IsHiddenFrom(Actor actor) => IsInvisibleFor(actor) && !SeenBy.Any(e => e.Actor == actor && e.CurrentVision.SeesInvisible);
 
         /// <summary>
         /// Changes how other actors can see this entity and updates everything that depends on it.
@@ -987,6 +992,7 @@ namespace BlockmapFramework
         public virtual float MovementSlowdown => Def.MovementSlowdown;
 
         public virtual float VisionRange => Def.VisionRange;
+        public virtual bool SeesInvisible => Def.SeesInvisible;
         public virtual bool BlocksVision() => Def.BlocksVision;
         public bool BlocksVision(WorldObjectCollider collider) => BlocksVision() && collider.State == StateIndex;
         public virtual bool RequiresFlatTerrain => Def.RequiresFlatTerrain;

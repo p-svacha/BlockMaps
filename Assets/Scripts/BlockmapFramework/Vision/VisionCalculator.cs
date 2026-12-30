@@ -59,7 +59,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Everything that has been seen so far.
         /// </summary>
-        private VisionData Vision = new();
+        private VisionData Vision;
 
         /// <summary>
         /// Everything in range that can be seen by rays (nodes, entities and wall columns), together with what blocked the first look at it.
@@ -78,6 +78,7 @@ namespace BlockmapFramework
 
             EyePosition = GetEyePosition();
             VisionRange = entity.VisionRange;
+            Vision = new VisionData(entity.SeesInvisible);
             LayerMask = (1 << World.Layer_NodeMesh) |
                     (1 << World.Layer_WaterMesh) | (1 << World.Layer_EntityVisionCollider) |
                     (1 << World.Layer_FenceMesh) | (1 << World.Layer_WallVisionCollider);
@@ -335,7 +336,7 @@ namespace BlockmapFramework
         {
             foreach (Entity e in Vision.VisibleEntities)
             {
-                if (!e.BlocksVision() || e.Def.IsOnNodeSides || e.IsHiddenFrom(Entity.Actor)) continue;
+                if (!e.BlocksVision() || e.Def.IsOnNodeSides || (e.IsInvisibleFor(Entity.Actor) && !Vision.SeesInvisible)) continue;
 
                 foreach (BlockmapNode node in e.OccupiedNodes)
                 {

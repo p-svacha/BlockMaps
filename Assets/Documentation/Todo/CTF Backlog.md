@@ -4,7 +4,6 @@ Todo's for [[Capture The Flag]].
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant energy & AP regeneration, maybe other lasting effect, free to use
 		- Dog treat: usable by dogs only, +5 energy, "Motivated" for 5 turns (speed +1, endurance +1)
-		- Banana: +10 Energy, +1 Endurance for 5 turns
 		- Magic dog treat ("Zauberläckerli"): give it to an enemy dog to make it follow you for some turns
 	- **Utility**: Items with a unique effect, cost AP to use
 		- Whistle: Usable only by humans. Choose to move 20 AP worth towards you without stopping (fixed path)
@@ -25,28 +24,28 @@ Todo's for [[Capture The Flag]].
 			- same foundation as the magic dog treat: character changes sides for some turns
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
-		- X-Ray Glasses: see invisible entities (invisible characters + traps) & see EVERYTHING in vision range (through entities, through walls)
-			- The modifier changes the vision mode of the character to XRay (see [[Vision]])
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- Catapult trap: Victim gets catapulted towards their direction ~40 tiles.
 		- Slime trap: Apply "slimed" modifier: -1 to all skills (but not below 1 from this)
-	- **Utility**: items, lasting for x turns
+	- **Utility**: visible to opponent
 		- Camera
 			- Gives a medium amount vision around it for 5 turns
-			- Looks like a giraffe statue
 			- Visible to opponent
 		- Wall: 1x4 (height=6) Wall entity fully blocking the area
 			- does not requier flat land
 			- not flat top so it's clear that it isn't climbable
+			- does nothing except affect navmesh to block chokepoints
+			- can be on water too
 		- Tent
-			- Big, one character can be inside at a time
+			- Big (4x3), one character can be inside at a time
+			- Requires flat
 			- Immune and more rest while inside, but no vision except the tent itself
 			- from outside it has the color of the occupier (gaia when none)
 - **Companion**: Neutral characters that can be activated to become part of your team
 	- **Robots**: Characters with battery life (BL) instead of energy, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
-- **Flag hint**: An item that somehow shows where the opponent flag is (exact design open)
+- **Compass**: An item that somehow shows where the opponent flag is (exact design open)
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically. Add where it makes sense and feels fun
 
 ## Items
@@ -55,16 +54,18 @@ Todo's for [[Capture The Flag]].
 - Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
 	- min, max is removed by a constant given by this frequency. current is medium
 - give items a visual effect
-	- consumable effect (maybe throw item in air and then back on to character)
-	- show equipment on the character, like shoes for Running Shoes (needs models, see [[Attachment]])
-	- passive effect: add models to more modifiers
-	- use effects based on item
+	- general consumable effect (maybe throw item in air and then back on to character)
+	- show equipment on the character, Running Shoes and X-Ray Glasses (needs models, see [[Attachment]])
+	- use effects based on item (camouflage cloak could need one for example, maybe just simple particle thingy)
 - Node tag support
 	- Map generator can tag nodes as CTF_ITEMSPAWN_{groupid}
 	- {groupid} can be anything
 	- The CTF map generator will then look at every node with tag CTF_ITEMSPAWN and group them by {groupid} and spawn 1 item per group.
 	- For example if you want a room to always spawn an item, tag all nodes in the room with CTF_ITEMSPAWN_room05
 	- Or if you want that a specific node always has an item, just give it a unique groupid
+
+## Modifiers
+- Add visual effects to most modifiers
 
 ## Neutral Entities
 Things in the world that are part of map generation, but can be interact with in an interesting manner
@@ -77,6 +78,7 @@ Things in the world that are part of map generation, but can be interact with in
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
 - Tooltip jumps on first frame after being shown sometimes
 - Devmode button should only be shown when version name ends in "dev"
+- Notification when a character in your vision activates a camouflage cloak
 
 ## Movement & Skills
 - Hide movement skills when speed = 0

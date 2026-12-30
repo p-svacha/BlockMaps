@@ -235,7 +235,7 @@ namespace CaptureTheFlag.UI
             // Add item or trap
             Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
             if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCapWord, item.Rarity.Color) + GetStateText(item) + "  " + UiColors.Detail(item.Category.LabelCap) + GetLastSeenText(item);
-            else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Trap>()) text += "\n" + hoveredEntity.LabelCapWord;
+            else if (hoveredEntity != null && hoveredEntity.Def.HasCompProperties<CompProperties_Trap>()) text += "\n" + hoveredEntity.LabelCapWord + GetLastSeenText(hoveredEntity); // Not from the comp, because ghost markers don't have any
 
             // Add whose vision is shown
             if (Match.IsPreviewingVision && Match.VisionPreviewCharacter != null) text += "\n" + GetVisionPreviewText();

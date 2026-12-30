@@ -52,6 +52,16 @@ namespace CaptureTheFlag
         public VisibilityMode VisibilityMode { get; init; } = VisibilityMode.Normal;
 
         /// <summary>
+        /// How the character sees, if it's different from the rest of the world.
+        /// </summary>
+        public VisionMode? VisionModeOverride { get; init; } = null;
+
+        /// <summary>
+        /// If true, the character also sees invisible characters and traps.
+        /// </summary>
+        public bool SeesInvisible { get; init; } = false;
+
+        /// <summary>
         /// The model that is attached to the character while having this modifier.
         /// </summary>
         public AttachmentProperties Attachment { get; init; } = null;
@@ -111,10 +121,28 @@ namespace CaptureTheFlag
 
                 new ModifierDef()
                 {
+                    DefName = "Banana",
+                    Label = "Banana",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Banana"),
+                    SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Endurance, 1 } },
+                },
+
+                new ModifierDef()
+                {
                     DefName = "RunningShoes",
                     Label = "Running Shoes",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "RunningShoes"),
                     SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Speed, 1 } },
+                },
+
+                new ModifierDef()
+                {
+                    DefName = "XRayGlasses",
+                    Label = "X-Ray Glasses",
+                    Description = "Sees invisible things and through walls.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "XRayGlasses"),
+                    VisionModeOverride = VisionMode.XRay,
+                    SeesInvisible = true,
                 },
 
                 new ModifierDef()
@@ -196,7 +224,9 @@ namespace CaptureTheFlag
         public static ModifierDef Jailed;
         public static ModifierDef Respawned;
         public static ModifierDef Carrot;
+        public static ModifierDef Banana;
         public static ModifierDef RunningShoes;
+        public static ModifierDef XRayGlasses;
         public static ModifierDef Invisible;
         public static ModifierDef Visible;
         public static ModifierDef Trapped;

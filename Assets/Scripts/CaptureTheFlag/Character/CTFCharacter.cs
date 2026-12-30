@@ -247,7 +247,8 @@ namespace CaptureTheFlag
         private void OnModifiersChanged(float previousVisionRange)
         {
             // Vision
-            if (VisionRange != previousVisionRange) UpdateVision();
+            SetVisionModeOverride(GetVisionModeFromModifiers());
+            if (VisionRange != previousVisionRange || SeesInvisible != CurrentVision.SeesInvisible) UpdateVision();
 
             SetAttachments(GetAttachmentsFromModifiers());
             SetVisibilityMode(GetVisibilityModeFromModifiers());
@@ -261,6 +262,11 @@ namespace CaptureTheFlag
         private List<Attachment> GetAttachmentsFromModifiers()
         {
             return Modifiers.Where(m => m.Def.Attachment != null).Select(m => new Attachment(m.Def.Attachment, m.Def.AttachmentHasOpponentColor ? Opponent.Actor : Actor)).ToList();
+        }
+
+        private VisionMode? GetVisionModeFromModifiers()
+        {
+            return Modifiers.Select(m => m.Def.VisionModeOverride).FirstOrDefault(v => v != null) ?? Def.VisionModeOverride;
         }
 
         private VisibilityMode GetVisibilityModeFromModifiers()
@@ -353,6 +359,7 @@ namespace CaptureTheFlag
         public override float WalkingAptitude => SkillValues.WALKING_APTITUDE[GetSkillLevel(SkillDefOf.Speed)];
         public float EnergyRegeneration => SkillValues.ENERGY_REGENERATION[GetSkillLevel(SkillDefOf.Endurance)];
         public override float VisionRange => SkillValues.VISION_RANGE[GetSkillLevel(SkillDefOf.Vision)];
+        public override bool SeesInvisible => Def.SeesInvisible || Modifiers.Any(m => m.Def.SeesInvisible);
         public float ThrowingAptitude => SkillValues.THROWING_APTITUDE[GetSkillLevel(SkillDefOf.Interaction)];
         public override InteractionCategory InteractionSkill => SkillValues.INTERACTION_CATEGORY[GetSkillLevel(SkillDefOf.Interaction)];
 

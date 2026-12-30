@@ -79,8 +79,8 @@ namespace BlockmapFramework
                     return false;
                 }
 
-                // Check if node already has an entity. Hidden ones are ignored, else the actor would find out about them. Entities that only stand on sides can share a node
-                if (!spawnProps.AllowCollisionWithOtherEntities && occupiedNode.Entities.Any(e => !(e.Def.IsOnNodeSides && spawnProps.ResolvedDef.IsOnNodeSides) && !e.IsHiddenFrom(spawnProps.ResolvedActor)))
+                // Check if node already has an entity. Invisible ones are ignored else the actor would find out about them. Also if they are seen anyway, because this must be the same for all clients in multiplayer. Entities that only stand on sides can share a node
+                if (!spawnProps.AllowCollisionWithOtherEntities && occupiedNode.Entities.Any(e => !(e.Def.IsOnNodeSides && spawnProps.ResolvedDef.IsOnNodeSides) && !e.IsInvisibleFor(spawnProps.ResolvedActor)))
                 {
                     failReason = "Something is in the way";
                     return false;

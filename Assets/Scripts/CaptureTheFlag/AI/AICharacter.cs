@@ -401,7 +401,10 @@ namespace CaptureTheFlag.AI
             return Opponent.Characters.Where(c => c.IsVisibleByOpponent && c.CanActNextTurn && c.IsInRange(node, maxDistance, out _)).ToList();
         }
 
-        public bool IsInvisible => Character.IsHiddenFrom(Opponent.Actor);
+        /// <summary>
+        /// Returns if we are invisible as far as we know. We don't feel invisible anymore when we see an opponent who can see us anyway.
+        /// </summary>
+        public bool IsInvisible => Character.IsInvisibleFor(Opponent.Actor) && !Opponent.Characters.Any(c => c.IsVisibleByOpponent && c.SeesInvisible);
 
         /// <summary>
         /// Returns the node where an item lies as far as we know. Null if we don't know it, see that it's gone or see an opponent standing on it.
