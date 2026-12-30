@@ -122,7 +122,7 @@ namespace CaptureTheFlag.UI
             // Tooltip
             if (item != null)
             {
-                ItemTooltip.Title = item.LabelCap;
+                ItemTooltip.Title = item.LabelCapWord;
                 ItemTooltip.Text = $"{UiColors.SetColor(item.Rarity.LabelCap, item.Rarity.Color)}\n{item.Description}\n\n{GetCategoryText(item.Category)}";
             }
             else
@@ -160,7 +160,7 @@ namespace CaptureTheFlag.UI
                 foreach (EntityDef itemDef in DefDatabase<EntityDef>.AllDefs.Where(d => d.HasCompProperties<CompProperties_CtfItem>()))
                 {
                     if (itemDef == EntityDefOf.Flag && !character.Opponent.Flag.IsInWorld) continue; // Someone holds it
-                    options.Add(new ContextMenuOption($"Add {itemDef.LabelCap}", () => AddItem(character, itemDef)));
+                    options.Add(new ContextMenuOption($"Add {itemDef.LabelCapWord}", () => AddItem(character, itemDef)));
                 }
             }
             if (options.Count > 0) ContextMenu.Instance.Show(options);

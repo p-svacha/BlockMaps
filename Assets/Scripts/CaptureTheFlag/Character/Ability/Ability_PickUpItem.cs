@@ -15,7 +15,7 @@ namespace CaptureTheFlag
             return character.ItemsToPickUp.ToList<Entity>();
         }
 
-        public override string GetLabel(CtfCharacter character, Entity target) => $"Pick up {target.LabelCap}";
+        public override string GetLabel(CtfCharacter character, Entity target) => $"Pick up {target.LabelCapWord}";
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {

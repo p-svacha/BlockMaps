@@ -71,7 +71,7 @@ namespace WorldEditor
             if (SelectedEntity != null)
             {
                 // General info
-                SelectedEntity_NameText.text = SelectedEntity.LabelCap;
+                SelectedEntity_NameText.text = SelectedEntity.LabelCapWord;
                 SelectedEntity_OwnerText.text = SelectedEntity.Actor.Label;
                 SelectedEntity_VisionModeDropdown.value = VisionModeOptions.IndexOf(SelectedEntity.VisionModeOverride);
                 SelectedEntity_VisionModeDropdown.interactable = SelectedEntity.VisionRange > 0;

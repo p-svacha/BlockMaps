@@ -85,7 +85,7 @@ namespace CaptureTheFlag
                     Description = "The placed flag of the opponent became visible for the first time at this place.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "FlagFound"),
                     Sentiment = Sentiment.Good,
-                    Text = "You found the enemy flag",
+                    Text = "You found the enemy Flag",
                 },
 
                 new NotificationDef()
@@ -95,7 +95,7 @@ namespace CaptureTheFlag
                     Description = "An opponent picked up the own flag.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
                     Sentiment = Sentiment.Bad,
-                    Text = "The enemy took your flag",
+                    Text = "The enemy took your Flag",
                     ReplacesOlder = true,
                 },
 
@@ -106,7 +106,7 @@ namespace CaptureTheFlag
                     Description = "An own character was tagged while carrying the flag of the opponent.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "FlagLost"),
                     Sentiment = Sentiment.Bad,
-                    Text = "You lost the enemy flag, {0} was tagged by enemy {1}",
+                    Text = "You lost the enemy Flag, {0} was tagged by enemy {1}",
                 },
 
                 new NotificationDef()
@@ -116,7 +116,7 @@ namespace CaptureTheFlag
                     Description = "An own character got the own flag back.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
                     Sentiment = Sentiment.Good,
-                    Text = "{0} got your flag back",
+                    Text = "{0} got your Flag back",
                 },
 
                 new NotificationDef()
@@ -125,7 +125,7 @@ namespace CaptureTheFlag
                     Label = "flag placed",
                     Description = "The own flag was placed without the player choosing where.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
-                    Text = "Your flag was placed automatically",
+                    Text = "Your Flag was placed automatically",
                 },
 
                 new NotificationDef()

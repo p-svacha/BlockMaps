@@ -181,7 +181,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Flag",
                     Label = "Flag",
-                    Description = "Bring the enemy flag to your own territory to win.",
+                    Description = "Bring the enemy Flag to your own territory to win.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     EntityClass = typeof(CtfFlag),
                     Dimensions = new Vector3Int(1, 4, 1),

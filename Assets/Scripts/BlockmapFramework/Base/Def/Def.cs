@@ -41,6 +41,12 @@ namespace BlockmapFramework
         public string LabelCap => Label.CapitalizeFirst();
 
         /// <summary>
+        /// A human-readable label used to identify this in game.
+        /// <br/>Every word is capitalized. Used for names, like the ones of entities.
+        /// </summary>
+        public string LabelCapWord => Label.CapitalizeEachWord();
+
+        /// <summary>
         /// A human-readable description given when the Def is inspected by players.
         /// </summary>
         public string Description { get; init; } = "";

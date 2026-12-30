@@ -23,7 +23,7 @@ namespace CaptureTheFlag
             return new List<Entity>() { character.HeldItem };
         }
 
-        public override string GetLabel(CtfCharacter character, Entity target) => $"Throw {target.LabelCap}";
+        public override string GetLabel(CtfCharacter character, Entity target) => $"Throw {target.LabelCapWord}";
 
         public override float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode)
         {

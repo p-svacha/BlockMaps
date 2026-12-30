@@ -386,10 +386,10 @@ namespace CaptureTheFlag
         /// </summary>
         public void OnTrapTriggered(Entity trap, CtfCharacter victim)
         {
-            if (victim.Owner == LocalPlayer) AddNotification(NotificationDefOf.OwnCharacterTrapped, trap.WorldPosition, victim.LabelCap, trap.Label);
+            if (victim.Owner == LocalPlayer) AddNotification(NotificationDefOf.OwnCharacterTrapped, trap.WorldPosition, victim.LabelCap, trap.LabelCapWord);
             else
             {
-                AddNotification(NotificationDefOf.OpponentTrapped, trap.WorldPosition, victim.LabelCap, trap.Label);
+                AddNotification(NotificationDefOf.OpponentTrapped, trap.WorldPosition, victim.LabelCap, trap.LabelCapWord);
                 OpponentsSpottedThisPhase.Add(victim); // The trap can also make them visible, but one notification is enough
             }
         }

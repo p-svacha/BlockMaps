@@ -77,7 +77,8 @@ Todo's for [[Capture The Flag]].
 	- Holding a key (i.e. left alt) while a character is selected: shows what they would see from the hovered node. Only for explored nodes
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
-- The "!" on the character header on a character that can respawn should be in yellow signal color
+- Tooltip jumps on first frame after being shown sometimes
+- Devmode button should only be shown when version name ends in "dev"
 
 ## Movement & Skills
 - Hide movement skills when speed = 0

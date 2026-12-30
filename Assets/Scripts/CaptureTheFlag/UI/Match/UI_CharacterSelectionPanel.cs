@@ -63,7 +63,7 @@ namespace CaptureTheFlag
         {
             JailTimeText.gameObject.SetActive(!Character.IsInWorld);
             JailTimeText.text = Character.IsInJail ? Character.JailTime.ToString() : "!"; // The player has to choose where to respawn
-            JailTimeText.color = Character.IsInJail ? JailTimeColor : UiColors.IMPORTANT;
+            JailTimeText.color = Character.IsInJail ? JailTimeColor : UiColors.SIGNAL;
             ActionBar.SetValue(Character.ActionPoints, Character.MaxActionPoints);
             EnergyBar.SetValue(Character.Energy, Character.MaxEnergy);
         }

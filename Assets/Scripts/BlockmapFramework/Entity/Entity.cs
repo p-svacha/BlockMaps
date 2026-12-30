@@ -979,6 +979,7 @@ namespace BlockmapFramework
 
         public virtual string Label => Def.Label;
         public virtual string LabelCap => Label.CapitalizeFirst();
+        public virtual string LabelCapWord => Label.CapitalizeEachWord();
         public virtual string Description => Def.Description;
         public virtual Sprite UiSprite => Def.UiSprite;
 

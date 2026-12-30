@@ -45,15 +45,17 @@ namespace CaptureTheFlag.UI
             Icon.color = Player.Actor.Color;
             bool isOwnFlag = Player == Match.LocalPlayer;
             Frame.color = isOwnFlag && !Player.Flag.IsPlaced ? new Color(UiColors.BAD.r, UiColors.BAD.g, UiColors.BAD.b, FRAME_ALPHA) : FrameColor;
-            Tooltip.Text = isOwnFlag ? $"Your flag ({GetOwnFlagStatus()})" : "Enemy flag"; // Must not give away what happens with it
+            Tooltip.Text = isOwnFlag ? $"Your Flag{GetOwnFlagStatus()}" : "Enemy Flag"; // Must not give away what happens with it
         }
 
         private string GetOwnFlagStatus()
         {
             CtfFlag flag = Player.Flag;
-            if (flag.IsPlaced) return "placed";
-            if (flag.TurnsUntilPlaced == null) return "taken";
-            return flag.TurnsUntilPlaced == 1 ? "placed automatically next turn" : $"placed automatically in {flag.TurnsUntilPlaced} turns";
+            if (flag.IsPlaced) return "";
+            if (flag.TurnsUntilPlaced == null) return " (taken)";
+
+            string dropped = flag.IsInWorld ? "dropped, " : ""; // Else an own character holds it
+            return $" ({dropped}placed automatically {(flag.TurnsUntilPlaced == 1 ? "next turn" : $"in {flag.TurnsUntilPlaced} turns")})";
         }
 
         private void Button_OnClick()

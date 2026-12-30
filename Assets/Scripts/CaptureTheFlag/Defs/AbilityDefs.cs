@@ -74,7 +74,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "PlaceFlag",
                     Label = "place flag",
-                    Description = "Put your flag on this tile, with a new flag zone around it.",
+                    Description = "Put your Flag on this tile, with a new flag zone around it.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     AbilityClass = typeof(Ability_PlaceFlag),
                     RequiredInteraction = InteractionCategory.Basic,

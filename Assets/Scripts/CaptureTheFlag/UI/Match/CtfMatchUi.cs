@@ -156,7 +156,11 @@ namespace CaptureTheFlag.UI
         {
             UI_ToggleButton button = EndTurnButton.GetComponent<UI_ToggleButton>();
             bool canResume = Match.CanResumePlayerTurn;
-            if (CharactersToRespawn.Count == 0) IsConfirmingEndTurn = false;
+            if (IsConfirmingEndTurn && CharactersToRespawn.Count == 0)
+            {
+                IsConfirmingEndTurn = false;
+                if (IsShowingTimedCenterNotification) HideCenterNotification(); // The warning is no longer true
+            }
 
             EndTurnButton.interactable = canResume || Match.State == MatchState.PlayerTurn;
             button.InnerFrame.color = canResume ? UiColors.GOOD : IsConfirmingEndTurn ? UiColors.BAD : EndTurnButton.interactable ? button.OffColor : UiColors.NOT_INTERACTABLE;
@@ -222,21 +226,21 @@ namespace CaptureTheFlag.UI
 
             // Add item or trap
             Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
-            if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCap, item.Rarity.Color) + GetStateText(item) + GetLastSeenText(item);
-            else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Trap>()) text += "\n" + hoveredEntity.LabelCap;
+            if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCapWord, item.Rarity.Color) + GetStateText(item) + GetLastSeenText(item);
+            else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Trap>()) text += "\n" + hoveredEntity.LabelCapWord;
 
             TileInfoText.text = text;
         }
 
         /// <summary>
-        /// Returns the state in which the local player sees or has last seen the given entity. Empty if it has no states.
+        /// Returns the state in which the local player sees or has last seen the given entity. Empty if it has no states or is in the first one, which is the normal one.
         /// </summary>
         private string GetStateText(Entity entity)
         {
             if (!entity.Def.HasCompProperties<CompProperties_States>()) return ""; // Not from the comp, because ghost markers don't have any
 
             LastSeenInfo lastSeenInfo = entity.GetLastSeenInfo(Match.LocalPlayer.Actor);
-            if (lastSeenInfo == null) return "";
+            if (lastSeenInfo == null || lastSeenInfo.StateIndex == 0) return "";
 
             return $" ({entity.Def.GetCompProperties<CompProperties_States>().States[lastSeenInfo.StateIndex].Label})";
         }

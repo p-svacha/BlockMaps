@@ -247,7 +247,7 @@ namespace WorldEditor
             VisionCutoffDropdown.value = (int)World.DisplaySettings.VisionCutoffMode;
             VisionCutoffAltitudeInput.text = World.DisplaySettings.VisionCutoffAltitude.ToString();
             VisionCutoffPerspectiveHeightInput.text = World.DisplaySettings.VisionCutoffPerpectiveHeight.ToString();
-            VisionCutoffTargetInput.text = World.DisplaySettings.PerspectiveVisionCutoffTarget?.LabelCap;
+            VisionCutoffTargetInput.text = World.DisplaySettings.PerspectiveVisionCutoffTarget?.LabelCapWord;
         }
 
         #endregion

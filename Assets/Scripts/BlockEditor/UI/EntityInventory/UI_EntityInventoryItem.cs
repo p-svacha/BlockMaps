@@ -24,7 +24,7 @@ namespace WorldEditor {
             Tool = tool;
 
             Icon.sprite = e.UiSprite;
-            Label.text = e.LabelCap;
+            Label.text = e.LabelCapWord;
             DropButton.onClick.AddListener(DropButton_OnClick);
             RemoveButton.onClick.AddListener(RemoveButton_OnClick);
         }

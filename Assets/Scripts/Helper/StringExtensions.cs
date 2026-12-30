@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 
@@ -36,6 +37,13 @@ public static class StringExtensions
 
         // Otherwise, capitalize the first letter after the specified index
         return str.Substring(0, num) + char.ToUpper(str[num]) + str.Substring(num + 1);
+    }
+
+    public static string CapitalizeEachWord(this string str)
+    {
+        if (string.IsNullOrEmpty(str)) return str;
+
+        return string.Join(" ", str.Split(' ').Select(word => word.CapitalizeFirst()));
     }
 
     public static int FirstLetterBetweenTags(this string str)

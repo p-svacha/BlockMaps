@@ -31,7 +31,7 @@ namespace BlockmapFramework
         public void Show(Entity e, List<EntityInfoEntry> entries)
         {
             gameObject.SetActive(true);
-            TitleText.text = e.LabelCap;
+            TitleText.text = e.LabelCapWord;
             DescriptionText.text = e.Description;
 
             HelperFunctions.DestroyAllChildredImmediately(StatListContainer);

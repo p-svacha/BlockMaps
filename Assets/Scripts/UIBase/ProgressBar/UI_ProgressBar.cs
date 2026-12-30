@@ -8,6 +8,7 @@ using TMPro;
 public class UI_ProgressBar : MonoBehaviour
 {
     private const float BLINK_SPEED = 1f; // blinks per second
+    private const string ARROW = "<voffset=0.15em>→</voffset>"; // Too low in the font without the offset
 
     [Header("Elements")]
     public GameObject Container;
@@ -65,7 +66,7 @@ public class UI_ProgressBar : MonoBehaviour
         BlinkingBar.GetComponent<RectTransform>().anchorMin = new Vector2(Mathf.Min(oldRatio, newRatio), 0f);
         BlinkingBar.GetComponent<RectTransform>().anchorMax = new Vector2(Mathf.Max(oldRatio, newRatio), 1f);
 
-        ProgressText.text = (IsBlinking ? oldValue.ToString(valueFormat) + " → " : "") + newValue.ToString(valueFormat) + " / " + maxValue.ToString(valueFormat);
+        ProgressText.text = (IsBlinking ? oldValue.ToString(valueFormat) + $" {ARROW} " : "") + newValue.ToString(valueFormat) + " / " + maxValue.ToString(valueFormat);
     }
 
     public void SetBarColor(Color color)
