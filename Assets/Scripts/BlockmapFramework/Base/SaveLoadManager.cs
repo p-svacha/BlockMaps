@@ -235,6 +235,16 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Save or load an enum that can be null.
+        /// </summary>
+        public static void SaveOrLoadPrimitive<T>(ref T? value, string label) where T : struct, Enum
+        {
+            string enumString = value.ToString(); // Empty if null
+            SaveOrLoadPrimitive(ref enumString, label);
+            if (IsLoading) value = string.IsNullOrEmpty(enumString) ? null : (T?)Enum.Parse(typeof(T), enumString);
+        }
+
+        /// <summary>
         /// Save and load a color.
         /// </summary>
         public static void SaveOrLoadColor(ref Color color, string label)

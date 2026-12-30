@@ -19,12 +19,12 @@ Todo's for [[Capture The Flag]].
 			- Explore ALL tiles and entities in vision range 20
 			- opponent characters are revealed too (last known position updated)
 			- needs same foundation as X-RAY
-			- basically vision is just changed to have huge range and "Full" mode for a tick, and then back to normal. or at least that's the effect it should have
+			- basically vision is just changed to have huge range and XRay mode for a tick, and then back to normal. or at least that's the effect it should have
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
 		- Spyglass: vision +1, see invisible entities
 		- X-Ray: see EVERYTHING in vision range (through entities, through walls)
-			- This should go with a framework change. The framework should offer a VisionMode for entities. Either "Raycast" or "Full". Raycast is the current system. Full would just make everything in range visible (aoe2 style). The item modifier would then simply change the vision mode of the character.
+			- The modifier changes the vision mode of the character to XRay (see [[Vision]])
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- Catapult trap: Victim gets catapulted towards their direction ~40 tiles.

@@ -166,6 +166,7 @@ namespace CaptureTheFlag
         {
             // Start world initialization
             World = WorldGenerator.World;
+            World.SetVisionMode(VisionMode.SingleRay);
             World.Initialize(OnWorldInitializationDone);
 
             State = MatchState.Loading_InitializingWorld;
@@ -574,9 +575,6 @@ namespace CaptureTheFlag
                 else if (World.ActiveVisionActor == null) World.SetActiveVisionActor(LocalPlayer.Opponent.Actor);
                 else World.SetActiveVisionActor(LocalPlayer.Actor);
             }
-
-            // L - Lenient vision (compare it with the old vision)
-            if (DevMode && IsLoaded && MatchType == CtfMatchType.Singleplayer && Input.GetKeyDown(KeyCode.L)) World.ToggleVisionRayMode();
 
             // Esc - Menu (while choosing a node for an ability, it only cancels that)
             if (Input.GetKeyDown(KeyCode.Escape) && Targeting == null && IsLoaded) UI.MatchMenu.Toggle();

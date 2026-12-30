@@ -149,9 +149,10 @@ namespace BlockmapFramework
         /// </summary>
         public Actor ActiveVisionActor { get; private set; }
         /// <summary>
-        /// How hard all entities try to see something. Change with SetVisionRayMode().
+        /// How all entities see that don't override it. Change with SetVisionMode().
         /// </summary>
-        public VisionRayMode VisionRayMode { get; private set; } = VisionRayMode.Lenient;
+        public VisionMode VisionMode => visionMode;
+        private VisionMode visionMode = VisionMode.MultiRay;
 
         // Layers
         public int Layer_NodeMesh;
@@ -2277,14 +2278,18 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Changes how hard entities try to see something and updates what they see. Everything that has been explored so far stays explored.
+        /// Changes how all entities see that don't override it, and updates what they see. Everything that has been explored so far stays explored.
         /// </summary>
-        public void SetVisionRayMode(VisionRayMode mode)
+        public void SetVisionMode(VisionMode mode)
         {
-            VisionRayMode = mode;
+            if (mode == VisionMode) return;
+
+            visionMode = mode;
+            if (!IsInitialized) return; // Everything gets updated at the end of the initialization
+
             UpdateVisionOfAllEntities();
+            UpdateVisibility();
         }
-        public void ToggleVisionRayMode() => SetVisionRayMode(VisionRayMode == VisionRayMode.Single ? VisionRayMode.Lenient : VisionRayMode.Single);
 
         /// <summary>
         /// Updates the vision of all entities that have the given area within their vision range.
@@ -2429,6 +2434,11 @@ namespace BlockmapFramework
         #endregion
 
         #region Getters
+
+        /// <summary>
+        /// Returns if everything in the world is visible for the given actor, so that nothing needs to be explored or remembered.
+        /// </summary>
+        public bool SeesEverything(Actor actor) => actor == null || VisionMode == VisionMode.Off;
 
         public List<BlockmapNode> GetAllNodes() => Nodes.Values.ToList();
         public List<Chunk> GetAllChunks() => Chunks.Values.ToList();
@@ -2953,6 +2963,7 @@ namespace BlockmapFramework
             SaveLoadManager.SaveOrLoadPrimitive(ref Name, "name");
             SaveLoadManager.SaveOrLoadPrimitive(ref numChunksPerSide, "numChunksPerSide");
             SaveLoadManager.SaveOrLoadDef(ref CliffMaterial, "cliffMaterial");
+            SaveLoadManager.SaveOrLoadPrimitive(ref visionMode, "visionMode");
 
             SaveLoadManager.SaveOrLoadDeepDictionary(ref Actors, "actors");
             SaveLoadManager.SaveOrLoadDeepDictionary(ref Nodes, "nodes");

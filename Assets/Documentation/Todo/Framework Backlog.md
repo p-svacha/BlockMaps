@@ -16,9 +16,7 @@
 - find better solution for z fighting (instead of offset)
 
 ## Vision
-- Decide between lenient and single vision after some playtests (see [[Vision]]), then remove the other one
-	- Maybe also a higher vision range in CTF
-	- Lenient vision takes about 3 times as long, mostly noticeable with a big vision range. Make it faster if it stays
+- Make the MultiRay mode faster (see [[Vision]]). It takes about 3 times as long as SingleRay, mostly noticeable with a big vision range
 - Maybe make walls on explored nodes also explored by default
 - Make vision radius of entities based on their dimensions
 - Increase vision slightly when looking at things lower than you

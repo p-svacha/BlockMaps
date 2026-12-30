@@ -26,10 +26,16 @@ namespace WorldEditor
         public GameObject SelectedEntityPanel;
         public TextMeshProUGUI SelectedEntity_NameText;
         public TextMeshProUGUI SelectedEntity_OwnerText;
+        public TMP_Dropdown SelectedEntity_VisionModeDropdown;
         public GameObject SelectedEntity_InventoryContainer;
 
         [Header("Prefabs")]
         public UI_EntityInventoryItem InventoryItemPrefab;
+
+        /// <summary>
+        /// The vision modes in the order of the dropdown. Null means that the entity uses the one of the world.
+        /// </summary>
+        private List<VisionMode?> VisionModeOptions = new() { null, VisionMode.SingleRay, VisionMode.MultiRay, VisionMode.XRay };
 
         // Cache
         private BlockmapNode CacheOriginNode;
@@ -42,6 +48,9 @@ namespace WorldEditor
             GameObject pathPreviewObject = new GameObject("PathPreview");
             PathPreview = pathPreviewObject.AddComponent<LineRenderer>();
             PathPreview.gameObject.SetActive(false);
+
+            SelectedEntity_VisionModeDropdown.AddOptions(VisionModeOptions.Select(m => m == null ? "World default" : m.ToString()).ToList());
+            SelectedEntity_VisionModeDropdown.onValueChanged.AddListener(v => SelectedEntity.SetVisionModeOverride(VisionModeOptions[v]));
         }
 
         public void SelectEntity(MovingEntity e)
@@ -64,6 +73,8 @@ namespace WorldEditor
                 // General info
                 SelectedEntity_NameText.text = SelectedEntity.LabelCap;
                 SelectedEntity_OwnerText.text = SelectedEntity.Actor.Label;
+                SelectedEntity_VisionModeDropdown.value = VisionModeOptions.IndexOf(SelectedEntity.VisionModeOverride);
+                SelectedEntity_VisionModeDropdown.interactable = SelectedEntity.VisionRange > 0;
 
                 // Inventory
                 HelperFunctions.DestroyAllChildredImmediately(SelectedEntity_InventoryContainer, skipElements: 1);

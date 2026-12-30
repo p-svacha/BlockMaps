@@ -80,6 +80,12 @@ namespace BlockmapFramework
         private VisibilityMode visibilityMode;
 
         /// <summary>
+        /// How this entity sees, if it's different from the rest of the world. Null means that it uses the VisionMode of the world. Starts with the value of the Def.
+        /// </summary>
+        public VisionMode? VisionModeOverride => visionModeOverride;
+        private VisionMode? visionModeOverride;
+
+        /// <summary>
         /// All models that are attached to this entity at the moment. Only a visual effect and not saved, change with SetAttachments().
         /// </summary>
         public List<Attachment> Attachments { get; private set; } = new();
@@ -230,6 +236,7 @@ namespace BlockmapFramework
             IsMirrored = isMirrored;
             Variant = variant;
             visibilityMode = Def.VisibilityMode;
+            visionModeOverride = Def.VisionModeOverride;
             PlacementType = EntityPlacementType.AttachedToNode;
 
             // Initialize components
@@ -643,7 +650,7 @@ namespace BlockmapFramework
             if (!IsInWorld) return false; // An entity without a position can never be visible
             if (IsGhostMarker) return false; // Doesn't exist anymore
 
-            if (actor == null) return true; // Everything is visible
+            if (World.SeesEverything(actor)) return true;
             if (Actor == actor) return true; // This entity belongs to the given actor
             if (IsHiddenFrom(actor)) return false; // Entity is invisible for the given actor
             if (VisibilityMode == VisibilityMode.Revealed) return true; // Entity is always visible for everyone
@@ -657,7 +664,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns if the given actor can't see this entity, even if it is within the vision of their entities.
         /// </summary>
-        public bool IsHiddenFrom(Actor actor) => VisibilityMode == VisibilityMode.Invisible && actor != Actor;
+        public bool IsHiddenFrom(Actor actor) => VisibilityMode == VisibilityMode.Invisible && actor != Actor && World.VisionMode != VisionMode.Off;
 
         /// <summary>
         /// Changes how other actors can see this entity and updates everything that depends on it.
@@ -691,7 +698,7 @@ namespace BlockmapFramework
         public bool IsExploredBy(Actor actor)
         {
             if (IsVisibleBy(actor)) return true; // Is currently visible by the given actor
-            if (actor == null) return false; // If full vision is active, nothing should in the explored state.
+            if (World.SeesEverything(actor)) return false; // Everything that has a position is already visible, so nothing is in the explored state
 
             return LastSeenInfo[actor] != null; // There is a last known position for the given actor meaning they have discovered this entity
         }
@@ -981,7 +988,8 @@ namespace BlockmapFramework
         public Vector3 WorldSize => Vector3.Scale(MeshObject.GetComponent<MeshFilter>().mesh.bounds.size, MeshObject.transform.localScale);
 
         public virtual ExploredBehaviour ExploredBehaviour => Def.ExploredBehaviour;
-        public bool CanSee => IsInWorld && VisionRange > 0;
+        public VisionMode VisionMode => World.VisionMode == VisionMode.Off ? VisionMode.Off : (VisionModeOverride ?? World.VisionMode);
+        public bool CanSee => IsInWorld && VisionRange > 0 && VisionMode != VisionMode.Off;
         public virtual bool CanBeHeldByOtherEntities => Def.CanBeHeldByOtherEntities;
         public bool IsInInventory => Holder != null;
 
@@ -1099,11 +1107,12 @@ namespace BlockmapFramework
 
         /// <summary>
         /// Returns the all information about where and in what state this entity has last been seen by the given actor.
-        /// Equals the entity's current state if it is currently visible by the actor.
+        /// Equals the entity's current state if it is currently visible by the actor. Null if they don't know it.
         /// </summary>
         public LastSeenInfo GetLastSeenInfo(Actor actor)
         {
             if (IsVisibleBy(actor)) return new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, Attachments, World.CurrentTick);
+            if (World.SeesEverything(actor)) return null; // It has no position at the moment
             return LastSeenInfo[actor];
         }
 
@@ -1151,7 +1160,7 @@ namespace BlockmapFramework
         #region Vision
 
         /// <summary>
-        /// Updates all references of what this entity currently sees according to its vision range and line of sight rules.
+        /// Updates all references of what this entity currently sees according to its vision range and vision mode.
         /// </summary>
         public void UpdateVision(bool debugVisionRays = false)
         {
@@ -1189,6 +1198,18 @@ namespace BlockmapFramework
 
             pm_HandleVisibilityChange.End();
             pm_UpdateVision.End();
+        }
+
+        /// <summary>
+        /// Changes how this entity sees and updates what it sees. Null means that it uses the VisionMode of the world.
+        /// </summary>
+        public void SetVisionModeOverride(VisionMode? mode)
+        {
+            if (mode == VisionMode.Off) throw new System.Exception($"Can't turn off the vision of {LabelCap}, that's only possible for the whole world.");
+            if (mode == VisionModeOverride) return;
+
+            visionModeOverride = mode;
+            UpdateVision();
         }
 
         /// <summary>
@@ -1498,6 +1519,7 @@ namespace BlockmapFramework
         /// </summary>
         public void UpdateLastSeenInformationFor(Actor actor, bool evenIfHidden = false)
         {
+            if (World.VisionMode == VisionMode.Off) return; // Nothing gets remembered
             if (ExploredBehaviour == ExploredBehaviour.None) return; // Don't save last known positions for entities that can't be explored (They are either visible or not)
             if (IsHiddenFrom(actor) && !evenIfHidden) return;
 
@@ -1540,6 +1562,7 @@ namespace BlockmapFramework
             SaveLoadManager.SaveOrLoadPrimitive(ref IsMirrored, "isMirrored");
             SaveLoadManager.SaveOrLoadPrimitive(ref Variant, "variant");
             SaveLoadManager.SaveOrLoadPrimitive(ref visibilityMode, "visibilityMode");
+            SaveLoadManager.SaveOrLoadPrimitive(ref visionModeOverride, "visionModeOverride");
             SaveLoadManager.SaveOrLoadPrimitive(ref Rotation, "rotation");
             SaveLoadManager.SaveOrLoadReference(ref Actor, "owner");
 

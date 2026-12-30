@@ -26,15 +26,20 @@ namespace WorldEditor
         public TextMeshProUGUI NumEntitiesText;
         public TextMeshProUGUI NumFencesText;
 
-        [Header("Display Settings")]
+        [Header("Vision")]
+        public TMP_Dropdown VisionModeDropdown;
+        public GameObject VisionActorRow;
         public TMP_Dropdown VisionDropdown;
+        public GameObject ExplorationRow;
+        public Button ResetExplorationButton;
+        public Button ExploreEverythingButton;
+
+        [Header("Display Settings")]
         public TMP_Dropdown VisionCutoffDropdown;
         public TMP_InputField VisionCutoffAltitudeInput;
         public TMP_InputField VisionCutoffPerspectiveHeightInput;
         public TMP_InputField VisionCutoffTargetInput;
 
-        public Button ResetExplorationButton;
-        public Button ExploreEverythingButton;
         public Toggle GridToggle;
         public Toggle TextureToggle;
         public Toggle BlendToggle;
@@ -44,6 +49,7 @@ namespace WorldEditor
         {
             Editor = editor;
 
+            VisionModeDropdown.onValueChanged.AddListener(VisionModeDropdown_OnValueChanged);
             VisionDropdown.onValueChanged.AddListener(VisionDropdown_OnValueChanged);
             ResetExplorationButton.onClick.AddListener(ResetExplorationButton_OnClick);
             ExploreEverythingButton.onClick.AddListener(ExploreEverythingButton_OnClick);
@@ -55,6 +61,11 @@ namespace WorldEditor
             VisionCutoffDropdown.onValueChanged.AddListener((v) => World.SetVisionCutoffMode((VisionCutoffMode)v));
             VisionCutoffAltitudeInput.onValueChanged.AddListener(VisionCutoffAltitudeInput_OnValueChanged);
             VisionCutoffPerspectiveHeightInput.onValueChanged.AddListener(VisionCutoffHeightInput_OnValueChanged);
+
+            // Vision mode dropdown
+            List<string> visionModeOptions = new List<string>();
+            foreach (VisionMode mode in System.Enum.GetValues(typeof(VisionMode))) visionModeOptions.Add(mode.ToString());
+            VisionModeDropdown.AddOptions(visionModeOptions);
 
             // Vision cutoff dropdown
             List<string> visionCutoffOptions = new List<string>();
@@ -113,9 +124,6 @@ namespace WorldEditor
                 RefreshSettings();
             }
 
-            // L - Lenient vision
-            if (Input.GetKeyDown(KeyCode.L)) World.ToggleVisionRayMode();
-
             // V - Enable perspective vision cutoff
             if(Input.GetKeyDown(KeyCode.V))
             {
@@ -165,22 +173,21 @@ namespace WorldEditor
 
         #endregion
 
+        #region Vision
 
-        #region Display Settings
+        private void VisionModeDropdown_OnValueChanged(int value)
+        {
+            World.SetVisionMode((VisionMode)value);
+            RefreshVisionRows();
+        }
 
-        private void VisionCutoffAltitudeInput_OnValueChanged(string value)
+        /// <summary>
+        /// Hides everything that has no effect while the vision is off.
+        /// </summary>
+        private void RefreshVisionRows()
         {
-            if(int.TryParse(value, out int v)) World.SetVisionCutoffAltitude(v);
-        }
-        private void VisionCutoffHeightInput_OnValueChanged(string value)
-        {
-            if (int.TryParse(value, out int v)) World.SetVisionCutoffPerspectiveHeight(v);
-        }
-        private void SetVisionCutoffAlitude(int alt)
-        {
-            VisionCutoffDropdown.value = (int)VisionCutoffMode.AbsoluteCutoff;
-            World.SetVisionCutoffAltitude(alt);
-            VisionCutoffAltitudeInput.text = World.DisplaySettings.VisionCutoffAltitude.ToString();
+            VisionActorRow.SetActive(World.VisionMode != VisionMode.Off);
+            ExplorationRow.SetActive(World.VisionMode != VisionMode.Off);
         }
 
         private void VisionDropdown_OnValueChanged(int value)
@@ -204,11 +211,32 @@ namespace WorldEditor
             else return World.GetActor(VisionDropdown.options[VisionDropdown.value].text);
         }
 
+        #endregion
+
+        #region Display Settings
+
+        private void VisionCutoffAltitudeInput_OnValueChanged(string value)
+        {
+            if(int.TryParse(value, out int v)) World.SetVisionCutoffAltitude(v);
+        }
+        private void VisionCutoffHeightInput_OnValueChanged(string value)
+        {
+            if (int.TryParse(value, out int v)) World.SetVisionCutoffPerspectiveHeight(v);
+        }
+        private void SetVisionCutoffAlitude(int alt)
+        {
+            VisionCutoffDropdown.value = (int)VisionCutoffMode.AbsoluteCutoff;
+            World.SetVisionCutoffAltitude(alt);
+            VisionCutoffAltitudeInput.text = World.DisplaySettings.VisionCutoffAltitude.ToString();
+        }
+
         public void RefreshSettings()
         {
             gameObject.SetActive(World != null);
             if (World == null) return;
 
+            VisionModeDropdown.value = (int)World.VisionMode;
+            RefreshVisionRows();
             if (World.ActiveVisionActor == null) VisionDropdown.value = 0;
             else VisionDropdown.value = VisionDropdown.options.Where(x => x.text == World.ActiveVisionActor.Label).Select(x => VisionDropdown.options.IndexOf(x)).First();
 

@@ -185,7 +185,6 @@ namespace CaptureTheFlag.UI
                 text += "\n" + Mathf.Ceil(fps).ToString() + " FPS";
 
                 text += "\nTick " + Match.CurrentTick;
-                if (Match.World != null) text += $"\nVision: {Match.World.VisionRayMode}" + (Match.MatchType == CtfMatchType.Singleplayer ? " (L)" : "");
             }
             else
             {

@@ -803,7 +803,7 @@ namespace BlockmapFramework
 
         public bool IsVisibleBy(Actor actor) // Called for each node when drawing a chunk, so no LINQ
         {
-            if (actor == null) return true; // Everything is visible
+            if (World.SeesEverything(actor)) return true;
             foreach (Zone z in Zones) if (z.ProvidesVision && z.Actor == actor) return true; // Node is in a zone of actor that provides vision
             if (IsSeenByEntityFrom(actor)) return true; // Node is seen by an entity of given actor
             foreach (Entity e in Entities) if (e.BlocksVision() && e.IsVisibleBy(actor)) return true; // A vision-blocking entity on this node is visible
@@ -812,7 +812,7 @@ namespace BlockmapFramework
         }
         public bool IsExploredBy(Actor actor)
         {
-            if (actor == null) return true; // Everything is visible
+            if (World.SeesEverything(actor)) return true;
             return ExploredBy.Contains(actor);
         }
 

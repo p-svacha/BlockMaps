@@ -32,6 +32,11 @@ namespace BlockmapFramework
         public float VisionRange { get; init; } = 0f;
 
         /// <summary>
+        /// How this entity sees, if it's different from the rest of the world. Null means that it uses the VisionMode of the world. Can be changed for a single entity with Entity.SetVisionModeOverride().
+        /// </summary>
+        public VisionMode? VisionModeOverride { get; init; } = null;
+
+        /// <summary>
         /// The maximum bounds of this entity in all 3 dimensions.
         /// </summary>
         public Vector3Int Dimensions { get; init; } = new Vector3Int(1, 1, 1);
@@ -116,6 +121,7 @@ namespace BlockmapFramework
             VisionColliderType = orig.VisionColliderType;
             VisibilityMode = orig.VisibilityMode;
             VisionRange = orig.VisionRange;
+            VisionModeOverride = orig.VisionModeOverride;
             Dimensions = new Vector3Int(orig.Dimensions.x, orig.Dimensions.y, orig.Dimensions.z);
             Shape = new EntityShape(orig.Shape);
             Impassable = orig.Impassable;
@@ -167,6 +173,8 @@ namespace BlockmapFramework
             if (Impassable && Shape.BlockedParts.Count > 0) ThrowValidationError("An EntityDef can not have blocked parts when it is impassable, since it already blocks everything. It's either or.");
             if (!Shape.FitsInto(Dimensions)) ThrowValidationError("The Shape can not define anything outside of the dimensions of the entity.");
             if (VisionColliderType == VisionColliderType.NodeBased && BlocksVision) ThrowValidationError("Can not block vision when the visibility is node-based.");
+
+            if (VisionModeOverride == VisionMode.Off) ThrowValidationError("Vision can only be turned off for the whole world. Set the VisionRange to 0 instead.");
 
             if (RenderProperties.PositionType == PositionType.Custom && RenderProperties.GetWorldPositionFunction == EntityManager.GetWorldPosition) ThrowValidationError("GetWorldPositionFunction needs to be set to a custom function if PositionType is set to Custom.");
             if (RenderProperties.PositionType != PositionType.Custom && RenderProperties.GetWorldPositionFunction != EntityManager.GetWorldPosition) ThrowValidationError("GetWorldPositionFunction cannot be changed if PositionType is not set to Custom.");

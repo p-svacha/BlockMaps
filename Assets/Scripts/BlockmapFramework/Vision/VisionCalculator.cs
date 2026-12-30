@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BlockmapFramework
 {
     /// <summary>
-    /// Finds out what an entity sees from its current position, by shooting rays from its eyes at everything within its vision range.
+    /// Finds out what an entity sees from its current position, according to its VisionMode.
     /// <br/>Only collects the result, Entity.UpdateVision() applies it to the world.
     /// </summary>
     public class VisionCalculator
@@ -63,11 +63,24 @@ namespace BlockmapFramework
         /// </summary>
         public VisionData GetVision()
         {
-            LookAround();
-            if (World.VisionRayMode == VisionRayMode.Lenient)
+            switch (Entity.VisionMode)
             {
-                LookCloser();
-                SeeWallsNextToEntities();
+                case VisionMode.SingleRay:
+                    LookAround();
+                    break;
+
+                case VisionMode.MultiRay:
+                    LookAround();
+                    LookCloser();
+                    SeeWallsNextToEntities();
+                    break;
+
+                case VisionMode.XRay:
+                    SeeEverythingInRange();
+                    break;
+
+                default:
+                    throw new System.Exception($"VisionMode {Entity.VisionMode} of {Entity.LabelCap} is not handled.");
             }
 
             // Add all nodes that are reachable from the entity's current position
@@ -87,56 +100,68 @@ namespace BlockmapFramework
         /// </summary>
         private void LookAround()
         {
-            // Iterate through all world coordinates that could possibly be within vision range
-            int start = (int)(-VisionRange - 1);
-            for (int x = start; x <= VisionRange; x++)
+            foreach (Vector2Int targetWorldCoordinates in GetCoordinatesInRange())
             {
-                for (int y = start; y <= VisionRange; y++)
+                // Look at all nodes on coordinate
+                foreach (BlockmapNode targetNode in World.GetNodes(targetWorldCoordinates))
                 {
-                    Vector2Int targetWorldCoordinates = Entity.OriginNode.WorldCoordinates + new Vector2Int(x, y);
-                    if (!World.IsInWorld(targetWorldCoordinates)) continue;
+                    if (!IsInRange(targetNode.MeshCenterWorldPosition)) continue;
 
-                    // Look at all nodes on coordinate
-                    foreach (BlockmapNode targetNode in World.GetNodes(targetWorldCoordinates))
+                    LookAt(EyePosition, targetNode.MeshCenterWorldPosition);
+                    TargetNodes.Add(targetNode);
+
+                    // Look at all entities on node
+                    foreach (Entity e in targetNode.Entities)
                     {
-                        if (!IsInRange(targetNode.MeshCenterWorldPosition)) continue;
+                        if (e.Actor == Entity.Actor) continue; // Don't check for entities of the same actor since they see them anyway
+                        if (TargetEntities.Contains(e)) continue;
 
-                        LookAt(EyePosition, targetNode.MeshCenterWorldPosition);
-                        TargetNodes.Add(targetNode);
+                        Vector3 entityCenter = e.GetWorldCenter();
+                        if (!IsInRange(entityCenter)) continue;
 
-                        // Look at all entities on node
-                        foreach (Entity e in targetNode.Entities)
-                        {
-                            if (e.Actor == Entity.Actor) continue; // Don't check for entities of the same actor since they see them anyway
-                            if (TargetEntities.Contains(e)) continue;
-
-                            Vector3 entityCenter = e.GetWorldCenter();
-                            if (!IsInRange(entityCenter)) continue;
-
-                            LookAt(EyePosition, entityCenter);
-                            TargetEntities.Add(e);
-                        }
+                        LookAt(EyePosition, entityCenter);
+                        TargetEntities.Add(e);
                     }
+                }
 
-                    // Look at all wall columns on coordinate, one wall after the other until the column is seen
-                    foreach (WallColumn wallColumn in World.GetWallColumns(targetWorldCoordinates))
+                // Look at all wall columns on coordinate, one wall after the other until the column is seen
+                foreach (WallColumn wallColumn in World.GetWallColumns(targetWorldCoordinates))
+                {
+                    TargetWallColumns.Add(wallColumn);
+                    if (!wallColumn.IsFacing(EyePosition)) continue; // Column can't be seen from here
+
+                    foreach (Wall wall in wallColumn.Walls)
                     {
-                        TargetWallColumns.Add(wallColumn);
-                        if (!wallColumn.IsFacing(EyePosition)) continue; // Column can't be seen from here
+                        if (Vision.VisibleWallColumns.Contains(wallColumn)) break; // Column is already seen
 
-                        foreach (Wall wall in wallColumn.Walls)
-                        {
-                            if (Vision.VisibleWallColumns.Contains(wallColumn)) break; // Column is already seen
-
-                            Vector3 wallCenter = wall.GetCenterWorldPosition();
-                            if (IsInRange(wallCenter)) LookAt(EyePosition, wallCenter);
-                        }
+                        Vector3 wallCenter = wall.GetCenterWorldPosition();
+                        if (IsInRange(wallCenter)) LookAt(EyePosition, wallCenter);
                     }
                 }
             }
         }
 
-        #region Lenient
+        /// <summary>
+        /// Adds everything whose center is within vision range, without shooting any rays.
+        /// </summary>
+        private void SeeEverythingInRange()
+        {
+            foreach (Vector2Int worldCoordinates in GetCoordinatesInRange())
+            {
+                foreach (BlockmapNode node in World.GetNodes(worldCoordinates))
+                {
+                    if (IsInRange(node.MeshCenterWorldPosition)) AddVisibleNodeWithEntities(node);
+                    foreach (Entity e in node.Entities) if (e != Entity && IsInRange(e.GetWorldCenter())) Vision.AddVisibleEntity(e);
+                }
+
+                foreach (WallColumn wallColumn in World.GetWallColumns(worldCoordinates))
+                {
+                    if (wallColumn.Walls.Any(w => IsInRange(w.GetCenterWorldPosition()))) Vision.AddVisibleWallColumn(wallColumn);
+                }
+            }
+        }
+
+        #region Look closer
 
         /// <summary>
         /// Looks again at everything that has been missed so far, first by leaning over the edges of the node and then at other points of it.
@@ -387,6 +412,24 @@ namespace BlockmapFramework
         #endregion
 
         #region Getters
+
+        /// <summary>
+        /// Returns all world coordinates that could possibly be within vision range.
+        /// </summary>
+        private List<Vector2Int> GetCoordinatesInRange()
+        {
+            List<Vector2Int> coordinates = new List<Vector2Int>();
+            int start = (int)(-VisionRange - 1);
+            for (int x = start; x <= VisionRange; x++)
+            {
+                for (int y = start; y <= VisionRange; y++)
+                {
+                    Vector2Int worldCoordinates = Entity.OriginNode.WorldCoordinates + new Vector2Int(x, y);
+                    if (World.IsInWorld(worldCoordinates)) coordinates.Add(worldCoordinates);
+                }
+            }
+            return coordinates;
+        }
 
         private bool IsInRange(Vector3 position) => (position - EyePosition).sqrMagnitude <= VisionRange * VisionRange;
 
