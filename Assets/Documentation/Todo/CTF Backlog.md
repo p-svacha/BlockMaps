@@ -72,14 +72,10 @@ Todo's for [[Capture The Flag]].
 ## UI / UX
 - Small note next to the mouse when hovering a node that can't be reached because of a missing skill, like "Can't swim" or "Too steep"
 	- Reuse the one that shows "Not flat" when placing a trap
-- Vision previews, both only show and never reveal or change anything (uses the preview from [[Vision]])
-	- Toggle or hover in the character selection panel: shows what the character currently sees, maybe by drawing everything else as fog of war
-	- Holding a key (i.e. left alt) while a character is selected: shows what they would see from the hovered node. Only for explored nodes
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
 - Tooltip jumps on first frame after being shown sometimes
 - Devmode button should only be shown when version name ends in "dev"
-- Alt + Scroll should enable vision cutoff toggle
 
 ## Movement & Skills
 - Hide movement skills when speed = 0

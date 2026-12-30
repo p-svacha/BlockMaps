@@ -64,7 +64,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "ThrowItem",
                     Label = "throw item",
-                    Description = "Throw the held item onto a visible tile. Costs more the farther and higher it is.",
+                    Description = "Throw the held item onto a visible tile.\n\nCosts more the farther and higher it is.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Throw"),
                     AbilityClass = typeof(Ability_ThrowItem),
                     RequiredInteraction = InteractionCategory.Basic,
@@ -84,7 +84,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "UseItem",
                     Label = "use item",
-                    Description = "Use the held item to get its effect. The item is gone afterwards.",
+                    Description = "Use the held item to get its effect.\n\nThe item is gone afterwards.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
                     AbilityClass = typeof(Ability_UseItem),
                 },
@@ -103,7 +103,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Respawn",
                     Label = "respawn",
-                    Description = "Choose a tile at the edge of the map. Can't act this turn.",
+                    Description = "Choose a tile at the edge of the map.\n\nCan't act this turn.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Unlocked"),
                     AbilityClass = typeof(Ability_Respawn),
                     IsForOutsideWorld = true,

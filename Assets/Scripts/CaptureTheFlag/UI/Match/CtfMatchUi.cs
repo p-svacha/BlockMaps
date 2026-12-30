@@ -27,6 +27,7 @@ namespace CaptureTheFlag.UI
 
         public TextMeshProUGUI TileInfoText;
         public UI_ToggleButton ToggleGridButton;
+        public UI_ToggleButton VisionPreviewButton;
         public UI_ToggleButton VisionCutoffButton;
         public GameObject VisionCutoffAltitudeButtons;
         public Button VisionCutoffUpButton;
@@ -52,6 +53,7 @@ namespace CaptureTheFlag.UI
         public UI_MatchMenu MatchMenu;
 
         private Dictionary<CtfCharacter, UI_CharacterSelectionPanel> CharacterSelection = new();
+        public CtfCharacter HoveredPanelCharacter => CharacterSelection.FirstOrDefault(p => p.Value.IsHovered).Key; // Null if none
         float deltaTime; // for fps
 
         private float CenterNotificationTimeLeft; // Seconds, negative if it is shown without a limit
@@ -71,8 +73,9 @@ namespace CaptureTheFlag.UI
         private void Awake()
         {
             DevModeButton.onClick.AddListener(() => Match.ToggleDevMode());
-            ToggleGridButton.Button.onClick.AddListener(() => { Match.World.ToggleGridOverlay(); ToggleGridButton.SetToggle(Match.World.DisplaySettings.IsShowingGrid); });
+            ToggleGridButton.Button.onClick.AddListener(() => Match.World.ToggleGridOverlay());
             NotificationHistoryButton.Button.onClick.AddListener(() => ShowNotificationHistory(!NotificationHistory.IsShown));
+            VisionPreviewButton.Button.onClick.AddListener(() => Match.ToggleVisionPreview());
             VisionCutoffButton.Button.onClick.AddListener(() => Match.ToggleVisionCutoff());
             VisionCutoffUpButton.onClick.AddListener(() => Match.ChangeVisionCutoffAltitude(1));
             VisionCutoffDownButton.onClick.AddListener(() => Match.ChangeVisionCutoffAltitude(-1));
@@ -104,7 +107,6 @@ namespace CaptureTheFlag.UI
             ShowNotificationHistory(false);
             PositionArrow.Hide();
             ScreenGlow.gameObject.SetActive(false);
-            ToggleGridButton.SetToggle(false);
             OnSetDevMode(false);
         }
 
@@ -141,9 +143,15 @@ namespace CaptureTheFlag.UI
 
         private void UpdateOptionButtons()
         {
+            // Vision preview (also on while holding Alt)
+            VisionPreviewButton.SetToggle(Match.IsPreviewingVision);
+
             // Vision cutoff
             VisionCutoffButton.SetToggle(Match.IsVisionCutoffEnabled);
             VisionCutoffAltitudeButtons.SetActive(Match.IsVisionCutoffEnabled);
+
+            // Grid
+            ToggleGridButton.SetToggle(Match.World != null && Match.World.DisplaySettings.IsShowingGrid);
 
             // Stop on sight
             StopOnSightButton.SetToggle(Match.IsStopOnSightEnabled);
@@ -229,7 +237,19 @@ namespace CaptureTheFlag.UI
             if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCapWord, item.Rarity.Color) + GetStateText(item) + GetLastSeenText(item);
             else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Trap>()) text += "\n" + hoveredEntity.LabelCapWord;
 
+            // Add whose vision is shown
+            if (Match.IsPreviewingVision && Match.VisionPreviewCharacter != null) text += "\n" + GetVisionPreviewText();
+
             TileInfoText.text = text;
+        }
+
+        /// <summary>
+        /// Returns whose vision is shown right now.
+        /// </summary>
+        private string GetVisionPreviewText()
+        {
+            bool isFromOtherNode = Match.VisionPreviewNode != Match.VisionPreviewCharacter.OriginNode;
+            return UiColors.Highlight($"Vision of {Match.VisionPreviewCharacter.LabelCap}{(isFromOtherNode ? " from here" : "")}");
         }
 
         /// <summary>

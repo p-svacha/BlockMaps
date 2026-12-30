@@ -56,6 +56,11 @@ namespace CaptureTheFlag
         public CharacterAction HoveredAction { get; set; }
         public NavigationPath HoveredPath { get; private set; } // Path of the selected character to the hovered node, null if there is none
         public bool IsHoveredPathBlocked { get; private set; } // If a visible character is on the hovered node, so that the selected one can't go there
+        public CtfCharacter VisionPreviewCharacter { get; private set; } // Whose vision can be previewed with what is hovered right now, null if there is nothing to preview
+        public BlockmapNode VisionPreviewNode { get; private set; } // From where
+        private CtfCharacter LastNodePreviewCharacter; // Set while the shown preview is the one from a hovered node
+        private bool IsVisionPreviewEnabled; // With the button
+        public bool IsPreviewingVision => IsVisionPreviewEnabled || Input.GetKey(KeyCode.LeftAlt);
         private AbilityTargeting Targeting; // Only set while the player is choosing a node for an ability
         public Action_UseAbility TargetingAction => Targeting?.Action;
         private HashSet<BlockmapNode> HighlightedNodes = new();
@@ -545,6 +550,8 @@ namespace CaptureTheFlag
             StopTargeting();
             State = MatchState.GameFinished;
             World.Camera.Unfollow();
+            VisionPreviewCharacter = null;
+            World.HideVisionPreview();
             World.SetActiveVisionActor(null);
             UI.HideCenterNotification();
             UI.ShowEndGameScreen(text);
@@ -588,7 +595,7 @@ namespace CaptureTheFlag
             // Esc - Menu (while choosing a node for an ability, it only cancels that)
             if (Input.GetKeyDown(KeyCode.Escape) && Targeting == null && IsLoaded) UI.MatchMenu.Toggle();
 
-            if (IsMatchRunning) HandleVisionCutoffInputs();
+            if (IsMatchRunning) HandleDisplayInputs();
 
             switch(State)
             {
@@ -779,6 +786,7 @@ namespace CaptureTheFlag
                     UpdateHoveredMove();
                     UpdateCharacterSelection();
                 }
+                UpdateVisionPreview();
             }
 
             switch(State)
@@ -869,6 +877,46 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// While holding Alt or with the button turned on, hovering a node shows what the selected character would see from there, no matter who stands on it.
+        /// <br/>If nobody is selected, hovering an own character shows what they see right now. Hovering a character panel always does.
+        /// </summary>
+        private void UpdateVisionPreview()
+        {
+            VisionPreviewCharacter = null;
+            VisionPreviewNode = null;
+
+            CtfCharacter hoveredCharacter = UI.HoveredPanelCharacter ?? HoveredCharacter;
+            bool isFromHoveredNode = UI.HoveredPanelCharacter == null && SelectedCharacter != null && SelectedCharacter.IsInWorld;
+            if (isFromHoveredNode)
+            {
+                BlockmapNode hoveredNode = hoveredCharacter?.GetLastSeenInfo(LocalPlayer.Actor)?.OriginNode ?? World.HoveredNode;
+                if (hoveredNode != null && hoveredNode.IsPassable(SelectedCharacter) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
+                {
+                    VisionPreviewCharacter = SelectedCharacter;
+                    VisionPreviewNode = hoveredNode;
+                }
+            }
+            else if (hoveredCharacter != null && hoveredCharacter.Owner == LocalPlayer && hoveredCharacter.IsInWorld)
+            {
+                VisionPreviewCharacter = hoveredCharacter;
+                VisionPreviewNode = hoveredCharacter.OriginNode;
+            }
+
+            if (IsPreviewingVision && VisionPreviewCharacter != null)
+            {
+                World.ShowVisionPreview(VisionPreviewCharacter, VisionPreviewNode);
+                LastNodePreviewCharacter = isFromHoveredNode ? VisionPreviewCharacter : null;
+                return;
+            }
+
+            // Keep the last preview from a node, so that it doesn't flicker while moving the mouse over trees
+            if (IsPreviewingVision && LastNodePreviewCharacter != null && LastNodePreviewCharacter == SelectedCharacter) return;
+
+            World.HideVisionPreview();
+            LastNodePreviewCharacter = null;
+        }
+
+        /// <summary>
         /// Gets called every frame instead of the default inputs while the player is choosing a node for an ability.
         /// </summary>
         private void UpdateTargeting()
@@ -909,9 +957,12 @@ namespace CaptureTheFlag
         /// <summary>
         /// Gets called every frame while a match is running.
         /// </summary>
-        private void HandleVisionCutoffInputs()
+        private void HandleDisplayInputs()
         {
-            // Alt + Scroll - Change altitude
+            // G - Toggle grid
+            if (Input.GetKeyDown(KeyCode.G)) World.ToggleGridOverlay();
+
+            // Alt + Scroll - Enable vision cutoff / change its altitude
             if (Input.GetKey(KeyCode.LeftAlt) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
             {
                 if (Input.mouseScrollDelta.y < 0) ChangeVisionCutoffAltitude(-1);
@@ -1180,12 +1231,21 @@ namespace CaptureTheFlag
             CharacterCutoffAltitude = null;
         }
 
+        /// <summary>
+        /// If the cutoff is not enabled yet, it only gets enabled at the default altitude.
+        /// </summary>
         public void ChangeVisionCutoffAltitude(int change)
         {
-            if (!IsVisionCutoffEnabled) return;
+            if (!IsVisionCutoffEnabled)
+            {
+                ToggleVisionCutoff();
+                return;
+            }
+
             VisionCutoffAltitude = Mathf.Clamp(VisionCutoffAltitude + change, 0, World.MAX_ALTITUDE);
         }
 
+        public void ToggleVisionPreview() => IsVisionPreviewEnabled = !IsVisionPreviewEnabled;
         public void ToggleStopOnSight()
         {
             IsStopOnSightEnabled = !IsStopOnSightEnabled;

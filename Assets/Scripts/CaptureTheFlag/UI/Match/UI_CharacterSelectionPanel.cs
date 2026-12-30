@@ -3,14 +3,16 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using TMPro;
 
 namespace CaptureTheFlag
 {
-    public class UI_CharacterSelectionPanel : MonoBehaviour
+    public class UI_CharacterSelectionPanel : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         private CtfCharacter Character;
         private CtfMatch Match;
+        public bool IsHovered { get; private set; }
 
         [Header("Elements")]
         public GameObject SelectionFrame;
@@ -82,6 +84,9 @@ namespace CaptureTheFlag
             
             LastClickTime = Time.time;
         }
+
+        public void OnPointerEnter(PointerEventData eventData) => IsHovered = true;
+        public void OnPointerExit(PointerEventData eventData) => IsHovered = false;
 
         /// <summary>
         /// Makes the background brighter while the character is hovered in the world.
