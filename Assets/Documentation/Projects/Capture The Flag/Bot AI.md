@@ -21,6 +21,6 @@ When going to a random place, characters prefer places away from their teammates
 
 **Doors**: characters open [[Door|doors]] on their way like everyone else. When fleeing from someone who can't use doors, like dogs, they sometimes close the door behind them.
 
-In dev mode, the label shows role and job of each character. Hovering a character shows how they decided last: which rules didn't fit and why, and which one did. The console shows every new job.
+In dev mode (button only shown in dev versions), the label shows role and job of each character. Hovering a character shows how they decided last: which rules didn't fit and why, and which one did. The console shows every new job.
 
 Code: `AI/Rules/AIRules.cs` (the list), `AI/Rules`, `AI/Jobs`, `AI/AICharacter.cs` (decides for one character), `AI/AIPlayer.cs` (turn order, camera)

@@ -78,7 +78,6 @@ Things in the world that are part of map generation, but can be interact with in
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
 - Tooltip jumps on first frame after being shown sometimes
-- Devmode button should only be shown when version name ends in "dev"
 - Notification when a character in your vision activates a camouflage cloak
 
 ## Movement & Skills

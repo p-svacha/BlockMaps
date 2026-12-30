@@ -73,6 +73,7 @@ namespace CaptureTheFlag.UI
         private void Awake()
         {
             DevModeButton.onClick.AddListener(() => Match.ToggleDevMode());
+            DevModeButton.gameObject.SetActive(CtfGame.IsDevVersion);
             ToggleGridButton.Button.onClick.AddListener(() => Match.World.ToggleGridOverlay());
             NotificationHistoryButton.Button.onClick.AddListener(() => ShowNotificationHistory(!NotificationHistory.IsShown));
             VisionPreviewButton.Button.onClick.AddListener(() => Match.ToggleVisionPreview());
