@@ -1,5 +1,8 @@
 Todo's for [[Capture The Flag]].
 
+## General
+- Instructions page or tutorial that explains the game
+
 ## List of planned items
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant energy & AP regeneration, maybe other lasting effect, free to use
@@ -49,7 +52,6 @@ Todo's for [[Capture The Flag]].
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically. Add where it makes sense and feels fun
 
 ## Items
-- New ability to instantly consume an item on the ground, without picking it up first
 - New items spawn during the match
 - Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
 	- min, max is removed by a constant given by this frequency. current is medium

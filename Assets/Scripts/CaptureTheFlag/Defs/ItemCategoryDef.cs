@@ -61,7 +61,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Consumable",
                     Label = "consumable",
-                    Description = "Can be consumed once by the holder.",
+                    Description = "Can be consumed once, also from the ground.",
                     RequiredInteraction = InteractionCategory.Basic,
                 },
 

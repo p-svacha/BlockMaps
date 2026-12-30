@@ -51,18 +51,23 @@ namespace CaptureTheFlag
             Match = match;
         }
 
+        public override void OnDeregister()
+        {
+            if (Match != null) Match.Items.Remove(this);
+        }
+
         #endregion
 
         #region Actions
 
         /// <summary>
-        /// The effect that gets triggered when this item is used.
+        /// The effect that gets triggered when the given character uses this item. They don't have to hold it.
         /// </summary>
-        public virtual void TriggerUseEffect()
+        public virtual void TriggerUseEffect(CtfCharacter character)
         {
-            Holder.AddEnergy(ItemComp.EnergyRestored);
-            Holder.AddActionPoints(ItemComp.ActionPointsRestored);
-            if (ItemComp.GivenModifier != null) Holder.AddModifier(ItemComp.GivenModifier, ItemComp.ModifierTurns);
+            character.AddEnergy(ItemComp.EnergyRestored);
+            character.AddActionPoints(ItemComp.ActionPointsRestored);
+            if (ItemComp.GivenModifier != null) character.AddModifier(ItemComp.GivenModifier, ItemComp.ModifierTurns);
         }
 
         /// <summary>

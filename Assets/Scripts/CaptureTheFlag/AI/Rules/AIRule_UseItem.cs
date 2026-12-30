@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Use the carried item as soon as it makes some sense. It doesn't have to be the best moment, using items often is more fun.
+    /// Use the carried item, or consume the one we are standing on, as soon as it makes some sense. It doesn't have to be the best moment, using items often is more fun.
     /// </summary>
     public class AIRule_UseItem : AIRule
     {
@@ -15,44 +15,56 @@ namespace CaptureTheFlag.AI
 
         public override AICharacterJob GetJob(AICharacter c, out string reason)
         {
-            reason = "we don't carry an item that can be used";
-            Action_UseAbility action = c.Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.UseItem);
-            if (action == null) return null;
+            reason = "there is no item that can be used";
+            List<Action_UseAbility> actions = c.Character.ShownAbilities.Where(a => a.Def == AbilityDefOf.UseItem).ToList();
+            if (actions.Count == 0) return null;
 
-            reason = $"we don't want to use the {action.Target.Label} this turn";
+            reason = "we don't want to use an item this turn";
             if (!c.WantsToUseItem) return null;
 
+            foreach (Action_UseAbility action in actions)
+            {
+                if (ShouldUse(c, action, out reason)) return new AIJob_SingleAction(c, action, action.Label);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Returns if using the item makes sense right now. If a node is needed for it, it gets chosen too.
+        /// </summary>
+        private bool ShouldUse(AICharacter c, Action_UseAbility action, out string reason)
+        {
             reason = action.GetUnavailableReason();
-            if (reason != null) return null;
+            if (reason != null) return false;
 
             Comp_CtfItem item = ((CtfItem)action.Target).ItemComp;
             if (item.PlacedEntity != null)
             {
                 action.ChosenNode = GetNodeForTrap(c, action);
                 reason = action.ChosenNode == null ? "no place here is on the way of an opponent" : $"an opponent could walk over {action.ChosenNode}";
-                if (action.ChosenNode == null) return null;
+                if (action.ChosenNode == null) return false;
             }
             else if (item.GivenModifier != null && item.GivenModifier.VisibilityMode == VisibilityMode.Invisible)
             {
-                if (!CanSneakUp(c, out reason)) return null;
+                if (!CanSneakUp(c, out reason)) return false;
             }
             else
             {
                 // Don't waste any energy
                 float missingEnergy = c.Character.MaxEnergy - c.Character.Energy;
                 reason = $"{missingEnergy:0.#} energy is missing";
-                if (missingEnergy < item.EnergyRestored) return null;
+                if (missingEnergy < item.EnergyRestored) return false;
 
                 // Same for action points, and they are only useful with enough energy
                 if (item.ActionPointsRestored > 0f)
                 {
                     float missingActionPoints = c.Character.MaxActionPoints - c.Character.ActionPoints;
                     reason = $"{missingActionPoints:0.#} action points are missing and we have {c.Character.Energy:0.#} energy";
-                    if (missingActionPoints < item.ActionPointsRestored || c.Character.Energy < item.ActionPointsRestored) return null;
+                    if (missingActionPoints < item.ActionPointsRestored || c.Character.Energy < item.ActionPointsRestored) return false;
                 }
             }
 
-            return new AIJob_SingleAction(c, action, action.Label);
+            return true;
         }
 
         /// <summary>

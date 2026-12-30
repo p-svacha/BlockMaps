@@ -1,12 +1,13 @@
 using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CaptureTheFlag
 {
     /// <summary>
-    /// Triggers the effect of the carried item, which is gone afterwards.
+    /// Triggers the effect of the carried item, or of a consumable on the ground. The item is gone afterwards.
     /// <br/>If the item places an entity, the player has to choose where.
     /// </summary>
     public class Ability_UseItem : Ability
@@ -15,14 +16,15 @@ namespace CaptureTheFlag
 
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            if (character.CarriedItem == null || character.CarriedItem.Category.WorksWhileHeld) return new List<Entity>();
-
-            return new List<Entity>() { character.CarriedItem };
+            List<Entity> targets = new List<Entity>();
+            if (character.CarriedItem != null && !character.CarriedItem.Category.WorksWhileHeld) targets.Add(character.CarriedItem);
+            targets.AddRange(character.ItemsOnNode.Where(i => IsConsumable(i)));
+            return targets;
         }
 
         public override string GetLabel(CtfCharacter character, Entity target)
         {
-            if (IsConsumable(target)) return $"Consume {target.LabelCapWord}";
+            if (IsConsumable(target)) return $"Consume {target.LabelCapWord}{(target.IsInInventory ? "" : " from Ground")}";
             if (GetPlacedEntity(target) != null) return $"Place {target.LabelCapWord}";
             return $"Use {target.LabelCapWord}";
         }
@@ -70,7 +72,7 @@ namespace CaptureTheFlag
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
-            ((CtfItem)target).TriggerUseEffect();
+            ((CtfItem)target).TriggerUseEffect(character);
             character.World.RemoveEntity(target, updateWorld: false);
 
             if (GetPlacedEntity(target) != null) PlaceEntity(character, target, chosenNode);

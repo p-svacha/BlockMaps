@@ -11,7 +11,7 @@ The category decides in which slot an item goes, how it is used and which level 
 
 - **Passive** (1): gives a [[Modifier]] while being held (the flag).
 - **Equipment** (2): same, but goes in the equipment slot (Running Shoes, X-Ray Glasses).
-- **Consumable** (1): consumed once by the holder, for energy, action points and/or a [[Modifier]] (apple, carrot, banana, energy drink). Never more than the maximum.
+- **Consumable** (1): consumed once, by the holder or directly from the ground without picking it up, for energy, action points and/or a [[Modifier]] (apple, carrot, banana, energy drink). Never more than the maximum.
 - **Simple** (2): used once for any effect (camouflage cloak).
 - **Complex** (3): same, but needs full interaction.
 

@@ -57,7 +57,7 @@ namespace CaptureTheFlag.AI
         public bool WantsToMakeARun { get; private set; }
 
         /// <summary>
-        /// If this character uses the carried item this turn as soon as it makes sense. Is decided at the start of each turn.
+        /// If this character uses the carried item (or consumes one from the ground) this turn as soon as it makes sense. Is decided at the start of each turn.
         /// </summary>
         public bool WantsToUseItem { get; private set; }
 
@@ -148,9 +148,9 @@ namespace CaptureTheFlag.AI
         public CharacterAction GetNextAction()
         {
             if (!Character.IsInWorld) return GetRespawnAction();
-            if (Character.PossibleMoves.Count == 0 && !Character.IsHoldingOwnFlag) return GetPickUpAction() ?? GetUseItemAction() ?? GetRestAction();
             if (Job is AIJob_SingleAction singleAction) Job = singleAction.InterruptedJob; // Continue what we did before
             if (!HasStartedTurn) OnCharacterStartsTurn();
+            if (Character.PossibleMoves.Count == 0 && !Character.IsHoldingOwnFlag) return GetPickUpAction() ?? GetUseItemAction() ?? GetRestAction();
 
             Job = ChooseJob();
             Character.RefreshLabelText();
@@ -262,7 +262,7 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns the action to use the carried item if the rule for it fits, else null.
+        /// Returns the action to use an item if the rule for it fits, else null.
         /// </summary>
         private CharacterAction GetUseItemAction()
         {

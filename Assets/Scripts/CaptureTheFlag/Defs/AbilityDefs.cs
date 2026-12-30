@@ -84,7 +84,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "UseItem",
                     Label = "use item",
-                    Description = "Use the carried item to get its effect.\n\nThe item is gone afterwards.",
+                    Description = "Get the effect of the item.\n\nIt is gone afterwards.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
                     AbilityClass = typeof(Ability_UseItem),
                 },
