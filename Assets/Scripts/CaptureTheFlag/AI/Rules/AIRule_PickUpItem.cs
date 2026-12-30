@@ -15,18 +15,12 @@ namespace CaptureTheFlag.AI
 
         public override AICharacterJob GetJob(AICharacter c, out string reason)
         {
-            reason = "we can't hold items";
-            if (!c.Character.CanHoldItems) return null;
-
-            reason = "we already hold an item";
-            if (c.Character.HeldItem != null) return null;
-
             CtfItem closestItem = null;
             float closestDistance = c.ItemDistance;
             foreach (CtfItem item in c.Match.Items)
             {
                 if (item is CtfFlag) continue; // Has its own rules
-                if (!c.Character.CanUseItem(item)) continue;
+                if (!c.Character.CanUseItem(item) || c.Character.GetItem(item.Slot) != null) continue;
 
                 BlockmapNode node = c.GetItemNode(item);
                 if (node == null) continue;
@@ -38,7 +32,7 @@ namespace CaptureTheFlag.AI
                 closestDistance = distance;
             }
 
-            reason = $"there is no item we can safely get within {c.ItemDistance:0.#}";
+            reason = $"there is no item we need and can safely get within {c.ItemDistance:0.#}";
             if (closestItem == null) return null;
 
             NavigationPath path = c.GetPath(c.GetItemNode(closestItem));

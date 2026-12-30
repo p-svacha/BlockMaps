@@ -17,7 +17,7 @@ namespace CaptureTheFlag.AI
         public override AICharacterJob GetJob(AICharacter c, out string reason)
         {
             reason = "we can't hold items";
-            if (!c.Character.CanHoldItems) return null;
+            if (!c.Character.CanHoldItemsIn(ItemSlot.Carry)) return null;
 
             BlockmapNode flagNode = c.OpponentFlagNode;
             reason = "we don't know where the flag is";

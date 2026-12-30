@@ -21,9 +21,8 @@ namespace CaptureTheFlag.UI
         public TextMeshProUGUI EnergyPerTurnText;
         public UI_ProgressBar EnergyBar;
 
-        public Image ItemIcon;
-        public Button ItemButton;
-        public Image ItemFrame;
+        public UI_ItemSlot CarrySlot;
+        public UI_ItemSlot EquipmentSlot;
 
         public GameObject GeneralSkillsContainer;
         public GameObject MovementSkillsContainer;
@@ -36,20 +35,17 @@ namespace CaptureTheFlag.UI
 
         // internal
         private CtfCharacter displayedCharacter;
-        private TooltipTarget ItemTooltip;
-        private Color EmptyItemFrameColor;
 
         private void Awake()
         {
             InfoButton.onClick.AddListener(() => UI_EntityInfoWindow.Instance.Show(Match.SelectedCharacter, DefDatabase<SkillDef>.AllDefs.Select(x => Match.SelectedCharacter.GetSkillInfo(x)).ToList()));
-            ItemButton.onClick.AddListener(Item_OnClick);
-            ItemTooltip = ItemButton.gameObject.AddComponent<TooltipTarget>();
-            EmptyItemFrameColor = ItemFrame.color;
         }
 
         public void Init(CtfMatch match)
         {
             Match = match;
+            CarrySlot.Init(match, ItemSlot.Carry);
+            EquipmentSlot.Init(match, ItemSlot.Equipment);
         }
 
         /// <summary>
@@ -85,7 +81,8 @@ namespace CaptureTheFlag.UI
                 if (!c.IsInCurrentPhase) TitleText.text += $"  <size=70%>{UiColors.SetColor($"Acts in {c.Phase} phase", UiColors.BAD)}</size>";
                 ActionBar.SetValue(c.ActionPoints, c.MaxActionPoints, showText: true, "0.#");
                 EnergyBar.SetValue(c.Energy, c.MaxEnergy, showText: true, "0.#");
-                RefreshItemDisplay(c);
+                CarrySlot.Refresh(c);
+                EquipmentSlot.Refresh(c);
 
                 if (Match.HoveredAction != null && Match.HoveredAction.Character == c)
                 {
@@ -96,84 +93,6 @@ namespace CaptureTheFlag.UI
                     }
                 }
             }
-        }
-
-        /// <summary>
-        /// Shows the held item with a frame in the color of its rarity, or a cross if the character can't hold items.
-        /// </summary>
-        private void RefreshItemDisplay(CtfCharacter c)
-        {
-            CtfItem item = c.HeldItem;
-
-            // Icon
-            ItemIcon.gameObject.SetActive(item != null || !c.CanHoldItems);
-            ItemIcon.sprite = item != null ? item.UiSprite : ResourceManager.LoadSprite("CaptureTheFlag/Icons/Cross");
-            ItemIcon.color = item != null ? Color.white : UiColors.NOT_INTERACTABLE;
-
-            // Frame
-            ItemFrame.color = item != null ? item.Rarity.Color : EmptyItemFrameColor;
-
-            // Button is only highlighted when clicking it does something
-            bool isInteractable = item != null || Match.CanAddItemInDevMode(c);
-            ColorBlock buttonColors = ItemButton.colors;
-            buttonColors.highlightedColor = isInteractable ? Color.Lerp(buttonColors.normalColor, Color.white, 0.15f) : buttonColors.normalColor;
-            ItemButton.colors = buttonColors;
-
-            // Tooltip
-            if (item != null)
-            {
-                ItemTooltip.Title = item.LabelCapWord;
-                ItemTooltip.Text = $"{UiColors.SetColor(item.Rarity.LabelCap, item.Rarity.Color)}\n{item.Description}\n\n{GetCategoryText(item.Category)}";
-            }
-            else
-            {
-                ItemTooltip.Title = "No item";
-                ItemTooltip.Text = c.CanHoldItems ? "This character isn't holding an item." : "This character can't hold items.";
-            }
-        }
-
-        /// <summary>
-        /// The required interaction is only shown if it is more than what is needed to hold the item.
-        /// </summary>
-        private string GetCategoryText(ItemCategoryDef category)
-        {
-            string text = UiColors.Highlight(category.LabelCap);
-            if (category.RequiredInteraction > SkillValues.INTERACTION_HOLD_ITEMS) text += UiColors.SetColor($" (requires {SkillDefOf.Interaction.LabelCap} {(int)category.RequiredInteraction})", UiColors.NOT_INTERACTABLE);
-            return text;
-        }
-
-        /// <summary>
-        /// Shows all available abilities that have something to do with the held item. In dev mode, an item can be added if there is none.
-        /// </summary>
-        private void Item_OnClick()
-        {
-            CtfCharacter character = Match.SelectedCharacter;
-            if (character == null) return;
-
-            List<ContextMenuOption> options = new List<ContextMenuOption>();
-            foreach (Action_UseAbility ability in character.ShownAbilities)
-            {
-                if (ability.Target is CtfItem && ability.CanPerformNow()) options.Add(new ContextMenuOption(ability.Label, () => PerformItemAbility(ability)));
-            }
-            if (Match.CanAddItemInDevMode(character))
-            {
-                foreach (EntityDef itemDef in DefDatabase<EntityDef>.AllDefs.Where(d => d.HasCompProperties<CompProperties_CtfItem>()))
-                {
-                    if (itemDef == EntityDefOf.Flag && !character.Opponent.Flag.IsInWorld) continue; // Someone holds it
-                    options.Add(new ContextMenuOption($"Add {itemDef.LabelCapWord}", () => AddItem(character, itemDef)));
-                }
-            }
-            if (options.Count > 0) ContextMenu.Instance.Show(options);
-        }
-
-        private void AddItem(CtfCharacter character, EntityDef itemDef)
-        {
-            if (Match.CanAddItemInDevMode(character)) Match.AddItemInDevMode(character, itemDef);
-        }
-
-        private void PerformItemAbility(Action_UseAbility ability)
-        {
-            if (ability.CanPerformNow()) Match.UseAbility(ability);
         }
 
         private void RefreshSkills(CtfCharacter c)

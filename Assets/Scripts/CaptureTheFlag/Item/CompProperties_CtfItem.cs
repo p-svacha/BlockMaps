@@ -31,12 +31,12 @@ namespace CaptureTheFlag
         public float ActionPointsRestored { get; init; } = 0f;
 
         /// <summary>
-        /// The modifier this item gives to its holder. Passive items give it while being held, all others when they get used.
+        /// The modifier this item gives to its holder. Passive items and equipment give it while being held, all others when they get used.
         /// </summary>
         public ModifierDef GivenModifier { get; init; } = null;
 
         /// <summary>
-        /// For how many turns the modifier lasts. Not needed for passive items.
+        /// For how many turns the modifier lasts. Not needed for items that work while held.
         /// </summary>
         public int ModifierTurns { get; init; } = Modifier.NO_LIMIT;
 
@@ -50,10 +50,10 @@ namespace CaptureTheFlag
         {
             if (Category == null) parent.ThrowValidationError("Items must have a Category.");
             if (Rarity == null) parent.ThrowValidationError("Items must have a Rarity.");
-            if (Category != ItemCategoryDefOf.Passive && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Items with a GivenModifier must have ModifierTurns, unless they are passive.");
-            if (Category == ItemCategoryDefOf.Passive && ModifierTurns != Modifier.NO_LIMIT) parent.ThrowValidationError("Passive items can't have ModifierTurns because their modifier lasts as long as they are held.");
+            if (!Category.WorksWhileHeld && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Items with a GivenModifier must have ModifierTurns, unless they work while held.");
+            if (Category.WorksWhileHeld && ModifierTurns != Modifier.NO_LIMIT) parent.ThrowValidationError("Items that work while held can't have ModifierTurns because their modifier lasts as long as they are held.");
             if (PlacedEntity != null && (PlacedEntity.Impassable || PlacedEntity.BlocksVision)) parent.ThrowValidationError("The PlacedEntity of an item must be passable and not block vision.");
-            if (Category == ItemCategoryDefOf.Passive && PlacedEntity != null) parent.ThrowValidationError("Passive items can't have a PlacedEntity because they can't be used.");
+            if (Category.WorksWhileHeld && PlacedEntity != null) parent.ThrowValidationError("Items that work while held can't have a PlacedEntity because they can't be used.");
 
             return base.Validate(parent);
         }

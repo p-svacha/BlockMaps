@@ -10,12 +10,11 @@ namespace CaptureTheFlag
     {
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            if (character.HeldItem != null) return new List<Entity>();
-
-            return character.ItemsToPickUp.ToList<Entity>();
+            return character.ItemsToPickUp.Where(i => character.GetItem(i.Slot) == null).ToList<Entity>();
         }
 
         public override string GetLabel(CtfCharacter character, Entity target) => $"Pick up {target.LabelCapWord}";
+        public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => SkillValues.INTERACTION_ITEM_SLOT[((CtfItem)target).Slot];
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {

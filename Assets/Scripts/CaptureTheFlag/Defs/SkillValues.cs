@@ -28,7 +28,7 @@ namespace CaptureTheFlag
 
         // Interaction (what abilities need is defined in AbilityDefs, what doors need in their EntityDef)
         public static readonly InteractionCategory[] INTERACTION_CATEGORY = { InteractionCategory.None, InteractionCategory.Basic, InteractionCategory.Intermediate, InteractionCategory.Advanced };
-        public const InteractionCategory INTERACTION_HOLD_ITEMS = InteractionCategory.Basic;
+        public static readonly Dictionary<ItemSlot, InteractionCategory> INTERACTION_ITEM_SLOT = new() { { ItemSlot.Carry, InteractionCategory.Basic }, { ItemSlot.Equipment, InteractionCategory.Intermediate } };
         public static readonly float[] THROWING_APTITUDE = { 1f, 1f, 1.5f, 2f };
     }
 }

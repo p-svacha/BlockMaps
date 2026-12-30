@@ -44,7 +44,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "SwapItem",
                     Label = "swap item",
-                    Description = "Drop the held item and pick up the one on this tile.",
+                    Description = "Drop your item and pick up the one on this tile.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Swap"),
                     AbilityClass = typeof(Ability_SwapItem),
                     RequiredInteraction = InteractionCategory.Basic,
@@ -54,7 +54,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "DropItem",
                     Label = "drop item",
-                    Description = "Put the held item on this tile.",
+                    Description = "Put the item on this tile.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Drop"),
                     AbilityClass = typeof(Ability_DropItem),
                     RequiredInteraction = InteractionCategory.Basic,
@@ -64,7 +64,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "ThrowItem",
                     Label = "throw item",
-                    Description = "Throw the held item onto a visible tile.\n\nCosts more the farther and higher it is.",
+                    Description = "Throw the carried item onto a visible tile.\n\nCosts more the farther and higher it is.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Throw"),
                     AbilityClass = typeof(Ability_ThrowItem),
                     RequiredInteraction = InteractionCategory.Basic,
@@ -84,7 +84,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "UseItem",
                     Label = "use item",
-                    Description = "Use the held item to get its effect.\n\nThe item is gone afterwards.",
+                    Description = "Use the carried item to get its effect.\n\nThe item is gone afterwards.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
                     AbilityClass = typeof(Ability_UseItem),
                 },

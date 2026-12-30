@@ -37,10 +37,10 @@ namespace CaptureTheFlag
         private const float FAST_FORWARD_MOVEMENT_SPEED = 25f;
         private bool IsFastForwarded;
 
-        // Item
-        public CtfItem HeldItem => Inventory.Count == 0 ? null : (CtfItem)Inventory[0];
-        public bool IsCarryingOpponentFlag => HeldItem == Opponent.Flag;
-        public bool IsHoldingOwnFlag => HeldItem == Owner.Flag;
+        // Items
+        public CtfItem CarriedItem => GetItem(ItemSlot.Carry);
+        public bool IsCarryingOpponentFlag => CarriedItem == Opponent.Flag;
+        public bool IsHoldingOwnFlag => CarriedItem == Owner.Flag;
         public List<CtfItem> ItemsOnNode => OriginNode.Entities.OfType<CtfItem>().ToList();
         public List<CtfItem> ItemsToPickUp => ItemsOnNode.Where(i => i != Owner.Flag || Owner.FlagZone == null).ToList(); // Once the own flag has a zone, it stays there
 
@@ -152,9 +152,9 @@ namespace CaptureTheFlag
             if (MovementComp.IsMoving) MovementComp.Stop(); // Can get tagged while walking past an opponent
             SetActionPointsToZero();
 
-            // Leave held item behind
+            // Leave all held items behind
             if (IsHoldingOwnFlag) Match.PlaceOwnFlagAutomatically(Owner);
-            else if (HeldItem != null) DropHeldItem(Match.GetClosestNodeWithoutItem(OriginNode));
+            foreach (CtfItem item in Inventory.ToList()) DropItem(item, Match.GetClosestNodeWithoutItem(OriginNode));
 
             World.TakeOutOfWorld(this, updateWorld: false);
 
@@ -287,11 +287,10 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Puts the held item on the given node.
+        /// Puts a held item on the given node.
         /// </summary>
-        public void DropHeldItem(BlockmapNode node)
+        public void DropItem(CtfItem item, BlockmapNode node)
         {
-            CtfItem item = HeldItem;
             World.DropFromInventory(item, node, updateWorld: false);
             World.UpdateVisionOfNearbyEntitiesDelayed(node.MeshCenterWorldPosition, callback: item.UpdateVisibility);
         }
@@ -355,9 +354,16 @@ namespace CaptureTheFlag
         public float EnergyRegeneration => SkillValues.ENERGY_REGENERATION[GetSkillLevel(SkillDefOf.Endurance)];
         public override float VisionRange => SkillValues.VISION_RANGE[GetSkillLevel(SkillDefOf.Vision)];
         public float ThrowingAptitude => SkillValues.THROWING_APTITUDE[GetSkillLevel(SkillDefOf.Interaction)];
-        public bool CanHoldItems => InteractionSkill >= SkillValues.INTERACTION_HOLD_ITEMS;
         public override InteractionCategory InteractionSkill => SkillValues.INTERACTION_CATEGORY[GetSkillLevel(SkillDefOf.Interaction)];
 
+        /// <summary>
+        /// Returns the item held in the given slot, or null if it is empty.
+        /// </summary>
+        public CtfItem GetItem(ItemSlot slot) => (CtfItem)Inventory.FirstOrDefault(i => ((CtfItem)i).Slot == slot);
+        /// <summary>
+        /// Returns if this character is able to hold items in the given slot.
+        /// </summary>
+        public bool CanHoldItemsIn(ItemSlot slot) => InteractionSkill >= SkillValues.INTERACTION_ITEM_SLOT[slot];
         /// <summary>
         /// Returns if this character is able to make use of the given item.
         /// </summary>

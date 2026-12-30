@@ -57,12 +57,12 @@ namespace CaptureTheFlag.AI
         public bool WantsToMakeARun { get; private set; }
 
         /// <summary>
-        /// If this character uses the held item this turn as soon as it makes sense. Is decided at the start of each turn.
+        /// If this character uses the carried item this turn as soon as it makes sense. Is decided at the start of each turn.
         /// </summary>
         public bool WantsToUseItem { get; private set; }
 
         /// <summary>
-        /// If this character swaps the held item for a better one when standing on it this turn. Is decided at the start of each turn.
+        /// If this character swaps a held item for a better one when standing on it this turn. Is decided at the start of each turn.
         /// </summary>
         private bool WantsToSwapItem;
 
@@ -231,7 +231,7 @@ namespace CaptureTheFlag.AI
         public Action_Movement GetCaptureFlagMove()
         {
             BlockmapNode flagNode = OpponentFlagNode;
-            if (flagNode == null || !Character.CanHoldItems) return null;
+            if (flagNode == null || !Character.CanHoldItemsIn(ItemSlot.Carry)) return null;
             return Character.PossibleMoves.TryGetValue(flagNode, out Action_Movement move) && move.CanPerformNow() ? move : null;
         }
 
@@ -262,7 +262,7 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns the action to use the held item if the rule for it fits, else null.
+        /// Returns the action to use the carried item if the rule for it fits, else null.
         /// </summary>
         private CharacterAction GetUseItemAction()
         {
@@ -285,7 +285,7 @@ namespace CaptureTheFlag.AI
 
         /// <summary>
         /// Returns the action to pick up a useful item from the node this character is on, or null if that's not possible right now.
-        /// <br/>The held item gets left behind for flags, and sometimes for rarer items.
+        /// <br/>The item held in the same slot gets left behind for flags, and sometimes for rarer items.
         /// </summary>
         public Action_UseAbility GetPickUpAction()
         {
@@ -299,7 +299,9 @@ namespace CaptureTheFlag.AI
         private bool WantsItem(CtfItem item)
         {
             if (!Character.CanUseItem(item)) return false;
-            return Character.HeldItem == null || (WantsToSwapItem && item.Rarity.Commonness < Character.HeldItem.Rarity.Commonness);
+
+            CtfItem heldItem = Character.GetItem(item.Slot);
+            return heldItem == null || (WantsToSwapItem && item.Rarity.Commonness < heldItem.Rarity.Commonness);
         }
 
         /// <summary>

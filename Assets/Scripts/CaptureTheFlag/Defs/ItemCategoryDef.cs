@@ -6,7 +6,16 @@ using UnityEngine;
 namespace CaptureTheFlag
 {
     /// <summary>
-    /// Defines how an item is used and how much interaction skill is needed for it.
+    /// A character can hold one item in each slot.
+    /// </summary>
+    public enum ItemSlot
+    {
+        Carry,
+        Equipment
+    }
+
+    /// <summary>
+    /// Defines in which slot an item is held, how it is used and how much interaction skill is needed for it.
     /// </summary>
     public class ItemCategoryDef : Def
     {
@@ -14,6 +23,13 @@ namespace CaptureTheFlag
         /// The interaction skill a character needs to make use of items of this category.
         /// </summary>
         public InteractionCategory RequiredInteraction { get; init; } = InteractionCategory.Basic;
+
+        public ItemSlot Slot { get; init; } = ItemSlot.Carry;
+
+        /// <summary>
+        /// If true, items of this category have their effect for as long as they are held and can't be used.
+        /// </summary>
+        public bool WorksWhileHeld { get; init; } = false;
     }
 
     public static class ItemCategoryDefs
@@ -28,6 +44,17 @@ namespace CaptureTheFlag
                     Label = "passive",
                     Description = "Has an effect while being held.",
                     RequiredInteraction = InteractionCategory.Basic,
+                    WorksWhileHeld = true,
+                },
+
+                new ItemCategoryDef()
+                {
+                    DefName = "Equipment",
+                    Label = "equipment",
+                    Description = "Has an effect while being worn.",
+                    RequiredInteraction = InteractionCategory.Intermediate,
+                    Slot = ItemSlot.Equipment,
+                    WorksWhileHeld = true,
                 },
 
                 new ItemCategoryDef()
@@ -61,6 +88,7 @@ namespace CaptureTheFlag
     public static class ItemCategoryDefOf
     {
         public static ItemCategoryDef Passive;
+        public static ItemCategoryDef Equipment;
         public static ItemCategoryDef Consumable;
         public static ItemCategoryDef Simple;
         public static ItemCategoryDef Complex;

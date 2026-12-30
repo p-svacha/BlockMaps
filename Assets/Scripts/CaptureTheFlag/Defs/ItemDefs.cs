@@ -97,7 +97,7 @@ namespace CaptureTheFlag
                     {
                         new CompProperties_CtfItem()
                         {
-                            Category = ItemCategoryDefOf.Passive,
+                            Category = ItemCategoryDefOf.Equipment,
                             Rarity = ItemRarityDefOf.Rare,
                             GivenModifier = ModifierDefOf.RunningShoes,
                         },

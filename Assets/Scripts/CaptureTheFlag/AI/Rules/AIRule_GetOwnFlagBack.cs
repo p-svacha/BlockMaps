@@ -21,7 +21,7 @@ namespace CaptureTheFlag.AI
             if (!c.Player.Flag.IsInWorld || c.Player.FlagZone != null) return null;
 
             reason = "we can't hold items";
-            if (!c.Character.CanHoldItems) return null;
+            if (!c.Character.CanHoldItemsIn(ItemSlot.Carry)) return null;
 
             reason = "we are in opponent territory";
             if (c.Character.IsInOpponentTerritory) return null;

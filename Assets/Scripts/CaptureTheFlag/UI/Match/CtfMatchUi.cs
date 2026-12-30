@@ -234,7 +234,7 @@ namespace CaptureTheFlag.UI
 
             // Add item or trap
             Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
-            if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCapWord, item.Rarity.Color) + GetStateText(item) + GetLastSeenText(item);
+            if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCapWord, item.Rarity.Color) + GetStateText(item) + "  " + UiColors.Detail(item.Category.LabelCap) + GetLastSeenText(item);
             else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Trap>()) text += "\n" + hoveredEntity.LabelCapWord;
 
             // Add whose vision is shown
@@ -277,7 +277,7 @@ namespace CaptureTheFlag.UI
 
             int numTurns = Match.GetTurnsSince(lastSeenInfo.Tick);
             string time = numTurns == 0 ? "this turn" : numTurns == 1 ? "1 turn ago" : $"{numTurns} turns ago";
-            return $" (last seen {time})";
+            return "  " + UiColors.Detail($"<i>last seen {time}</i>");
         }
 
         /// <summary>

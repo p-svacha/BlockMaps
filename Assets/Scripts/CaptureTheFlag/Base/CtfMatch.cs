@@ -324,18 +324,18 @@ namespace CaptureTheFlag
             if (character.Owner == LocalPlayer) AddNotification(character.IsCarryingOpponentFlag ? NotificationDefOf.OpponentFlagLost : NotificationDefOf.OwnCharacterTagged, character.WorldPosition, character.LabelCap, tagger.LabelCap);
             else AddNotification(NotificationDefOf.OpponentTagged, character.WorldPosition, tagger.LabelCap, character.LabelCap);
 
-            if (character.IsCarryingOpponentFlag && tagger.CanHoldItems) TakeBackFlag(character, tagger);
+            if (character.IsCarryingOpponentFlag && tagger.CanHoldItemsIn(ItemSlot.Carry)) TakeBackFlag(character, tagger);
             character.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
         }
 
         /// <summary>
-        /// The tagger gets their flag from the tagged character and leaves the item they had behind.
+        /// The tagger gets their flag from the tagged character and leaves the item they carried behind.
         /// </summary>
         private void TakeBackFlag(CtfCharacter carrier, CtfCharacter tagger)
         {
-            CtfItem flag = carrier.HeldItem;
-            carrier.DropHeldItem(carrier.OriginNode);
-            if (tagger.HeldItem != null) tagger.DropHeldItem(GetClosestNodeWithoutItem(tagger.OriginNode, ignoredItem: flag));
+            CtfItem flag = carrier.CarriedItem;
+            carrier.DropItem(flag, carrier.OriginNode);
+            if (tagger.CarriedItem != null) tagger.DropItem(tagger.CarriedItem, GetClosestNodeWithoutItem(tagger.OriginNode, ignoredItem: flag));
             World.AddToInventory(flag, tagger, updateWorld: false);
         }
 
@@ -375,7 +375,7 @@ namespace CaptureTheFlag
             if (holder == null) World.TakeOutOfWorld(flag, updateWorld: false);
             flag.SetPlaced();
             if (holder == null) World.PutIntoWorld(flag, node, updateWorld: false);
-            else holder.DropHeldItem(node);
+            else holder.DropItem(flag, node);
 
             player.FlagZone = CtfMapGenerator.AddFlagZone(World, flag, player.Territory);
             foreach (CtfCharacter c in player.Characters) c.UpdateOwnFlagZoneModifier();
@@ -1190,11 +1190,11 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Returns if an item can be added to a character out of nothing (or the opponent flag from where it is), which is only possible in dev mode. Not synced in multiplayer.
+        /// Returns if an item can be added to a slot of a character out of nothing (or the opponent flag from where it is), which is only possible in dev mode. Not synced in multiplayer.
         /// </summary>
-        public bool CanAddItemInDevMode(CtfCharacter character)
+        public bool CanAddItemInDevMode(CtfCharacter character, ItemSlot slot)
         {
-            return DevMode && MatchType == CtfMatchType.Singleplayer && character.IsInWorld && character.CanHoldItems && character.HeldItem == null;
+            return DevMode && MatchType == CtfMatchType.Singleplayer && character.IsInWorld && character.CanHoldItemsIn(slot) && character.GetItem(slot) == null;
         }
         public void AddItemInDevMode(CtfCharacter character, EntityDef itemDef)
         {
@@ -1262,8 +1262,13 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// Returns the closest node to walk to from the given one (or itself) that has no item on it, so that items don't get dropped on top of each other.
+        /// <br/>Only if there is none, like on a small roof, it can also be somewhere that is reached by climbing or through a closed door.
         /// </summary>
         public BlockmapNode GetClosestNodeWithoutItem(BlockmapNode startNode, CtfItem ignoredItem = null)
+        {
+            return SearchNodeWithoutItem(startNode, ignoredItem, onlyWalking: true) ?? SearchNodeWithoutItem(startNode, ignoredItem, onlyWalking: false) ?? startNode;
+        }
+        private BlockmapNode SearchNodeWithoutItem(BlockmapNode startNode, CtfItem ignoredItem, bool onlyWalking)
         {
             Queue<BlockmapNode> queue = new Queue<BlockmapNode>();
             HashSet<BlockmapNode> visited = new HashSet<BlockmapNode>() { startNode };
@@ -1276,11 +1281,12 @@ namespace CaptureTheFlag
 
                 foreach (Transition t in node.Transitions)
                 {
-                    if (t is AdjacentWalkTransition and not InteractTransition && t.To is not WaterNode && t.To.IsPassable() && visited.Add(t.To)) queue.Enqueue(t.To);
+                    if (onlyWalking && (t is not AdjacentWalkTransition || t is InteractTransition)) continue;
+                    if (t.To is not WaterNode && t.To.IsPassable() && visited.Add(t.To)) queue.Enqueue(t.To);
                 }
             }
 
-            return startNode; // Everything around is full
+            return null;
         }
 
         /// <summary>

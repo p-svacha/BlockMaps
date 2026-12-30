@@ -1,6 +1,7 @@
 using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CaptureTheFlag
@@ -9,19 +10,16 @@ namespace CaptureTheFlag
     {
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            if (character.IsHoldingOwnFlag) return new List<Entity>(); // Can only be placed
+            if (character.ItemsOnNode.Count > 0) return new List<Entity>(); // Items never lie on top of each other
 
-            // When standing on another item, they can be swapped instead
-            if (character.HeldItem == null || character.ItemsOnNode.Count > 0) return new List<Entity>();
-
-            return new List<Entity>() { character.HeldItem };
+            return character.Inventory.Where(i => i != character.Owner.Flag).ToList(); // The own flag can only be placed
         }
 
         public override string GetLabel(CtfCharacter character, Entity target) => $"Drop {target.LabelCapWord}";
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
-            character.DropHeldItem(character.OriginNode);
+            character.DropItem((CtfItem)target, character.OriginNode);
             callback();
         }
     }

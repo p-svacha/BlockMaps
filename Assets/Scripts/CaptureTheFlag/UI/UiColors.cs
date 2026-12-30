@@ -13,6 +13,8 @@ namespace CaptureTheFlag
         public static readonly Color STANDARD = new Color(0.9f, 0.9f, 0.92f);
         public static readonly Color NOT_INTERACTABLE = new Color(0.45f, 0.45f, 0.48f);
 
+        public static readonly Color DETAIL = new Color(0.66f, 0.67f, 0.7f); // For additional information next to something more important
+
         public static readonly Color SIGNAL = new Color(1f, 0.85f, 0.15f); // For characters that can act right now
 
         public static readonly Color GOOD = new Color(0.45f, 0.75f, 0.4f);
@@ -36,6 +38,11 @@ namespace CaptureTheFlag
         /// Returns the text with tags so that it is displayed in the color for important things.
         /// </summary>
         public static string Highlight(string text) => SetColor(text, IMPORTANT);
+
+        /// <summary>
+        /// Returns the text with tags so that it is displayed smaller and less prominent than the text next to it.
+        /// </summary>
+        public static string Detail(string text) => $"<size=85%>{SetColor(text, DETAIL)}</size>";
 
         /// <summary>
         /// Returns the text with tags so that it is displayed in the given color.

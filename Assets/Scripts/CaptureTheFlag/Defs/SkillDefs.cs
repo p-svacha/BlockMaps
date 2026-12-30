@@ -67,9 +67,9 @@ namespace CaptureTheFlag
                     LevelDescriptions = new()
                     {
                         "Can't interact with items or objects",
-                        "Can hold, throw and consume items",
-                        $"Also simple items and objects like doors, throws {THROWING_APTITUDE[2]}x as far",
-                        $"All items and objects, throws {THROWING_APTITUDE[3]}x as far",
+                        "Can carry, throw and consume items",
+                        $"Can hold equipment, use simple items & doors, throws {THROWING_APTITUDE[2]}x as far",
+                        $"Can use complex items, throws {THROWING_APTITUDE[3]}x as far",
                     },
                 },
 

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CaptureTheFlag
 {
     /// <summary>
-    /// Triggers the effect of the held item, which is gone afterwards. Passive items can't be used.
+    /// Triggers the effect of the carried item, which is gone afterwards.
     /// <br/>If the item places an entity, the player has to choose where.
     /// </summary>
     public class Ability_UseItem : Ability
@@ -15,9 +15,9 @@ namespace CaptureTheFlag
 
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            if (character.HeldItem == null || character.HeldItem.Category == ItemCategoryDefOf.Passive) return new List<Entity>();
+            if (character.CarriedItem == null || character.CarriedItem.Category.WorksWhileHeld) return new List<Entity>();
 
-            return new List<Entity>() { character.HeldItem };
+            return new List<Entity>() { character.CarriedItem };
         }
 
         public override string GetLabel(CtfCharacter character, Entity target)

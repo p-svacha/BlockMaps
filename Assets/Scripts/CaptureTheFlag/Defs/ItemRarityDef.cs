@@ -32,7 +32,7 @@ namespace CaptureTheFlag
                     DefName = "Common",
                     Label = "common",
                     Description = "Found all over the map.",
-                    Color = new Color(0.55f, 0.57f, 0.60f),
+                    Color = new Color(0.87f, 0.88f, 0.90f),
                     Commonness = 60f,
                 },
 

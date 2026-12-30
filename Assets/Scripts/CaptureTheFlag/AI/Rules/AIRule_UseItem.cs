@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Use the held item as soon as it makes some sense. It doesn't have to be the best moment, using items often is more fun.
+    /// Use the carried item as soon as it makes some sense. It doesn't have to be the best moment, using items often is more fun.
     /// </summary>
     public class AIRule_UseItem : AIRule
     {
@@ -15,7 +15,7 @@ namespace CaptureTheFlag.AI
 
         public override AICharacterJob GetJob(AICharacter c, out string reason)
         {
-            reason = "we don't hold an item that can be used";
+            reason = "we don't carry an item that can be used";
             Action_UseAbility action = c.Character.ShownAbilities.FirstOrDefault(a => a.Def == AbilityDefOf.UseItem);
             if (action == null) return null;
 
@@ -25,7 +25,7 @@ namespace CaptureTheFlag.AI
             reason = action.GetUnavailableReason();
             if (reason != null) return null;
 
-            Comp_CtfItem item = c.Character.HeldItem.ItemComp;
+            Comp_CtfItem item = ((CtfItem)action.Target).ItemComp;
             if (item.PlacedEntity != null)
             {
                 action.ChosenNode = GetNodeForTrap(c, action);

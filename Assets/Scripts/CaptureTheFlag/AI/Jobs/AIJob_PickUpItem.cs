@@ -20,8 +20,8 @@ namespace CaptureTheFlag.AI
 
         public override bool IsFinished(out string reason)
         {
-            reason = "we hold an item";
-            if (Character.HeldItem != null && Item is not CtfFlag) return true; // Other items get swapped for a flag
+            reason = "we already hold an item like that";
+            if (Character.GetItem(Item.Slot) != null && Item is not CtfFlag) return true; // Other items get swapped for a flag
 
             reason = "the item is not there anymore";
             if (AICharacter.GetItemNode(Item) != TargetNode) return true;

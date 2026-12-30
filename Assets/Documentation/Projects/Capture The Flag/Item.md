@@ -1,10 +1,16 @@
-Characters in [[Capture The Flag]] can hold one item in their [[Inventory]]. Picking up, swapping, dropping, throwing and using items are [[Ability|abilities]]. They are free, except for throwing and using some items.
+Characters in [[Capture The Flag]] have two slots, with one item in each. Picking up, swapping, dropping, throwing and using items are [[Ability|abilities]]. They are free, except for throwing and using some items.
 
-**Throwing**: the held item (also the enemy flag) lands on any visible tile in range that has no item yet. It costs more the farther and higher the tile is, and less the lower it is. With more stars in the interaction [[Skills|skill]], the same throw is cheaper, so the range is bigger.
+- **Carry**: everything except equipment, also the flag. Needs level 1 of the interaction [[Skills|skill]].
+- **Equipment**: items that are worn (Running Shoes). Needs level 2, so dogs can't have any. Can't be thrown.
 
-The category decides how an item is used and which level of the interaction [[Skills|skill]] is needed.
+Picking up or swapping an item only affects the slot it belongs to.
 
-- **Passive** (1): gives a [[Modifier]] while being held (running shoes).
+**Throwing**: the carried item (also the enemy flag) lands on any visible tile in range that has no item yet. It costs more the farther and higher the tile is, and less the lower it is. With more stars in the interaction [[Skills|skill]], the same throw is cheaper, so the range is bigger.
+
+The category decides in which slot an item goes, how it is used and which level of the interaction [[Skills|skill]] is needed.
+
+- **Passive** (1): gives a [[Modifier]] while being held (the flag).
+- **Equipment** (2): same, but goes in the equipment slot (Running Shoes).
 - **Consumable** (1): consumed once by the holder, for energy, action points and/or a [[Modifier]] (apple, carrot, energy drink). Never more than the maximum.
 - **Simple** (2): used once for any effect (camouflage cloak).
 - **Complex** (3): same, but needs full interaction.
@@ -19,8 +25,8 @@ The owner of the trap then knows where the victim is, except if they go to jail.
 
 The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%). Items also spawn on [[Water|water]]. The flag is unique and never spawns randomly.
 
-**Flag**: a passive item that belongs to a player, who always sees it while it lies on the map. It is either placed or dropped (see [[Entity State]]). It can be dropped for a teammate. The own team can only place it (see [[Capture The Flag]]), not drop, throw or swap it. A tagged carrier loses it to the tagger, who leaves their own item behind. Taggers that can't hold items leave the flag where it is.
+**Flag**: a passive item that belongs to a player, who always sees it while it lies on the map. It is either placed or dropped (see [[Entity State]]). It can be dropped for a teammate. The own team can only place it (see [[Capture The Flag]]), not drop, throw or swap it. A tagged carrier loses it to the tagger, who leaves the item they carried behind, but keeps their equipment. Taggers that can't carry items leave the flag where it is.
 
-A character that goes to jail drops their item where they were, or on the closest tile without an item.
+A character that goes to jail drops all their items where they were, or on the closest tiles without an item.
 
 Code: `Defs/ItemDefs.cs` (all items), `Defs/ItemCategoryDef.cs`, `Defs/ItemRarityDef.cs`, `Item/CtfFlag.cs`

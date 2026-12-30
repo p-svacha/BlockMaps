@@ -14,7 +14,7 @@ When going to a random place, characters prefer places away from their teammates
 
 **Flag**: attackers take the enemy flag whenever they can and run home on a short way with few opponents. They end their turn where nobody they see can easily get to, but take more risk each turn. Teammates stay around them. When an opponent has their own flag, everyone except attackers in enemy territory hunts them, no matter how far away, and defenders patrol along the border. They also chase and tag them in neutral. If it lies around, they get it. Then they bring it to a new place, away from neutral and from opponents they see.
 
-**Items**: characters get items close by that their team has seen and that they can use, how far they go changes every turn. If they happen to stand on one, they always pick it up. If they already hold one, they sometimes swap it for a rarer one. Each turn there is a chance that they use their item as soon as it makes some sense:
+**Items**: characters get items close by that their team has seen and that they can use, if the slot for it is free. How far they go changes every turn. If they happen to stand on one, they always pick it up. If the slot is already full, they sometimes swap for a rarer one. Each turn there is a chance that they use the item they carry as soon as it makes some sense:
 - Food when enough energy is missing
 - The cloak to sneak into opponent territory, or up on opponents in their own
 - Traps on the way of an opponent, to them or to their flag. If they see nobody, defenders guess a way

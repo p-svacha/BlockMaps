@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag
 {
     /// <summary>
-    /// Throws the held item onto a node the player chooses. The farther and higher, the more it costs.
+    /// Throws the carried item onto a node the player chooses. The farther and higher, the more it costs.
     /// </summary>
     public class Ability_ThrowItem : Ability
     {
@@ -18,9 +18,9 @@ namespace CaptureTheFlag
 
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            if (character.HeldItem == null || character.IsHoldingOwnFlag) return new List<Entity>(); // The own flag can only be placed
+            if (character.CarriedItem == null || character.IsHoldingOwnFlag) return new List<Entity>(); // The own flag can only be placed
 
-            return new List<Entity>() { character.HeldItem };
+            return new List<Entity>() { character.CarriedItem };
         }
 
         public override string GetLabel(CtfCharacter character, Entity target) => $"Throw {target.LabelCapWord}";
@@ -62,7 +62,7 @@ namespace CaptureTheFlag
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
             Vector3 startPosition = character.WorldPosition + new Vector3(0f, character.WorldHeight, 0f);
-            character.DropHeldItem(chosenNode);
+            character.DropItem((CtfItem)target, chosenNode);
             ((CtfItem)target).ShowThrow(startPosition);
             callback();
         }

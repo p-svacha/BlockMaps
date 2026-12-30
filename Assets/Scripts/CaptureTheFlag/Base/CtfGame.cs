@@ -18,7 +18,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// The version of the game, shown in the main menu. Ends with "-dev" between two releases.
         /// </summary>
-        public const string VERSION = "0.0.9e-dev";
+        public const string VERSION = "0.0.9f-dev";
 
         [Header("UIs")]
         public UI_MainMenu MainMenuUI;

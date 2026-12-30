@@ -13,8 +13,9 @@ namespace CaptureTheFlag
 
         // Components
         public Comp_CtfItem ItemComp { get; private set; }
-        public ItemCategoryDef Category => ItemComp.Category;
-        public ItemRarityDef Rarity => Def.GetCompProperties<CompProperties_CtfItem>().Rarity; // Not from the comp, because ghost markers don't have any
+        public ItemCategoryDef Category => Def.GetCompProperties<CompProperties_CtfItem>().Category; // Not from the comp, because ghost markers don't have any
+        public ItemRarityDef Rarity => Def.GetCompProperties<CompProperties_CtfItem>().Rarity;
+        public ItemSlot Slot => Category.Slot;
 
         // Animation
         private const float ROTATION_SPEED = 20f;
@@ -67,7 +68,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// Returns the modifier that the given character has as long as they hold this item, or null if there is none.
         /// </summary>
-        protected virtual ModifierDef GetModifierWhileHeld(CtfCharacter holder) => Category == ItemCategoryDefOf.Passive ? ItemComp.GivenModifier : null;
+        protected virtual ModifierDef GetModifierWhileHeld(CtfCharacter holder) => Category.WorksWhileHeld ? ItemComp.GivenModifier : null;
 
         /// <summary>
         /// The amount of turns that the modifier lasts while holding this item.

@@ -25,8 +25,7 @@ Todo's for [[Capture The Flag]].
 			- same foundation as the magic dog treat: character changes sides for some turns
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
-		- Spyglass: vision +1, see invisible entities
-		- X-Ray: see EVERYTHING in vision range (through entities, through walls)
+		- X-Ray Glasses: see invisible entities (invisible characters + traps) & see EVERYTHING in vision range (through entities, through walls)
 			- The modifier changes the vision mode of the character to XRay (see [[Vision]])
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
@@ -51,16 +50,14 @@ Todo's for [[Capture The Flag]].
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically. Add where it makes sense and feels fun
 
 ## Items
-- Two item slots per character: equipment + carry
-	- Each item has a category that decides in which slot it goes. Same logic per slot as now (1 item per slot)
-	- Only equipment for now is Running Shoes
 - New ability to instantly consume an item on the ground, without picking it up first
 - New items spawn during the match
 - Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
 	- min, max is removed by a constant given by this frequency. current is medium
 - give items a visual effect
 	- consumable effect (maybe throw item in air and then back on to character)
-	- passive effect: add models to more modifiers, like shoes for Running Shoes (see [[Attachment]])
+	- show equipment on the character, like shoes for Running Shoes (needs models, see [[Attachment]])
+	- passive effect: add models to more modifiers
 	- use effects based on item
 - Node tag support
 	- Map generator can tag nodes as CTF_ITEMSPAWN_{groupid}
@@ -68,6 +65,10 @@ Todo's for [[Capture The Flag]].
 	- The CTF map generator will then look at every node with tag CTF_ITEMSPAWN and group them by {groupid} and spawn 1 item per group.
 	- For example if you want a room to always spawn an item, tag all nodes in the room with CTF_ITEMSPAWN_room05
 	- Or if you want that a specific node always has an item, just give it a unique groupid
+
+## Neutral Entities
+Things in the world that are part of map generation, but can be interact with in an interesting manner
+- Tent item could maybe already spawn as a pitched tent, and be usable from start, but also packable to carry as item
 
 ## UI / UX
 - Small note next to the mouse when hovering a node that can't be reached because of a missing skill, like "Can't swim" or "Too steep"

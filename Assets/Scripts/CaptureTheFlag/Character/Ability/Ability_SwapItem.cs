@@ -7,22 +7,26 @@ using UnityEngine;
 namespace CaptureTheFlag
 {
     /// <summary>
-    /// Drops the held item and picks up another one in its place.
+    /// Drops a held item and picks up another one for the same slot.
     /// </summary>
     public class Ability_SwapItem : Ability
     {
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            if (character.HeldItem == null || character.IsHoldingOwnFlag) return new List<Entity>();
-
-            return character.ItemsToPickUp.ToList<Entity>();
+            return character.ItemsToPickUp.Where(i => GetHeldItem(character, i) != null && GetHeldItem(character, i) != character.Owner.Flag).ToList<Entity>(); // The own flag can only be placed
         }
 
-        public override string GetLabel(CtfCharacter character, Entity target) => $"Swap {character.HeldItem.LabelCapWord} for {target.LabelCapWord}";
+        /// <summary>
+        /// Returns the item that gets dropped for the target.
+        /// </summary>
+        private CtfItem GetHeldItem(CtfCharacter character, Entity target) => character.GetItem(((CtfItem)target).Slot);
+
+        public override string GetLabel(CtfCharacter character, Entity target) => $"Swap {GetHeldItem(character, target).LabelCapWord} for {target.LabelCapWord}";
+        public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => SkillValues.INTERACTION_ITEM_SLOT[((CtfItem)target).Slot];
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
-            character.DropHeldItem(character.OriginNode);
+            character.DropItem(GetHeldItem(character, target), character.OriginNode);
             character.World.AddToInventory(target, character, updateWorld: false);
             callback();
         }

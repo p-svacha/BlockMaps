@@ -13,7 +13,7 @@ namespace CaptureTheFlag
     {
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            return character.IsHoldingOwnFlag ? new List<Entity>() { character.HeldItem } : new List<Entity>();
+            return character.IsHoldingOwnFlag ? new List<Entity>() { character.CarriedItem } : new List<Entity>();
         }
 
         public override string GetUnavailableReason(CtfCharacter character, Entity target)
