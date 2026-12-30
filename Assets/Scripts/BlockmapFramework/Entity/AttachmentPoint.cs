@@ -41,5 +41,10 @@ namespace BlockmapFramework
         /// For things around the feet, at ground level.
         /// </summary>
         Feet,
+
+        /// <summary>
+        /// For things worn on the head. The point is the middle of the head.
+        /// </summary>
+        Head,
     }
 }

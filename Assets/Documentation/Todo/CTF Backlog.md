@@ -55,7 +55,6 @@ Todo's for [[Capture The Flag]].
 	- min, max is removed by a constant given by this frequency. current is medium
 - give items a visual effect
 	- general consumable effect (maybe throw item in air and then back on to character)
-	- show equipment on the character, Running Shoes and X-Ray Glasses (needs models, see [[Attachment]])
 	- use effects based on item (camouflage cloak could need one for example, maybe just simple particle thingy)
 - Node tag support
 	- Map generator can tag nodes as CTF_ITEMSPAWN_{groupid}

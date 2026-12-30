@@ -133,6 +133,11 @@ namespace CaptureTheFlag
                     Label = "Running Shoes",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "RunningShoes"),
                     SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Speed, 1 } },
+                    Attachment = new AttachmentProperties()
+                    {
+                        Model = Resources.Load<GameObject>("CaptureTheFlag/Models/Equipment/RunningShoes"),
+                        Point = AttachmentPointType.Feet,
+                    },
                 },
 
                 new ModifierDef()
@@ -143,6 +148,11 @@ namespace CaptureTheFlag
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "XRayGlasses"),
                     VisionModeOverride = VisionMode.XRay,
                     SeesInvisible = true,
+                    Attachment = new AttachmentProperties()
+                    {
+                        Model = Resources.Load<GameObject>("CaptureTheFlag/Models/Equipment/XRayGlasses"),
+                        Point = AttachmentPointType.Head,
+                    },
                 },
 
                 new ModifierDef()

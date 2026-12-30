@@ -1,7 +1,7 @@
 Characters in [[Capture The Flag]] have two slots, with one item in each. Picking up, swapping, dropping, throwing and using items are [[Ability|abilities]]. They are free, except for throwing and using some items.
 
 - **Carry**: everything except equipment, also the flag. Needs level 1 of the interaction [[Skills|skill]].
-- **Equipment**: items that are worn (Running Shoes, X-Ray Glasses). Needs level 2, so dogs can't have any. Can't be thrown.
+- **Equipment**: items that are worn (Running Shoes, X-Ray Glasses). Needs level 2, so dogs can't have any. Can't be thrown. Everyone who sees the character also sees what they wear (see [[Attachment]]).
 
 Picking up or swapping an item only affects the slot it belongs to.
 

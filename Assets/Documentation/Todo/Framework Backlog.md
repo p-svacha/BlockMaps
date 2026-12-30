@@ -117,7 +117,7 @@ One general system for everything that a [[Moving Entity]] can use to change its
 
 ## Pathfinding & Navmesh
 - Animation system for walking / climbing entities
-	- silly with just hopping from one side to the other with slight rotation
+	- silly with just hopping from one side to the other with slight rotation would probably already look fun
 - Add flying entities
 	- fleight height = fixed altitude
 - New pathfinding transition: Jumping

@@ -29,6 +29,7 @@ namespace CaptureTheFlag
                     {
                         { AttachmentPointType.Carry, new AttachmentPoint() { Position = new Vector3(0f, 0.45f, 0.38f), Rotation = new Vector3(0f, 180f, 0f) } }, // On the back
                         { AttachmentPointType.Feet, new AttachmentPoint() { Scale = new Vector3(0.6f, 0.6f, 0.6f) } },
+                        { AttachmentPointType.Head, new AttachmentPoint() { Position = new Vector3(0f, 1.3f, 0f) } },
                     },
                 },
                 Components = new List<CompProperties>()
