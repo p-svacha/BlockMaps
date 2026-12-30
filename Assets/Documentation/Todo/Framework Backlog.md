@@ -6,6 +6,7 @@
 - In RoomPerspective cutoff mode, sometimes the edge of walls that should be invisible because of perspective still get rendered because adjacent wall does too (fog of war overlap)
 - fix: water fill algorithm should stop after a while (like 1000 tiles?)
 - fix arc for hop transitions - arc always has a height of 1 and going further down/up is just straight
+- Open doors flicker when there is a wall on the side they open to, because door and wall are drawn at the same place
 
 ## Known issues
 - Camera MSAA Anti-Aliasing is causing black pixel artifacts on air node mesh seams that use the surface shader

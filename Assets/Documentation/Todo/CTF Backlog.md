@@ -1,58 +1,65 @@
 Todo's for [[Capture The Flag]].
 
-## General
+## Outside Match
 - Instructions page or tutorial that explains the game
 
+## Bugs
+- "Not enough action points" even though 2 AP are shown and the action costs 2
+	- The shown value is rounded: 1.96 AP is shown as 2. Many steps can also add up to 1.9999 instead of 2
+	- Same for energy
+- The automatic vision cutoff should start as soon as the selected character reaches a node inside a building, not only when they stop moving
+- In semi-simultaneous mode, notifications should be removed at the end of each phase, not only at the end of the turn
+
 ## List of planned items
+- Note: The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant energy & AP regeneration, maybe other lasting effect, free to use
-		- Dog treat: usable by dogs only, +5 energy, "Motivated" for 5 turns (speed +1, endurance +1)
-		- Magic dog treat ("Zauberläckerli"): give it to an enemy dog to make it follow you for some turns
+		- **Dog treat**: (rare) consumable by dogs only, +10 energy, applies "Zoomies" for 2 turns
 	- **Utility**: Items with a unique effect, cost AP to use
-		- Whistle: Usable only by humans. Choose to move 20 AP worth towards you without stopping (fixed path)
-		- Tag-Gun: Tag any opponent in your territory with direct line of sight
-			- gun item should be a general base (similar to how traps work), so other guns with other effects can be added
-			- needs visual effect
-		- Sledgehammer: Destroy any (non-character) adjacent entity, wall column, fence piece (maybe also air node or block)
-			- Needs a more general framework addition for destroying objects (with generic animation shattering model, see destruction in framework backlog)
-		- Get-out-of-jail-card:
-			- Usable while in Jail to instantly break free
-			- not dropped when tagged
-		- Scanner
-			- Explore ALL tiles and entities in vision range 20
-			- opponent characters are revealed too (last known position updated)
-			- needs same foundation as X-RAY
-			- basically vision is just changed to have huge range and XRay mode for a tick, and then back to normal. or at least that's the effect it should have
-		- Some item or effect to temporarily convert an enemy character
-			- same foundation as the magic dog treat: character changes sides for some turns
+		- **Whistle**: (rare) Usable only by humans. Choose any friendly dog to move 20 AP worth towards you without stopping (fixed path) and without spending energy.
+		- **Sledgehammer**: (legendary) Destroy any (non-character) adjacent entity, wall column, fence piece (maybe also air node or block)
+			- Needs a more general framework addition for destroying objects (with generic animation shattering model, see destruction in framework backlog)have
+	- **Guns**: An item tape with a shared base logic. For 2 AP, can apply the guns effect to anyone in the users vision.
+		- **Slime Gun:** (epic) Applies "Slimed" for 3 turns
+	- **Throwables**: Apply their effect on/around the nodes they got thrown an, using the standard throw ability. Throwing these is 50% the cost compared to throwing other items.
+		- **Smoke Bomb**: (rare) Creates a big smokey area around the target node. Everyone in the area has -2 Vision.
+		- **Zauberläckerli:** (epic) When thrown at enemy dog, it gets converted for 2 turns.
+		- **Scanner**: (rare) Explore ALL tiles (XRAY) and entities in vision range 13
+			- Invisibles are revealed
+			- Visibility should basically just be for a tick, so stuff gets explored and revealed, but doesnt stay visible.
+	- **Companions**: spawns a new character when activated
+		- **Robots**: Characters with endurance 0, interaction 2, climb 0, swim 0. They cannot consume things (passive), cannot rest, so can never regenerate energy and have limited lifetime AP to spend. Disappear when battery is empty or when jailed. (passive effects may be solved through permanent modifiers on a character in the character comp). Robots cannot tag enemies (passive)
+			- **Speed Bot**: (epic)
+				- Speed 3 Vision 2
+			- **Scout Bot:** (epic)
+				- Speed 1 Vision 3
 - **Passive**:
 	- **Equipment**: Items that are worn by the character and visible.
+		- **name tbd**: (rare) Auto-used (not dropped!) when going to jail to instantly respawn next turn.
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
-		- Catapult trap: Victim gets catapulted towards their direction ~40 tiles.
-		- Slime trap: Apply "slimed" modifier: -1 to all skills (but not below 1 from this)
+		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
+		- **Slime Trap:** (rare) Applies "Slimed" for 5 turns
+		- **Conversion Trap**: (epic) applies "Converted" for 3 turns.
 	- **Utility**: visible to opponent
-		- Camera
-			- Gives a medium amount vision around it for 5 turns
+		- **Camera** (common)
+			- 1x1, no flat ground required, water allowed
+			- Gives a medium amount (2 stars) vision around it for 5 turns
 			- Visible to opponent
-		- Wall: 1x4 (height=6) Wall entity fully blocking the area
+		- **Wall:** (epic)
+			- 1x4 (height=6) Wall entity fully blocking the area
 			- does not requier flat land
 			- not flat top so it's clear that it isn't climbable
 			- does nothing except affect navmesh to block chokepoints
 			- can be on water too
-		- Tent
+		- **Tent:** (spawns as part of map generator)
 			- Big (4x3), one character can be inside at a time
-			- Requires flat
-			- Immune and more rest while inside, but no vision except the tent itself
+			- Requires flat ground
+			- Immune to tagging and more rest while inside, but no vision except the tent itself for the person outside
 			- from outside it has the color of the occupier (gaia when none)
-- **Companion**: Neutral characters that can be activated to become part of your team
-	- **Robots**: Characters with battery life (BL) instead of energy, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
-		- Little Robot: Low stat character with 100 BL
-- **Compass**: An item that somehow shows where the opponent flag is (exact design open)
-- Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically. Add where it makes sense and feels fun
 
 ## Items
-- New items spawn during the match
+- New items spawn during the match (maybe every 10 turns, less than at start), with notification
 - Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
 	- min, max is removed by a constant given by this frequency. current is medium
 - give items a visual effect
@@ -67,6 +74,10 @@ Todo's for [[Capture The Flag]].
 
 ## Modifiers
 - Add visual effects to most modifiers
+- New modifiers:
+	- "Slimed": -1 to all skills, but not below 1 (from this)
+	- "Zoomies": +1 to speed, +5 starting AP
+	- "Converted": Controlled by opponent (fully changes actor in framework)
 
 ## Neutral Entities
 Things in the world that are part of map generation, but can be interact with in an interesting manner
@@ -79,24 +90,39 @@ Things in the world that are part of map generation, but can be interact with in
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
 - Tooltip jumps on first frame after being shown sometimes
 - Notification when a character in your vision activates a camouflage cloak
+- Notification when enemy flag was placed again after they recovered it (even when out of sight, but only jump there if it visible)
+- Warning when ending the turn (or phase) while a character still has all their AP, because they could rest
+	- Not for characters with full energy
+- Selected character panel
+	- AP and energy bar must have the same length
+	- Smaller text in the bars, maybe the cost in brackets instead of the arrow
+	- Item slots above each other on the right side (carry on top, equipment below), the panel might need to be a bit higher
+- Somehow have an indicator that shows if an opponent character you can currently see, sees your character
+	- This includes a character with xray seeing an inivisible characters of yours, since xray is always visible anyway (glasses are visible))
 
 ## Movement & Skills
-- Hide movement skills when speed = 0
+- Reduce the vision range of Vision 3 by 1 (14 to 13)
 - Jump over gaps (needs new jumping transition type in framework, pathfinding support)
-- Probably remove the Vaulting skill, all characters can hop the same height
-	- Replace it with a new non-movement skill, so there are 4 movement skills (Speed, Swimming, Climbing, Hiking) and 4 utility skills
+- Probably remove the Vaulting skill, all characters can hop the same height (2 up 4 down)
+	- Replace it with a new non-movement skill, so there are 4 movement skills (Speed, Swimming, Climbing, Hiking) and 4 utility skills (vision, endurance, interaction, ?)
+	- What could the new skill be?
+		- Strength?
 - Simplify the Interaction skill
 	- 0: none
 	- 1: hold, consume, drop, throw
-	- 2: also use items and interact with the world, throw further
-	- 3: all interactions are cheaper
+	- 2: can use equipment, use items, interact world interactables, throw further
+	- 3: cheaper item costs, longer item effects?, cheaper interactions, throw further, (maybe extra ability)
+		- this one is still tbg together with the skill&character rework
 - Make clear in the skill texts that Speed doesn't affect swimming, only the Swimming skill does
+- Find another use for the Hiking skill or replace it, it feels a little underwhelming atm compared to others, which all have a clear use and strength.
 
 ## Characters
 - Replace the Jumper with something more interesting
 	- Maybe "Gunner": bonus with guns and immune to them (needs gun items)
+	- Or maybe something along the lines of a "Builder"
 	- Or more general someone who is good with items, maybe can craft random ones
-- Passive "scenting" ability for dogs
+	- Redunce standard human interaction to 2, and maybe new character could be only one with 3
+	- Could also be tied to the new 4th utility skill
 
 
 ## Maps
@@ -162,3 +188,4 @@ Things in the world that are part of map generation, but can be interact with in
 - Sound
 	- Check if standard AudioManager template from other projects fits here
 		- Spatial sound might be relevant here (where does a sound come from)
+-  Passive "scenting" ability for dogs
