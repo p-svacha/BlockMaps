@@ -6,16 +6,18 @@ Everything has one of three states for each [[Actor]]:
 
 The **vision mode** decides how entities see. The [[World]] has one, and each [[Entity]] can override it with its own.
 - **Off**: everything is always visible for everyone, nothing is calculated or remembered. Only possible for the whole world.
-- **SingleRay**: one ray to each [[Node]], entity and [[Wall Column]] in vision range. What the ray hits becomes visible, and if it blocks vision the ray ends there.
-- **MultiRay** (default): if something was missed, the entity looks again. First it leans over the edges of its node, which also works around corners. Then it looks at other points, like the corners of a node or the head and feet of a character. Walls right behind a visible tree or rock are visible too.
+- **SingleRay**: one ray to the center of each [[Node]], entity and [[Wall Column]] in vision range.
+- **MultiRay** (default): if something was missed, the entity looks again. First it leans over the edges of its node, which also works around corners. Then it looks at other points, like the corners of a node, the head and feet of a character or the sides of a hedge. Walls right behind a visible tree or rock are visible too.
 - **XRay**: everything in vision range is visible, also through walls.
 
-Nodes an entity can directly move to are always visible. When the mode changes, everything explored stays explored.
+A ray only decides about the one thing it is aimed at: it's visible if nothing in between blocks vision. Other things the ray passes or hits are not revealed. So what stands behind you never gives you away.
 
-[[Capture The Flag]] uses SingleRay. In the [[Block Editor]], the mode of the world can be changed in the Vision section, and the one of an entity in the Select & Move tool.
+An entity is in range if one of its nodes is. Nodes an entity can directly move to are always visible. When the mode changes, everything explored stays explored.
 
-With rays, some things get explored without being visible, because a ray hit something attached to them:
-- nodes below a visible entity or [[Fence]]
+[[Capture The Flag]] uses MultiRay. In the [[Block Editor]], the mode of the world can be changed in the Vision section, and the one of an entity in the Select & Move tool.
+
+With rays, some things get explored without being visible, because they belong to something that is seen:
+- nodes below a visible entity
 - nodes on top of and in front of a visible [[Block Wall]]
 - nodes seen from below, like a ceiling. Nothing standing on them is revealed.
 

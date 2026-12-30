@@ -192,6 +192,7 @@ namespace BlockmapFramework
         /// The object holding the vision collider(s) that are used for the vision sytem.
         /// </summary>
         public GameObject VisionColliderObject { get; protected set; }
+        private Dictionary<int, List<Collider>> VisionCollidersByState = new();
 
         /// <summary>
         /// Object that gets activated when this entity is selected. Created the first time it is needed.
@@ -453,11 +454,14 @@ namespace BlockmapFramework
         /// </summary>
         private void AddVisionColliders(GameObject colliderObject, int state)
         {
+            VisionCollidersByState[state] = new List<Collider>();
+
             if (Def.VisionColliderType == VisionColliderType.FullBox || (Def.VisionColliderType == VisionColliderType.EntityShape && Def.Shape.OverrideHeights.Count == 0)) // Create a single box collider with the bounds of the whole entity
             {
                 BoxCollider collider = colliderObject.AddComponent<BoxCollider>();
                 collider.size = new Vector3(Dimensions.x, (Dimensions.y * World.NodeHeight), Dimensions.z);
                 collider.center = new Vector3(0f, collider.size.y / 2, 0f);
+                VisionCollidersByState[state].Add(collider);
 
                 WorldObjectCollider evc = colliderObject.AddComponent<WorldObjectCollider>();
                 evc.Object = this;
@@ -468,6 +472,7 @@ namespace BlockmapFramework
                 if (MeshObject != null) colliderObject.transform.localScale = MeshObject.transform.localScale;
                 MeshCollider collider = colliderObject.AddComponent<MeshCollider>();
                 collider.sharedMesh = MeshCollider.sharedMesh;
+                VisionCollidersByState[state].Add(collider);
 
                 WorldObjectCollider evc = colliderObject.AddComponent<WorldObjectCollider>();
                 evc.Object = this;
@@ -492,6 +497,7 @@ namespace BlockmapFramework
                         if (MeshObject != null) collider.size = new Vector3(1f, height * World.NodeHeight, 1f);
                         collider.center = new Vector3((Dimensions.x / 2f) - x - 0.5f, collider.size.y / 2, (Dimensions.z / 2f) - y - 0.5f);
                         if (IsMirrored) collider.center = new Vector3(collider.center.x * -1f, collider.center.y, collider.center.z);
+                        VisionCollidersByState[state].Add(collider);
 
                         WorldObjectCollider evc = perNodeColliderObject.AddComponent<WorldObjectCollider>();
                         evc.Object = this;
@@ -989,6 +995,10 @@ namespace BlockmapFramework
 
         public virtual ExploredBehaviour ExploredBehaviour => Def.ExploredBehaviour;
         public VisionMode VisionMode => World.VisionMode == VisionMode.Off ? VisionMode.Off : (VisionModeOverride ?? World.VisionMode);
+        /// <summary>
+        /// The vision colliders of the state the entity is in right now. Empty if its visibility is node-based.
+        /// </summary>
+        public List<Collider> VisionColliders => VisionCollidersByState[Interactable == null ? 0 : Interactable.StateIndex];
         public bool CanSee => IsInWorld && VisionRange > 0 && VisionMode != VisionMode.Off;
         public virtual bool CanBeHeldByOtherEntities => Def.CanBeHeldByOtherEntities;
         public bool IsInInventory => Holder != null;

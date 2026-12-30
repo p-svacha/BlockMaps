@@ -7,6 +7,6 @@ The outside faces of a [[Solid Body]], for example the cliff between a high and 
 - When a node is raised, new walls take the material of the topmost one on that side.
 - Always solid, no windows.
 - Take over the [[Vision]] state of the node on top and the node in front.
-- Hitting one with a vision ray explores both of these nodes.
+- Seeing one explores both of these nodes.
 
 Code: `DynamicNode.RebuildBlockWalls()`

@@ -166,7 +166,7 @@ namespace CaptureTheFlag
         {
             // Start world initialization
             World = WorldGenerator.World;
-            World.SetVisionMode(VisionMode.SingleRay);
+            World.SetVisionMode(VisionMode.MultiRay);
             World.Initialize(OnWorldInitializationDone);
 
             State = MatchState.Loading_InitializingWorld;

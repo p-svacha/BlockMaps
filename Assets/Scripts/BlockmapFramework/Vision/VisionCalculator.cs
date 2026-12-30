@@ -8,6 +8,7 @@ namespace BlockmapFramework
 {
     /// <summary>
     /// Finds out what an entity sees from its current position, according to its VisionMode.
+    /// <br/>Each ray is aimed at one target and only decides if that one is seen. Whatever else it hits can only be in the way.
     /// <br/>Only collects the result, Entity.UpdateVision() applies it to the world.
     /// </summary>
     public class VisionCalculator
@@ -17,7 +18,7 @@ namespace BlockmapFramework
         /// </summary>
         private const float LEAN_DISTANCE = 0.55f;
         /// <summary>
-        /// How far away from the center of a node or wall the additional points are.
+        /// How far away from the center of a target the additional points are, relative to its size.
         /// </summary>
         private const float OUTER_POINT_DISTANCE = 0.4f;
 
@@ -25,6 +26,11 @@ namespace BlockmapFramework
         /// How many hits per ray are collected when shooting many at once. If a ray hits more, it is shot again alone.
         /// </summary>
         private const int MAX_BATCH_HITS = 16;
+
+        /// <summary>
+        /// Rays end this far behind the point they are aimed at, so that they surely reach the surface there.
+        /// </summary>
+        private const float RAY_TOLERANCE = 0.05f;
 
         private const float DEBUG_RAY_DURATION = 60f; // seconds
 
@@ -41,10 +47,10 @@ namespace BlockmapFramework
         /// </summary>
         private VisionData Vision = new();
 
-        // Everything in range that is worth a second look if it was missed, together with what blocked the first look at it
-        private Dictionary<BlockmapNode, Collider> TargetNodes = new();
-        private Dictionary<Entity, Collider> TargetEntities = new();
-        private Dictionary<WallColumn, Collider> TargetWallColumns = new();
+        /// <summary>
+        /// Everything in range that can be seen by rays (nodes, entities and wall columns), together with what blocked the first look at it.
+        /// </summary>
+        private Dictionary<object, Collider> Targets = new();
 
         /// <param name="debugVisionRays">If true, all rays are drawn in the scene view.</param>
         public VisionCalculator(Entity entity, bool debugVisionRays = false)
@@ -103,35 +109,31 @@ namespace BlockmapFramework
         private void LookAround()
         {
             // Collect everything to look at
-            List<(object Target, Vector3 Position)> looks = new List<(object, Vector3)>();
-            foreach (Vector2Int targetWorldCoordinates in GetCoordinatesInRange())
+            List<(object Target, Vector3 Point)> looks = new List<(object, Vector3)>();
+            foreach (Vector2Int worldCoordinates in GetCoordinatesInRange())
             {
-                // All nodes on coordinate
-                foreach (BlockmapNode targetNode in World.GetNodes(targetWorldCoordinates))
+                foreach (BlockmapNode node in World.GetNodes(worldCoordinates))
                 {
-                    if (!IsInRange(targetNode.MeshCenterWorldPosition)) continue;
+                    if (!IsInRange(node.MeshCenterWorldPosition)) continue;
 
-                    looks.Add((targetNode, targetNode.MeshCenterWorldPosition));
-                    TargetNodes.Add(targetNode, null);
+                    looks.Add((node, node.MeshCenterWorldPosition));
+                    Targets.Add(node, null);
 
-                    // All entities on node
-                    foreach (Entity e in targetNode.Entities)
+                    // Entities are in range if one of their nodes is
+                    foreach (Entity e in node.Entities)
                     {
                         if (e.Actor == Entity.Actor) continue; // Don't check for entities of the same actor since they see them anyway
-                        if (TargetEntities.ContainsKey(e)) continue;
+                        if (e.Def.VisionColliderType == VisionColliderType.NodeBased) continue; // Only visible together with its node
+                        if (Targets.ContainsKey(e)) continue;
 
-                        Vector3 entityCenter = e.GetWorldCenter();
-                        if (!IsInRange(entityCenter)) continue;
-
-                        looks.Add((e, entityCenter));
-                        TargetEntities.Add(e, null);
+                        looks.Add((e, GetCentralCollider(e).bounds.center));
+                        Targets.Add(e, null);
                     }
                 }
 
-                // All wall columns on coordinate
-                foreach (WallColumn wallColumn in World.GetWallColumns(targetWorldCoordinates))
+                foreach (WallColumn wallColumn in World.GetWallColumns(worldCoordinates))
                 {
-                    TargetWallColumns.Add(wallColumn, null);
+                    Targets.Add(wallColumn, null);
                     if (!wallColumn.IsFacing(EyePosition)) continue; // Column can't be seen from here
 
                     foreach (Wall wall in wallColumn.Walls)
@@ -143,21 +145,16 @@ namespace BlockmapFramework
             }
 
             // Look at it
-            List<RaycastHit[]> hits = ShootRays(looks.Select(l => new Ray(EyePosition, l.Position - EyePosition)).ToList());
+            List<RaycastHit[]> hits = ShootRays(looks.Select(l => l.Point).ToList());
             for (int i = 0; i < looks.Count; i++)
             {
                 object target = looks[i].Target;
-                if (target is WallColumn seenColumn && Vision.VisibleWallColumns.Contains(seenColumn)) continue; // One wall is enough to see the whole column
-
-                Collider blocker = SeeHits(EyePosition, looks[i].Position, hits[i]);
-                if (target is BlockmapNode node) TargetNodes[node] = blocker;
-                else if (target is Entity e) TargetEntities[e] = blocker;
-                else if (target is WallColumn column) TargetWallColumns[column] = blocker;
+                if (!IsSeen(target)) Targets[target] = HandleHits(target, EyePosition, looks[i].Point, hits[i]);
             }
         }
 
         /// <summary>
-        /// Adds everything whose center is within vision range, without shooting any rays.
+        /// Adds everything within vision range, without shooting any rays.
         /// </summary>
         private void SeeEverythingInRange()
         {
@@ -165,13 +162,15 @@ namespace BlockmapFramework
             {
                 foreach (BlockmapNode node in World.GetNodes(worldCoordinates))
                 {
-                    if (IsInRange(node.MeshCenterWorldPosition)) AddVisibleNodeWithEntities(node);
-                    foreach (Entity e in node.Entities) if (e != Entity && IsInRange(e.GetWorldCenter())) Vision.AddVisibleEntity(e);
+                    if (!IsInRange(node.MeshCenterWorldPosition)) continue;
+
+                    See(node);
+                    foreach (Entity e in node.Entities) if (e != Entity) See(e);
                 }
 
                 foreach (WallColumn wallColumn in World.GetWallColumns(worldCoordinates))
                 {
-                    if (wallColumn.Walls.Any(w => IsInRange(w.GetCenterWorldPosition()))) Vision.AddVisibleWallColumn(wallColumn);
+                    if (wallColumn.Walls.Any(w => IsInRange(w.GetCenterWorldPosition()))) See(wallColumn);
                 }
             }
         }
@@ -185,35 +184,33 @@ namespace BlockmapFramework
         {
             List<Vector3> leanPositions = GetLeanPositions();
 
-            foreach ((BlockmapNode node, Collider blocker) in TargetNodes)
+            foreach ((object target, Collider blocker) in Targets)
             {
-                if (Vision.VisibleNodes.Contains(node)) continue;
-                if (node.MeshCenterWorldPosition.y > EyePosition.y && node.IsFlat()) continue; // Can't be seen from below
-                if (node is DynamicNode dynamicNode && dynamicNode.IsCenterUnderWater) continue; // Only visible together with the water
-                LookCloserAt(() => Vision.VisibleNodes.Contains(node), node.MeshCenterWorldPosition, GetOuterPoints(node), leanPositions, blocker);
-            }
+                if (IsSeen(target)) continue;
 
-            foreach ((Entity e, Collider blocker) in TargetEntities)
-            {
-                if (Vision.VisibleEntities.Contains(e)) continue;
-                if (e.Def.VisionColliderType == VisionColliderType.NodeBased) continue; // Only visible together with its node
-                LookCloserAt(() => Vision.VisibleEntities.Contains(e), e.GetWorldCenter(), GetOuterPoints(e), leanPositions, blocker);
-            }
-
-            foreach ((WallColumn column, Collider blocker) in TargetWallColumns)
-            {
-                if (Vision.VisibleWallColumns.Contains(column)) continue;
-
-                List<Vector3> facingLeanPositions = leanPositions.Where(p => column.IsFacing(p)).ToList();
-                if (facingLeanPositions.Count == 0 && !column.IsFacing(EyePosition)) continue; // Can't be seen from here
-
-                foreach (Wall wall in column.Walls)
+                if (target is BlockmapNode node)
                 {
-                    Vector3 wallCenter = GetOuterFaceCenter(wall);
-                    if (!IsInRange(wallCenter)) continue;
+                    if (node.MeshCenterWorldPosition.y > EyePosition.y && node.IsFlat()) continue; // Can't be seen from below
+                    if (node is DynamicNode dynamicNode && dynamicNode.IsCenterUnderWater) continue; // Only visible together with the water
+                    LookCloserAt(node, node.MeshCenterWorldPosition, GetOuterPoints(node), leanPositions, blocker);
+                }
 
-                    List<Vector3> outerPoints = column.IsFacing(EyePosition) ? GetOuterPoints(wall) : new List<Vector3>();
-                    LookCloserAt(() => Vision.VisibleWallColumns.Contains(column), wallCenter, outerPoints, facingLeanPositions, blocker);
+                else if (target is Entity e) LookCloserAt(e, GetCentralCollider(e).bounds.center, GetOuterPoints(e), leanPositions, blocker);
+
+                else if (target is WallColumn column)
+                {
+                    List<Vector3> facingLeanPositions = leanPositions.Where(p => column.IsFacing(p)).ToList();
+                    if (facingLeanPositions.Count == 0 && !column.IsFacing(EyePosition)) continue; // Can't be seen from here
+
+                    foreach (Wall wall in column.Walls)
+                    {
+                        Vector3 wallCenter = GetOuterFaceCenter(wall);
+                        if (!IsInRange(wallCenter)) continue;
+
+                        List<Vector3> outerPoints = column.IsFacing(EyePosition) ? GetOuterPoints(wall) : new List<Vector3>();
+                        LookCloserAt(column, wallCenter, outerPoints, facingLeanPositions, blocker);
+                        if (IsSeen(column)) break;
+                    }
                 }
             }
         }
@@ -222,35 +219,33 @@ namespace BlockmapFramework
         /// Shoots more rays at something until it is seen: first at the center from the leaning positions towards it, then from the eyes at the outer points.
         /// </summary>
         /// <param name="blocker">What blocked the last look at it.</param>
-        private void LookCloserAt(System.Func<bool> isSeen, Vector3 center, List<Vector3> outerPoints, List<Vector3> leanPositions, Collider blocker)
+        private void LookCloserAt(object target, Vector3 center, List<Vector3> outerPoints, List<Vector3> leanPositions, Collider blocker)
         {
-            if (isSeen()) return;
-
             Vector3 direction = center - EyePosition;
             foreach (Vector3 leanPosition in leanPositions.Where(p => Vector3.Dot(p - EyePosition, direction) > 0f).OrderByDescending(p => Vector3.Dot(p - EyePosition, direction)))
             {
-                blocker = LookPast(blocker, leanPosition, center);
-                if (isSeen()) return;
+                blocker = LookPast(blocker, target, leanPosition, center);
+                if (IsSeen(target)) return;
             }
 
             foreach (Vector3 point in outerPoints)
             {
-                blocker = LookPast(blocker, EyePosition, point);
-                if (isSeen()) return;
+                blocker = LookPast(blocker, target, EyePosition, point);
+                if (IsSeen(target)) return;
             }
         }
 
         /// <summary>
         /// Same as LookAt(), but saves the ray if the thing that blocked the last look is in the way again, which is much faster to check.
         /// </summary>
-        private Collider LookPast(Collider blocker, Vector3 sourcePosition, Vector3 targetPosition)
+        private Collider LookPast(Collider blocker, object target, Vector3 sourcePosition, Vector3 point)
         {
             if (blocker != null)
             {
-                Vector3 toTarget = targetPosition - sourcePosition;
-                if (blocker.Raycast(new Ray(sourcePosition, toTarget), out _, toTarget.magnitude - 0.05f)) return blocker; // Slightly shorter, so that the target itself doesn't count
+                Vector3 toPoint = point - sourcePosition;
+                if (blocker.Raycast(new Ray(sourcePosition, toPoint), out _, toPoint.magnitude - RAY_TOLERANCE)) return blocker;
             }
-            return LookAt(sourcePosition, targetPosition);
+            return LookAt(target, sourcePosition, point);
         }
 
         /// <summary>
@@ -284,15 +279,17 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns a point close to the top and bottom of the entity, and one on each node if it is on more than one.
+        /// Returns a point close to the top and bottom of the entity, and one for each of its colliders if it has more than one.
+        /// <br/>Entities that can't move also get one close to each side except the farthest one, because they often stand in rows that cover their center. Moving entities are narrower than their collider.
         /// </summary>
         private List<Vector3> GetOuterPoints(Entity entity)
         {
-            Vector3 center = entity.GetWorldCenter();
-            Vector3 toTop = new Vector3(0f, entity.WorldHeight * OUTER_POINT_DISTANCE, 0f);
+            Bounds bounds = GetCentralCollider(entity).bounds;
+            Vector3 toTop = new Vector3(0f, bounds.size.y * OUTER_POINT_DISTANCE, 0f);
 
-            List<Vector3> points = new List<Vector3>() { center + toTop, center - toTop };
-            if (entity.OccupiedNodes.Count > 1) points.AddRange(entity.OccupiedNodes.Select(n => new Vector3(n.WorldCoordinates.x + 0.5f, center.y, n.WorldCoordinates.y + 0.5f)));
+            List<Vector3> points = new List<Vector3>() { bounds.center + toTop, bounds.center - toTop };
+            if (entity.VisionColliders.Count > 1) points.AddRange(entity.VisionColliders.Select(c => c.bounds.center));
+            if (entity is not MovingEntity) points.AddRange(HelperFunctions.GetSides().Select(s => bounds.center + Vector3.Scale(GetDirectionVector(s), bounds.size) * OUTER_POINT_DISTANCE).OrderBy(p => (p - EyePosition).sqrMagnitude).Take(3));
             return points;
         }
 
@@ -338,36 +335,33 @@ namespace BlockmapFramework
         #region Rays
 
         /// <summary>
-        /// Shoots a ray from one position towards the given position and adds everything it hits to the vision, until something blocks it or the vision range is reached.
-        /// <br/>Returns what blocked it, or null if nothing did.
+        /// Shoots a ray from one position towards a point of the target and adds the target to the vision if nothing is in the way.
+        /// <br/>Returns what the ray ended at, or null if it reached the point.
         /// </summary>
-        private Collider LookAt(Vector3 sourcePosition, Vector3 targetPosition)
-        {
-            return SeeHits(sourcePosition, targetPosition, ShootRay(new Ray(sourcePosition, targetPosition - sourcePosition)));
-        }
+        private Collider LookAt(object target, Vector3 sourcePosition, Vector3 point) => HandleHits(target, sourcePosition, point, ShootRay(sourcePosition, point));
 
-        private RaycastHit[] ShootRay(Ray ray) => Physics.RaycastAll(ray, VisionRange, LayerMask);
+        private RaycastHit[] ShootRay(Vector3 sourcePosition, Vector3 point) => Physics.RaycastAll(sourcePosition, point - sourcePosition, Vector3.Distance(sourcePosition, point) + RAY_TOLERANCE, LayerMask);
 
         /// <summary>
-        /// Same as ShootRay() for many rays at once, which is much faster because the work is spread over all CPU cores.
+        /// Same as ShootRay() from the eyes to many points at once, which is much faster because the work is spread over all CPU cores.
         /// </summary>
-        private List<RaycastHit[]> ShootRays(List<Ray> rays)
+        private List<RaycastHit[]> ShootRays(List<Vector3> points)
         {
             // Shoot all rays
             QueryParameters parameters = new QueryParameters(LayerMask);
-            NativeArray<RaycastCommand> commands = new NativeArray<RaycastCommand>(rays.Count, Allocator.TempJob);
-            NativeArray<RaycastHit> results = new NativeArray<RaycastHit>(rays.Count * MAX_BATCH_HITS, Allocator.TempJob);
-            for (int i = 0; i < rays.Count; i++) commands[i] = new RaycastCommand(rays[i].origin, rays[i].direction, parameters, VisionRange);
+            NativeArray<RaycastCommand> commands = new NativeArray<RaycastCommand>(points.Count, Allocator.TempJob);
+            NativeArray<RaycastHit> results = new NativeArray<RaycastHit>(points.Count * MAX_BATCH_HITS, Allocator.TempJob);
+            for (int i = 0; i < points.Count; i++) commands[i] = new RaycastCommand(EyePosition, (points[i] - EyePosition).normalized, parameters, Vector3.Distance(EyePosition, points[i]) + RAY_TOLERANCE);
             RaycastCommand.ScheduleBatch(commands, results, minCommandsPerJob: 16, maxHits: MAX_BATCH_HITS).Complete();
 
             // Collect the hits of each ray
             List<RaycastHit[]> hits = new List<RaycastHit[]>();
-            for (int i = 0; i < rays.Count; i++)
+            for (int i = 0; i < points.Count; i++)
             {
                 int numHits = 0;
                 while (numHits < MAX_BATCH_HITS && results[i * MAX_BATCH_HITS + numHits].colliderEntityId != EntityId.None) numHits++;
 
-                if (numHits == MAX_BATCH_HITS) hits.Add(ShootRay(rays[i]));
+                if (numHits == MAX_BATCH_HITS) hits.Add(ShootRay(EyePosition, points[i]));
                 else hits.Add(results.GetSubArray(i * MAX_BATCH_HITS, numHits).ToArray());
             }
 
@@ -377,103 +371,101 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Adds everything that was hit by a ray to the vision, until something blocks it.
-        /// <br/>Returns what blocked it, or null if nothing did.
+        /// Goes through everything that was hit by a ray and adds the target to the vision, unless something else blocks the view first.
+        /// <br/>Returns what the ray ended at, or null if it reached the point.
         /// </summary>
-        private Collider SeeHits(Vector3 sourcePosition, Vector3 targetPosition, RaycastHit[] hits)
+        private Collider HandleHits(object target, Vector3 sourcePosition, Vector3 point, RaycastHit[] hits)
         {
             // Things standing on a node start at the exact same height as the underside of an air node, so make sure that the node always comes first
             if (hits.Length > 1) System.Array.Sort(System.Array.ConvertAll(hits, GetHitDistance), hits);
 
             foreach (RaycastHit hit in hits)
             {
-                if (!SeeHit(hit)) continue;
+                bool isTarget = IsTarget(hit, target);
+                if (!isTarget && !BlocksVision(hit)) continue;
 
-                if (DebugVisionRays) DrawBlockedDebugRay(sourcePosition, targetPosition, hit.point);
+                if (isTarget && target is DynamicNode node && IsHitFromBelow(hit, node)) Vision.AddExploredNode(node);
+                else if (isTarget) See(target);
+
+                if (DebugVisionRays) DrawDebugRay(sourcePosition, point, hit.point, isTarget);
                 return hit.collider;
             }
 
-            if (DebugVisionRays) Debug.DrawRay(sourcePosition, targetPosition - sourcePosition, hits.Length > 0 ? Color.green : Color.blue, DEBUG_RAY_DURATION);
+            // Nothing in the way, but the ray didn't hit the target either. Entities can have a hole in the middle
+            if (target is not BlockmapNode) See(target);
+
+            if (DebugVisionRays) DrawDebugRay(sourcePosition, point, point, isTarget: true);
             return null;
         }
 
-        /// <summary>
-        /// Adds everything to the vision that gets revealed by a ray hitting something. Returns if the ray ends there.
-        /// </summary>
-        private bool SeeHit(RaycastHit hit)
+        private bool IsTarget(RaycastHit hit, object target)
         {
             int layer = hit.transform.gameObject.layer;
-            if (layer == World.Layer_NodeMesh) return SeeNode(hit);
-            if (layer == World.Layer_WaterMesh) return SeeWaterNode(hit);
-            if (layer == World.Layer_EntityVisionCollider) return SeeEntity(hit);
-            if (layer == World.Layer_FenceMesh) return SeeFence(hit);
-            if (layer == World.Layer_WallVisionCollider) return SeeWallColumn(hit);
+            if (target is WaterNode) return layer == World.Layer_WaterMesh && World.GetWaterNode(World.GetWorldCoordinates(hit.point)) == target;
+            if (target is DynamicNode node)
+            {
+                if (layer != World.Layer_NodeMesh) return false;
+                Vector3 toCenter = node.MeshCenterWorldPosition - hit.point;
+                if (Mathf.Abs(toCenter.x) > 0.51f || Mathf.Abs(toCenter.z) > 0.51f) return false; // On another coordinate
+                return World.GetDynamicNodeFromRaycastHit(hit) == node;
+            }
+            if (target is Entity) return layer == World.Layer_EntityVisionCollider && hit.transform.GetComponent<WorldObjectCollider>().Object == target;
+            if (target is WallColumn) return layer == World.Layer_WallVisionCollider && World.GetWallColumnFromRaycastHit(hit) == target;
+            throw new System.Exception($"Vision target of type {target.GetType()} is not handled.");
+        }
+
+        private bool BlocksVision(RaycastHit hit)
+        {
+            int layer = hit.transform.gameObject.layer;
+            if (layer == World.Layer_NodeMesh || layer == World.Layer_WaterMesh) return true;
+            if (layer == World.Layer_WallVisionCollider) return World.GetWallColumnFromRaycastHit(hit).BlocksVision;
+            if (layer == World.Layer_EntityVisionCollider)
+            {
+                WorldObjectCollider collider = hit.transform.GetComponent<WorldObjectCollider>();
+                return collider.Object != Entity && ((Entity)collider.Object).BlocksVision(collider); // Look through ourselves
+            }
+            if (layer == World.Layer_FenceMesh)
+            {
+                Fence fence = World.GetFenceFromRaycastHit(hit);
+                return fence == null || fence.BlocksVision; // Somehow we couldn't detect what fence we hit => just stop there
+            }
             throw new System.Exception($"Vision ray hit an object on layer {layer}, which is not handled.");
         }
 
-        private bool SeeNode(RaycastHit hit)
+        /// <summary>
+        /// Returns if the underside of the node was hit, or its side from a lower position. Then it only gets explored.
+        /// </summary>
+        private bool IsHitFromBelow(RaycastHit hit, DynamicNode node) => hit.normal.y < -0.01f || (hit.normal.y < 0.01f && EyePosition.y < node.BaseWorldAltitude);
+
+        private bool IsSeen(object target)
         {
-            DynamicNode node = World.GetDynamicNodeFromRaycastHit(hit);
-            if (node == null) return true; // Somehow we couldn't detect what node we hit => just stop search
-
-            // Seeing a node from below (its underside or its side from a lower position) only marks it as explored
-            if (hit.normal.y < -0.01f || (hit.normal.y < 0.01f && EyePosition.y < node.BaseWorldAltitude)) Vision.AddExploredNode(node);
-            else AddVisibleNodeWithEntities(node);
-
-            return true;
-        }
-
-        private bool SeeWaterNode(RaycastHit hit)
-        {
-            WaterNode waterNode = World.GetWaterNode(World.GetWorldCoordinates(hit.point));
-            if (waterNode == null) return true; // Somehow we couldn't detect what water node we hit => just stop search
-
-            AddVisibleNodeWithEntities(waterNode);
-            Vision.AddVisibleNode(waterNode.GroundNode);
-
-            return true;
-        }
-
-        private bool SeeEntity(RaycastHit hit)
-        {
-            if (IsOwnCollider(hit)) return false; // Look through ourselves
-
-            WorldObjectCollider collider = hit.transform.GetComponent<WorldObjectCollider>();
-            Entity hitEntity = (Entity)collider.Object;
-
-            Vision.AddVisibleEntity(hitEntity);
-            foreach (BlockmapNode n in hitEntity.OccupiedNodes) Vision.AddExploredNode(n);
-
-            return hitEntity.BlocksVision(collider);
-        }
-
-        private bool SeeFence(RaycastHit hit)
-        {
-            Fence fence = World.GetFenceFromRaycastHit(hit);
-            if (fence == null) return true; // Somehow we couldn't detect what fence we hit => just stop search
-
-            Vision.AddExploredNode(fence.Node);
-
-            return fence.BlocksVision;
-        }
-
-        private bool SeeWallColumn(RaycastHit hit)
-        {
-            WallColumn wallColumn = World.GetWallColumnFromRaycastHit(hit);
-
-            Vision.AddVisibleWallColumn(wallColumn);
-            foreach (BlockmapNode n in wallColumn.RevealingNodes) Vision.AddExploredNode(n);
-
-            return wallColumn.BlocksVision;
+            if (target is BlockmapNode node) return Vision.VisibleNodes.Contains(node);
+            if (target is Entity e) return Vision.VisibleEntities.Contains(e);
+            if (target is WallColumn column) return Vision.VisibleWallColumns.Contains(column);
+            throw new System.Exception($"Vision target of type {target.GetType()} is not handled.");
         }
 
         /// <summary>
-        /// Adds a node to the vision, together with all entities on it that are always visible when their node is.
+        /// Adds the target to the vision, together with everything that belongs to it.
         /// </summary>
-        private void AddVisibleNodeWithEntities(BlockmapNode node)
+        private void See(object target)
         {
-            Vision.AddVisibleNode(node);
-            foreach (Entity e in node.Entities.Where(e => e.Def.VisionColliderType == VisionColliderType.NodeBased)) Vision.AddVisibleEntity(e);
+            if (target is BlockmapNode node)
+            {
+                Vision.AddVisibleNode(node);
+                if (node is WaterNode waterNode) Vision.AddVisibleNode(waterNode.GroundNode);
+                foreach (Entity nodeEntity in node.Entities.Where(x => x.Def.VisionColliderType == VisionColliderType.NodeBased)) Vision.AddVisibleEntity(nodeEntity);
+            }
+            else if (target is Entity e)
+            {
+                Vision.AddVisibleEntity(e);
+                foreach (BlockmapNode n in e.OccupiedNodes) Vision.AddExploredNode(n);
+            }
+            else if (target is WallColumn column)
+            {
+                Vision.AddVisibleWallColumn(column);
+                foreach (BlockmapNode n in column.RevealingNodes) Vision.AddExploredNode(n);
+            }
         }
 
         #endregion
@@ -496,6 +488,18 @@ namespace BlockmapFramework
                 }
             }
             return coordinates;
+        }
+
+        /// <summary>
+        /// Returns the vision collider closest to the middle of the entity, whose center is where others look at first.
+        /// </summary>
+        private Collider GetCentralCollider(Entity entity)
+        {
+            if (entity.VisionColliders.Count == 1) return entity.VisionColliders[0];
+
+            Bounds bounds = entity.VisionColliders[0].bounds;
+            foreach (Collider collider in entity.VisionColliders) bounds.Encapsulate(collider.bounds);
+            return entity.VisionColliders.OrderBy(c => (c.bounds.center - bounds.center).sqrMagnitude).First();
         }
 
         private bool IsInRange(Vector3 position) => (position - EyePosition).sqrMagnitude <= VisionRange * VisionRange;
@@ -527,10 +531,13 @@ namespace BlockmapFramework
 
         #region Debug
 
-        private void DrawBlockedDebugRay(Vector3 sourcePosition, Vector3 targetPosition, Vector3 hitPoint)
+        /// <summary>
+        /// Draws a ray green if it reached its target, else yellow until it got blocked and red behind it.
+        /// </summary>
+        private void DrawDebugRay(Vector3 sourcePosition, Vector3 point, Vector3 hitPoint, bool isTarget)
         {
-            Debug.DrawRay(sourcePosition, hitPoint - sourcePosition, Color.yellow, DEBUG_RAY_DURATION);
-            Debug.DrawRay(hitPoint, targetPosition - hitPoint, Color.red, DEBUG_RAY_DURATION);
+            Debug.DrawRay(sourcePosition, hitPoint - sourcePosition, isTarget ? Color.green : Color.yellow, DEBUG_RAY_DURATION);
+            if (!isTarget) Debug.DrawRay(hitPoint, point - hitPoint, Color.red, DEBUG_RAY_DURATION);
         }
 
         #endregion

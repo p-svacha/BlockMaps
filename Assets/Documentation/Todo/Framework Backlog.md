@@ -16,8 +16,7 @@
 - find better solution for z fighting (instead of offset)
 
 ## Vision
-- Maybe make walls on explored nodes also explored by default
-- Make vision radius of entities based on their dimensions
+- Make vision radius of entities based on their dimensions (so i.e. 2x2 entities dont only use their origin node as source, giving more vision in that direction)
 - Increase vision slightly when looking at things lower than you
 
 ## Diagonals
