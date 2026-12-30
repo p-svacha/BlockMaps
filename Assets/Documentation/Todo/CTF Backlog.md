@@ -11,7 +11,7 @@ Todo's for [[Capture The Flag]].
 			- gun item should be a general base (similar to how traps work), so other guns with other effects can be added
 			- needs visual effect
 		- Sledgehammer: Destroy any (non-character) adjacent entity, wall column, fence piece (maybe also air node or block)
-			- Needs a more general framework addition for destroying objects (with generic animation shattering model)
+			- Needs a more general framework addition for destroying objects (with generic animation shattering model, see destruction in framework backlog)
 		- Get-out-of-jail-card:
 			- Usable while in Jail to instantly break free
 			- not dropped when tagged

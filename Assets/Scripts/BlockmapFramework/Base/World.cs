@@ -1535,7 +1535,8 @@ namespace BlockmapFramework
 
             // Create ghost markers for actors that have previously explored the entity, but don't currently see it at their last known position.
             // The ghost markers will disappear once actors see an affected node again.
-            if (entityToRemove.ExploredBehaviour != ExploredBehaviour.None)
+            // Only for standalone entities. Batch entities are part of the chunk mesh and disappear right away for everyone, like fences.
+            if (entityToRemove.IsStandaloneEntity && entityToRemove.ExploredBehaviour != ExploredBehaviour.None)
             {
                 foreach (Actor actor in GetAllActors())
                 {
