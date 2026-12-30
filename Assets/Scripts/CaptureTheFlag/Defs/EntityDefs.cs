@@ -40,7 +40,7 @@ namespace CaptureTheFlag
                         SkillLevels = new Dictionary<SkillDef, int>()
                         {
                             { SkillDefOf.Speed, 1 },
-                            { SkillDefOf.Stamina, 2 },
+                            { SkillDefOf.Endurance, 2 },
                             { SkillDefOf.Vision, 2 },
                             { SkillDefOf.Interaction, 3 },
                             { SkillDefOf.Climbing, 1 },
@@ -80,7 +80,7 @@ namespace CaptureTheFlag
                         SkillLevels = new Dictionary<SkillDef, int>()
                         {
                             { SkillDefOf.Speed, 2 },
-                            { SkillDefOf.Stamina, 1 },
+                            { SkillDefOf.Endurance, 1 },
                             { SkillDefOf.Vision, 1 },
                             { SkillDefOf.Interaction, 1 },
                             { SkillDefOf.Climbing, 0 },
@@ -110,7 +110,7 @@ namespace CaptureTheFlag
             };
             usain.RenderProperties.ModelScale = new Vector3(1f, 1.3f, 1f);
             usain.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Speed] = 3;
-            usain.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Stamina] = 1;
+            usain.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Endurance] = 1;
             usain.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 1;
 
             EntityDef eluid = new EntityDef(HumanBase)
@@ -120,7 +120,7 @@ namespace CaptureTheFlag
                 Description = "Quite fast and recovers very quickly, meaning he will almost never need rest."
             };
             eluid.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Speed] = 2;
-            eluid.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Stamina] = 3;
+            eluid.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Endurance] = 3;
 
             EntityDef veronica = new EntityDef(HumanBase)
             {

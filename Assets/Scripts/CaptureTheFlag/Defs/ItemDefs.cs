@@ -38,7 +38,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_Apple",
                     Label = "Apple",
-                    Description = "+20 Stamina",
+                    Description = "+20 Energy",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Apple"),
                     Components = new List<CompProperties>()
                     {
@@ -46,7 +46,7 @@ namespace CaptureTheFlag
                         {
                             Category = ItemCategoryDefOf.Consumable,
                             Rarity = ItemRarityDefOf.Common,
-                            StaminaRestored = 20f,
+                            EnergyRestored = 20f,
                         },
                     },
                 },
@@ -55,7 +55,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_Carrot",
                     Label = "Carrot",
-                    Description = "+10 Stamina, +1 Vision for 5 turns",
+                    Description = "+10 Energy, +1 Vision for 5 turns",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Carrot"),
                     Components = new List<CompProperties>()
                     {
@@ -63,7 +63,7 @@ namespace CaptureTheFlag
                         {
                             Category = ItemCategoryDefOf.Consumable,
                             Rarity = ItemRarityDefOf.Common,
-                            StaminaRestored = 10f,
+                            EnergyRestored = 10f,
                             GivenModifier = ModifierDefOf.Carrot,
                             ModifierTurns = 5,
                         },
@@ -198,6 +198,14 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Passive,
                             Rarity = ItemRarityDefOf.Unique,
                             GivenModifier = ModifierDefOf.CarryingFlag,
+                        },
+                        new CompProperties_States()
+                        {
+                            States = new List<EntityState>()
+                            {
+                                new EntityState() { Label = "placed" },
+                                new EntityState() { Label = "dropped", Rotation = new Vector3(75f, 0f, 0f) },
+                            },
                         },
                     },
                 },

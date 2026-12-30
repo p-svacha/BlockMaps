@@ -11,7 +11,7 @@ namespace CaptureTheFlag.AI
     /// </summary>
     public class AIRule_PlaceOwnFlag : AIRule
     {
-        private const float MAX_DISTANCE = 15; // Path cost. More than one turn, because there is enough time.
+        private const float MAX_DISTANCE = 20; // Path cost. Two turns, because there is enough time
         private const int NUM_CANDIDATES = 12; // Few, so that the opponent can't guess the place
         private const float MAX_OPPONENT_DISTANCE = 25; // Tiles. Opponents further away don't matter
 

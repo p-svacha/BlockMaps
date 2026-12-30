@@ -13,9 +13,9 @@ namespace CaptureTheFlag.AI
     {
         private const float CHANCE_THAT_DEFENDER_SWITCHES_TO_ATTACKER_EACH_TURN = 0.1f;
         private const float CHANCE_THAT_ATTACKER_TURNS_INTO_DEFENDER_AFTER_JAIL = 0.5f;
-        private const float MAX_STAMINA_FOR_REST = 0.4f; // If stamina is below this value (in %), there is a chance that the character wants to rest
-        private const float MIN_REST_CHANCE_EACH_TURN = 0.3f; // Just below MAX_STAMINA_FOR_REST
-        private const float MAX_REST_CHANCE_EACH_TURN = 0.9f; // Without any stamina
+        private const float MAX_ENERGY_FOR_REST = 0.4f; // If energy is below this value (in %), there is a chance that the character wants to rest
+        private const float MIN_REST_CHANCE_EACH_TURN = 0.3f; // Just below MAX_ENERGY_FOR_REST
+        private const float MAX_REST_CHANCE_EACH_TURN = 0.9f; // Without any energy
 
         private const float USE_ITEM_CHANCE_EACH_TURN = 0.6f;
         private const float SWAP_ITEM_CHANCE_EACH_TURN = 0.7f;
@@ -42,7 +42,7 @@ namespace CaptureTheFlag.AI
         public AICharacterJob Job { get; private set; } // Can be null if nothing has been decided yet
 
         /// <summary>
-        /// If this character would rather do nothing this turn to regain stamina. Is decided at the start of each turn.
+        /// If this character would rather do nothing this turn to regain energy. Is decided at the start of each turn.
         /// </summary>
         public bool WantsToRest { get; private set; }
 
@@ -108,8 +108,8 @@ namespace CaptureTheFlag.AI
         {
             HasStartedTurn = true;
 
-            float restChance = Mathf.Lerp(MAX_REST_CHANCE_EACH_TURN, MIN_REST_CHANCE_EACH_TURN, Character.StaminaRatio / MAX_STAMINA_FOR_REST); // The more tired, the higher
-            WantsToRest = Character.StaminaRatio < MAX_STAMINA_FOR_REST && Random.value < restChance;
+            float restChance = Mathf.Lerp(MAX_REST_CHANCE_EACH_TURN, MIN_REST_CHANCE_EACH_TURN, Character.EnergyRatio / MAX_ENERGY_FOR_REST); // The more tired, the higher
+            WantsToRest = Character.EnergyRatio < MAX_ENERGY_FOR_REST && Random.value < restChance;
 
             WantsToUseItem = Random.value < USE_ITEM_CHANCE_EACH_TURN;
             WantsToSwapItem = Random.value < SWAP_ITEM_CHANCE_EACH_TURN;

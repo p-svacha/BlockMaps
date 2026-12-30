@@ -15,7 +15,7 @@ namespace CaptureTheFlag
 
         public Sprite Avatar { get; init; } = null;
         public float MaxActionPoints { get; init; } = 10;
-        public float MaxStamina { get; init; } = 60;
+        public float MaxEnergy { get; init; } = 60;
 
         /// <summary>
         /// The base level (0-3) of each skill.
@@ -40,7 +40,7 @@ namespace CaptureTheFlag
                 CompClass = this.CompClass,
                 Avatar = this.Avatar,
                 MaxActionPoints = this.MaxActionPoints,
-                MaxStamina = this.MaxStamina,
+                MaxEnergy = this.MaxEnergy,
                 SkillLevels = this.SkillLevels.ToDictionary(x => x.Key, x => x.Value),
             };
         }

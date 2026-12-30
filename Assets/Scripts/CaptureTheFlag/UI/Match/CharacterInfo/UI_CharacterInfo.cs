@@ -18,8 +18,8 @@ namespace CaptureTheFlag.UI
 
         public TextMeshProUGUI ActionPointsPerTurnText;
         public UI_ProgressBar ActionBar;
-        public TextMeshProUGUI StaminaPerTurnText;
-        public UI_ProgressBar StaminaBar;
+        public TextMeshProUGUI EnergyPerTurnText;
+        public UI_ProgressBar EnergyBar;
 
         public Image ItemIcon;
         public Button ItemButton;
@@ -75,7 +75,7 @@ namespace CaptureTheFlag.UI
                     RefreshSkills(c);
                     RefreshModifiers(c);
                     ActionPointsPerTurnText.text = $"+{c.ActionPointsPerTurn} / turn";
-                    StaminaPerTurnText.text = $"+{c.StaminaRegeneration.ToString("0.#")} / turn";
+                    EnergyPerTurnText.text = $"+{c.EnergyRegeneration.ToString("0.#")} / turn";
 
                     displayedCharacter = c;
                 }
@@ -84,7 +84,7 @@ namespace CaptureTheFlag.UI
                 TitleText.text = c.LabelCap;
                 if (!c.IsInCurrentPhase) TitleText.text += $"  <size=70%>{UiColors.SetColor($"Acts in {c.Phase} phase", UiColors.BAD)}</size>";
                 ActionBar.SetValue(c.ActionPoints, c.MaxActionPoints, showText: true, "0.#");
-                StaminaBar.SetValue(c.Stamina, c.MaxStamina, showText: true, "0.#");
+                EnergyBar.SetValue(c.Energy, c.MaxEnergy, showText: true, "0.#");
                 RefreshItemDisplay(c);
 
                 if (Match.HoveredAction != null && Match.HoveredAction.Character == c)
@@ -211,7 +211,7 @@ namespace CaptureTheFlag.UI
         private void ShowActionPreview(CtfCharacter c, CharacterAction action)
         {
             ActionBar.SetPendingValue(c.ActionPoints, c.ActionPoints - action.Cost, c.MaxActionPoints, valueFormat: "0.#", ActionBar.ProgressBar.GetComponent<Image>().color, Color.black);
-            StaminaBar.SetPendingValue(c.Stamina, c.Stamina - action.StaminaCost, c.MaxStamina, valueFormat: "0.#", StaminaBar.ProgressBar.GetComponent<Image>().color, Color.black);
+            EnergyBar.SetPendingValue(c.Energy, c.Energy - action.EnergyCost, c.MaxEnergy, valueFormat: "0.#", EnergyBar.ProgressBar.GetComponent<Image>().color, Color.black);
         }
     }
 }

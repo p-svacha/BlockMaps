@@ -24,9 +24,9 @@ namespace CaptureTheFlag
         public float Cost { get; protected set; }
 
         /// <summary>
-        /// The amount of stamina that gets reduced when performing this action, which is usually the same as the action points. Negative if it restores stamina.
+        /// The amount of energy that gets reduced when performing this action, which is usually the same as the action points. Negative if it restores energy.
         /// </summary>
-        public virtual float StaminaCost => Cost;
+        public virtual float EnergyCost => Cost;
 
         /// <summary>
         /// The node the character will be on after this action, or null if it doesn't move them.
@@ -56,9 +56,9 @@ namespace CaptureTheFlag
             // Check if character is currently performing another action
             if (Character.IsInAction) return "Already doing something";
 
-            // Check if character has enough action points and stamina remaining
+            // Check if character has enough action points and energy remaining
             if (Character.ActionPoints < Cost) return "Not enough action points";
-            if (Character.Stamina < StaminaCost) return "Not enough stamina";
+            if (Character.Energy < EnergyCost) return "Not enough energy";
 
             return null;
         }

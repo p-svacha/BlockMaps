@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Job to do nothing for the rest of the turn to regain stamina, and even more if nothing was done yet this turn.
+    /// Job to do nothing for the rest of the turn to regain energy, and even more if nothing was done yet this turn.
     /// </summary>
     public class AIJob_Rest : AICharacterJob
     {

@@ -48,7 +48,7 @@ public class UI_ProgressBar : MonoBehaviour
     }
 
     /// <summary>
-    /// Shows a pending value by making the difference blink.
+    /// Shows a pending value by making the difference blink. The text shows both values.
     /// </summary>
     public void SetPendingValue(float oldValue, float newValue, float maxValue, string valueFormat, Color blinkColor1, Color blinkColor2)
     {
@@ -65,7 +65,7 @@ public class UI_ProgressBar : MonoBehaviour
         BlinkingBar.GetComponent<RectTransform>().anchorMin = new Vector2(Mathf.Min(oldRatio, newRatio), 0f);
         BlinkingBar.GetComponent<RectTransform>().anchorMax = new Vector2(Mathf.Max(oldRatio, newRatio), 1f);
 
-        ProgressText.text = newValue.ToString(valueFormat) + " / " + maxValue.ToString(valueFormat);
+        ProgressText.text = (IsBlinking ? oldValue.ToString(valueFormat) + " → " : "") + newValue.ToString(valueFormat) + " / " + maxValue.ToString(valueFormat);
     }
 
     public void SetBarColor(Color color)

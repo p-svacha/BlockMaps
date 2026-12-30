@@ -173,7 +173,6 @@ namespace CaptureTheFlag
                     Description = "The flag is placed when this ends.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     Sentiment = Sentiment.Neutral,
-                    EndEffect = character => character.Match.PlaceOwnFlagAutomatically(character),
                     Attachment = flagAttachment,
                 },
 

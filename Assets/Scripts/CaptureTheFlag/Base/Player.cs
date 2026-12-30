@@ -67,6 +67,8 @@ namespace CaptureTheFlag
                 foreach (Modifier modifier in endedModifiers[c]) modifier.Def.EndEffect?.Invoke(c);
             }
 
+            if (Flag.CountDown()) Match.PlaceOwnFlagAutomatically(this);
+
             foreach (CtfCharacter c in Characters) c.OnStartTurn();
         }
 

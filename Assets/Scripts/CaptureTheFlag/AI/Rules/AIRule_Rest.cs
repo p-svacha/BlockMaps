@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Regain stamina if there is nothing urgent.
+    /// Regain energy if there is nothing urgent.
     /// </summary>
     public class AIRule_Rest : AIRule
     {
@@ -15,7 +15,7 @@ namespace CaptureTheFlag.AI
 
         public override AICharacterJob GetJob(AICharacter c, out string reason)
         {
-            reason = c.WantsToRest ? "stamina is low" : "we don't want to rest this turn";
+            reason = c.WantsToRest ? "energy is low" : "we don't want to rest this turn";
             return c.WantsToRest ? new AIJob_Rest(c) : null;
         }
     }

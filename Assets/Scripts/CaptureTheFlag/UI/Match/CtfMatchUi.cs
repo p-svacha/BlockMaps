@@ -22,6 +22,8 @@ namespace CaptureTheFlag.UI
         [Header("Elements")]
         public Button DevModeButton;
         public TextMeshProUGUI TurnText;
+        public UI_FlagButton OwnFlagButton;
+        public UI_FlagButton OpponentFlagButton;
 
         public TextMeshProUGUI TileInfoText;
         public UI_ToggleButton ToggleGridButton;
@@ -56,7 +58,10 @@ namespace CaptureTheFlag.UI
         public bool IsShowingTimedCenterNotification => CenterNotificationTimeLeft > 0f;
 
         private const float PHASE_MESSAGE_DURATION = 3f; // Seconds
+        private const float WARNING_DURATION = 3f; // Seconds
         private const int PHASE_MESSAGE_SIZE = 150; // % of the normal text
+
+        private bool IsConfirmingEndTurn; // After the warning that someone can still respawn
 
         private const int MAX_NOTIFICATIONS = 14; // As many as fit on the screen
 
@@ -119,6 +124,8 @@ namespace CaptureTheFlag.UI
             if (Match == null) return;
 
             CharacterInfo.UpdateCharacterInfo();
+            OwnFlagButton.Refresh(Match, Match.LocalPlayer);
+            OpponentFlagButton.Refresh(Match, Match.Opponent);
             UpdateOptionButtons();
             UpdateEndTurnButton();
             UpdateHoveredCharacter();
@@ -143,23 +150,31 @@ namespace CaptureTheFlag.UI
         }
 
         /// <summary>
-        /// Once the player has ended their turn, the button is green and takes it back.
+        /// Once the player has ended their turn, the button is green and takes it back. After the warning, it is red until nobody can respawn anymore.
         /// </summary>
         private void UpdateEndTurnButton()
         {
             UI_ToggleButton button = EndTurnButton.GetComponent<UI_ToggleButton>();
             bool canResume = Match.CanResumePlayerTurn;
+            if (CharactersToRespawn.Count == 0) IsConfirmingEndTurn = false;
 
             EndTurnButton.interactable = canResume || Match.State == MatchState.PlayerTurn;
-            button.InnerFrame.color = canResume ? UiColors.GOOD : EndTurnButton.interactable ? button.OffColor : UiColors.NOT_INTERACTABLE;
-            EndTurnButton.GetComponentInChildren<TextMeshProUGUI>().text = canResume ? "Resume" : $"End {(Match.CurrentPhase == TurnPhase.All ? "Turn" : Match.CurrentPhase)}";
+            button.InnerFrame.color = canResume ? UiColors.GOOD : IsConfirmingEndTurn ? UiColors.BAD : EndTurnButton.interactable ? button.OffColor : UiColors.NOT_INTERACTABLE;
+            EndTurnButton.GetComponentInChildren<TextMeshProUGUI>().text = canResume ? "Resume" : IsConfirmingEndTurn ? "End Anyway" : $"End {(Match.CurrentPhase == TurnPhase.All ? "Turn" : Match.CurrentPhase)}";
         }
 
         private void EndTurnButton_OnClick()
         {
             if (Match.CanResumePlayerTurn) Match.ResumePlayerTurn();
+            else if (CharactersToRespawn.Count > 0 && !IsConfirmingEndTurn)
+            {
+                IsConfirmingEndTurn = true;
+                ShowCenterNotification($"{string.Join(", ", CharactersToRespawn.Select(c => c.LabelCap))} can still respawn", UiColors.BAD, WARNING_DURATION);
+            }
             else Match.EndPlayerTurn();
         }
+
+        private List<CtfCharacter> CharactersToRespawn => Match.IsMatchRunning ? Match.LocalPlayer.Characters.Where(c => c.NeedsToRespawn && c.IsOurTurn).ToList() : new List<CtfCharacter>();
 
         private void UpdateHoveredCharacter()
         {
@@ -207,10 +222,23 @@ namespace CaptureTheFlag.UI
 
             // Add item or trap
             Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
-            if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCap, item.Rarity.Color) + GetLastSeenText(item);
+            if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCap, item.Rarity.Color) + GetStateText(item) + GetLastSeenText(item);
             else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Trap>()) text += "\n" + hoveredEntity.LabelCap;
 
             TileInfoText.text = text;
+        }
+
+        /// <summary>
+        /// Returns the state in which the local player sees or has last seen the given entity. Empty if it has no states.
+        /// </summary>
+        private string GetStateText(Entity entity)
+        {
+            if (!entity.Def.HasCompProperties<CompProperties_States>()) return ""; // Not from the comp, because ghost markers don't have any
+
+            LastSeenInfo lastSeenInfo = entity.GetLastSeenInfo(Match.LocalPlayer.Actor);
+            if (lastSeenInfo == null) return "";
+
+            return $" ({entity.Def.GetCompProperties<CompProperties_States>().States[lastSeenInfo.StateIndex].Label})";
         }
 
         /// <summary>
@@ -293,6 +321,7 @@ namespace CaptureTheFlag.UI
         /// </summary>
         public void UpdateTurn()
         {
+            IsConfirmingEndTurn = false;
             TurnText.text = Match.TurnLabel;
         }
 
@@ -315,11 +344,14 @@ namespace CaptureTheFlag.UI
         }
 
         /// <summary>
-        /// Clears the list. The notifications are still in the history.
+        /// Removes notifications from the list. They are still in the history.
         /// </summary>
-        public void RemoveAllNotifications()
+        public void RemoveNotifications(List<Notification> notifications)
         {
-            HelperFunctions.DestroyAllChildredImmediately(NotificationsContainer);
+            foreach (UI_Notification element in NotificationsContainer.GetComponentsInChildren<UI_Notification>(includeInactive: true))
+            {
+                if (notifications.Contains(element.Notification)) DestroyImmediate(element.gameObject);
+            }
         }
 
         /// <summary>

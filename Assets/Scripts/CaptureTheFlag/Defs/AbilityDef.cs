@@ -17,7 +17,7 @@ namespace CaptureTheFlag
         public System.Type AbilityClass { get; init; } = null;
 
         /// <summary>
-        /// The amount of action points and stamina this ability costs, unless the ability class calculates them.
+        /// The amount of action points and energy this ability costs, unless the ability class calculates them.
         /// </summary>
         public float Cost { get; init; } = 0f;
 

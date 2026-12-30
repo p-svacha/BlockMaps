@@ -59,7 +59,7 @@ namespace CaptureTheFlag
         /// </summary>
         public virtual void TriggerUseEffect()
         {
-            Holder.AddStamina(ItemComp.StaminaRestored);
+            Holder.AddEnergy(ItemComp.EnergyRestored);
             Holder.AddActionPoints(ItemComp.ActionPointsRestored);
             if (ItemComp.GivenModifier != null) Holder.AddModifier(ItemComp.GivenModifier, ItemComp.ModifierTurns);
         }
@@ -86,7 +86,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// Gets called when a character stops holding this item.
         /// </summary>
-        public void OnDropped(CtfCharacter character)
+        public virtual void OnDropped(CtfCharacter character)
         {
             ModifierDef modifier = GetModifierWhileHeld(character);
             if (modifier != null && character.HasModifier(modifier)) character.RemoveModifier(modifier); // Can already have ended

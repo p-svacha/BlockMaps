@@ -40,7 +40,7 @@ namespace CaptureTheFlag
         /// </summary>
         public override HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target, bool onlyVisible)
         {
-            float maxCost = Mathf.Min(character.ActionPoints, character.Stamina);
+            float maxCost = Mathf.Min(character.ActionPoints, character.Energy);
             int maxRange = Mathf.FloorToInt(maxCost * character.ThrowingAptitude / (COST_PER_TILE * MIN_COST_RATIO));
 
             HashSet<BlockmapNode> nodes = new HashSet<BlockmapNode>();

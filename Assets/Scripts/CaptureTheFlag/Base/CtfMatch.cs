@@ -20,7 +20,7 @@ namespace CaptureTheFlag
 
         // Rules
         public const int JAIL_TIME = 5; // Amount of turns a character spends in jail after being tagged
-        public const int OWN_FLAG_TIME = 2; // Amount of turns a character can hold their own flag before it gets placed automatically
+        public const int OWN_FLAG_TIME = 2; // Amount of turns after an opponent lost a flag until it gets placed automatically
         public const int OWN_FLAG_ZONE_TIME = 2; // Amount of turns characters can stay in their own flag zone if they were inside when it was created
         public static List<Color> PlayerColors = new List<Color>()
         {
@@ -95,6 +95,8 @@ namespace CaptureTheFlag
         private HashSet<CtfCharacter> VisibleOpponents = new(); // Opponents that the local player saw in the last tick
         private HashSet<CtfCharacter> VisibleOpponentsInFlagZone = new();
         private HashSet<CtfCharacter> OpponentsSpottedThisPhase = new(); // Gets cleared at the start of the player turn and the NPC turn
+        private int NumSeenNotifications; // How many there were when the local player ended their turn
+        public Dictionary<Player, Vector3> KnownFlagPositions { get; private set; } = new(); // Where the local player has last seen each flag, also while someone carried it. Empty for flags they haven't seen yet.
 
         // Display options
         public bool IsVisionCutoffEnabled { get; private set; }
@@ -276,8 +278,8 @@ namespace CaptureTheFlag
             // Check game over
             if (IsGameOver(out Player winner)) EndGame(won: winner == LocalPlayer);
 
-            // Reduce action/stamina based on action cost
-            action.Character.ReduceActionAndStamina(action.Cost, action.StaminaCost);
+            // Reduce action/energy based on action cost
+            action.Character.ReduceActionAndEnergy(action.Cost, action.EnergyCost);
 
             action.Character.UpdateOwnFlagZoneModifier();
 
@@ -355,22 +357,28 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Gives the flag that is held by one of its own characters a new place with a new flag zone. That's where they are, or else the closest possible node in their territory.
+        /// Gives the flag of a player a new place with a new flag zone. That's where it lies or where the own character holding it is, or else the closest possible node in their territory.
         /// </summary>
-        public void PlaceOwnFlag(CtfCharacter holder)
+        public void PlaceOwnFlag(Player player)
         {
-            Player player = holder.Owner;
-            BlockmapNode node = holder.OriginNode;
-            if (!CanPlaceFlagOn(player, node)) node = player.Territory.Nodes.OrderBy(n => Vector3.Distance(n.MeshCenterWorldPosition, holder.WorldPosition)).First(n => CanPlaceFlagOn(player, n) && Pathfinder.HasRoamingArea(n, CtfMapGenerator.REQUIRED_SPAWN_ROAMING_AREA, holder));
+            CtfFlag flag = player.Flag;
+            CtfCharacter holder = flag.Holder;
+            BlockmapNode startNode = holder != null ? holder.OriginNode : flag.OriginNode;
+            BlockmapNode node = startNode;
+            if (!CanPlaceFlagOn(player, node)) node = player.Territory.Nodes.OrderBy(n => Vector3.Distance(n.MeshCenterWorldPosition, startNode.MeshCenterWorldPosition)).First(n => CanPlaceFlagOn(player, n) && Pathfinder.HasRoamingArea(n, CtfMapGenerator.REQUIRED_SPAWN_ROAMING_AREA, onlyWithWayBack: true));
 
-            holder.DropHeldItem(node);
-            player.FlagZone = CtfMapGenerator.AddFlagZone(World, player.Flag, player.Territory);
+            if (holder == null) World.TakeOutOfWorld(flag, updateWorld: false);
+            flag.SetPlaced();
+            if (holder == null) World.PutIntoWorld(flag, node, updateWorld: false);
+            else holder.DropHeldItem(node);
+
+            player.FlagZone = CtfMapGenerator.AddFlagZone(World, flag, player.Territory);
             foreach (CtfCharacter c in player.Characters) c.UpdateOwnFlagZoneModifier();
         }
-        public void PlaceOwnFlagAutomatically(CtfCharacter holder)
+        public void PlaceOwnFlagAutomatically(Player player)
         {
-            PlaceOwnFlag(holder);
-            if (holder.Owner == LocalPlayer) AddNotification(NotificationDefOf.FlagPlaced, LocalPlayer.Flag.WorldPosition);
+            PlaceOwnFlag(player);
+            if (player == LocalPlayer) AddNotification(NotificationDefOf.FlagPlaced, LocalPlayer.Flag.WorldPosition);
         }
 
         /// <summary>
@@ -461,7 +469,7 @@ namespace CaptureTheFlag
             if (State != MatchState.PlayerTurn) return;
             if (LocalPlayer.Characters.Any(x => x.IsInAction)) return;
             DeselectCharacter();
-            UI.RemoveAllNotifications(); // Everything that happens from now on stays until the end of the next own turn
+            NumSeenNotifications = Notifications.Count;
 
             if (MatchType == CtfMatchType.Singleplayer)
             {
@@ -505,6 +513,7 @@ namespace CaptureTheFlag
         /// </summary>
         public void StartNpcTurn()
         {
+            UI.RemoveNotifications(Notifications.Take(NumSeenNotifications).ToList()); // Everything after that stays until the end of the next player turn
             State = MatchState.NpcTurn;
             OpponentsSpottedThisPhase.Clear();
 
@@ -653,6 +662,7 @@ namespace CaptureTheFlag
             {
                 UpdateVisibleOpponents();
                 UpdateOpponentFlagZone();
+                UpdateKnownFlagPositions();
             }
 
             switch (State)
@@ -717,12 +727,24 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Shows the flag zone of the opponent as soon as the local player has seen the flag in it.
+        /// Shows the flag zone of the opponent as soon as the local player has seen the flag in it, and tells them that they found it.
         /// </summary>
         private void UpdateOpponentFlagZone()
         {
             if (Opponent.FlagZone == null || Opponent.FlagZone.CanBeSeenBy(LocalPlayer.Actor)) return;
-            if (Opponent.Flag.IsVisibleBy(LocalPlayer.Actor)) World.SetZoneVisibility(Opponent.FlagZone, ZoneVisibility.VisibleForEveryone);
+            if (!Opponent.Flag.IsVisibleBy(LocalPlayer.Actor)) return;
+
+            World.SetZoneVisibility(Opponent.FlagZone, ZoneVisibility.VisibleForEveryone);
+            AddNotification(NotificationDefOf.OpponentFlagFound, Opponent.Flag.WorldPosition);
+        }
+
+        private void UpdateKnownFlagPositions()
+        {
+            foreach (Player player in Players)
+            {
+                Entity flagOrHolder = player.Flag.IsInInventory ? player.Flag.Holder : player.Flag;
+                if (flagOrHolder.IsVisibleBy(LocalPlayer.Actor)) KnownFlagPositions[player] = flagOrHolder.WorldPosition;
+            }
         }
 
         private void OnOpponentSpotted(CtfCharacter opponent, NotificationDef notification)
@@ -1029,6 +1051,17 @@ namespace CaptureTheFlag
             else PerformPlayerAction(action);
         }
 
+        /// <summary>
+        /// Starts to use an ability of the selected character, if possible right now.
+        /// </summary>
+        public void StartAbility(CtfCharacter character, AbilityDef def)
+        {
+            if (SelectedCharacter != character) return;
+
+            Action_UseAbility action = character.ShownAbilities.FirstOrDefault(a => a.Def == def);
+            if (action != null && action.CanPerformNow()) UseAbility(action);
+        }
+
         private void StartTargeting(Action_UseAbility action)
         {
             Targeting = new AbilityTargeting(action);
@@ -1193,7 +1226,18 @@ namespace CaptureTheFlag
         /// <summary>
         /// Returns if the flag of a player can get a new place on the given node. Not in water, because not everyone can swim.
         /// </summary>
-        public bool CanPlaceFlagOn(Player player, BlockmapNode node) => player.Territory.ContainsNode(node) && node is not WaterNode && node.IsPassable() && !node.Entities.Any(e => e is CtfItem);
+        public bool CanPlaceFlagOn(Player player, BlockmapNode node) => HasSpaceForFlagZone(player, node) && node is not WaterNode && node.IsPassable() && !node.Entities.Any(e => e is CtfItem && e != player.Flag);
+
+        /// <summary>
+        /// Returns if a flag zone around the given node would be completely inside of the territory of the player.
+        /// </summary>
+        public bool HasSpaceForFlagZone(Player player, BlockmapNode node)
+        {
+            int size = Mathf.FloorToInt(CtfMapGenerator.FLAG_ZONE_RADIUS);
+            Zone territory = player.Territory;
+            Vector2Int coordinates = node.WorldCoordinates;
+            return coordinates.x - size >= territory.MinX && coordinates.x + size <= territory.MaxX && coordinates.y - size >= territory.MinY && coordinates.y + size <= territory.MaxY;
+        }
 
         /// <summary>
         /// Returns if an item can be thrown onto the given node, so that it can be picked up again and doesn't lie on top of another one.

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using TMPro;
 
@@ -18,7 +19,7 @@ namespace CaptureTheFlag
         public TextMeshProUGUI JailTimeText;
         public Image PreviewImage;
         public UI_ProgressBar ActionBar;
-        public UI_ProgressBar StaminaBar;
+        [FormerlySerializedAs("StaminaBar")] public UI_ProgressBar EnergyBar;
 
         // Double click
         private float DoubleClickTimeThreshold = 0.5f;
@@ -64,7 +65,7 @@ namespace CaptureTheFlag
             JailTimeText.text = Character.IsInJail ? Character.JailTime.ToString() : "!"; // The player has to choose where to respawn
             JailTimeText.color = Character.IsInJail ? JailTimeColor : UiColors.IMPORTANT;
             ActionBar.SetValue(Character.ActionPoints, Character.MaxActionPoints);
-            StaminaBar.SetValue(Character.Stamina, Character.MaxStamina);
+            EnergyBar.SetValue(Character.Energy, Character.MaxEnergy);
         }
 
         private void SelectionButton_OnClick()
@@ -72,6 +73,7 @@ namespace CaptureTheFlag
             if (Time.time - LastClickTime < DoubleClickTimeThreshold) // Double click detected
             {
                 if (Character.IsInWorld) Match.World.CameraPanToFocusEntity(Character, duration: 0.5f, false);
+                else Match.StartAbility(Character, AbilityDefOf.Respawn); // Also moves the camera
             }
             else // Single click
             {

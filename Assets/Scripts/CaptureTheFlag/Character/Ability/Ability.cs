@@ -40,9 +40,9 @@ namespace CaptureTheFlag
         public virtual float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => Def.Cost;
 
         /// <summary>
-        /// Returns how much stamina this ability costs, which is usually the same as the action points. Negative if it restores stamina.
+        /// Returns how much energy this ability costs, which is usually the same as the action points. Negative if it restores energy.
         /// </summary>
-        public virtual float GetStaminaCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => GetCost(character, target, chosenNode);
+        public virtual float GetEnergyCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => GetCost(character, target, chosenNode);
         public virtual InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => Def.RequiredInteraction;
 
         /// <summary>

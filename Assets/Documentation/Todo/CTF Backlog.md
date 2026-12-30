@@ -2,9 +2,9 @@ Todo's for [[Capture The Flag]].
 
 ## List of planned items
 - **Active**: Items that can be activated any time
-	- **Consumables**: Foods/Drinks for instant stamina & AP regeneration, maybe other lasting effect, free to use
-		- Dog treat: usable by dogs only, +5 stamina, "Motivated" for 5 turns (speed +1, stamina +1)
-		- Banana: +10 Stamina, +1 Endurance for 5 turns
+	- **Consumables**: Foods/Drinks for instant energy & AP regeneration, maybe other lasting effect, free to use
+		- Dog treat: usable by dogs only, +5 energy, "Motivated" for 5 turns (speed +1, endurance +1)
+		- Banana: +10 Energy, +1 Endurance for 5 turns
 		- Magic dog treat ("Zauberläckerli"): give it to an enemy dog to make it follow you for some turns
 	- **Utility**: Items with a unique effect, cost AP to use
 		- Whistle: Usable only by humans. Choose to move 20 AP worth towards you without stopping (fixed path)
@@ -45,7 +45,7 @@ Todo's for [[Capture The Flag]].
 			- Immune and more rest while inside, but no vision except the tent itself
 			- from outside it has the color of the occupier (gaia when none)
 - **Companion**: Neutral characters that can be activated to become part of your team
-	- **Robots**: Characters with battery life (BL) instead of stamina, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
+	- **Robots**: Characters with battery life (BL) instead of energy, depletes (-5) instead of regenerates each turn. Disappear when battery is empty
 		- Little Robot: Low stat character with 100 BL
 - **Flag hint**: An item that somehow shows where the opponent flag is (exact design open)
 - Effects from traps and guns are interchangeable and a trap & gun can be created for each effect theoretically. Add where it makes sense and feels fun
@@ -69,21 +69,7 @@ Todo's for [[Capture The Flag]].
 	- For example if you want a room to always spawn an item, tag all nodes in the room with CTF_ITEMSPAWN_room05
 	- Or if you want that a specific node always has an item, just give it a unique groupid
 
-## Flag
-- The countdown to place the flag should start immediately when it is dropped on the ground (i.e. when the flag carrier steps into a jail trap), not only when an own character holds it
-	- Countdown resets when the flag gets stolen again
-	- Else the owner could leave it there on purpose and stand right around it, because there is no flag zone
-- Show if a flag is placed (has a flag zone) or dropped: a dropped one is tipped over, and the hover info says "Dropped"
-- Don't allow placing the flag too close to the back row, the sides or neutral: the flag zone may not go outside of the map or into neutral
-
 ## UI
-- AP and stamina bar: when hovering an ability or node, also show the current value, not only the new one. The blinking can stay
-- Notifications should only disappear when the turn actually ends (both players ended it), not already when pressing End Turn
-- Warning when ending the turn while a character can still respawn
-- Double clicking a character that can respawn does the same as clicking the notification (starts the respawn ability and moves the camera)
-- Notification when you discover the enemy flag, with own icon. The first time, and again when it is found at a new place
-- Small element in the top row for the own and the enemy flag, clicking it moves the camera there
-	- Enemy flag is only there once discovered. Shows the last known position (also when it was carried) if it's not visible right now
 - Small note next to the mouse when hovering a node that can't be reached because of a missing skill, like "Can't swim" or "Too steep"
 	- Reuse the one that shows "Not flat" when placing a trap
 - Vision previews, both only show and never reveal or change anything (needs vision preview in [[Framework Backlog]])
@@ -91,11 +77,11 @@ Todo's for [[Capture The Flag]].
 	- Holding a key (i.e. left alt) while a character is selected: shows what they would see from the hovered node. Only for explored nodes
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
 - The hover info showing surface and speed, should also show entities on nodes that slow down speed (i.e. grass/shrub)
+- The "!" on the character header on a character that can respawn should be in yellow signal color
 
 ## Movement & Skills
 - Hide movement skills when speed = 0
 - Jump over gaps (needs new jumping transition type in framework, pathfinding support)
-- Rename "Stamina" to "Energy", and the "Stamina" skill to "Endurance"
 - Probably remove the Vaulting skill, all characters can hop the same height
 	- Replace it with a new non-movement skill, so there are 4 movement skills (Speed, Swimming, Climbing, Hiking) and 4 utility skills
 - Simplify the Interaction skill
@@ -151,10 +137,6 @@ Todo's for [[Capture The Flag]].
 - When the flag is stolen, are nearby bots should have highest priority to recover flag
 
 ## Game Setup
-- Add "game mode" option
-	- 2 options: Reach flag, bring flag home
-	- bring flag home is current mode
-	- with "reach flag", game ends when touching enemy flag (like it was in v0.0.7)
 - Add 1 new options to game setup option "character spawns":
 	- Back row:
 		  Each character starts on a random node in the backmost row (jail zone)
@@ -162,6 +144,7 @@ Todo's for [[Capture The Flag]].
 - Make constant for default/initial dropdown selections when entering game setup for the first time in a session
 	- Map = Forest
 	- Size = Standard
+	- Item Frequency = Standard
 	- Spawn = own territory
 	- Mode = Semi-Simultaneous
 

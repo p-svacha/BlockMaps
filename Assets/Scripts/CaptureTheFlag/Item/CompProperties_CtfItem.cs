@@ -16,14 +16,14 @@ namespace CaptureTheFlag
         public ItemRarityDef Rarity { get; init; } = null;
 
         /// <summary>
-        /// The amount of action points and stamina it costs to use this item.
+        /// The amount of action points and energy it costs to use this item.
         /// </summary>
         public float UseCost { get; init; } = 0f;
 
         /// <summary>
-        /// The amount of stamina the holder gets when using this item.
+        /// The amount of energy the holder gets when using this item.
         /// </summary>
-        public float StaminaRestored { get; init; } = 0f;
+        public float EnergyRestored { get; init; } = 0f;
 
         /// <summary>
         /// The amount of action points the holder gets when using this item.
@@ -66,7 +66,7 @@ namespace CaptureTheFlag
                 Category = this.Category,
                 Rarity = this.Rarity,
                 UseCost = this.UseCost,
-                StaminaRestored = this.StaminaRestored,
+                EnergyRestored = this.EnergyRestored,
                 ActionPointsRestored = this.ActionPointsRestored,
                 GivenModifier = this.GivenModifier,
                 ModifierTurns = this.ModifierTurns,

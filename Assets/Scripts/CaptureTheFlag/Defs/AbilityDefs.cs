@@ -93,7 +93,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Rest",
                     Label = "rest",
-                    Description = "Do nothing for the whole turn to regain double stamina.",
+                    Description = "Do nothing for the whole turn to regain double energy.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Rest"),
                     AbilityClass = typeof(Ability_Rest),
                     Cost = 10f,

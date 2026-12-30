@@ -38,17 +38,17 @@ namespace CaptureTheFlag.AI
             }
             else
             {
-                // Don't waste any stamina
-                float missingStamina = c.Character.MaxStamina - c.Character.Stamina;
-                reason = $"{missingStamina:0.#} stamina is missing";
-                if (missingStamina < item.StaminaRestored) return null;
+                // Don't waste any energy
+                float missingEnergy = c.Character.MaxEnergy - c.Character.Energy;
+                reason = $"{missingEnergy:0.#} energy is missing";
+                if (missingEnergy < item.EnergyRestored) return null;
 
-                // Same for action points, and they are only useful with enough stamina
+                // Same for action points, and they are only useful with enough energy
                 if (item.ActionPointsRestored > 0f)
                 {
                     float missingActionPoints = c.Character.MaxActionPoints - c.Character.ActionPoints;
-                    reason = $"{missingActionPoints:0.#} action points are missing and we have {c.Character.Stamina:0.#} stamina";
-                    if (missingActionPoints < item.ActionPointsRestored || c.Character.Stamina < item.ActionPointsRestored) return null;
+                    reason = $"{missingActionPoints:0.#} action points are missing and we have {c.Character.Energy:0.#} energy";
+                    if (missingActionPoints < item.ActionPointsRestored || c.Character.Energy < item.ActionPointsRestored) return null;
                 }
             }
 

@@ -133,18 +133,10 @@ namespace CaptureTheFlag.UI
                 if (Notification.Entity is CtfCharacter character)
                 {
                     Match.SelectCharacter(character); // Only selects own ones
-                    StartAbility(character);
+                    if (Notification.Def.StartedAbility != null) Match.StartAbility(character, Notification.Def.StartedAbility);
                 }
             }
             if (eventData.button == PointerEventData.InputButton.Right && !IsInHistory) Destroy(gameObject);
-        }
-
-        private void StartAbility(CtfCharacter character)
-        {
-            if (Notification.Def.StartedAbility == null || Match.SelectedCharacter != character) return;
-
-            Action_UseAbility action = character.ShownAbilities.FirstOrDefault(a => a.Def == Notification.Def.StartedAbility);
-            if (action != null && action.CanPerformNow()) Match.UseAbility(action);
         }
 
         private void MoveCameraToPosition()

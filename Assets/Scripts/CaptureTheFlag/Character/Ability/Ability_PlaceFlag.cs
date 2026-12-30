@@ -19,6 +19,7 @@ namespace CaptureTheFlag
         public override string GetUnavailableReason(CtfCharacter character, Entity target)
         {
             if (!character.IsInOwnTerritory) return "Only in your own territory";
+            if (!character.Match.HasSpaceForFlagZone(character.Owner, character.OriginNode)) return "Too close to the border of your territory";
             if (character.OriginNode is WaterNode) return "Not possible in water";
             if (character.ItemsOnNode.Count > 0) return "There is already an item here";
             return null;
@@ -26,7 +27,7 @@ namespace CaptureTheFlag
 
         public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
         {
-            character.Match.PlaceOwnFlag(character);
+            character.Match.PlaceOwnFlag(character.Owner);
             callback();
         }
     }

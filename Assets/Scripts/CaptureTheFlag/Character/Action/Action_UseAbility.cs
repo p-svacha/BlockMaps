@@ -37,8 +37,8 @@ namespace CaptureTheFlag
         public string Description { get; private set; }
         public Sprite Icon { get; private set; }
 
-        private float staminaCost;
-        public override float StaminaCost => staminaCost;
+        private float energyCost;
+        public override float EnergyCost => energyCost;
 
         private BlockmapNode targetNode;
         public override BlockmapNode TargetNode => targetNode;
@@ -57,7 +57,7 @@ namespace CaptureTheFlag
         private void UpdateCost()
         {
             Cost = Def.Ability.GetCost(Character, Target, ChosenNode);
-            staminaCost = Def.Ability.GetStaminaCost(Character, Target, ChosenNode);
+            energyCost = Def.Ability.GetEnergyCost(Character, Target, ChosenNode);
         }
 
         public override string GetUnavailableReason()

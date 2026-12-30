@@ -45,16 +45,16 @@ namespace CaptureTheFlag
 
                 new SkillDef()
                 {
-                    DefName = "Stamina",
-                    Label = "stamina",
-                    Description = "How much stamina this character regenerates at the start of each turn.",
+                    DefName = "Endurance",
+                    Label = "endurance",
+                    Description = "How much energy this character regenerates at the start of each turn.",
                     Group = SkillGroup.General,
                     LevelDescriptions = new()
                     {
                         "No regeneration",
-                        $"+{STAMINA_REGENERATION[1]} per turn",
-                        $"+{STAMINA_REGENERATION[2]} per turn",
-                        $"+{STAMINA_REGENERATION[3]} per turn",
+                        $"+{ENERGY_REGENERATION[1]} per turn",
+                        $"+{ENERGY_REGENERATION[2]} per turn",
+                        $"+{ENERGY_REGENERATION[3]} per turn",
                     },
                 },
 
@@ -142,7 +142,7 @@ namespace CaptureTheFlag
     {
         public static SkillDef Speed;
         public static SkillDef Vision;
-        public static SkillDef Stamina;
+        public static SkillDef Endurance;
         public static SkillDef Interaction;
         public static SkillDef Swimming;
         public static SkillDef Climbing;

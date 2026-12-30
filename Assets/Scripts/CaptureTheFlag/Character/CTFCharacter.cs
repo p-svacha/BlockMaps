@@ -19,8 +19,8 @@ namespace CaptureTheFlag
 
         // Current stats
         public float ActionPoints { get; private set; }
-        public float Stamina { get; private set; }
-        public float StaminaRatio => Stamina / MaxStamina;
+        public float Energy { get; private set; }
+        public float EnergyRatio => Energy / MaxEnergy;
         public List<Modifier> Modifiers { get; private set; } = new();
         public int JailTime => IsInJail ? GetModifier(ModifierDefOf.Jailed).TurnsLeft : 0;
         public bool IsInJail => HasModifier(ModifierDefOf.Jailed);
@@ -64,7 +64,7 @@ namespace CaptureTheFlag
         {
             Match = match;
             ActionPoints = MaxActionPoints;
-            Stamina = MaxStamina;
+            Energy = MaxEnergy;
             Owner = player;
             Opponent = opponent;
 
@@ -78,10 +78,10 @@ namespace CaptureTheFlag
         /// </summary>
         public void OnStartTurn()
         {
-            // Base action point and stamina regeneration
+            // Base action point and energy regeneration
             ActionPoints = ActionPointsPerTurn;
-            Stamina += StaminaRegeneration;
-            if (Stamina > MaxStamina) Stamina = MaxStamina;
+            Energy += EnergyRegeneration;
+            if (Energy > MaxEnergy) Energy = MaxEnergy;
 
             RefreshLabelText();
         }
@@ -106,16 +106,16 @@ namespace CaptureTheFlag
         public void UpdatePossibleActions()
         {
             // A single step can never cost more than what is available in a turn
-            PathSearch = IsInWorld ? new PathSearch(OriginNode, this, onlyExploredNodes: true, maxTransitionCost: Mathf.Min(MaxActionPoints, MaxStamina)) : null;
+            PathSearch = IsInWorld ? new PathSearch(OriginNode, this, onlyExploredNodes: true, maxTransitionCost: Mathf.Min(MaxActionPoints, MaxEnergy)) : null;
 
             PossibleMoves = GetPossibleMoves();
             ShownAbilities = GetShownAbilities();
         }
 
-        public void ReduceActionAndStamina(float actionPoints, float stamina)
+        public void ReduceActionAndEnergy(float actionPoints, float energy)
         {
             ActionPoints -= actionPoints;
-            Stamina -= stamina;
+            Energy -= energy;
         }
 
         /// <summary>
@@ -126,9 +126,9 @@ namespace CaptureTheFlag
             IsFastForwarded = value;
         }
 
-        public void AddStamina(float amount)
+        public void AddEnergy(float amount)
         {
-            Stamina = Mathf.Clamp(Stamina + amount, 0f, MaxStamina);
+            Energy = Mathf.Clamp(Energy + amount, 0f, MaxEnergy);
         }
 
         public void AddActionPoints(float amount)
@@ -153,7 +153,7 @@ namespace CaptureTheFlag
             SetActionPointsToZero();
 
             // Leave held item behind
-            if (IsHoldingOwnFlag) Match.PlaceOwnFlagAutomatically(this);
+            if (IsHoldingOwnFlag) Match.PlaceOwnFlagAutomatically(Owner);
             else if (HeldItem != null) DropHeldItem(Match.GetClosestNodeWithoutItem(OriginNode));
 
             World.TakeOutOfWorld(this, updateWorld: false);
@@ -321,7 +321,7 @@ namespace CaptureTheFlag
         public float MaxActionPoints => CtfComp.MaxActionPoints;
         public float ActionPointsPerTurn => CanAct && IsInWorld ? MaxActionPoints : 0;
 
-        public float MaxStamina => CtfComp.MaxStamina;
+        public float MaxEnergy => CtfComp.MaxEnergy;
 
         // Modifiers
         public bool HasModifier(ModifierDef def) => Modifiers.Any(m => m.Def == def);
@@ -352,7 +352,7 @@ namespace CaptureTheFlag
         public override bool CanMove => GetSkillLevel(SkillDefOf.Speed) > 0;
         public override float MovementSpeed => IsFastForwarded ? FAST_FORWARD_MOVEMENT_SPEED : MOVEMENT_SPEED;
         public override float WalkingAptitude => SkillValues.WALKING_APTITUDE[GetSkillLevel(SkillDefOf.Speed)];
-        public float StaminaRegeneration => SkillValues.STAMINA_REGENERATION[GetSkillLevel(SkillDefOf.Stamina)];
+        public float EnergyRegeneration => SkillValues.ENERGY_REGENERATION[GetSkillLevel(SkillDefOf.Endurance)];
         public override float VisionRange => SkillValues.VISION_RANGE[GetSkillLevel(SkillDefOf.Vision)];
         public float ThrowingAptitude => SkillValues.THROWING_APTITUDE[GetSkillLevel(SkillDefOf.Interaction)];
         public bool CanHoldItems => InteractionSkill >= SkillValues.INTERACTION_HOLD_ITEMS;
@@ -397,13 +397,13 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Returns all moves that this character can do with their remaining action points and stamina.
+        /// Returns all moves that this character can do with their remaining action points and energy.
         /// </summary>
         private Dictionary<BlockmapNode, Action_Movement> GetPossibleMoves()
         {
             if (!IsOurTurn || !IsInWorld) return new Dictionary<BlockmapNode, Action_Movement>();
 
-            PathSearch.Continue(Mathf.Min(ActionPoints, Stamina));
+            PathSearch.Continue(Mathf.Min(ActionPoints, Energy));
             return PathSearch.FoundNodes.Where(n => n != OriginNode).ToDictionary(n => n, n => new Action_Movement(this, PathSearch.GetPath(n), PathSearch.GetCost(n)));
         }
 
@@ -423,22 +423,22 @@ namespace CaptureTheFlag
         {
             int numTurns = 0;
             float actionPoints = Match.CanStillActThisTurn(this) ? ActionPoints : 0f;
-            float stamina = Stamina;
+            float energy = Energy;
             foreach (Transition transition in path.Transitions)
             {
                 float cost = transition.GetMovementCost(this);
 
                 // Wait for next turn
-                while (cost > Mathf.Min(actionPoints, stamina))
+                while (cost > Mathf.Min(actionPoints, energy))
                 {
                     if (numTurns == MAX_PREVIEW_TURNS) return numTurns;
                     numTurns++;
                     actionPoints = CanActInTurns(numTurns) ? MaxActionPoints : 0f;
-                    stamina = Mathf.Min(stamina + StaminaRegeneration, MaxStamina);
+                    energy = Mathf.Min(energy + EnergyRegeneration, MaxEnergy);
                 }
 
                 actionPoints -= cost;
-                stamina -= cost;
+                energy -= cost;
             }
             return numTurns;
         }
