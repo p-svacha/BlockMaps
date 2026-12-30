@@ -148,6 +148,10 @@ namespace BlockmapFramework
         /// <br/> If null everything is drawn.
         /// </summary>
         public Actor ActiveVisionActor { get; private set; }
+        /// <summary>
+        /// How hard all entities try to see something. Change with SetVisionRayMode().
+        /// </summary>
+        public VisionRayMode VisionRayMode { get; private set; } = VisionRayMode.Lenient;
 
         // Layers
         public int Layer_NodeMesh;
@@ -722,52 +726,22 @@ namespace BlockmapFramework
             FenceMesh hitMesh = hit.transform.GetComponent<FenceMesh>();
             int altitude = hitMesh.Altitude;
 
-            Vector3 adjustedHitPosition = hit.point + new Vector3(0.001f, 0f, 0.001f); // This fixes the bug where hitting a mesh on a coordinate border sometimes returns 12.9999 instead of 13.
-            Vector2Int hitCoordinates = GetWorldCoordinates(adjustedHitPosition);
-
-            List<BlockmapNode> hitNodes = GetNodes(hitCoordinates, altitude).OrderByDescending(x => x.MaxAltitude).ToList();
-            Direction primaryHitSide = GetNodeHoverMode8(adjustedHitPosition);
-            List<Direction> otherPossibleHitSides = GetNodeHoverModes8(adjustedHitPosition);
-
-            foreach (BlockmapNode hitNode in hitNodes)
+            // If we are exactly on a coordinate border or corner, the hit could belong to the node on any side of it, so check all
+            foreach (Vector3 offset in new Vector3[] { new Vector3(0.001f, 0f, 0.001f), new Vector3(-0.01f, 0f, -0.01f), new Vector3(0.001f, 0f, -0.01f), new Vector3(-0.01f, 0f, 0.001f) })
             {
-                if (hitNode != null && hitNode.Fences.ContainsKey(primaryHitSide)) return hitNode.Fences[primaryHitSide];
-                else
+                Vector3 offsetHitPosition = hit.point + offset;
+                List<Direction> possibleHitSides = GetNodeHoverModes8(offsetHitPosition).Prepend(GetNodeHoverMode8(offsetHitPosition)).ToList(); // Most likely one first
+
+                foreach (BlockmapNode hitNode in GetNodes(GetWorldCoordinates(offsetHitPosition), altitude).OrderByDescending(x => x.MaxAltitude))
                 {
-                    foreach (Direction hitSide in otherPossibleHitSides)
+                    foreach (Direction hitSide in possibleHitSides)
                     {
-                        if (hitNode != null && hitNode.Fences.ContainsKey(hitSide))
-                        {
-                            return hitNode.Fences[hitSide];
-                        }
+                        if (hitNode.Fences.ContainsKey(hitSide)) return hitNode.Fences[hitSide];
                     }
                 }
             }
 
-            // If we are exactly on a north or east edge we have to adjust the hit position slightly, else we are 1 coordinate off and don't find anything
-            // Do the same detection stuff again with the offset position
-            Vector3 offsetHitPosition = hit.point + new Vector3(-0.01f, 0f, -0.01f);
-            Vector2Int offsetCoordinates = GetWorldCoordinates(offsetHitPosition);
-            List<BlockmapNode> offsetHitNodes = GetNodes(offsetCoordinates, altitude).OrderByDescending(x => x.MaxAltitude).ToList();
-            Direction primaryOffsetSide = GetNodeHoverMode8(offsetHitPosition);
-            List<Direction> otherPossibleOffsetSides = GetNodeHoverModes8(offsetHitPosition);
-
-            foreach (BlockmapNode offsetHitNode in offsetHitNodes)
-            {
-                if (offsetHitNode != null && offsetHitNode.Fences.ContainsKey(primaryOffsetSide)) return offsetHitNode.Fences[primaryOffsetSide];
-                else
-                {
-                    foreach (Direction hitSide in otherPossibleOffsetSides)
-                    {
-                        if (offsetHitNode != null && offsetHitNode.Fences.ContainsKey(hitSide))
-                        {
-                            return offsetHitNode.Fences[hitSide];
-                        }
-                    }
-                }
-            }
-
-            Debug.LogWarning($"GetFenceFromRaycastHit failed to find a fence at world position: {hit.point}. Initial hit coordinates were {hitCoordinates} and offset coordinates were {offsetCoordinates}.");
+            Debug.LogWarning($"GetFenceFromRaycastHit failed to find a fence at world position: {hit.point}.");
             return null;
         }
         public WallColumn GetWallColumnFromRaycastHit(RaycastHit hit)
@@ -2301,6 +2275,16 @@ namespace BlockmapFramework
         {
             UpdateEntityVision(Entities.Values.ToList());
         }
+
+        /// <summary>
+        /// Changes how hard entities try to see something and updates what they see. Everything that has been explored so far stays explored.
+        /// </summary>
+        public void SetVisionRayMode(VisionRayMode mode)
+        {
+            VisionRayMode = mode;
+            UpdateVisionOfAllEntities();
+        }
+        public void ToggleVisionRayMode() => SetVisionRayMode(VisionRayMode == VisionRayMode.Single ? VisionRayMode.Lenient : VisionRayMode.Single);
 
         /// <summary>
         /// Updates the vision of all entities that have the given area within their vision range.

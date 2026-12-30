@@ -575,6 +575,9 @@ namespace CaptureTheFlag
                 else World.SetActiveVisionActor(LocalPlayer.Actor);
             }
 
+            // L - Lenient vision (compare it with the old vision)
+            if (DevMode && IsLoaded && MatchType == CtfMatchType.Singleplayer && Input.GetKeyDown(KeyCode.L)) World.ToggleVisionRayMode();
+
             // Esc - Menu (while choosing a node for an ability, it only cancels that)
             if (Input.GetKeyDown(KeyCode.Escape) && Targeting == null && IsLoaded) UI.MatchMenu.Toggle();
 

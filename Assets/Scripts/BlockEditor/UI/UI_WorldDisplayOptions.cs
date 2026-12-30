@@ -113,6 +113,9 @@ namespace WorldEditor
                 RefreshSettings();
             }
 
+            // L - Lenient vision
+            if (Input.GetKeyDown(KeyCode.L)) World.ToggleVisionRayMode();
+
             // V - Enable perspective vision cutoff
             if(Input.GetKeyDown(KeyCode.V))
             {

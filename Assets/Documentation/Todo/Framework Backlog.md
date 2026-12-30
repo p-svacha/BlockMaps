@@ -16,18 +16,12 @@
 - find better solution for z fighting (instead of offset)
 
 ## Vision
-- Do the points below together as one bigger vision rework
-- See more in general, playtests feel too restricted (more lenient rays, maybe also a higher vision range in CTF)
-- It is too strict. Often things, that feel like should be visible from a characters perspective, are not. Mostly due to the 1-ray-rule per object. It should be a bit more lenient
-- Walls adjacent to vision blocking entities should be visible if node is visible
-	- maybe make walls on explored nodes also explored by default
-- Vision blind spots: single nodes or wall columns sometimes stay hidden although they should be visible, because only their center is checked
-	- shoot more rays at other points of the node / wall column, but only if the first one missed (idea was retired before because of performance). or use different ray source point, but target probably makes more sense.
-	- Especially big entities should have multiple rays shot at them
-	- nodes maybe shoot nodes at corners too?
+- Decide between lenient and single vision after some playtests (see [[Vision]]), then remove the other one
+	- Maybe also a higher vision range in CTF
+	- Lenient vision takes about 3 times as long, mostly noticeable with a big vision range. Make it faster if it stays
+- Maybe make walls on explored nodes also explored by default
 - Make vision radius of entities based on their dimensions
-- When standing on a rooftop at the very edge, inner walls below you on the same coordinate aren't visible currently. This feels wrong, and came up again in a CTF playtest. Standing at an edge with a wall underneath you, that wall should be visible. Generally you should be able to look "straight down" from an edge.
-	- Also the node adjacent below should be visible for climb down (already is if right adjacent, so is ok)
+- Increase vision slightly when looking at things lower than you
 
 ## Diagonals
 - Allow diagonally cut nodes
