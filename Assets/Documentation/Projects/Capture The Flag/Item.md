@@ -12,7 +12,9 @@ views:
       - file.name
       - Rarity
       - Type
-    sort: []
+    sort:
+      - property: Rarity
+        direction: ASC
   - type: table
     name: Common
     filters:

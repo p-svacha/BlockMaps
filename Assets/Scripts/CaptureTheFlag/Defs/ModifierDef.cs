@@ -185,7 +185,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "XRayGlasses",
                     Label = "X-Ray Glasses",
-                    Description = "Sees invisible things and through walls.",
+                    Description = "Sees invisible things.\nSees through walls.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "XRayGlasses"),
                     VisionModeOverride = VisionMode.XRay,
                     SeesInvisible = true,
@@ -219,7 +219,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "Trapped",
                     Label = "trapped",
-                    Description = "Can't do anything. Always seen by the opponent.",
+                    Description = "Can't do anything.\nAlways seen by the opponent.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "BearTrap"),
                     Sentiment = Sentiment.Bad,
                     ImmediateEffect = character => character.SetActionPointsToZero(),
@@ -252,7 +252,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CarryingFlag",
                     Label = "carrying the flag",
-                    Description = "Wins in own territory. Can be tagged in neutral territory.",
+                    Description = "Wins in own territory.\nCan be tagged in neutral territory.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     IsTaggableInNeutral = true,
                     Attachment = flagAttachment,
@@ -273,7 +273,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "InOwnFlagZone",
                     Label = "in own flag zone",
-                    Description = "Can't tag opponents. Gets moved out of the zone when this ends.",
+                    Description = "Can't tag opponents.\nGets moved out of the zone when this ends.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     Sentiment = Sentiment.Bad,
                     EndEffect = character => character.MoveOutOfOwnFlagZone(),

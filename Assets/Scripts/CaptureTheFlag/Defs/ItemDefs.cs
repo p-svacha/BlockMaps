@@ -8,7 +8,7 @@ using static BlockmapFramework.GlobalEntityDefs;
 namespace CaptureTheFlag
 {
     /// <summary>
-    /// Labels of items are names, so every word is capitalized. Descriptions should be as short as possible.
+    /// Labels of items are names, so every word is capitalized. Descriptions should be as short as possible, with a new line for each effect or sentence.
     /// </summary>
     public static class ItemDefs
     {
@@ -56,7 +56,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_Carrot",
                     Label = "Carrot",
-                    Description = "+10 Energy, +1 Vision for 5 turns",
+                    Description = "+10 Energy\n+1 Vision for 5 turns",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Carrot"),
                     Components = new List<CompProperties>()
                     {
@@ -75,7 +75,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_Banana",
                     Label = "Banana",
-                    Description = "+10 Energy, +1 Endurance for 5 turns",
+                    Description = "+10 Energy\n+1 Endurance for 5 turns",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Banana"),
                     Components = new List<CompProperties>()
                     {
@@ -94,7 +94,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_JellyBaby",
                     Label = "Jelly Baby",
-                    Description = "+10 Energy, +1 Hiking for 5 turns",
+                    Description = "+10 Energy\n+1 Hiking for 5 turns",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "JellyBaby"),
                     Components = new List<CompProperties>()
                     {
@@ -130,7 +130,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_DogTreat",
                     Label = "Dog Treat",
-                    Description = "+10 Energy, +1 Speed and +5 AP for 2 turns",
+                    Description = "+10 Energy\n+1 Speed for 2 turns\n+5 Action Points for 2 turns",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "DogTreat"),
                     Components = new List<CompProperties>()
                     {
@@ -185,7 +185,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_XRayGlasses",
                     Label = "X-Ray Glasses",
-                    Description = "See invisible things and through walls.",
+                    Description = "See invisible things.\nSee through walls.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "XRayGlasses"),
                     Components = new List<CompProperties>()
                     {
@@ -221,14 +221,14 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_Camera",
                     Label = "Camera",
-                    Description = "Blocks a tile and sees everything within 5 tiles for 5 turns.",
+                    Description = "Sees everything within 5 tiles.\nBlocks its tile.\nLasts 5 turns.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Camera"),
                     Components = new List<CompProperties>()
                     {
                         new CompProperties_CtfItem()
                         {
                             Category = ItemCategoryDefOf.Utility,
-                            Rarity = ItemRarityDefOf.Rare,
+                            Rarity = ItemRarityDefOf.Epic,
                             UseCost = 2f,
                             PlacedEntity = EntityDefOf.Camera,
                         },
@@ -239,7 +239,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_ColorTrap",
                     Label = "Color Trap",
-                    Description = "Stops an opponent and makes them visible for 5 turns.",
+                    Description = "Stops an opponent.\nMakes them visible for 5 turns.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "ColorTrap"),
                     Components = new List<CompProperties>()
                     {
@@ -257,7 +257,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_SlimeTrap",
                     Label = "Slime Trap",
-                    Description = "Stops an opponent and lowers all their skills by 1 for 5 turns.",
+                    Description = "Stops an opponent.\nLowers all their skills by 1 for 5 turns.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "SlimeTrap"),
                     Components = new List<CompProperties>()
                     {
@@ -275,7 +275,7 @@ namespace CaptureTheFlag
                 {
                     DefName = "CtfItem_BearTrap",
                     Label = "Bear Trap",
-                    Description = "Holds an opponent for 3 turns and makes them visible.",
+                    Description = "Holds an opponent for 3 turns.\nMakes them visible.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "BearTrap"),
                     Components = new List<CompProperties>()
                     {

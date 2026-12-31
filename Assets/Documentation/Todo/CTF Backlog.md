@@ -67,6 +67,7 @@ Todo's for [[Capture The Flag]].
 - Add visual effects to most modifiers, so that they are visible by looking at character (also for opponent), not just by small icon in selected character panel
 - New modifiers:
 	- "Converted": Controlled by opponent (fully changes actor in framework)
+- Check if "colored" and "slimed" modifier could look better, maybe with color/slime spashes across body rather than at feet
 
 ## Abilities
 - Sort ability buttons on bottom into groups with slightly less margin between buttons of the same group, and slightly bigger margin between groups.
@@ -150,6 +151,7 @@ Things in the world that are part of map generation, but can be interact with in
 	- Maybe this needs a general spectator feature, but I also don't wanna overengineer this, I think it should actually be possible with not too many changes, all the systems should be there
 
 ## Possible Future Ideas (not strictly planned)
+- Random Events that can happen at the end of each turn in its own phase
 - New game option with flag amount (up to 3). All need to be caught to win
 - New game option capture target
 	- Flag or King
