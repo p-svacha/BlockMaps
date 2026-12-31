@@ -1,10 +1,7 @@
 Todo's for [[Capture The Flag]].
 
 ## Next Up (playtest notes, in this order)
-- **1. Small cleanups**
-	- X-Ray Glasses give a general "X-Ray Vision" modifier, the glasses model belongs to the item
-	- Dropped flag is centered on its tile
-- **2. Bots**
+- **Bots**
 	- An opponent in the flag zone without the flag: defenders spread out around the zone and on the way to neutral
 	- Defenders patrol mostly between the flag and neutral
 

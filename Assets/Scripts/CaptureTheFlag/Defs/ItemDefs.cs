@@ -259,7 +259,7 @@ namespace CaptureTheFlag
                             States = new List<EntityState>()
                             {
                                 new EntityState() { Label = "placed" },
-                                new EntityState() { Label = "dropped", Rotation = new Vector3(75f, 0f, 0f), PositionType = PositionType.HighestPoint },
+                                new EntityState() { Label = "dropped", Rotation = new Vector3(75f, 0f, 0f), Offset = new Vector3(0f, 0f, -0.91f), PositionType = PositionType.HighestPoint }, // Tips over around its foot, so the offset puts its middle on the tile
                             },
                         },
                     },
