@@ -47,7 +47,7 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// The entity that gets placed in the world when using this item. It belongs to the actor of the holder.
-        /// <br/>Must be passable and not block vision, because placing it doesn't update the world.
+        /// <br/>Must have CompProperties_Placeable, and can't block vision.
         /// </summary>
         public EntityDef PlacedEntity { get; init; } = null;
 
@@ -58,7 +58,8 @@ namespace CaptureTheFlag
             if (!Category.WorksWhileHeld && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Items with a GivenModifier must have ModifierTurns, unless they work while held.");
             if (Category.WorksWhileHeld && ModifierTurns != Modifier.NO_LIMIT) parent.ThrowValidationError("Items that work while held can't have ModifierTurns because their modifier lasts as long as they are held.");
             if (Category.WorksWhileHeld && UsableBy != null) parent.ThrowValidationError("Items that work while held can't have UsableBy because they work for everyone who holds them.");
-            if (PlacedEntity != null && (PlacedEntity.Impassable || PlacedEntity.BlocksVision)) parent.ThrowValidationError("The PlacedEntity of an item must be passable and not block vision.");
+            if (PlacedEntity != null && !PlacedEntity.HasCompProperties<CompProperties_Placeable>()) parent.ThrowValidationError("The PlacedEntity of an item must have CompProperties_Placeable.");
+            if (PlacedEntity != null && PlacedEntity.BlocksVision) parent.ThrowValidationError("The PlacedEntity of an item can't block vision.");
             if (Category.WorksWhileHeld && PlacedEntity != null) parent.ThrowValidationError("Items that work while held can't have a PlacedEntity because they can't be used.");
 
             return base.Validate(parent);

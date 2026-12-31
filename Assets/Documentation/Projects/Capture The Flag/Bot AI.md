@@ -17,6 +17,7 @@ When going to a random place, characters prefer places away from their teammates
 **Items**: characters get items close by that their team has seen and that they can use, if the slot for it is free. How far they go changes every turn. If they happen to stand on one, they always pick it up. If the slot is already full, they sometimes swap for a rarer one. Each turn there is a chance that they use the item they carry as soon as it makes some sense:
 - Food when enough energy is missing
 - The cloak to sneak into opponent territory, or up on opponents in their own
+- A [[Camera]] in front of their flag, in neutral or in opponent territory, but never in narrow places
 - Traps on the way of an opponent: to them, to their flag or home with it. If they see nobody, defenders guess a way
 
 **Patrolling**: defenders mostly walk around between their flag and neutral, because everyone who steals the flag has to come through there. Sometimes they go anywhere else around the flag, or explore their territory.

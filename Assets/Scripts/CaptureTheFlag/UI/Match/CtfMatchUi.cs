@@ -250,13 +250,13 @@ namespace CaptureTheFlag.UI
             // Add character
             if (hoveredCharacter != null) text += "\n" + UiColors.Highlight((hoveredCharacter.Owner == Match.LocalPlayer ? "" : "Enemy ") + hoveredCharacter.LabelCap) + GetLastSeenText(hoveredCharacter);
 
-            // Add item or trap
+            // Add item or placeable
             Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
             if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCapWord, item.Rarity.Color) + GetStateText(item) + "  " + UiColors.Detail(item.Category.LabelCap) + GetLastSeenText(item);
-            else if (hoveredEntity != null && hoveredEntity.Def.HasCompProperties<CompProperties_Trap>()) text += "\n" + hoveredEntity.LabelCapWord + GetLastSeenText(hoveredEntity); // Not from the comp, because ghost markers don't have any
+            else if (hoveredEntity != null && hoveredEntity.Def.HasCompProperties<CompProperties_Placeable>()) text += "\n" + hoveredEntity.LabelCapWord + GetTurnsLeftText(hoveredEntity) + GetLastSeenText(hoveredEntity); // Not from the comp, because ghost markers don't have any
 
             // Add whose vision is shown
-            if (Match.IsPreviewingVision && Match.VisionPreviewCharacter != null) text += "\n" + GetVisionPreviewText();
+            if (Match.IsPreviewingVision && Match.VisionPreviewEntity != null) text += "\n" + GetVisionPreviewText();
 
             TileInfoText.text = text;
         }
@@ -277,8 +277,8 @@ namespace CaptureTheFlag.UI
         /// </summary>
         private string GetVisionPreviewText()
         {
-            bool isFromOtherNode = Match.VisionPreviewNode != Match.VisionPreviewCharacter.OriginNode;
-            return UiColors.Highlight($"Vision of {Match.VisionPreviewCharacter.LabelCap}{(isFromOtherNode ? " from here" : "")}");
+            bool isFromOtherNode = Match.VisionPreviewNode != Match.VisionPreviewEntity.OriginNode;
+            return UiColors.Highlight($"Vision of {Match.VisionPreviewEntity.LabelCap}{(isFromOtherNode ? " from here" : "")}");
         }
 
         /// <summary>
@@ -292,6 +292,18 @@ namespace CaptureTheFlag.UI
             if (lastSeenInfo == null || lastSeenInfo.StateIndex == 0) return "";
 
             return $" ({entity.Def.GetCompProperties<CompProperties_States>().States[lastSeenInfo.StateIndex].Label})";
+        }
+
+        /// <summary>
+        /// Returns for how many turns the given placeable stays. Empty if there is no limit or if the local player doesn't see it right now.
+        /// </summary>
+        private string GetTurnsLeftText(Entity entity)
+        {
+            if (!entity.IsVisible) return "";
+
+            int? turnsLeft = entity.GetComponent<Comp_Placeable>().TurnsLeft;
+            if (turnsLeft == null) return "";
+            return "  " + UiColors.Detail(turnsLeft == 1 ? "1 turn left" : $"{turnsLeft} turns left");
         }
 
         /// <summary>

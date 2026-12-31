@@ -54,11 +54,12 @@ namespace CaptureTheFlag
         public List<CtfCharacter> Characters;
         public CtfCharacter SelectedCharacter { get; private set; }
         public CtfCharacter HoveredCharacter => HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer) ? null : World?.HoveredEntity as CtfCharacter;
+        private Entity HoveredSeeingPlaceable => LocalPlayer.Actor.Entities.FirstOrDefault(e => e == World.HoveredEntity && e.CanSee && e.HasComponent<Comp_Placeable>() && !HelperFunctions.IsMouseOverUi());
         private CtfCharacter FocusedCharacter => (UI.HoveredNotification?.Entity as CtfCharacter) ?? UI.HoveredPanelCharacter ?? HoveredCharacter ?? SelectedCharacter; // Whose sight lines are shown
         public CharacterAction HoveredAction { get; set; }
         public NavigationPath HoveredPath { get; private set; } // Path of the selected character to the hovered node, null if there is none
         public bool IsHoveredPathBlocked { get; private set; } // If a visible character is on the hovered node, so that the selected one can't go there
-        public CtfCharacter VisionPreviewCharacter { get; private set; } // Whose vision can be previewed with what is hovered right now, null if there is nothing to preview
+        public Entity VisionPreviewEntity { get; private set; } // Whose vision can be previewed with what is hovered right now, null if there is nothing to preview
         public BlockmapNode VisionPreviewNode { get; private set; } // From where
         private CtfCharacter LastNodePreviewCharacter; // Set while the shown preview is the one from a hovered node
         private bool IsVisionPreviewEnabled; // With the button
@@ -105,7 +106,7 @@ namespace CaptureTheFlag
         private HashSet<CtfCharacter> OpponentsSpottedThisPhase = new(); // Gets cleared at the start of the player turn and the NPC turn
         private Dictionary<CtfCharacter, HashSet<CtfCharacter>> SpottedCharacters = new(); // Own characters that each opponent saw while the local player saw them too. Includes the ones already seen when the phase started
         private Dictionary<CtfCharacter, HashSet<CtfCharacter>> ToldSpottedCharacters = new(); // The ones of them that are named in the notification
-        private HashSet<Entity> SpottedTraps = new(); // Traps of the opponent
+        private HashSet<Entity> SpottedPlaceables = new(); // Of the opponent
         private int NumSeenNotifications; // How many there were when the local player ended their turn (or phase)
         public Dictionary<Player, Vector3> KnownFlagPositions { get; private set; } = new(); // Where the local player has last seen each flag, also while someone carried it. Empty for flags they haven't seen yet.
 
@@ -613,7 +614,7 @@ namespace CaptureTheFlag
             StopTargeting();
             State = MatchState.GameFinished;
             World.Camera.Unfollow();
-            VisionPreviewCharacter = null;
+            VisionPreviewEntity = null;
             World.HideVisionPreview();
             SightLines.Hide();
             World.SetActiveVisionActor(null);
@@ -736,7 +737,7 @@ namespace CaptureTheFlag
             if (IsMatchRunning)
             {
                 UpdateVisibleOpponents();
-                UpdateSpottedTraps();
+                UpdateSpottedPlaceables();
                 UpdateOpponentFlagZone();
                 UpdateKnownFlagPositions();
             }
@@ -876,16 +877,17 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Tells the local player about traps of the opponent when they see them for the first time.
+        /// Tells the local player about traps and other placeables of the opponent when they see them for the first time.
         /// </summary>
-        private void UpdateSpottedTraps()
+        private void UpdateSpottedPlaceables()
         {
-            foreach (Entity trap in Opponent.Actor.Entities.Where(e => e.HasComponent<Comp_Trap>()))
+            foreach (Entity placeable in Opponent.Actor.Entities.Where(e => e.HasComponent<Comp_Placeable>()))
             {
-                if (!trap.IsVisibleBy(LocalPlayer.Actor) || !SpottedTraps.Add(trap)) continue;
+                if (!placeable.IsVisibleBy(LocalPlayer.Actor) || !SpottedPlaceables.Add(placeable)) continue;
 
-                AddNotification(NotificationDefOf.TrapSpotted, trap.WorldPosition, trap.LabelCapWord);
-                StopCharactersSeeing(trap);
+                NotificationDef def = placeable.HasComponent<Comp_Trap>() ? NotificationDefOf.TrapSpotted : NotificationDefOf.OpponentSpotted;
+                AddNotification(def, placeable.WorldPosition, placeable.LabelCapWord);
+                StopCharactersSeeing(placeable);
             }
         }
 
@@ -1035,34 +1037,40 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// While holding Alt or with the button turned on, hovering a node shows what the selected character would see from there, no matter who stands on it.
-        /// <br/>If nobody is selected, hovering an own character shows what they see right now. Hovering a character panel always does.
+        /// <br/>If nobody is selected, hovering an own character shows what they see right now. Hovering a character panel or an own placeable that can see always does.
         /// </summary>
         private void UpdateVisionPreview()
         {
-            VisionPreviewCharacter = null;
+            VisionPreviewEntity = null;
             VisionPreviewNode = null;
 
             CtfCharacter hoveredCharacter = UI.HoveredPanelCharacter ?? HoveredCharacter;
-            bool isFromHoveredNode = UI.HoveredPanelCharacter == null && SelectedCharacter != null && SelectedCharacter.IsInWorld;
-            if (isFromHoveredNode)
+            Entity hoveredPlaceable = UI.HoveredPanelCharacter == null ? HoveredSeeingPlaceable : null;
+            bool isFromHoveredNode = UI.HoveredPanelCharacter == null && hoveredPlaceable == null && SelectedCharacter != null && SelectedCharacter.IsInWorld;
+            if (hoveredPlaceable != null)
+            {
+                VisionPreviewEntity = hoveredPlaceable;
+                VisionPreviewNode = hoveredPlaceable.OriginNode;
+            }
+            else if (isFromHoveredNode)
             {
                 BlockmapNode hoveredNode = hoveredCharacter?.GetLastSeenInfo(LocalPlayer.Actor)?.OriginNode ?? World.HoveredNode;
                 if (hoveredNode != null && hoveredNode.IsPassable(SelectedCharacter) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
                 {
-                    VisionPreviewCharacter = SelectedCharacter;
+                    VisionPreviewEntity = SelectedCharacter;
                     VisionPreviewNode = hoveredNode;
                 }
             }
             else if (hoveredCharacter != null && hoveredCharacter.Owner == LocalPlayer && hoveredCharacter.IsInWorld)
             {
-                VisionPreviewCharacter = hoveredCharacter;
+                VisionPreviewEntity = hoveredCharacter;
                 VisionPreviewNode = hoveredCharacter.OriginNode;
             }
 
-            if (IsPreviewingVision && VisionPreviewCharacter != null)
+            if (IsPreviewingVision && VisionPreviewEntity != null)
             {
-                World.ShowVisionPreview(VisionPreviewCharacter, VisionPreviewNode);
-                LastNodePreviewCharacter = isFromHoveredNode ? VisionPreviewCharacter : null;
+                World.ShowVisionPreview(VisionPreviewEntity, VisionPreviewNode);
+                LastNodePreviewCharacter = isFromHoveredNode ? SelectedCharacter : null;
                 return;
             }
 

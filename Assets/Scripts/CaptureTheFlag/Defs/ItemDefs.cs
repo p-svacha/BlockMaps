@@ -92,6 +92,25 @@ namespace CaptureTheFlag
 
                 new EntityDef(ItemBaseDef)
                 {
+                    DefName = "CtfItem_JellyBaby",
+                    Label = "Jelly Baby",
+                    Description = "+10 Energy, +1 Hiking for 5 turns",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "JellyBaby"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Consumable,
+                            Rarity = ItemRarityDefOf.Common,
+                            EnergyRestored = 10f,
+                            GivenModifier = ModifierDefOf.JellyBaby,
+                            ModifierTurns = 5,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
                     DefName = "CtfItem_EnergyDrink",
                     Label = "Energy Drink",
                     Description = "+6 Action Points",
@@ -194,6 +213,24 @@ namespace CaptureTheFlag
                             UseCost = 2f,
                             GivenModifier = ModifierDefOf.Invisible,
                             ModifierTurns = 2,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_Camera",
+                    Label = "Camera",
+                    Description = "Blocks a tile and sees everything within 5 tiles for 5 turns.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Camera"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Utility,
+                            Rarity = ItemRarityDefOf.Rare,
+                            UseCost = 2f,
+                            PlacedEntity = EntityDefOf.Camera,
                         },
                     },
                 },
@@ -326,12 +363,14 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_Apple;
         public static EntityDef CtfItem_Carrot;
         public static EntityDef CtfItem_Banana;
+        public static EntityDef CtfItem_JellyBaby;
         public static EntityDef CtfItem_EnergyDrink;
         public static EntityDef CtfItem_DogTreat;
         public static EntityDef CtfItem_RunningShoes;
         public static EntityDef CtfItem_TrekkingPoles;
         public static EntityDef CtfItem_XRayGlasses;
         public static EntityDef CtfItem_CamouflageCloak;
+        public static EntityDef CtfItem_Camera;
         public static EntityDef CtfItem_ColorTrap;
         public static EntityDef CtfItem_SlimeTrap;
         public static EntityDef CtfItem_BearTrap;

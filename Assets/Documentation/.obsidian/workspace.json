@@ -13,15 +13,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/CTF Backlog.md",
-                "mode": "source",
+                "file": "Projects/Capture The Flag/Item.md",
+                "mode": "preview",
                 "source": false,
                 "backlinks": null,
                 "propertiesDisplay": null,
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CTF Backlog"
+              "title": "Item"
             }
           }
         ]
@@ -155,7 +155,7 @@
                 "searchQuery": ""
               },
               "icon": "lucide-archive",
-              "title": "Alle Eigenschaften"
+              "title": "All properties"
             }
           },
           {
@@ -173,12 +173,12 @@
               "title": "Gliederung"
             }
           }
-        ]
+        ],
+        "currentTab": 3
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -193,42 +193,42 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
-    "Todo/eJWf6xrm",
-    "Todo/Framework Backlog.md",
-    "Todo/CTF Backlog.md",
-    "Todo/Block Editor Backlog.md",
-    "Framework/Entity/Entity State.md.meta",
-    "Framework/Entity/Entity State.md",
-    "Todo/sedfdSTSZ",
-    "Todo/sed2nlgNn",
-    "Todo/Framework Backlog.md.tmp.37608.68588967b017",
-    "Guides/sedLc9TON",
-    "Framework/Entity/Sliding Gate.md.meta",
-    "Todo/sedykNW8b",
-    "Framework/Entity/Sliding Gate.md",
-    "Framework/Entity/Interactable.md.meta",
-    "Framework/Entity/Interactable.md",
-    "Projects/Capture The Flag/Multiplayer.md",
-    "Framework/Entity/Entity Shape.md.meta",
-    "Framework/Entity/Entity Shape.md",
-    "Framework/sedjbor95",
-    "Framework/Walkway.md",
-    "Framework/Shack.md",
-    "Framework/Entity/Attachment.md",
-    "Projects/Capture The Flag/Notification.md",
-    "Projects/Capture The Flag/Capture The Flag.md",
-    "Todo/Current Work.md",
-    "Projects/Capture The Flag/Bot AI.md",
-    "Projects/Capture The Flag/Item.md",
-    "Projects/Capture The Flag/Modifier.md",
-    "Projects/Capture The Flag/Skills.md",
-    "Projects/Capture The Flag/Ability.md",
-    "Framework/Actor.md",
-    "Framework/Coordinates.md",
-    "Framework/Chunk.md",
-    "Framework/Node/Node Tag.md",
-    "Framework/Node/Slope.md",
+    "Untitled.md",
     "Home.md",
+    "Projects/Capture The Flag/Items/Banana.md",
+    "Consumable.md",
+    "Projects/Capture The Flag/Item/Item Types.md",
+    "Projects/Capture The Flag/Item",
+    "Projects/Capture The Flag/Item.md",
+    "Projects/Capture The Flag/Items/Carrot.md",
+    "Projects/Capture The Flag/Items/Bear Trap.md",
+    "Projects/Capture The Flag/Items/Camouflage Cloak.md",
+    "Projects/Capture The Flag/Items/Color Trap.md",
+    "Projects/Capture The Flag/Items/Camera.md",
+    "Projects/Capture The Flag/Items/Apple.md",
+    "Todo/CTF Backlog.md",
+    "Projects/Capture The Flag/Items.meta",
+    "Projects/Capture The Flag/Items/Trekking Poles.md.meta",
+    "Projects/Capture The Flag/Items/X-Ray Glasses.md",
+    "Projects/Capture The Flag/Items/X-Ray Glasses.md.meta",
+    "Projects/Capture The Flag/Items/Trekking Poles.md",
+    "Projects/Capture The Flag/Items/Slime Trap.md.meta",
+    "Projects/Capture The Flag/Items/Slime Trap.md",
+    "Projects/Capture The Flag/Items/Jelly Baby.md.meta",
+    "Projects/Capture The Flag/Items/Running Shoes.md",
+    "Projects/Capture The Flag/Items/Running Shoes.md.meta",
+    "Projects/Capture The Flag/Items/Jelly Baby.md",
+    "Projects/Capture The Flag/Items/Jail Trap.md.meta",
+    "Projects/Capture The Flag/Items/Flag.md.meta",
+    "Projects/Capture The Flag/Items/Jail Trap.md",
+    "Projects/Capture The Flag/Items/Flag.md",
+    "Projects/Capture The Flag/Items/Energy Drink.md.meta",
+    "Projects/Capture The Flag/Items/Energy Drink.md",
+    "Projects/Capture The Flag/Items/Dog Treat.md",
+    "Todo/Framework Backlog.md",
+    "Todo/Block Editor Backlog.md",
+    "Framework/Entity/Entity State.md",
+    "Framework/Entity/Sliding Gate.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

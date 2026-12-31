@@ -38,6 +38,9 @@ namespace CaptureTheFlag
 
             // Start movement of character entity
             Character.MovementComp.MoveAlong(Path);
+
+            // If something blocks the path later, stop instead of taking another one that can be much longer
+            Character.MovementComp.OnNewPath += Character.MovementComp.StopAtNextNode;
         }
 
         public override void DoPause()
@@ -52,6 +55,7 @@ namespace CaptureTheFlag
         private void OnCharacterStoppedMoving()
         {
             Character.MovementComp.OnStopMoving -= OnCharacterStoppedMoving;
+            Character.MovementComp.OnNewPath -= Character.MovementComp.StopAtNextNode;
 
             // Don't pay for the rest of the path if the character got stopped before the target
             if (Character.OriginNode != Target) Cost -= Path.GetCost(Character);

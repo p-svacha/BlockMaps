@@ -32,6 +32,7 @@ namespace CaptureTheFlag
         public CharacterAction CurrentAction { get; private set; }
 
         private const int MAX_PREVIEW_TURNS = 99;
+        private const int MAX_NODES_TO_MOVE_AWAY = 200; // How many nodes are searched for a free one
 
         // Movement speed (only affects how fast it looks, not the cost)
         private const float MOVEMENT_SPEED = 2f;
@@ -212,6 +213,20 @@ namespace CaptureTheFlag
             if (!IsInOwnFlagZone) return;
 
             Teleport(Owner.Territory.Nodes.OrderBy(n => Vector3.Distance(n.MeshCenterWorldPosition, WorldPosition)).First(n => !Owner.FlagZone.ContainsNode(n) && Match.GetCharacters(n).Count == 0 && CanBePutOn(n)));
+        }
+
+        /// <summary>
+        /// Stops this character and teleports them to the closest other node, because something gets placed on the given one.
+        /// </summary>
+        public void MoveAwayFrom(BlockmapNode node)
+        {
+            if (MovementComp.IsMoving) MovementComp.Stop(); // Can also be on the way to the node or away from it
+
+            PathSearch search = new PathSearch(OriginNode, this);
+            search.Continue(maxNodes: MAX_NODES_TO_MOVE_AWAY);
+            BlockmapNode closestNode = search.FoundNodes.FirstOrDefault(n => n != node && CanStopOn(n));
+            if (closestNode == null) closestNode = World.GetAllNodes().OrderBy(n => Vector3.Distance(n.MeshCenterWorldPosition, WorldPosition)).First(n => n != node && CanBePutOn(n)); // Can't walk anywhere
+            Teleport(closestNode);
         }
 
         public void RefreshLabelText()

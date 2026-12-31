@@ -87,8 +87,15 @@ namespace CaptureTheFlag
 
         private void PlaceEntity(CtfCharacter character, Entity item, BlockmapNode originNode)
         {
+            // Invisible characters don't prevent placing, because that would give them away. But they would get stuck in something that blocks the node
+            if (GetPlacedEntity(item).Impassable)
+            {
+                foreach (CtfCharacter c in character.Match.GetCharacters(originNode)) c.MoveAwayFrom(originNode);
+            }
+
             Entity entity = EntitySpawner.TrySpawnEntity(GetPlacement(character, item, new EntitySpawnPositionProperties_ExactlyOnNode(originNode), onlyVisible: false), inWorldGen: false);
             if (entity == null) throw new System.Exception($"{item.LabelCap} can't be placed on {originNode}.");
+            if (entity.Impassable) character.World.UpdateNavmesh(entity);
 
             character.World.UpdateVisionOfNearbyEntitiesDelayed(originNode.MeshCenterWorldPosition, callback: () => { if (originNode.Entities.Contains(entity)) entity.UpdateVisibility(); }); // Someone can already have stepped on it
         }

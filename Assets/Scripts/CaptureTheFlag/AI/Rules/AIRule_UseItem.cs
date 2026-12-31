@@ -11,6 +11,8 @@ namespace CaptureTheFlag.AI
     /// </summary>
     public class AIRule_UseItem : AIRule
     {
+        private const int MIN_FREE_DIRECTIONS_AROUND_CAMERA = 7; // Out of 8
+
         public override string Label => "Use item";
 
         public override AICharacterJob GetJob(AICharacter c, out string reason)
@@ -38,7 +40,13 @@ namespace CaptureTheFlag.AI
             if (reason != null) return false;
 
             Comp_CtfItem item = ((CtfItem)action.Target).ItemComp;
-            if (item.PlacedEntity != null)
+            if (item.PlacedEntity != null && item.PlacedEntity.VisionRange > 0f)
+            {
+                action.ChosenNode = GetNodeForCamera(c, action);
+                reason = action.ChosenNode == null ? "there is no good place for it here" : $"we want to know who comes past {action.ChosenNode}";
+                if (action.ChosenNode == null) return false;
+            }
+            else if (item.PlacedEntity != null)
             {
                 action.ChosenNode = GetNodeForTrap(c, action);
                 reason = action.ChosenNode == null ? "no place here is on the way of an opponent" : $"an opponent could walk over {action.ChosenNode}";
@@ -101,6 +109,18 @@ namespace CaptureTheFlag.AI
 
             HashSet<BlockmapNode> choosableNodes = action.Def.Ability.GetChoosableNodes(c.Character, action.Target, onlyVisible: true);
             List<BlockmapNode> candidates = path.Nodes.Where(n => n != from && n != path.Target && choosableNodes.Contains(n) && CanPlaceOn(c, action, n)).ToList();
+            return candidates.Count == 0 ? null : candidates.RandomElement();
+        }
+
+        /// <summary>
+        /// Returns a random node close to the character where opponents are likely to come past, or null if there is none.
+        /// <br/>That's in front of the own flag or anywhere outside of the own territory, and never in narrow places, so that bots don't block their own way.
+        /// </summary>
+        private BlockmapNode GetNodeForCamera(AICharacter c, Action_UseAbility action)
+        {
+            HashSet<BlockmapNode> choosableNodes = action.Def.Ability.GetChoosableNodes(c.Character, action.Target, onlyVisible: true);
+            List<BlockmapNode> candidates = choosableNodes.Where(n => !c.Player.Territory.ContainsNode(n) || c.Player.FrontNodes.Contains(n)).ToList();
+            candidates = candidates.Where(n => n.WalkTransitions.Count >= MIN_FREE_DIRECTIONS_AROUND_CAMERA && CanPlaceOn(c, action, n)).ToList();
             return candidates.Count == 0 ? null : candidates.RandomElement();
         }
 

@@ -1088,6 +1088,14 @@ namespace BlockmapFramework
 
             UpdateNavmeshDisplay();
         }
+        /// <summary>
+        /// Updates the navmesh around the given entity right away. Useful if it only changes where others can move, so that nothing else needs to be updated.
+        /// </summary>
+        public void UpdateNavmesh(Entity entity)
+        {
+            Vector3Int dimensions = entity.GetTranslatedDimensions();
+            UpdateNavmesh(new Parcel(entity.OriginNode.WorldCoordinates, new Vector2Int(dimensions.x, dimensions.z)));
+        }
         public void GenerateFullNavmesh() => UpdateNavmesh(area: null);
 
         #endregion
@@ -1598,7 +1606,7 @@ namespace BlockmapFramework
             }
 
             // Update visibility of all chunks affected by the entity vision if the entity belongs to the active vision actor
-            if (updateWorld && entityToRemove.Actor == ActiveVisionActor)
+            if (entityToRemove.Actor == ActiveVisionActor)
                 foreach (Chunk c in chunksAffectedByVision)
                     UpdateVisibility(c);
 

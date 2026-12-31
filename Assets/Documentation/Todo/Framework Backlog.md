@@ -13,6 +13,7 @@
 - Surface blending in SurfaceShader isn't perfect (but good enough so it's usually not noticable)
 - The preview in [[Vision]] gives away changes that weren't seen: if a known door was opened (or a known object moved or removed) out of sight, the preview already uses its real state
 	- It should use what the actor last saw, but the rays only know the real world
+	- Same for [[Pathfinding]]: paths avoid a new object that blocks a known [[Node]], also if the actor hasn't seen it yet
 
 ## Misc
 - find better solution for z fighting (instead of offset)

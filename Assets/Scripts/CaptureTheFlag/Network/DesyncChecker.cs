@@ -81,7 +81,8 @@ namespace CaptureTheFlag.Network
             foreach (Entity e in Match.World.GetAllEntities())
             {
                 if (e.States != null) summary.Add($"{e.Def.DefName} {e.Id}: state {e.StateIndex}");
-                if (e is CtfItem || e.HasComponent<Comp_Trap>()) summary.Add($"{e.Def.DefName} {e.Id}: node {GetNodeText(e)}");
+                if (e is CtfItem) summary.Add($"{e.Def.DefName} {e.Id}: node {GetNodeText(e)}");
+                if (e.HasComponent<Comp_Placeable>()) summary.Add($"{e.Def.DefName} {e.Id}: node {GetNodeText(e)}, turns left {e.GetComponent<Comp_Placeable>().TurnsLeft}");
             }
             summary.Add($"{Match.World.GetAllEntities().Count} entities");
 

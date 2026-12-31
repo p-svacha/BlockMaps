@@ -135,9 +135,17 @@ namespace CaptureTheFlag
 
                 new ModifierDef()
                 {
+                    DefName = "JellyBaby",
+                    Label = "Jelly Baby",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "JellyBaby"),
+                    SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Hiking, 1 } },
+                },
+
+                new ModifierDef()
+                {
                     DefName = "Zoomies",
                     Label = "Zoomies",
-                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "DogTreat"),
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Lightning"),
                     SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Speed, 1 } },
                     ActionPointsPerTurnChange = 5f,
                     Attachment = new AttachmentProperties()
@@ -282,6 +290,7 @@ namespace CaptureTheFlag
         public static ModifierDef Respawned;
         public static ModifierDef Carrot;
         public static ModifierDef Banana;
+        public static ModifierDef JellyBaby;
         public static ModifierDef Zoomies;
         public static ModifierDef RunningShoes;
         public static ModifierDef TrekkingPoles;

@@ -9,7 +9,6 @@ Todo's for [[Capture The Flag]].
 - Note: The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant energy & AP regeneration, maybe other lasting effect, free to use
-		- **1 more fruit**: (common) so there are 4 fruits as a common archetype of basic items
 	- **Utility**: Items with a unique effect, cost AP to use
 		- **Whistle**: (rare) Usable only by humans. Choose any friendly dog to move 20 AP worth towards you without stopping (fixed path) and without spending energy.
 		- **Sledgehammer**: (legendary) Destroy any (non-character) adjacent entity, wall column, fence piece (maybe also air node or block)
@@ -40,10 +39,6 @@ Todo's for [[Capture The Flag]].
 		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
 		- **Conversion Trap**: (epic) applies "Converted" for 3 turns.
 	- **Utility**: visible to opponent
-		- **Camera** (common)
-			- 1x1, no flat ground required, water allowed
-			- Gives a medium amount (2 stars) vision around it for 5 turns
-			- Visible to opponent
 		- **Wall:** (epic)
 			- 1x4 (height=6) Wall entity fully blocking the area
 			- does not requier flat land
@@ -117,6 +112,9 @@ Things in the world that are part of map generation, but can be interact with in
 	- not sure what best way to implement is
 		- ensure minimum distance? could lead to more errors
 		- check different nodes per try and take the one furthest away from everyone so far? could work
+
+## Dev Mode
+- Add option to apply any modifier to a character
 
 ## Maps
 - Desert: sometimes slopes and cliffs cut characters with Hiking 1 off from most of the map (1 of 5 tested maps)

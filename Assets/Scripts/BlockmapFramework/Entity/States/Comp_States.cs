@@ -88,8 +88,9 @@ namespace BlockmapFramework
             entity.ResetWorldPositonAndRotation();
             entity.UpdateVisibility();
 
+            if (changesShape) World.UpdateNavmesh(entity);
+
             Vector3Int dimensions = entity.GetTranslatedDimensions();
-            if (changesShape) World.UpdateNavmesh(new Parcel(entity.OriginNode.WorldCoordinates, new Vector2Int(dimensions.x, dimensions.z)));
             World.UpdateVisionOfNearbyEntitiesDelayed(entity.GetWorldCenter(), dimensions.x, dimensions.z);
         }
 

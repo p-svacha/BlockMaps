@@ -6,11 +6,11 @@ using UnityEngine;
 namespace CaptureTheFlag
 {
     /// <summary>
-    /// Traps are entities that get placed by items.
+    /// Entities that get placed by items.
     /// </summary>
-    public static class TrapDefs
+    public static class PlaceableDefs
     {
-        private const string TrapModelPath = "CaptureTheFlag/Models/Placeables/";
+        private const string PlaceableModelPath = "CaptureTheFlag/Models/Placeables/";
 
         private static EntityDef TrapBaseDef = new EntityDef()
         {
@@ -26,6 +26,29 @@ namespace CaptureTheFlag
         {
             return new List<EntityDef>()
             {
+                new EntityDef()
+                {
+                    DefName = "Camera",
+                    Label = "Camera",
+                    Description = "Sees everything around it for a few turns.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Items/Camera"),
+                    Dimensions = new Vector3Int(1, 3, 1), // Same height as characters, so that it sees over the same things
+                    Impassable = true,
+                    BlocksVision = false,
+                    VisionRange = SkillValues.VISION_RANGE[1],
+                    RenderProperties = new EntityRenderProperties()
+                    {
+                        RenderType = EntityRenderType.StandaloneModel,
+                        Model = Resources.Load<GameObject>(PlaceableModelPath + "Camera"),
+                        PlayerColorMaterialIndex = 1,
+                        PositionType = PositionType.LowestPoint,
+                    },
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_Placeable() { Turns = 5 },
+                    },
+                },
+
                 new EntityDef(TrapBaseDef)
                 {
                     DefName = "ColorTrap",
@@ -35,11 +58,12 @@ namespace CaptureTheFlag
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,
-                        Model = Resources.Load<GameObject>(TrapModelPath + "ColorTrap"),
+                        Model = Resources.Load<GameObject>(PlaceableModelPath + "ColorTrap"),
                         PlayerColorMaterialIndex = 1,
                     },
                     Components = new List<CompProperties>()
                     {
+                        new CompProperties_Placeable(),
                         new CompProperties_Trap()
                         {
                             GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Visible, 5 } },
@@ -56,11 +80,12 @@ namespace CaptureTheFlag
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,
-                        Model = Resources.Load<GameObject>(TrapModelPath + "SlimeTrap"),
+                        Model = Resources.Load<GameObject>(PlaceableModelPath + "SlimeTrap"),
                         PlayerColorMaterialIndex = 1,
                     },
                     Components = new List<CompProperties>()
                     {
+                        new CompProperties_Placeable(),
                         new CompProperties_Trap()
                         {
                             GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Slimed, 5 } },
@@ -77,11 +102,12 @@ namespace CaptureTheFlag
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,
-                        Model = Resources.Load<GameObject>(TrapModelPath + "BearTrap"),
+                        Model = Resources.Load<GameObject>(PlaceableModelPath + "BearTrap"),
                         PlayerColorMaterialIndex = 1,
                     },
                     Components = new List<CompProperties>()
                     {
+                        new CompProperties_Placeable(),
                         new CompProperties_Trap()
                         {
                             GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Trapped, 4 } }, // The current turn and the next 3
@@ -98,11 +124,12 @@ namespace CaptureTheFlag
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,
-                        Model = Resources.Load<GameObject>(TrapModelPath + "JailTrap"),
+                        Model = Resources.Load<GameObject>(PlaceableModelPath + "JailTrap"),
                         PlayerColorMaterialIndex = 1,
                     },
                     Components = new List<CompProperties>()
                     {
+                        new CompProperties_Placeable(),
                         new CompProperties_Trap()
                         {
                             GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Jailed, CtfMatch.JAIL_TIME } },
@@ -115,6 +142,7 @@ namespace CaptureTheFlag
 
     public static partial class EntityDefOf
     {
+        public static EntityDef Camera;
         public static EntityDef ColorTrap;
         public static EntityDef SlimeTrap;
         public static EntityDef BearTrap;
