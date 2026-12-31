@@ -1,8 +1,6 @@
 ---
-tags:
-  - item
-  - rarity/legendary
-  - type/equipment
+Rarity: Legendary
+Type: Equipment
 ---
 The wearer sees everything in vision range, also through walls, and invisible characters and traps too (see [[Vision]]).
 

@@ -1,8 +1,6 @@
 ---
-tags:
-  - item
-  - rarity/rare
-  - type/utility
+Rarity: Rare
+Type: Utility
 ---
 A [[Item#Placeables|placeable]] that sees everything within 5 tiles for 5 turns, like a character with 1 star in vision.
 

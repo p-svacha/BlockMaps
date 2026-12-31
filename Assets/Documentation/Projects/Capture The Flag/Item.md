@@ -1,73 +1,99 @@
-Every item has its own page, tagged with its rarity and type. The list below can be filtered at its top left, and the tag panel of Obsidian shows the same.
+Every item has its own page, with its rarity and type as properties. This table lists all of them by itself and can be filtered.
 
 ```base
 filters:
   and:
-    - file.hasTag("item")
+    - file.inFolder("Projects/Capture The Flag/Items")
+    - file.ext == "md"
 views:
   - type: table
     name: All items
     order:
       - file.name
-      - file.tags
       - Rarity
       - Type
+    sort: []
   - type: table
     name: Common
     filters:
       and:
-        - file.hasTag("rarity/common")
+        - Rarity == "Common"
     order:
       - file.name
-      - file.tags
+      - Rarity
+      - Type
   - type: table
     name: Rare
     filters:
       and:
-        - file.hasTag("rarity/rare")
+        - Rarity == "Rare"
     order:
       - file.name
-      - file.tags
+      - Rarity
+      - Type
   - type: table
     name: Epic
     filters:
       and:
-        - file.hasTag("rarity/epic")
+        - Rarity == "Epic"
     order:
       - file.name
-      - file.tags
+      - Rarity
+      - Type
   - type: table
     name: Legendary
     filters:
       and:
-        - file.hasTag("rarity/legendary")
+        - Rarity == "Legendary"
     order:
       - file.name
-      - file.tags
+      - Rarity
+      - Type
+  - type: table
+    name: Unique
+    filters:
+      and:
+        - Rarity == "Unique"
+    order:
+      - file.name
+      - Rarity
+      - Type
   - type: table
     name: Consumable
     filters:
       and:
-        - file.hasTag("type/consumable")
+        - Type == "Consumable"
     order:
       - file.name
-      - file.tags
+      - Rarity
+      - Type
   - type: table
     name: Equipment
     filters:
       and:
-        - file.hasTag("type/equipment")
+        - Type == "Equipment"
     order:
       - file.name
-      - file.tags
+      - Rarity
+      - Type
   - type: table
     name: Utility
     filters:
       and:
-        - file.hasTag("type/utility")
+        - Type == "Utility"
     order:
       - file.name
-      - file.tags
+      - Rarity
+      - Type
+  - type: table
+    name: Passive
+    filters:
+      and:
+        - Type == "Passive"
+    order:
+      - file.name
+      - Rarity
+      - Type
 
 ```
 

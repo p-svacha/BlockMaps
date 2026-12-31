@@ -1,7 +1,5 @@
 ---
-tags:
-  - item
-  - rarity/rare
-  - type/consumable
+Rarity: Rare
+Type: Consumable
 ---
 +6 action points.

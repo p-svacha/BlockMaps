@@ -1,8 +1,6 @@
 ---
-tags:
-  - item
-  - rarity/unique
-  - type/passive
+Rarity: Unique
+Type: Passive
 ---
 Belongs to a player, who always sees it while it lies on the map.
 

@@ -1,7 +1,5 @@
 ---
-tags:
-  - item
-  - rarity/rare
-  - type/equipment
+Rarity: Rare
+Type: Equipment
 ---
 One more star in speed.

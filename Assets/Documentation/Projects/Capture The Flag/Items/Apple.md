@@ -1,7 +1,5 @@
 ---
-tags:
-  - item
-  - rarity/common
-  - type/consumable
+Rarity: Common
+Type: Consumable
 ---
 +20 energy.

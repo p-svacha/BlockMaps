@@ -1,7 +1,5 @@
 ---
-tags:
-  - item
-  - rarity/epic
-  - type/utility
+Rarity: Epic
+Type: Utility
 ---
 Invisible for this turn and the next.

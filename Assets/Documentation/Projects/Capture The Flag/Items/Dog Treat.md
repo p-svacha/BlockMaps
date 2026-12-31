@@ -1,8 +1,6 @@
 ---
-tags:
-  - item
-  - rarity/rare
-  - type/consumable
+Rarity: Rare
+Type: Consumable
 ---
 +10 energy, and "Zoomies" for this turn and the next: one more star in speed and 15 action points instead of 10.
 
