@@ -94,13 +94,22 @@ Things in the world that are part of map generation, but can be interact with in
 - Tooltip jumps on first frame after being shown sometimes
 - Notification when a character in your vision activates a camouflage cloak
 - Notification when enemy flag was placed again after they recovered it (even when out of sight, but only jump there if it visible)
-- Somehow have an indicator that shows if an opponent character you can currently see, sees your character
-	- This includes a character with xray seeing an inivisible characters of yours, since xray is always visible anyway (glasses are visible))
 
 ## Movement & Skills
 - Jump over gaps (needs new jumping transition type in framework, pathfinding support)
+- Maybe remove "Hiking" skill alltogether and generalize slope to max 2, 3 stairs and remove rough terrian modifier
+	- see how it currently plays first, maybe it's actually fun enough to stay
+	- reasons
+		- it doesn't have a character specialized in it
+		- it has less identity than other skills
+		- it would avoid those with hiking 1 getting stuck in maps
+		- removing it would lead to a nice 3 utility skills + 3 movement skills
 
 ## Characters
+
+## Map Generator
+- Don't spawn characters with swimming <3 in water
+- Bug: Spawn mode "Around Flag" can spawn characters in neutral and even enemy territory
 
 ## Maps
 - Desert: sometimes slopes and cliffs cut characters with Hiking 1 off from most of the map (1 of 5 tested maps)

@@ -22,7 +22,7 @@ The owner of the trap then knows where the victim is, except if they go to jail.
 - **Bear trap**: "trapped" for this turn and the next 3: can't do anything and is visible.
 - **Jail trap**: the victim goes to jail, wherever the trap is.
 
-**X-Ray Glasses**: the wearer sees everything in vision range, also through walls, and invisible characters and traps too (see [[Vision]]). Known traps stay on the map after taking the glasses off. Paths still lead through them. The invisible character isn't told that they are seen.
+**X-Ray Glasses**: the wearer sees everything in vision range, also through walls, and invisible characters and traps too (see [[Vision]]). Known traps stay on the map after taking the glasses off. Paths still lead through them. The other player notices it by the eye above the wearer and the [[Notification]].
 
 The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%). Items also spawn on [[Water|water]]. The Scavenger can find new ones during the match (see [[Ability]]). The flag is unique and never spawns randomly.
 

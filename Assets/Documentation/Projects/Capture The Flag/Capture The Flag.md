@@ -10,6 +10,7 @@ Turn-based 1v1 tactics game, singleplayer or multiplayer (P2P). Two teams of 8 o
 - **Action points**: 10 per turn. Each spent point also costs energy, which regenerates slowly. Both are rounded to one decimal after every action, so what is shown is exactly what is left. Ending the turn while someone could still rest gives a warning.
 - **Moving**: hovering a [[Node]] shows the path there. White is what the selected character walks with a right click (holding and dragging rotates the camera instead), yellow needs more turns, red means someone is already there.
 - **Vision Preview**: a button, or hold Left Alt. Hovering a [[Node]] shows what the selected character would see from there. If nobody is selected, hovering an own character shows what they see right now. Hovering a character in the top row always does. Everything else is drawn as fog of war, see [[Vision]].
+- **Eye above opponents**: this opponent sees the selected character right now. Only for opponents you see, so no eye doesn't mean that nobody sees you.
 - **Stop On Sight**: a button. While it is on, a moving character stops at the next [[Node]] when they spot a new opponent (exactly when the [[Notification]] comes). The rest of the way costs nothing.
 - **[[Ability|Abilities]]**: everything a character can do besides moving, like opening doors.
 - **[[Modifier|Modifiers]]**: temporary effects on characters, like being in jail.

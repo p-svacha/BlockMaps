@@ -383,7 +383,7 @@ namespace CaptureTheFlag.UI
         {
             List<UI_Notification> shownNotifications = NotificationsContainer.GetComponentsInChildren<UI_Notification>(includeInactive: true).ToList();
 
-            UI_Notification replaced = notification.Def.ReplacesOlder ? shownNotifications.FirstOrDefault(n => n.Notification.Text == notification.Text) : null;
+            UI_Notification replaced = notification.Def.ReplaceGroup != null ? shownNotifications.FirstOrDefault(n => n.Notification.Def.ReplaceGroup == notification.Def.ReplaceGroup && n.Notification.Entity == notification.Entity) : null;
             if (replaced == null && shownNotifications.Count >= MAX_NOTIFICATIONS) replaced = shownNotifications[0];
             if (replaced != null) DestroyImmediate(replaced.gameObject);
 

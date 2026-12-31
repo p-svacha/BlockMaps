@@ -22,9 +22,9 @@ namespace CaptureTheFlag
         public string Text { get; init; } = "";
 
         /// <summary>
-        /// If true, a new notification removes an older one with the exact same text from the list.
+        /// A new notification removes an older one with the same group and about the same entity from the list. Null if it never replaces any.
         /// </summary>
-        public bool ReplacesOlder { get; init; } = false;
+        public string ReplaceGroup { get; init; } = null;
 
         /// <summary>
         /// If hovering the notification shows an arrow to where it leads.
@@ -64,7 +64,17 @@ namespace CaptureTheFlag
                     Description = "An opponent became visible.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Vision"),
                     Text = "Enemy {0} spotted",
-                    ReplacesOlder = true,
+                    ReplaceGroup = "OpponentSpotted",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "SpottedByOpponent",
+                    Label = "spotted by opponent",
+                    Description = "A visible opponent sees an own character.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "DoubleVision"),
+                    Text = "Enemy {0} has spotted {1}",
+                    ReplaceGroup = "OpponentSpotted",
                 },
 
                 new NotificationDef()
@@ -75,7 +85,7 @@ namespace CaptureTheFlag
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "FlagVision"),
                     Sentiment = Sentiment.Bad,
                     Text = "Enemy {0} entered your flag zone",
-                    ReplacesOlder = true,
+                    ReplaceGroup = "OpponentInFlagZone",
                 },
 
                 new NotificationDef()
@@ -96,7 +106,7 @@ namespace CaptureTheFlag
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
                     Sentiment = Sentiment.Bad,
                     Text = "The enemy took your Flag",
-                    ReplacesOlder = true,
+                    ReplaceGroup = "FlagTaken",
                 },
 
                 new NotificationDef()
@@ -198,6 +208,7 @@ namespace CaptureTheFlag
     public static class NotificationDefOf
     {
         public static NotificationDef OpponentSpotted;
+        public static NotificationDef SpottedByOpponent;
         public static NotificationDef OpponentInFlagZone;
         public static NotificationDef OpponentFlagFound;
         public static NotificationDef FlagTaken;

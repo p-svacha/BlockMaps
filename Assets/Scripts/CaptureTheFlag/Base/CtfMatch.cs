@@ -100,6 +100,7 @@ namespace CaptureTheFlag
         private HashSet<CtfCharacter> VisibleOpponents = new(); // Opponents that the local player saw in the last tick
         private HashSet<CtfCharacter> VisibleOpponentsInFlagZone = new();
         private HashSet<CtfCharacter> OpponentsSpottedThisPhase = new(); // Gets cleared at the start of the player turn and the NPC turn
+        private Dictionary<CtfCharacter, HashSet<CtfCharacter>> CharactersSpottedThisPhase = new(); // Own characters that each opponent saw while the local player saw them too. Includes the ones already seen when the phase started
         private int NumSeenNotifications; // How many there were when the local player ended their turn (or phase)
         public Dictionary<Player, Vector3> KnownFlagPositions { get; private set; } = new(); // Where the local player has last seen each flag, also while someone carried it. Empty for flags they haven't seen yet.
 
@@ -475,7 +476,7 @@ namespace CaptureTheFlag
         private void StartPhase(TurnPhase phase)
         {
             CurrentPhase = phase;
-            OpponentsSpottedThisPhase.Clear();
+            ResetSpottedThisPhase();
 
             // Skip the phase if nobody can do anything. If only one player can't, they still have to end it, because skipping it would tell the opponent.
             bool isSkipped = MatchType == CtfMatchType.Multiplayer && !Characters.Any(c => c.Phase == phase && c.CanAct);
@@ -552,7 +553,7 @@ namespace CaptureTheFlag
         {
             RemoveSeenNotifications();
             State = MatchState.NpcTurn;
-            OpponentsSpottedThisPhase.Clear();
+            ResetSpottedThisPhase();
 
             if (MatchType == CtfMatchType.Singleplayer) // There are no NPCs in multiplayer (yet)
             {
@@ -746,7 +747,7 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// Tells the local player about opponents that just became visible, but only once per player turn and NPC turn for each.
-        /// <br/>Entering the flag zone is always told.
+        /// <br/>Also tells when a visible opponent sees another own character for the first time. Entering the flag zone is always told.
         /// </summary>
         private void UpdateVisibleOpponents()
         {
@@ -760,12 +761,48 @@ namespace CaptureTheFlag
                 bool isNewlyInFlagZone = isInFlagZone && VisibleOpponentsInFlagZone.Add(opponent);
                 if (!isInFlagZone) VisibleOpponentsInFlagZone.Remove(opponent);
 
+                HashSet<CtfCharacter> spottedCharacters = CharactersSpottedThisPhase[opponent];
+                int numSpottedBefore = spottedCharacters.Count;
+                List<CtfCharacter> seenCharacters = isVisible ? GetCharactersSeenBy(opponent) : new List<CtfCharacter>();
+                spottedCharacters.UnionWith(seenCharacters);
+                bool hasSpottedNewCharacter = spottedCharacters.Count > numSpottedBefore;
+
                 if (isNewlyInFlagZone)
                 {
                     OpponentsSpottedThisPhase.Add(opponent); // One notification is enough
-                    OnOpponentSpotted(opponent, NotificationDefOf.OpponentInFlagZone);
+                    AddNotification(NotificationDefOf.OpponentInFlagZone, opponent, opponent.LabelCap);
+                    StopCharactersSeeing(opponent);
                 }
-                else if (isNewlyVisible && OpponentsSpottedThisPhase.Add(opponent)) OnOpponentSpotted(opponent, NotificationDefOf.OpponentSpotted);
+                else
+                {
+                    bool isNewlySpotted = isNewlyVisible && OpponentsSpottedThisPhase.Add(opponent);
+                    if (isNewlySpotted) StopCharactersSeeing(opponent);
+
+                    if (isInFlagZone) continue; // Already told, and more important
+                    if (hasSpottedNewCharacter || (isNewlySpotted && seenCharacters.Count > 0))
+                    {
+                        OpponentsSpottedThisPhase.Add(opponent);
+                        AddNotification(NotificationDefOf.SpottedByOpponent, opponent, opponent.LabelCap, string.Join(", ", spottedCharacters.Select(c => c.LabelCap)));
+                    }
+                    else if (isNewlySpotted) AddNotification(NotificationDefOf.OpponentSpotted, opponent, opponent.LabelCap);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Returns all characters of the local player that the given opponent sees right now.
+        /// </summary>
+        private List<CtfCharacter> GetCharactersSeenBy(CtfCharacter opponent) => LocalPlayer.Characters.Where(c => c.IsVisibleBy(opponent)).ToList();
+
+        /// <summary>
+        /// Lets the player be told again about everyone who gets spotted from now on.
+        /// </summary>
+        private void ResetSpottedThisPhase()
+        {
+            OpponentsSpottedThisPhase.Clear();
+            foreach (CtfCharacter opponent in Opponent.Characters)
+            {
+                CharactersSpottedThisPhase[opponent] = VisibleOpponents.Contains(opponent) ? GetCharactersSeenBy(opponent).ToHashSet() : new HashSet<CtfCharacter>();
             }
         }
 
@@ -790,11 +827,11 @@ namespace CaptureTheFlag
             }
         }
 
-        private void OnOpponentSpotted(CtfCharacter opponent, NotificationDef notification)
+        /// <summary>
+        /// Stops everyone who walks and sees the opponent, so that the player can react. Only if the player turned it on.
+        /// </summary>
+        private void StopCharactersSeeing(CtfCharacter opponent)
         {
-            AddNotification(notification, opponent, opponent.LabelCap);
-
-            // Stop everyone who sees them, so that the player can react
             if (!IsStopOnSightEnabled) return;
             foreach (CtfCharacter c in LocalPlayer.Characters)
             {

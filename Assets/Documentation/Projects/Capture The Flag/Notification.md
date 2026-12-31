@@ -10,6 +10,8 @@ A notification tells the player in [[Capture The Flag]] that something happened.
 - When your flag carrier is tagged, a red one says that you lost the enemy flag, instead of the normal one for tagged characters.
 - Finding the enemy flag is a green one, again each time it has a new place.
 - Getting your flag back is a green one. If it is placed automatically, there is a yellow one.
-- "Enemy spotted" comes once in the player turn and once in the NPC turn for each opponent, and replaces the older one of the same opponent.
+- "Enemy spotted" (one eye) comes once in the player turn and once in the NPC turn for each opponent.
+- "Enemy has spotted" (two eyes) means that a visible opponent sees your characters too, and names them. It comes again with every new name, but not for characters that were already seen when the turn started. Opponents you don't see are never told.
+- There is only one of these two for each opponent, a new one replaces the older one. In your flag zone, only the red one comes.
 
 Code: `Defs/NotificationDef.cs` (all kinds), `CtfMatch.AddNotification()`, `UI/Match/UI_Notification.cs`
