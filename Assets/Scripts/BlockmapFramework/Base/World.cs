@@ -1186,7 +1186,7 @@ namespace BlockmapFramework
         public void ExploreEverything(Actor actor)
         {
             foreach (BlockmapNode node in Nodes.Values) node.AddExploredBy(actor);
-            foreach (Entity entity in Entities.Values) entity.UpdateLastSeenInformationFor(actor);
+            foreach (Entity entity in Entities.Values.Where(x => x.IsInWorld)) entity.UpdateLastSeenInformationFor(actor);
             foreach (Wall wall in Walls.Values) wall.AddExploredBy(actor);
             foreach (Wall wall in GetAllBlockWalls()) wall.AddExploredBy(actor);
 

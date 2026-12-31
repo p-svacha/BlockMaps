@@ -529,7 +529,7 @@ namespace BlockmapFramework
             else if (target is WallColumn column)
             {
                 Vision.AddVisibleWallColumn(column);
-                foreach (BlockmapNode n in column.RevealingNodes) Vision.AddExploredNode(n);
+                foreach (BlockmapNode n in column.ExploredNodes) Vision.AddExploredNode(n);
             }
         }
 

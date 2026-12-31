@@ -27,9 +27,9 @@ namespace BlockmapFramework
         public bool BlocksVision => Walls[0].BlocksVision;
 
         /// <summary>
-        /// All nodes next to this column if it consists of block walls. They get explored when the column is seen.
+        /// All nodes that get explored when this column is seen. Only used for block walls, for the nodes next to them.
         /// </summary>
-        public List<BlockmapNode> RevealingNodes { get; private set; }
+        public List<BlockmapNode> ExploredNodes { get; private set; }
 
         private List<GameObject> VisionColliderObjects = new List<GameObject>();
 
@@ -39,7 +39,7 @@ namespace BlockmapFramework
         {
             Chunk = chunk;
             Walls = walls;
-            RevealingNodes = walls.SelectMany(x => x.RevealingNodes).Distinct().ToList();
+            ExploredNodes = walls.SelectMany(x => x.RevealingNodes).Distinct().Where(n => n != walls[0].BlockNode || !HasWallOnTop()).ToList();
 
             foreach (Wall wall in Walls) wall.SetColumn(this);
             if (Walls[0].IsBlockWall) CreateBlockVisionColliders();
@@ -79,6 +79,15 @@ namespace BlockmapFramework
             }
 
             return columns;
+        }
+
+        /// <summary>
+        /// Returns if another wall stands on top of the block that this block wall belongs to, on the same side, like the wall of a house on its foundation.
+        /// </summary>
+        private bool HasWallOnTop()
+        {
+            DynamicNode node = Walls[0].BlockNode;
+            return Chunk.World.GetWalls(WorldCoordinates).Any(w => w.Side == Side && w.MinAltitude <= node.GetMaxAltitude(Side) && w.MaxAltitude >= node.GetMinAltitude(Side));
         }
 
         private void CreateVisionCollider()
