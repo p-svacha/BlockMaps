@@ -38,6 +38,16 @@ namespace CaptureTheFlag.AI
         public Dictionary<CtfCharacter, BlockmapNode> OpponentPositionsToCheckForDefense = new Dictionary<CtfCharacter, BlockmapNode>();
 
         /// <summary>
+        /// All opponents that disappeared since our last turn at a position where they could be tagged.
+        /// </summary>
+        private HashSet<CtfCharacter> JustLostOpponents = new HashSet<CtfCharacter>();
+
+        /// <summary>
+        /// The ways of opponents that were guessed this turn, so that they are only calculated once for the whole team.
+        /// </summary>
+        private Dictionary<(CtfCharacter, BlockmapNode, bool), NavigationPath> GuessedPaths = new Dictionary<(CtfCharacter, BlockmapNode, bool), NavigationPath>();
+
+        /// <summary>
         /// Where the own flag is, or was before someone took it.
         /// </summary>
         public BlockmapNode OwnFlagNode { get; private set; }
@@ -117,6 +127,8 @@ namespace CaptureTheFlag.AI
             CurrentAction = null;
             ActionsToFollow.Clear();
             CurrentFollowedAction = null;
+            JustLostOpponents.Clear();
+            GuessedPaths.Clear();
             ShuffledCharacters = Characters.GetShuffledList();
 
             UpdateDefendPerimeter();
@@ -137,6 +149,7 @@ namespace CaptureTheFlag.AI
                         opponentCharacter.CanBeTaggedOn(lastSeenInfo.OriginNode))
                     {
                         Debug.Log($"[AI] Marking {opponentCharacter.LabelCap}'s last position ({lastSeenInfo.OriginNode}) to be checked for search.");
+                        JustLostOpponents.Add(opponentCharacter);
                         LastPositionsToBeChecked[opponentCharacter] = lastSeenInfo.OriginNode;
                         OpponentPositionsToCheckForDefense[opponentCharacter] = lastSeenInfo.OriginNode;
                     }
@@ -307,6 +320,52 @@ namespace CaptureTheFlag.AI
             }
 
             return cheapestTagger;
+        }
+
+        /// <summary>
+        /// Returns the node where an opponent can be tagged right now or where they disappeared since our last turn, or null if we don't know any.
+        /// </summary>
+        public BlockmapNode GetPositionToDefend(CtfCharacter opponent)
+        {
+            if (!opponent.IsInWorld) return null;
+            if (opponent.IsVisibleByOpponent) return opponent.CanBeTagged ? opponent.OriginNode : null;
+            return JustLostOpponents.Contains(opponent) ? LastPositionsToBeChecked[opponent] : null;
+        }
+
+        /// <summary>
+        /// Guesses the way of an opponent: home if they have our flag, are already at it or if we expect it, else to our flag. Returns null if there is no way.
+        /// </summary>
+        public NavigationPath GuessPath(CtfCharacter opponent, BlockmapNode from, bool goesHome)
+        {
+            goesHome = goesHome || opponent.IsCarryingOpponentFlag || (FlagZone != null && FlagZone.ContainsNode(from));
+
+            if (!GuessedPaths.TryGetValue((opponent, from, goesHome), out NavigationPath path))
+            {
+                path = goesHome ? GetPathHome(opponent, from) : Pathfinder.GetPath(opponent, from, OwnFlagNode);
+                GuessedPaths.Add((opponent, from, goesHome), path);
+            }
+            return path;
+        }
+
+        /// <summary>
+        /// Returns the fastest path of an opponent to their territory, or null if there is none.
+        /// </summary>
+        private NavigationPath GetPathHome(CtfCharacter opponent, BlockmapNode from)
+        {
+            const int NODES_PER_STEP = 200;
+
+            PathSearch search = new PathSearch(from, opponent);
+            int numChecked = 0;
+            while (true)
+            {
+                search.Continue(maxNodes: NODES_PER_STEP);
+                if (search.FoundNodes.Count == numChecked) return null; // Nothing left to search
+
+                for (; numChecked < search.FoundNodes.Count; numChecked++)
+                {
+                    if (Opponent.Territory.ContainsNode(search.FoundNodes[numChecked])) return search.GetPath(search.FoundNodes[numChecked]);
+                }
+            }
         }
 
         public List<CtfCharacter> OpponentCharacters => Opponent.Characters;

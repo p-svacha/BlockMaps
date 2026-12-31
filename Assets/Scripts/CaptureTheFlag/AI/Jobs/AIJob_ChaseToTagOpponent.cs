@@ -14,6 +14,7 @@ namespace CaptureTheFlag.AI
         private CtfCharacter Target;
         private bool HasLostTarget;
 
+        public override CtfCharacter TargetCharacter => Target;
         public override string DevmodeDisplayText => $"Chasing {Target.LabelCap}";
 
         public AIJob_ChaseToTagOpponent(AICharacter c, CtfCharacter target) : base(c)

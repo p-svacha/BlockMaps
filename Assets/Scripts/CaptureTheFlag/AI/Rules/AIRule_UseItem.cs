@@ -85,7 +85,7 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Returns a random node close to the character that an opponent would walk over on their way to us or our flag, or null if there is none.
+        /// Returns a random node close to the character that an opponent would walk over on their way to us, to our flag or home with it, or null if there is none.
         /// </summary>
         private BlockmapNode GetNodeForTrap(AICharacter c, Action_UseAbility action)
         {
@@ -96,12 +96,11 @@ namespace CaptureTheFlag.AI
             // Guess the way of an opponent we see, else of any opponent coming from somewhere in neutral
             CtfCharacter opponent = threats.Count > 0 ? threats.RandomElement() : c.Opponent.Characters.RandomElement();
             BlockmapNode from = threats.Count > 0 ? opponent.OriginNode : c.Match.NeutralZone.Nodes.RandomElement();
-            BlockmapNode to = isAttacker ? c.Character.OriginNode : c.Player.OwnFlagNode;
-            NavigationPath path = Pathfinder.GetPath(opponent, from, to);
+            NavigationPath path = isAttacker ? Pathfinder.GetPath(opponent, from, c.Character.OriginNode) : c.Player.GuessPath(opponent, from, goesHome: false);
             if (path == null) return null;
 
             HashSet<BlockmapNode> choosableNodes = action.Def.Ability.GetChoosableNodes(c.Character, action.Target, onlyVisible: true);
-            List<BlockmapNode> candidates = path.Nodes.Where(n => n != from && n != to && choosableNodes.Contains(n) && CanPlaceOn(c, action, n)).ToList();
+            List<BlockmapNode> candidates = path.Nodes.Where(n => n != from && n != path.Target && choosableNodes.Contains(n) && CanPlaceOn(c, action, n)).ToList();
             return candidates.Count == 0 ? null : candidates.RandomElement();
         }
 

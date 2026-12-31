@@ -35,6 +35,11 @@ namespace CaptureTheFlag.AI
         /// </summary>
         public virtual BlockmapNode TargetNode => null;
 
+        /// <summary>
+        /// The opponent that the character is after with this job, or null if there is none.
+        /// </summary>
+        public virtual CtfCharacter TargetCharacter => null;
+
         public AICharacterJob(AICharacter c)
         {
             AICharacter = c;

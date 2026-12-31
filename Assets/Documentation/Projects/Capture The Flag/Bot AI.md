@@ -17,7 +17,10 @@ When going to a random place, characters prefer places away from their teammates
 **Items**: characters get items close by that their team has seen and that they can use, if the slot for it is free. How far they go changes every turn. If they happen to stand on one, they always pick it up. If the slot is already full, they sometimes swap for a rarer one. Each turn there is a chance that they use the item they carry as soon as it makes some sense:
 - Food when enough energy is missing
 - The cloak to sneak into opponent territory, or up on opponents in their own
-- Traps on the way of an opponent, to them or to their flag. If they see nobody, defenders guess a way
+- Traps on the way of an opponent: to them, to their flag or home with it. If they see nobody, defenders guess a way
+
+**Defending**: one character chases an intruder. Up to two others cut them off: they wait on the way they guess, at the first [[Node]] they reach earlier. Usually that's the way to the flag, sometimes the one back home. If they can't get ahead, or just don't want to this turn, they chase too, but never more than three per intruder. If an intruder disappears, one searches and the others still guess their way for one turn.
+If the intruder has the flag, two chase, and everyone who can get ahead blocks the way home, also attackers close to neutral.
 
 **Scavenging**: the Scavenger often searches for an item in opponent territory when they see nobody close.
 

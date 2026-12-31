@@ -29,6 +29,7 @@ namespace CaptureTheFlag.AI
             new AIRule_CloseDoor(),
             new AIRule_MakeARun(),
             new AIRule_Flee(),
+            new AIRule_CutOffOpponent(),
             new AIRule_ChaseOpponent(),
             new AIRule_SearchOpponent(),
 

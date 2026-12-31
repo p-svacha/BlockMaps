@@ -21,6 +21,8 @@ namespace CaptureTheFlag.AI
         private const float SWAP_ITEM_CHANCE_EACH_TURN = 0.7f;
         private const float CLOSE_DOOR_CHANCE_EACH_TURN = 0.7f;
         private const float SCAVENGE_CHANCE_EACH_TURN = 0.7f;
+        private const float CUT_OFF_CHANCE_EACH_TURN = 0.75f;
+        private const float EXPECT_RETREAT_CHANCE_EACH_TURN = 0.25f;
         private const float MIN_ITEM_DISTANCE = 10; // Path cost
         private const float MAX_ITEM_DISTANCE = 30;
         private const float NEW_COURAGE_CHANCE_EACH_TURN = 0.15f;
@@ -33,6 +35,7 @@ namespace CaptureTheFlag.AI
 
         private const float DEFENDER_CHASE_DISTANCE = 25; // Path cost
         private const float ATTACKER_CHASE_DISTANCE = 13;
+        private const int MAX_CHARACTERS_PER_OPPONENT = 3; // Chasing, searching or cutting off, except for the one with our flag
 
         public CtfCharacter Character { get; private set; }
         public AIPlayer Player { get; private set; }
@@ -78,6 +81,16 @@ namespace CaptureTheFlag.AI
         public bool WantsToScavenge { get; private set; }
 
         /// <summary>
+        /// If this character blocks the way of opponents this turn when others already chase them, instead of chasing too. Is decided at the start of each turn.
+        /// </summary>
+        public bool WantsToCutOff { get; private set; }
+
+        /// <summary>
+        /// If this character thinks this turn that opponents go back home instead of to our flag. Is decided at the start of each turn.
+        /// </summary>
+        public bool ExpectsRetreat { get; private set; }
+
+        /// <summary>
         /// The path cost up to which this character goes to items. Is decided at the start of each turn.
         /// </summary>
         public float ItemDistance { get; private set; }
@@ -121,6 +134,8 @@ namespace CaptureTheFlag.AI
             WantsToSwapItem = Random.value < SWAP_ITEM_CHANCE_EACH_TURN;
             WantsToCloseDoors = Random.value < CLOSE_DOOR_CHANCE_EACH_TURN;
             WantsToScavenge = Random.value < SCAVENGE_CHANCE_EACH_TURN;
+            WantsToCutOff = Random.value < CUT_OFF_CHANCE_EACH_TURN;
+            ExpectsRetreat = Random.value < EXPECT_RETREAT_CHANCE_EACH_TURN;
             ItemDistance = Random.Range(MIN_ITEM_DISTANCE, MAX_ITEM_DISTANCE);
             if (Random.value < NEW_COURAGE_CHANCE_EACH_TURN) Courage = Random.value;
 
@@ -354,7 +369,13 @@ namespace CaptureTheFlag.AI
         public float ChaseDistance => Role == AICharacterRole.Defender ? DEFENDER_CHASE_DISTANCE : ATTACKER_CHASE_DISTANCE;
 
         /// <summary>
+        /// Returns all teammates that are chasing, searching or cutting off the given opponent.
+        /// </summary>
+        public List<AICharacter> GetTeammatesAfter(CtfCharacter opponent) => Player.GetTeammates(this).Where(t => t.Job != null && t.Job.TargetCharacter == opponent).ToList();
+
+        /// <summary>
         /// Returns the closest visible opponent that can be tagged and that this character should chase, or null if there is none. The one with our flag always goes first.
+        /// <br/>Opponents that enough teammates are after are ignored.
         /// </summary>
         public CtfCharacter GetClosestOpponentToChase(out float distance)
         {
@@ -376,6 +397,7 @@ namespace CaptureTheFlag.AI
             {
                 if (!opponentCharacter.CanBeTagged) continue;
                 if (IsInOwnFlagZone(opponentCharacter.Node) || !opponentCharacter.Node.IsPassable(Character)) continue; // Don't chase if we can't go or tag where the opponent is
+                if (GetTeammatesAfter(opponentCharacter).Count >= MAX_CHARACTERS_PER_OPPONENT) continue;
 
                 if (Character.IsInRange(opponentCharacter.Node, distance, out float cost) && (closestOpponent == null || cost < distance))
                 {

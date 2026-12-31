@@ -11,11 +11,13 @@ namespace CaptureTheFlag.AI
     /// </summary>
     public class AIJob_SearchOpponentInOwnTerritory : AIJob_MoveToNode
     {
-        private CtfCharacter TargetCharacter;
+        private CtfCharacter Target;
+
+        public override CtfCharacter TargetCharacter => Target;
 
         public AIJob_SearchOpponentInOwnTerritory(AICharacter c, CtfCharacter targetCharacter, NavigationPath path) : base(c, path, $"Searching {targetCharacter.LabelCap}")
         {
-            TargetCharacter = targetCharacter;
+            Target = targetCharacter;
 
             // Remove flag that this position should be checked because this job does it
             Player.UnmarkOpponentCharactersLastPositionToBeChecked(targetCharacter);
@@ -26,10 +28,10 @@ namespace CaptureTheFlag.AI
             if (base.IsFinished(out reason)) return true;
 
             reason = "we see them";
-            if (TargetCharacter.IsVisibleByOpponent) return true;
+            if (Target.IsVisibleByOpponent) return true;
 
             reason = "they are in jail";
-            return !TargetCharacter.IsInWorld;
+            return !Target.IsInWorld;
         }
     }
 }

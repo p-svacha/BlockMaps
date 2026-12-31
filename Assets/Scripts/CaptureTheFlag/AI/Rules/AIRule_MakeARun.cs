@@ -23,6 +23,10 @@ namespace CaptureTheFlag.AI
             reason = "we don't dare to this turn";
             if (!c.WantsToMakeARun) return null;
 
+            CtfCharacter flagCarrier = c.FlagCarrierToHunt;
+            reason = "we rather go after the opponent with our flag";
+            if (flagCarrier != null && c.Player.GetPositionToDefend(flagCarrier) != null) return null;
+
             reason = "it's too late this turn";
             if (c.Character.ActionPoints < c.Character.MaxActionPoints) return null;
 
