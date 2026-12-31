@@ -48,11 +48,13 @@ namespace CaptureTheFlag
         // Elements
         public CtfMatchUi UI => Game.MatchUI;
         public LineRenderer PathPreview => Game.PathPreviewRenderer;
+        private SightLines SightLines;
         private WorldGenerator WorldGenerator;
 
         public List<CtfCharacter> Characters;
         public CtfCharacter SelectedCharacter { get; private set; }
         public CtfCharacter HoveredCharacter => HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer) ? null : World?.HoveredEntity as CtfCharacter;
+        private CtfCharacter FocusedCharacter => (UI.HoveredNotification?.Entity as CtfCharacter) ?? UI.HoveredPanelCharacter ?? HoveredCharacter ?? SelectedCharacter; // Whose sight lines are shown
         public CharacterAction HoveredAction { get; set; }
         public NavigationPath HoveredPath { get; private set; } // Path of the selected character to the hovered node, null if there is none
         public bool IsHoveredPathBlocked { get; private set; } // If a visible character is on the hovered node, so that the selected one can't go there
@@ -292,6 +294,7 @@ namespace CaptureTheFlag
             foreach (Player p in Players) p.OnMatchReady(this);
             foreach (CtfItem item in Items) item.OnMatchReady(this);
             UI.OnMatchReady();
+            SightLines = new SightLines(World.WorldObject.transform);
 
             State = MatchState.MatchReadyToStart;
         }
@@ -612,6 +615,7 @@ namespace CaptureTheFlag
             World.Camera.Unfollow();
             VisionPreviewCharacter = null;
             World.HideVisionPreview();
+            SightLines.Hide();
             World.SetActiveVisionActor(null);
             UI.HideCenterNotification();
             UI.ShowEndGameScreen(text);
@@ -826,6 +830,18 @@ namespace CaptureTheFlag
         private List<CtfCharacter> GetCharactersSeenBy(CtfCharacter opponent) => LocalPlayer.Characters.Where(c => c.IsVisibleBy(opponent)).ToList();
 
         /// <summary>
+        /// Returns who sees whom between both players right now, as far as it is about the given character and the local player can know it.
+        /// <br/>For an opponent, that's all own characters they see. For an own character, that's all visible opponents that see them.
+        /// </summary>
+        private List<(CtfCharacter Viewer, CtfCharacter Target)> GetSightsOf(CtfCharacter character)
+        {
+            if (character == null) return new List<(CtfCharacter, CtfCharacter)>();
+
+            List<CtfCharacter> viewers = character.Owner == LocalPlayer ? Opponent.Characters : new List<CtfCharacter>() { character };
+            return viewers.Where(v => v.IsVisible).SelectMany(v => GetCharactersSeenBy(v).Select(t => (v, t))).Where(s => character == s.v || character == s.t).ToList();
+        }
+
+        /// <summary>
         /// Lets the player be told again about everyone who gets spotted from now on.
         /// </summary>
         private void ResetSpottedThisPhase()
@@ -923,6 +939,7 @@ namespace CaptureTheFlag
                     UpdateCharacterSelection();
                 }
                 UpdateVisionPreview();
+                SightLines.Show(GetSightsOf(FocusedCharacter));
             }
 
             switch(State)

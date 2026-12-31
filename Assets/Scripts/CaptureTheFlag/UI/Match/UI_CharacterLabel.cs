@@ -24,7 +24,6 @@ namespace CaptureTheFlag
         public Button Button;
         public TextMeshProUGUI NameText;
         public Image SelectedFrame;
-        public Image EyeIcon;
 
         public void Init(CtfCharacter c)
         {
@@ -32,7 +31,6 @@ namespace CaptureTheFlag
             SetLabelText(c.LabelCap);
             NameText.color = c.Actor.Color;
             SelectedFrame.color = c.Actor.Color;
-            EyeIcon.color = UiColors.SIGNAL;
             WorldOffset = new Vector3(0f, (c.Height / 2f) + 0.1f, 0f);
 
             Button.onClick.AddListener(OnClick);
@@ -63,18 +61,6 @@ namespace CaptureTheFlag
             IsSelected = value;
         }
 
-        /// <summary>
-        /// If this is an opponent that sees the selected character right now.
-        /// </summary>
-        private bool SeesSelectedCharacter
-        {
-            get
-            {
-                CtfCharacter selectedCharacter = Character.Match.SelectedCharacter;
-                return selectedCharacter != null && selectedCharacter.Owner != Character.Owner && selectedCharacter.IsVisibleBy(Character);
-            }
-        }
-
         private void Update()
         {
             if (Character == null) return;
@@ -84,7 +70,6 @@ namespace CaptureTheFlag
 
             NameText.gameObject.SetActive(showLabel);
             SelectedFrame.gameObject.SetActive(showLabel && IsSelected);
-            EyeIcon.gameObject.SetActive(Character.IsVisible && SeesSelectedCharacter);
 
             if (showLabel)
             {

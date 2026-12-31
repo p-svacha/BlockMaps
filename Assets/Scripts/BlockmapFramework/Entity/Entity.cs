@@ -1003,6 +1003,11 @@ namespace BlockmapFramework
         public int MaxAltitude => Mathf.CeilToInt((GetWorldPosition(OriginNode, Rotation, Height, IsMirrored).y / World.NodeHeight) + (Height - 1)); // Rounded up to y-position of its center + height
         public int Height => Dimensions.y;
         public float WorldHeight => World.GetWorldY(Height);
+
+        /// <summary>
+        /// How high the eyes are above the position of the entity.
+        /// </summary>
+        public float EyeHeight => WorldHeight - (World.NodeHeight * 0.4f);
         public Vector3 WorldSize => Vector3.Scale(MeshObject.GetComponent<MeshFilter>().mesh.bounds.size, MeshObject.transform.localScale);
 
         public virtual ExploredBehaviour ExploredBehaviour => Def.ExploredBehaviour;

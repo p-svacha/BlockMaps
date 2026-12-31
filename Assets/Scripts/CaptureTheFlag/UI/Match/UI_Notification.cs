@@ -93,6 +93,7 @@ namespace CaptureTheFlag.UI
         public void OnPointerEnter(PointerEventData eventData)
         {
             IsHovered = true;
+            Match.UI.HoveredNotification = Notification;
             TextContainer.SetActive(true);
             ShowArrow();
         }
@@ -100,13 +101,17 @@ namespace CaptureTheFlag.UI
         public void OnPointerExit(PointerEventData eventData)
         {
             IsHovered = false;
+            Match.UI.HoveredNotification = null;
             TextContainer.SetActive(IsInHistory);
             Match.UI.PositionArrow.Hide();
         }
 
         private void OnDisable()
         {
-            if (IsHovered && Match.UI != null && Match.UI.PositionArrow != null) Match.UI.PositionArrow.Hide(); // Else the arrow would stay when this gets removed while hovered
+            // Else the arrow and the sight lines would stay when this gets removed while hovered
+            if (!IsHovered || Match.UI == null) return;
+            Match.UI.HoveredNotification = null;
+            if (Match.UI.PositionArrow != null) Match.UI.PositionArrow.Hide();
         }
 
         /// <summary>

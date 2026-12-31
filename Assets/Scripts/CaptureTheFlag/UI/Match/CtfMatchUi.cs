@@ -54,6 +54,7 @@ namespace CaptureTheFlag.UI
 
         private Dictionary<CtfCharacter, UI_CharacterSelectionPanel> CharacterSelection = new();
         public CtfCharacter HoveredPanelCharacter => CharacterSelection.FirstOrDefault(p => p.Value.IsHovered).Key; // Null if none
+        public Notification HoveredNotification { get; set; } // Null if none
         float deltaTime; // for fps
 
         private float CenterNotificationTimeLeft; // Seconds, negative if it is shown without a limit
@@ -107,6 +108,7 @@ namespace CaptureTheFlag.UI
             MatchMenu.Hide();
             ShowNotificationHistory(false);
             PositionArrow.Hide();
+            HoveredNotification = null;
             ScreenGlow.gameObject.SetActive(false);
             OnSetDevMode(false);
         }

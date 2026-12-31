@@ -1,18 +1,14 @@
 Todo's for [[Capture The Flag]].
 
 ## Next Up (playtest notes, in this order)
-- **1. Sight lines**
-	- Hovering a visible opponent draws faint dashed lines from its eyes to all your characters it sees right now (same rules as the eye indicator)
-	- Same when hovering a "spotted" notification
-	- With a character selected, lines from all opponents that see it. Replaces the eye next to the names if it looks good
-- **2. Abilities and context menu**
+- **1. Abilities and context menu**
 	- Same abilities (Drop with two items, Consume from hand and ground) share one button, which opens a context menu to choose
 	- Context menu: bigger text, more margin, right click to dismiss
 	- Cooldowns are a part of abilities instead of a modifier, with the turns left in a small tab on top of the greyed out button
-- **3. Small cleanups**
+- **2. Small cleanups**
 	- X-Ray Glasses give a general "X-Ray Vision" modifier, the glasses model belongs to the item
 	- Dropped flag is centered on its tile
-- **4. Bots**
+- **3. Bots**
 	- An opponent in the flag zone without the flag: defenders spread out around the zone and on the way to neutral
 	- Defenders patrol mostly between the flag and neutral
 

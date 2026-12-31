@@ -575,7 +575,7 @@ namespace BlockmapFramework
         {
             if (Entity.Dimensions.x != 1 || Entity.Dimensions.z != 1) throw new System.Exception("Eye position not yet implemented for entities bigger than 1x1");
 
-            return Entity.GetWorldPosition(OriginNode, Entity.Rotation, Entity.Height, Entity.IsMirrored) + new Vector3(0f, (Entity.Dimensions.y * World.NodeHeight) - (World.NodeHeight * 0.4f), 0f);
+            return Entity.GetWorldPosition(OriginNode, Entity.Rotation, Entity.Height, Entity.IsMirrored) + new Vector3(0f, Entity.EyeHeight, 0f);
         }
 
         #endregion
