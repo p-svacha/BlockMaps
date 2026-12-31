@@ -16,7 +16,7 @@ namespace CaptureTheFlag
         public SkillGroup Group { get; init; } = SkillGroup.General;
 
         /// <summary>
-        /// What a character can do on each level, starting with level 0.
+        /// What a character can do on each level, starting with level 0. Must be short enough for one line in the tooltip.
         /// </summary>
         public List<string> LevelDescriptions { get; init; } = new();
 

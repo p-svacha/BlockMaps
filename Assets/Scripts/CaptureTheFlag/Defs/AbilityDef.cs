@@ -37,6 +37,21 @@ namespace CaptureTheFlag
         public bool IsForOutsideWorld { get; init; } = false;
 
         /// <summary>
+        /// If true, only characters that have it in CompProperties_CtfCharacter.SpecialAbilities can use this ability, instead of everyone.
+        /// </summary>
+        public bool IsSpecial { get; init; } = false;
+
+        /// <summary>
+        /// The modifier a character gets after using this ability. They can't use it again until it ends. Null if there is no such limit.
+        /// </summary>
+        public ModifierDef CooldownModifier { get; init; } = null;
+
+        /// <summary>
+        /// How many turns the cooldown modifier lasts.
+        /// </summary>
+        public int CooldownTurns { get; init; } = 0;
+
+        /// <summary>
         /// The logic of this ability. There is only one instance per def, shared by all characters.
         /// </summary>
         public Ability Ability { get; private set; }
@@ -50,6 +65,7 @@ namespace CaptureTheFlag
         public override bool Validate()
         {
             if (AbilityClass == null || !AbilityClass.IsSubclassOf(typeof(Ability))) ThrowValidationError("AbilityClass must be a subclass of Ability.");
+            if ((CooldownModifier != null) != (CooldownTurns > 0)) ThrowValidationError("CooldownModifier and CooldownTurns must be set together.");
 
             return base.Validate();
         }

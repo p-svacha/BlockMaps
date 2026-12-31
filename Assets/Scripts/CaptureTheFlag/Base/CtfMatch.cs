@@ -244,6 +244,30 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// Creates a new item during the match that the character then holds. The slot for it must be empty.
+        /// </summary>
+        public void GiveNewItem(CtfCharacter character, EntityDef itemDef)
+        {
+            CtfItem item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false);
+            RegisterItem(item);
+            item.OnMatchReady(this);
+            World.AddToInventory(item, character, updateWorld: false);
+        }
+
+        /// <summary>
+        /// Everything random that a character does during the match has to be chosen with this, so that the result is the same for all clients.
+        /// <br/>Within the given function, UnityEngine.Random only depends on the match, the turn and the character.
+        /// </summary>
+        public T ChooseRandomly<T>(CtfCharacter character, System.Func<T> choose)
+        {
+            Random.State previousState = Random.state;
+            Random.InitState(MatchInfo.Settings.Seed + Turn * 1000 + character.Id);
+            T choice = choose();
+            Random.state = previousState;
+            return choice;
+        }
+
+        /// <summary>
         /// Gets called when everything is generated, created and initialized.
         /// <br/>After this function completes, the match should be immediately ready to start.
         /// </summary>
@@ -508,9 +532,8 @@ namespace CaptureTheFlag
         {
             foreach (CtfCharacter c in player.Characters.Where(c => c.NeedsToRespawn))
             {
-                System.Random random = new System.Random(MatchInfo.Settings.Seed + Turn * 1000 + c.Id);
-                List<BlockmapNode> nodes = player.GetRespawnNodes(c);
-                new Action_UseAbility(c, AbilityDefOf.Respawn, target: null) { ChosenNode = nodes[random.Next(nodes.Count)] }.Perform();
+                BlockmapNode node = ChooseRandomly(c, () => player.GetRespawnNodes(c).RandomElement());
+                new Action_UseAbility(c, AbilityDefOf.Respawn, target: null) { ChosenNode = node }.Perform();
             }
         }
 
@@ -1216,14 +1239,8 @@ namespace CaptureTheFlag
         }
         public void AddItemInDevMode(CtfCharacter character, EntityDef itemDef)
         {
-            CtfItem item = character.Opponent.Flag;
-            if (itemDef != EntityDefOf.Flag)
-            {
-                item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false);
-                RegisterItem(item);
-                item.OnMatchReady(this);
-            }
-            World.AddToInventory(item, character, updateWorld: false);
+            if (itemDef == EntityDefOf.Flag) World.AddToInventory(character.Opponent.Flag, character, updateWorld: false);
+            else GiveNewItem(character, itemDef);
 
             foreach (CtfCharacter c in Characters) c.UpdatePossibleActions(); // Without the flag zone, others can go to more nodes too
             if (SelectedCharacter == character) RefreshSelectedCharacter();

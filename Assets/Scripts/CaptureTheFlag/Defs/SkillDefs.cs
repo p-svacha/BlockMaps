@@ -51,10 +51,10 @@ namespace CaptureTheFlag
                     Group = SkillGroup.General,
                     LevelDescriptions = new()
                     {
-                        "Can't interact with items or objects",
-                        "Can carry, throw and consume items",
-                        $"Can also use equipment, all items & doors, throws {THROWING_APTITUDE[2]}x as far",
-                        $"Items & doors cost half, throws {THROWING_APTITUDE[3]}x as far",
+                        "Can't use anything",
+                        "Only basic items",
+                        $"All items & doors, {THROWING_APTITUDE[2]}x throw",
+                        $"Half the cost, {THROWING_APTITUDE[3]}x throw",
                     },
                 },
 
@@ -98,9 +98,9 @@ namespace CaptureTheFlag
                     LevelDescriptions = new()
                     {
                         "Unable to climb",
-                        "Only easy things like ladders",
-                        $"Up to medium difficulty, {CLIMBING_APTITUDE[2]}x as fast",
-                        $"Everything climbable, {CLIMBING_APTITUDE[3]}x as fast",
+                        "Easy things like ladders",
+                        $"Medium things, {CLIMBING_APTITUDE[2]}x speed",
+                        $"Everything, {CLIMBING_APTITUDE[3]}x speed",
                     },
                 },
 
@@ -113,9 +113,9 @@ namespace CaptureTheFlag
                     LevelDescriptions = new()
                     {
                         "Only flat ground",
-                        $"Slopes up to {MAX_SLOPE[1]}, stairs up to {MAX_STAIR_SLOPE[1]}",
-                        $"Slopes up to {MAX_SLOPE[2]}, stairs up to {MAX_STAIR_SLOPE[2]}, slowed down 1/3 less",
-                        $"Slopes up to {MAX_SLOPE[3]}, stairs up to {MAX_STAIR_SLOPE[3]}, slowed down 2/3 less",
+                        "Gentle slopes",
+                        $"Steep slopes, {100f - 100f / ROUGH_GROUND_APTITUDE[2]:0}% less slowdown",
+                        $"Very steep, {100f - 100f / ROUGH_GROUND_APTITUDE[3]:0}% less slowdown",
                     },
                 },
             };

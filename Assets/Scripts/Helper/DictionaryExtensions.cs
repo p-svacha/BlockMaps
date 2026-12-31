@@ -24,12 +24,17 @@ public static class DictionaryExtensions
         float probabilitySum = weightDictionary.Sum(x => x.Value);
         float rng = Random.Range(0, probabilitySum);
         float tmpSum = 0;
+        TKey lastElement = default;
         foreach (var kvp in weightDictionary)
         {
+            if (kvp.Value <= 0) continue;
+
             tmpSum += kvp.Value;
+            lastElement = kvp.Key;
             if (rng < tmpSum)
                 return kvp.Key;
         }
+        if (tmpSum > 0) return lastElement; // The random value can be exactly the sum
         throw new System.Exception("No element selected. Check the dictionary for valid weights.");
     }
 }

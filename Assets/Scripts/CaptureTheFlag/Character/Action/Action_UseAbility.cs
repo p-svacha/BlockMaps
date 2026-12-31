@@ -68,6 +68,13 @@ namespace CaptureTheFlag
                 InteractionCategory requiredInteraction = Def.Ability.GetRequiredInteraction(Character, Target);
                 if (Character.InteractionSkill < requiredInteraction) return $"Needs {SkillDefOf.Interaction.LabelCap} {(int)requiredInteraction}";
 
+                // Cooldown
+                if (Def.CooldownModifier != null && Character.HasModifier(Def.CooldownModifier))
+                {
+                    int turnsLeft = Character.GetModifier(Def.CooldownModifier).TurnsLeft;
+                    return $"Can be used again in {turnsLeft} {(turnsLeft == 1 ? "turn" : "turns")}";
+                }
+
                 // Ability-specific
                 string reason = Def.Ability.GetUnavailableReason(Character, Target);
                 if (reason != null) return reason;
@@ -78,6 +85,7 @@ namespace CaptureTheFlag
 
         protected override void OnStartPerform()
         {
+            if (Def.CooldownModifier != null) Character.AddModifier(Def.CooldownModifier, Def.CooldownTurns);
             Def.Ability.Perform(Character, Target, ChosenNode, callback: EndAction);
         }
 

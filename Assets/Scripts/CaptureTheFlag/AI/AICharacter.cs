@@ -20,6 +20,7 @@ namespace CaptureTheFlag.AI
         private const float USE_ITEM_CHANCE_EACH_TURN = 0.6f;
         private const float SWAP_ITEM_CHANCE_EACH_TURN = 0.7f;
         private const float CLOSE_DOOR_CHANCE_EACH_TURN = 0.7f;
+        private const float SCAVENGE_CHANCE_EACH_TURN = 0.7f;
         private const float MIN_ITEM_DISTANCE = 10; // Path cost
         private const float MAX_ITEM_DISTANCE = 30;
         private const float NEW_COURAGE_CHANCE_EACH_TURN = 0.15f;
@@ -72,6 +73,11 @@ namespace CaptureTheFlag.AI
         public bool WantsToCloseDoors { get; private set; }
 
         /// <summary>
+        /// If this character searches for an item this turn when it's possible and safe. Is decided at the start of each turn.
+        /// </summary>
+        public bool WantsToScavenge { get; private set; }
+
+        /// <summary>
         /// The path cost up to which this character goes to items. Is decided at the start of each turn.
         /// </summary>
         public float ItemDistance { get; private set; }
@@ -114,6 +120,7 @@ namespace CaptureTheFlag.AI
             WantsToUseItem = Random.value < USE_ITEM_CHANCE_EACH_TURN;
             WantsToSwapItem = Random.value < SWAP_ITEM_CHANCE_EACH_TURN;
             WantsToCloseDoors = Random.value < CLOSE_DOOR_CHANCE_EACH_TURN;
+            WantsToScavenge = Random.value < SCAVENGE_CHANCE_EACH_TURN;
             ItemDistance = Random.Range(MIN_ITEM_DISTANCE, MAX_ITEM_DISTANCE);
             if (Random.value < NEW_COURAGE_CHANCE_EACH_TURN) Courage = Random.value;
 

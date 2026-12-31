@@ -8,6 +8,7 @@ namespace CaptureTheFlag
     public static class AbilityDefs
     {
         private const string IconPath = "CaptureTheFlag/ActionIcons/";
+        private const int SCAVENGE_COOLDOWN = 5;
 
         public static List<AbilityDef> GetDefs()
         {
@@ -91,6 +92,19 @@ namespace CaptureTheFlag
 
                 new AbilityDef()
                 {
+                    DefName = "Scavenge",
+                    Label = "scavenge",
+                    Description = $"Find a random item to carry.\n\nOnly in enemy territory, every {SCAVENGE_COOLDOWN} turns.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Scavenge"),
+                    AbilityClass = typeof(Ability_Scavenge),
+                    Cost = 6f,
+                    IsSpecial = true,
+                    CooldownModifier = ModifierDefOf.Scavenged,
+                    CooldownTurns = SCAVENGE_COOLDOWN,
+                },
+
+                new AbilityDef()
+                {
                     DefName = "Rest",
                     Label = "rest",
                     Description = "Do nothing for the whole turn to regain double energy.",
@@ -135,6 +149,7 @@ namespace CaptureTheFlag
         public static AbilityDef ThrowItem;
         public static AbilityDef PlaceFlag;
         public static AbilityDef UseItem;
+        public static AbilityDef Scavenge;
         public static AbilityDef Rest;
         public static AbilityDef Respawn;
     }

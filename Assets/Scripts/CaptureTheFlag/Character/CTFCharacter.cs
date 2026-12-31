@@ -488,6 +488,7 @@ namespace CaptureTheFlag
         public List<Entity> GetAbilityTargets(AbilityDef def)
         {
             if (!CanAct || def.IsForOutsideWorld == IsInWorld) return new List<Entity>();
+            if (def.IsSpecial && !CtfComp.HasSpecialAbility(def)) return new List<Entity>();
 
             return def.Ability.GetTargets(this);
         }

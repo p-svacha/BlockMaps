@@ -140,11 +140,12 @@ namespace CaptureTheFlag
             EntityDef yaroslava = new EntityDef(HumanBase)
             {
                 DefName = "Human6",
-                Label = "Jumper",
-                Description = "Very skilled with items and throws them extremely far."
+                Label = "Scavenger",
+                Description = "Finds items in enemy territory, uses them for less and throws them far."
             };
             yaroslava.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Interaction] = 3;
             yaroslava.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 2;
+            yaroslava.GetCompProperties<CompProperties_CtfCharacter>().SpecialAbilities.Add(AbilityDefOf.Scavenge);
 
             EntityDef blotto = new EntityDef(DogBase)
             {

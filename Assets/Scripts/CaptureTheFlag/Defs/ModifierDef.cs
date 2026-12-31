@@ -142,6 +142,19 @@ namespace CaptureTheFlag
 
                 new ModifierDef()
                 {
+                    DefName = "TrekkingPoles",
+                    Label = "Trekking Poles",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "TrekkingPoles"),
+                    SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Hiking, 1 } },
+                    Attachment = new AttachmentProperties()
+                    {
+                        Model = Resources.Load<GameObject>("CaptureTheFlag/Models/Equipment/TrekkingPoles"),
+                        Point = AttachmentPointType.Feet,
+                    },
+                },
+
+                new ModifierDef()
+                {
                     DefName = "XRayGlasses",
                     Label = "X-Ray Glasses",
                     Description = "Sees invisible things and through walls.",
@@ -224,6 +237,15 @@ namespace CaptureTheFlag
                     EndEffect = character => character.MoveOutOfOwnFlagZone(),
                     PreventsTagging = true,
                 },
+
+                new ModifierDef()
+                {
+                    DefName = "Scavenged",
+                    Label = "scavenged",
+                    Description = "Can't scavenge again yet.",
+                    UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Scavenge"),
+                    Sentiment = Sentiment.Neutral,
+                },
             };
         }
     }
@@ -236,6 +258,7 @@ namespace CaptureTheFlag
         public static ModifierDef Carrot;
         public static ModifierDef Banana;
         public static ModifierDef RunningShoes;
+        public static ModifierDef TrekkingPoles;
         public static ModifierDef XRayGlasses;
         public static ModifierDef Invisible;
         public static ModifierDef Visible;
@@ -243,5 +266,6 @@ namespace CaptureTheFlag
         public static ModifierDef CarryingFlag;
         public static ModifierDef HoldingOwnFlag;
         public static ModifierDef InOwnFlagZone;
+        public static ModifierDef Scavenged;
     }
 }

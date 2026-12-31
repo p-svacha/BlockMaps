@@ -30,7 +30,6 @@ Todo's for [[Capture The Flag]].
 	- **Carried**: Items that work while being in the carry slot.
 		- **name tbd**: (rare) Auto-used (not dropped!) when going to jail to instantly respawn next turn.
 	- **Equipment**: Items that are worn by the character and visible.
-		- **Trekking Poles**: (rare) +1 Hiking
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
@@ -54,7 +53,6 @@ Todo's for [[Capture The Flag]].
 			- from outside it has the color of the occupier (gaia when none)
 
 ## Items
-- New items spawn during the match (maybe every 10 turns, less than at start), with notification
 - Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
 	- min, max is removed by a constant given by this frequency. current is medium
 - give items a visual effect
@@ -76,11 +74,18 @@ Todo's for [[Capture The Flag]].
 
 ## Neutral Entities
 Things in the world that are part of map generation, but can be interact with in an interesting manner
-- Tent item could maybe already spawn as a pitched tent, and be usable from start, but also packable to carry as item
+- Tent item:
+	- Could maybe already spawn as a pitched tent, and be usable from start, but also packable to carry as item
+	- Would spawn randomly in forest with low spawn rate (so on avg 1-2 on medium map, but not limits enforced for variety)
 - Neutral characters like wolves (count as dogs)
 	- would require a new "Neutral Turn", that is active  in both singleplayer and multiplayer AFTER player and NPC turn.
 	- Wander randomly
 	- Convert them for 5 turns when throwing any kind of consumable at them (10 if it is a treat or zauberläckerli)
+- Selecta Automat:
+	- Can be interacted with to drop a random item on tile on front of it.
+	- Cooldown of 5 turns.
+	- small chance to spawn next to walls inside or outside shack in forest
+		- Chance applied per shack
 
 ## UI / UX
 - Small note next to the mouse when hovering a node that can't be reached because of a missing skill, like "Can't swim" or "Too steep"
@@ -96,10 +101,6 @@ Things in the world that are part of map generation, but can be interact with in
 - Jump over gaps (needs new jumping transition type in framework, pathfinding support)
 
 ## Characters
-- Replace the Jumper with the Scavenger (decided)
-	- Ability "Scavenge": get a random item for the carry slot (never equipment), with the normal rarities
-	- Only in enemy territory and with an empty carry slot
-	- Costs 6 AP, can be used again after 5 turns
 
 ## Maps
 - Desert: sometimes slopes and cliffs cut characters with Hiking 1 off from most of the map (1 of 5 tested maps)

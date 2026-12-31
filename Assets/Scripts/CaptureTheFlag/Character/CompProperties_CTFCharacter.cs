@@ -22,6 +22,11 @@ namespace CaptureTheFlag
         /// </summary>
         public Dictionary<SkillDef, int> SkillLevels { get; init; } = new();
 
+        /// <summary>
+        /// The abilities with IsSpecial that this character can use.
+        /// </summary>
+        public List<AbilityDef> SpecialAbilities { get; init; } = new();
+
         public override bool Validate(EntityDef parent)
         {
             foreach (SkillDef skill in DefDatabase<SkillDef>.AllDefs)
@@ -42,6 +47,7 @@ namespace CaptureTheFlag
                 MaxActionPoints = this.MaxActionPoints,
                 MaxEnergy = this.MaxEnergy,
                 SkillLevels = this.SkillLevels.ToDictionary(x => x.Key, x => x.Value),
+                SpecialAbilities = this.SpecialAbilities.ToList(),
             };
         }
     }

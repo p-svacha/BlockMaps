@@ -1,6 +1,7 @@
 using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using static BlockmapFramework.GlobalEntityDefs;
 
@@ -119,6 +120,23 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Equipment,
                             Rarity = ItemRarityDefOf.Rare,
                             GivenModifier = ModifierDefOf.RunningShoes,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_TrekkingPoles",
+                    Label = "Trekking Poles",
+                    Description = "+1 Hiking",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "TrekkingPoles"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Equipment,
+                            Rarity = ItemRarityDefOf.Rare,
+                            GivenModifier = ModifierDefOf.TrekkingPoles,
                         },
                     },
                 },
@@ -247,6 +265,20 @@ namespace CaptureTheFlag
                 },
             };
         }
+
+        /// <summary>
+        /// Returns a random item, optionally only one for the given slot. The rarity is chosen first, so that the amount of items per rarity doesn't matter.
+        /// </summary>
+        public static EntityDef GetRandomItem(ItemSlot? slot = null)
+        {
+            Dictionary<ItemRarityDef, List<EntityDef>> itemsByRarity = DefDatabase<EntityDef>.AllDefs
+                .Where(d => d.HasCompProperties<CompProperties_CtfItem>())
+                .Where(d => slot == null || d.GetCompProperties<CompProperties_CtfItem>().Category.Slot == slot)
+                .GroupBy(d => d.GetCompProperties<CompProperties_CtfItem>().Rarity)
+                .ToDictionary(g => g.Key, g => g.ToList());
+            ItemRarityDef rarity = itemsByRarity.Keys.ToDictionary(r => r, r => r.Commonness).GetWeightedRandomElement();
+            return itemsByRarity[rarity].RandomElement();
+        }
     }
 
     public static partial class EntityDefOf
@@ -256,6 +288,7 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_Banana;
         public static EntityDef CtfItem_EnergyDrink;
         public static EntityDef CtfItem_RunningShoes;
+        public static EntityDef CtfItem_TrekkingPoles;
         public static EntityDef CtfItem_XRayGlasses;
         public static EntityDef CtfItem_CamouflageCloak;
         public static EntityDef CtfItem_ColorTrap;

@@ -40,6 +40,10 @@ namespace CaptureTheFlag
             Character = character;
 
             TitleText.text = character.LabelCap;
+            TitleText.textWrappingMode = TextWrappingModes.NoWrap; // Long names get smaller instead
+            TitleText.fontSizeMin = 10f;
+            TitleText.fontSizeMax = TitleText.fontSize;
+            TitleText.enableAutoSizing = true;
             JailTimeColor = JailTimeText.color;
             BackgroundColor = SelectionButton.image.color;
             PreviewImage.sprite = character.Avatar;
