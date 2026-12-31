@@ -449,7 +449,6 @@ namespace BlockmapFramework
                 GameObject stateColliderObject = new GameObject($"visionCollider_state{i}");
                 stateColliderObject.layer = World.Layer_EntityVisionCollider;
                 stateColliderObject.transform.SetParent(VisionColliderObject.transform);
-                stateColliderObject.transform.localPosition = States.GetOffset(i);
                 stateColliderObject.transform.localRotation = States.GetRotation(i);
                 AddVisionColliders(stateColliderObject, i);
             }
@@ -1480,6 +1479,10 @@ namespace BlockmapFramework
         public void UpdateVisionColliderPosition()
         {
             VisionColliderObject.transform.position = BaseWorldPosition;
+            if (States != null)
+            {
+                for (int i = 0; i < States.Props.States.Count; i++) VisionColliderObject.transform.GetChild(i).localPosition = States.GetOffset(i); // Can depend on the node
+            }
 
             if (States == null && Dimensions.x == 1 && Dimensions.z == 1 && Def.VisionColliderType != VisionColliderType.MeshCollider) VisionColliderObject.transform.rotation = Quaternion.Euler(Vector3.zero);
             else VisionColliderObject.transform.rotation = BaseWorldRotation;

@@ -244,6 +244,7 @@ namespace CaptureTheFlag
                         RenderType = EntityRenderType.StandaloneModel,
                         Model = Resources.Load<GameObject>(EntityModelPath + "flag/flag_fbx"),
                         PlayerColorMaterialIndex = 1,
+                        PositionType = PositionType.CenterPoint,
                     },
                     Components = new List<CompProperties>()
                     {
@@ -258,7 +259,7 @@ namespace CaptureTheFlag
                             States = new List<EntityState>()
                             {
                                 new EntityState() { Label = "placed" },
-                                new EntityState() { Label = "dropped", Rotation = new Vector3(75f, 0f, 0f) },
+                                new EntityState() { Label = "dropped", Rotation = new Vector3(75f, 0f, 0f), PositionType = PositionType.HighestPoint },
                             },
                         },
                     },

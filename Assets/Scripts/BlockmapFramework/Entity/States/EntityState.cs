@@ -27,6 +27,11 @@ namespace BlockmapFramework
         public Vector3 Offset { get; init; } = Vector3.zero;
 
         /// <summary>
+        /// How the altitude of the model is chosen in this state, if it is not the PositionType from the EntityRenderProperties. The offset is added to it.
+        /// </summary>
+        public PositionType? PositionType { get; init; } = null;
+
+        /// <summary>
         /// The shape the entity has in this state, if it is not the one from the EntityDef. Only the blocked parts can be different.
         /// </summary>
         public EntityShape Shape { get; init; } = null;
@@ -44,6 +49,7 @@ namespace BlockmapFramework
             Label = orig.Label;
             Rotation = orig.Rotation;
             Offset = orig.Offset;
+            PositionType = orig.PositionType;
             Shape = orig.Shape == null ? null : new EntityShape(orig.Shape);
         }
     }

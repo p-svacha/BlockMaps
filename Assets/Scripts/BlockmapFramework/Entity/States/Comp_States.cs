@@ -112,11 +112,13 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns how far the entity is moved in the given state, relative to its normal position and world rotation.
+        /// Returns how far the entity is moved in the given state, relative to its normal position and world rotation. Includes the difference if the state has its own PositionType.
         /// </summary>
         public Vector3 GetOffset(int state)
         {
             Vector3 offset = Props.States[state].Offset;
+            PositionType? positionType = Props.States[state].PositionType;
+            if (positionType != null) offset.y += EntityManager.GetWorldPosition(entity.Def, World, entity.OriginNode, entity.Rotation, entity.Height, entity.IsMirrored, positionType.Value).y - entity.BaseWorldPosition.y;
             return new Vector3(entity.IsMirrored ? offset.x : -offset.x, offset.y, -offset.z); // Models look south when their rotation is N
         }
 

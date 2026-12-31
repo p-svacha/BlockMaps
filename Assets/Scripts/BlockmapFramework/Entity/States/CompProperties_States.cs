@@ -27,6 +27,7 @@ namespace BlockmapFramework
             if (States.Count < 2) parent.ThrowValidationError("Entities with states need at least 2 of them.");
             if (States.Any(s => s.Label == "")) parent.ThrowValidationError("All states of an entity need a label.");
             if (parent.RenderProperties.RenderType != EntityRenderType.StandaloneModel && parent.RenderProperties.RenderType != EntityRenderType.StandaloneGenerated) parent.ThrowValidationError("Entities with states must have standalone rendering.");
+            if (States.Any(s => s.PositionType == PositionType.Custom)) parent.ThrowValidationError("The PositionType of a state can not be Custom.");
             foreach (EntityState state in States.Where(s => s.Shape != null))
             {
                 if (parent.Impassable) parent.ThrowValidationError("The states of an impassable entity can not have an own shape, since it already blocks everything.");

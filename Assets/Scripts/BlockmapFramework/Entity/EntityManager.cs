@@ -101,8 +101,16 @@ namespace BlockmapFramework
         /// </summary>
         public static Vector3 GetWorldPosition(EntityDef def, World world, BlockmapNode originNode, Direction rotation, int entityHeight, bool isMirrored)
         {
+            return GetWorldPosition(def, world, originNode, rotation, entityHeight, isMirrored, def.RenderProperties.PositionType);
+        }
+
+        /// <summary>
+        /// Same, but with the given PositionType instead of the one from the EntityDef.
+        /// </summary>
+        public static Vector3 GetWorldPosition(EntityDef def, World world, BlockmapNode originNode, Direction rotation, int entityHeight, bool isMirrored, PositionType positionType)
+        {
             // Validate
-            if (def.RenderProperties.PositionType == PositionType.Custom) throw new System.Exception("PositionType is set to custom. This function handles the default positioning types.");
+            if (positionType == PositionType.Custom) throw new System.Exception("PositionType is set to custom. This function handles the default positioning types.");
 
             // Take 2d center of entity as x/z position
             Vector3Int dimensions = GetTranslatedDimensions(def, rotation);
@@ -116,16 +124,16 @@ namespace BlockmapFramework
 
             // Calculate y position based on PositionType
             float y = 0;
-            if (def.RenderProperties.PositionType == PositionType.LowestPoint)
+            if (positionType == PositionType.LowestPoint)
             {
                 y = occupiedNodes.Min(n => n.BaseWorldAltitude);
             }
-            if (def.RenderProperties.PositionType == PositionType.CenterPoint)
+            if (positionType == PositionType.CenterPoint)
             {
                 // Only works properly for 1x1 entities
                 y = occupiedNodes.First().MeshCenterWorldPosition.y;
             }
-            if (def.RenderProperties.PositionType == PositionType.HighestPoint)
+            if (positionType == PositionType.HighestPoint)
             {
                 y = occupiedNodes.Max(n => n.MaxWorldAltitude);
             }
