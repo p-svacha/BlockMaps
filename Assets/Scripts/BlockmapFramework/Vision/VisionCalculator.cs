@@ -340,13 +340,27 @@ namespace BlockmapFramework
 
                 foreach (BlockmapNode node in e.OccupiedNodes)
                 {
-                    foreach (WallColumn column in World.GetWallColumns(node.WorldCoordinates))
+                    foreach (WallColumn column in GetWallColumnsNextTo(node.WorldCoordinates))
                     {
                         if (column.Walls[0].IsBlockWall) continue; // Already visible because of the node in front of them
                         if (column.MaxAltitude >= node.BaseAltitude && column.MinAltitude <= e.MaxAltitude) Vision.AddVisibleWallColumn(column);
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Returns all wall columns on the given coordinate and the ones of adjacent coordinates that stand on the shared border.
+        /// </summary>
+        private List<WallColumn> GetWallColumnsNextTo(Vector2Int worldCoordinates)
+        {
+            List<WallColumn> columns = new List<WallColumn>(World.GetWallColumns(worldCoordinates));
+            foreach (Direction side in HelperFunctions.GetSides())
+            {
+                Direction oppositeSide = HelperFunctions.GetOppositeDirection(side);
+                columns.AddRange(World.GetWallColumns(HelperFunctions.GetCoordinatesInDirection(worldCoordinates, side)).Where(c => c.Side == oppositeSide));
+            }
+            return columns;
         }
 
         #endregion

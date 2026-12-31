@@ -7,7 +7,7 @@ Everything has one of three states for each [[Actor]]:
 The **vision mode** decides how entities see. The [[World]] has one, and each [[Entity]] can override it with its own.
 - **Off**: everything is always visible for everyone, nothing is calculated or remembered. Only possible for the whole world.
 - **SingleRay**: one ray to the center of each [[Node]], entity and [[Wall Column]] in vision range.
-- **MultiRay** (default): if something was missed, the entity looks again. First it leans over the edges of its node, which also works around corners. Then it looks at other points, like the corners of a node, the head and feet of a character or the sides of a hedge. Walls right behind a visible tree or rock are visible too.
+- **MultiRay** (default): if something was missed, the entity looks again. First it leans over the edges of its node, which also works around corners. Then it looks at other points, like the corners of a node, the head and feet of a character or the sides of a hedge. Walls right next to a visible tree or rock are visible too, also the ones that belong to the neighbouring node.
 - **XRay**: everything in vision range is visible, also through walls.
 
 A ray only decides about the one thing it is aimed at: it's visible if nothing in between blocks vision. Other things the ray passes or hits are not revealed. So what stands behind you never gives you away.
