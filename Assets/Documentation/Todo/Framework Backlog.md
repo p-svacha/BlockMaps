@@ -146,8 +146,3 @@ One general system for everything that a [[Moving Entity]] can use to change its
 - Water shader (very small transparency, moving, foam when hitting terrain)
 - Water flowing in one direction
 - Waterfall
-
-## Possible project ideas with the framework
-- EcosystemSimulation3D
-- Solo/Squad RPG (like CDDA)
-- Ironmon-like roguelike

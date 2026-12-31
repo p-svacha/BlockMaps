@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/Capture The Flag/Items/Carrot.md",
+                "file": "Todo/Block Editor Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Carrot"
+              "title": "Block Editor Backlog"
             }
           }
         ]
@@ -102,7 +102,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Projects/Capture The Flag/Items/Carrot.md",
+                "file": "Todo/Block Editor Backlog.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -121,7 +121,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Projects/Capture The Flag/Items/Carrot.md",
+                "file": "Todo/Block Editor Backlog.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -164,7 +164,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Projects/Capture The Flag/Items/Carrot.md",
+                "file": "Todo/Block Editor Backlog.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -193,11 +193,16 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Todo/Framework Backlog.md",
+    "Todo/Project Ideas.md",
+    "Projects/The Thorium Challenge/The Thorium Challenge.md",
+    "Todo/CTF Backlog.md",
+    "Todo/Block Editor Backlog.md",
+    "Projects/Capture The Flag/Items/Carrot.md",
     "Projects/Capture The Flag/Items/Camera.md",
     "Projects/Capture The Flag/Items/Bear Trap.md",
     "Projects/Capture The Flag/Items/Banana.md",
     "Projects/Capture The Flag/Items/Apple.md",
-    "Todo/CTF Backlog.md",
     "Untitled.md",
     "Projects/Capture The Flag/Item.md",
     "Untitled.md.meta",
@@ -206,7 +211,6 @@
     "Consumable.md",
     "Projects/Capture The Flag/Item/Item Types.md",
     "Projects/Capture The Flag/Item",
-    "Projects/Capture The Flag/Items/Carrot.md",
     "Projects/Capture The Flag/Items/Camouflage Cloak.md",
     "Projects/Capture The Flag/Items/Color Trap.md",
     "Projects/Capture The Flag/Items.meta",
@@ -225,9 +229,6 @@
     "Projects/Capture The Flag/Items/Jail Trap.md",
     "Projects/Capture The Flag/Items/Flag.md",
     "Projects/Capture The Flag/Items/Energy Drink.md",
-    "Projects/Capture The Flag/Items/Dog Treat.md",
-    "Todo/Framework Backlog.md",
-    "Todo/Block Editor Backlog.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

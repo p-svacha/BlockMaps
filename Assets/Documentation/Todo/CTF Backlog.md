@@ -61,6 +61,8 @@ Todo's for [[Capture The Flag]].
 	- The CTF map generator will then look at every node with tag CTF_ITEMSPAWN and group them by {groupid} and spawn 1 item per group.
 	- For example if you want a room to always spawn an item, tag all nodes in the room with CTF_ITEMSPAWN_room05
 	- Or if you want that a specific node always has an item, just give it a unique groupid
+	- Use in existing map generators
+	- This doesn't replace the current system or frequency, but is rather an extension to it, and the two systems should work well together
 - Give Color trap own modifier with same effect, but one that also has a visual effect (like color splatters on them)
 
 ## Modifiers
@@ -118,33 +120,39 @@ Things in the world that are part of map generation, but can be interact with in
 - Add option to apply any modifier to a character
 
 ## Maps
-- Desert: sometimes slopes and cliffs cut characters with Hiking 1 off from most of the map (1 of 5 tested maps)
-- Make the maps more interesting in general, with more work on the map generators
-- Port
-	- many containers
-	- water part
-	- bigger halls
-	- open spaces
-	- reference: PUBG Erangel - Georgepol container port
-- Caste ruins:
-	- inspired by ruine farnsburg
-	- Mix of inside and outside areas
-- Brutalist structure:
-	- non-realistic concrete structures
-	- hard edges
-	- stairs
-	- many layers
-	- inspired by old video games
-- Farm:
-	- Many crop fields with paths and/or tree lines between them
-	- Crops that can be moved through but reduce vision (i.e. corn)
-	- Big farm building somewhere in neutral area
-- Dungeon:
-	- inspired by fallout tactics, binding of isaac
-	- just random rooms stitched together
-- MegaRandom:
-	- just repeats different world modifiers from other generators
-	- some restrctions (i.e. in first step just terrain modifiers, then entity modifiers, then buildings, etc.)
+- Forest map is in a really good place and should act as an example of how other maps should be
+- Generally note down some points/rules/philosophy regarding map design:
+	- Each map should have at least some opportunities for each specialist (water, climbables, fast surfaces and slow surfaces, interactables, etc.)
+	- There should be a good balance between open areas and more narrow passages or chokepoints.
+	- Verticality is very fun, but also makes things less readable. A nice balance should be struck here too.
+	- Assymetry is allowed and even in encouraged. To me, exploration, discovery and variety is more important than full fairness or "competitiveness", it's a game for fun.
+	- All the above points are just guidelines, not strict rules! Everything is allowed, each map should still have its own quirks and identity, the points above are just things that were confirmed to be fun on the forest map, but that doesn't mean other designs can't work too. Always experiment with different approaches and ideas.
+- Then settle for 1 new map type and try to make 2nd really good generator. Some ideas for new maps:
+	- Port
+		- many containers
+		- water part
+		- bigger halls
+		- open spaces
+		- reference: PUBG Erangel - Georgepol container port
+	- Caste ruins:
+		- inspired by ruine farnsburg
+		- Mix of inside and outside areas
+	- Brutalist structure:
+		- non-realistic concrete structures
+		- hard edges
+		- stairs
+		- many layers
+		- inspired by old video games
+	- Farm:
+		- Many crop fields with paths and/or tree lines between them
+		- Crops that can be moved through but reduce vision (i.e. corn)
+		- Big farm building somewhere in neutral area
+	- Dungeon:
+		- inspired by fallout tactics, binding of isaac
+		- just random rooms stitched together
+	- MegaRandom:
+		- just repeats different world modifiers and features from other generators
+		- some restrctions (i.e. in first step just terrain modifiers, then entity modifiers, then buildings, etc.)
 
 ## Bots
 - Add a way to let bot play vs bot and watch the match. Basically with vision toggle that is already in devmode, but also without devmode needing to be enabled. devmode would still be required to see the "thought process" tooltip behind bots.
