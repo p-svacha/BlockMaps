@@ -656,8 +656,12 @@ namespace CaptureTheFlag
                 else World.SetActiveVisionActor(LocalPlayer.Actor);
             }
 
-            // Esc - Menu (while choosing a node for an ability, it only cancels that)
-            if (Input.GetKeyDown(KeyCode.Escape) && Targeting == null && IsLoaded) UI.MatchMenu.Toggle();
+            // Esc - Menu (while a context menu is open or while choosing a node for an ability, it only cancels that)
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (ContextMenu.Instance.IsShown) ContextMenu.Instance.Hide();
+                else if (Targeting == null && IsLoaded) UI.MatchMenu.Toggle();
+            }
 
             if (IsMatchRunning) HandleDisplayInputs();
 

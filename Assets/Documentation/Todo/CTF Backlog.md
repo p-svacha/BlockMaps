@@ -1,9 +1,7 @@
 Todo's for [[Capture The Flag]].
 
 ## Next Up (playtest notes, in this order)
-- **1. Abilities and context menu**
-	- Same abilities (Drop with two items, Consume from hand and ground) share one button, which opens a context menu to choose
-	- Context menu: bigger text, more margin, right click to dismiss
+- **1. Ability cooldowns**
 	- Cooldowns are a part of abilities instead of a modifier, with the turns left in a small tab on top of the greyed out button
 - **2. Small cleanups**
 	- X-Ray Glasses give a general "X-Ray Vision" modifier, the glasses model belongs to the item
@@ -116,6 +114,12 @@ Things in the world that are part of map generation, but can be interact with in
 		- it has less identity than other skills
 		- it would avoid those with hiking 1 getting stuck in maps
 		- removing it would lead to a nice 3 utility skills + 3 movement skills
+
+## Map Generator
+- In all spawn types, as a general rule, try to spread them out a little
+	- not sure what best way to implement is
+		- ensure minimum distance? could lead to more errors
+		- check different nodes per try and take the one furthest away from everyone so far? could work
 
 ## Maps
 - Desert: sometimes slopes and cliffs cut characters with Hiking 1 off from most of the map (1 of 5 tested maps)

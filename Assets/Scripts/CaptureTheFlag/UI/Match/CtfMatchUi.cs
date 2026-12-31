@@ -352,13 +352,14 @@ namespace CaptureTheFlag.UI
             // Character Label
             c.UI_Label.SetSelected(true);
 
-            // Abilities
+            // Abilities, the ones that would look the same share a button
+            ContextMenu.Instance.Hide(); // Its abilities can be outdated
             AbilitiesContainer.SetActive(true);
             HelperFunctions.DestroyAllChildredImmediately(AbilitiesContainer);
-            foreach (Action_UseAbility ability in c.ShownAbilities)
+            foreach (IGrouping<(AbilityDef, Sprite), Action_UseAbility> abilities in c.ShownAbilities.GroupBy(a => (a.Def, a.Icon)))
             {
                 UI_CharacterAction actionBtn = Instantiate(CharacterActionButtonPrefab, AbilitiesContainer.transform);
-                actionBtn.Init(ability);
+                actionBtn.Init(abilities.ToList());
             }
         }
         public void DeselectCharacter(CtfCharacter c)
@@ -366,6 +367,7 @@ namespace CaptureTheFlag.UI
             if (CharacterSelection.TryGetValue(c, out UI_CharacterSelectionPanel panel)) panel.SetSelected(false);
             CharacterInfo.gameObject.SetActive(false);
             AbilitiesContainer.SetActive(false);
+            ContextMenu.Instance.Hide();
             c.UI_Label.SetSelected(false);
         }
 
@@ -447,6 +449,7 @@ namespace CaptureTheFlag.UI
         public void ShowEndGameScreen(string text)
         {
             MatchMenu.Hide();
+            ContextMenu.Instance.Hide();
             GameOverPanel.gameObject.SetActive(true);
             GameOverPanel.Text.text = text;
         }

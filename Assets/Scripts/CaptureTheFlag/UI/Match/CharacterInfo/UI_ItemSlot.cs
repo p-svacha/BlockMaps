@@ -76,37 +76,28 @@ namespace CaptureTheFlag.UI
         private string GetRequirementText(InteractionCategory interaction) => UiColors.SetColor($"Needs {SkillDefOf.Interaction.LabelCap} {(int)interaction}", UiColors.NOT_INTERACTABLE);
 
         /// <summary>
-        /// Shows all available abilities that have something to do with this slot. In dev mode, an item can be added if it is empty.
+        /// Shows all abilities that have something to do with this slot. In dev mode, an item can be added if it is empty.
         /// </summary>
         private void OnClick()
         {
             CtfCharacter character = Match.SelectedCharacter;
             if (character == null) return;
 
-            List<ContextMenuOption> options = new List<ContextMenuOption>();
-            foreach (Action_UseAbility ability in character.ShownAbilities)
-            {
-                if (ability.Target is CtfItem item && item.Slot == Slot && ability.CanPerformNow()) options.Add(new ContextMenuOption(ability.Label, () => PerformItemAbility(ability)));
-            }
+            List<ContextMenuOption> additionalOptions = new List<ContextMenuOption>();
             if (Match.CanAddItemInDevMode(character, Slot))
             {
                 foreach (EntityDef itemDef in DefDatabase<EntityDef>.AllDefs.Where(d => d.HasCompProperties<CompProperties_CtfItem>() && d.GetCompProperties<CompProperties_CtfItem>().Category.Slot == Slot))
                 {
                     if (itemDef == EntityDefOf.Flag && !character.Opponent.Flag.IsInWorld) continue; // Someone holds it
-                    options.Add(new ContextMenuOption($"Add {itemDef.LabelCapWord}", () => AddItem(character, itemDef)));
+                    additionalOptions.Add(new ContextMenuOption($"Add {itemDef.LabelCapWord}", () => AddItem(character, itemDef)));
                 }
             }
-            if (options.Count > 0) ContextMenu.Instance.Show(options);
+            AbilityMenu.Show(character.ShownAbilities.Where(a => a.Target is CtfItem item && item.Slot == Slot).ToList(), additionalOptions);
         }
 
         private void AddItem(CtfCharacter character, EntityDef itemDef)
         {
             if (Match.CanAddItemInDevMode(character, Slot)) Match.AddItemInDevMode(character, itemDef);
-        }
-
-        private void PerformItemAbility(Action_UseAbility ability)
-        {
-            if (ability.CanPerformNow()) Match.UseAbility(ability);
         }
     }
 }
