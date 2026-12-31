@@ -6,8 +6,23 @@ using UnityEngine;
 
 namespace CaptureTheFlag
 {
+    /// <summary>
+    /// Everything that can be chosen in the game setup.
+    /// </summary>
     public class MatchSettings
     {
+        // Selections when entering the game setup for the first time in a session
+        private const int DEFAULT_WORLD_GENERATOR_DROPDOWN_INDEX = 1; // Forest
+        private const int DEFAULT_WORLD_SIZE_DROPDOWN_INDEX = 3; // Standard
+        private const int DEFAULT_SPAWN_TYPE_DROPDOWN_INDEX = (int)CharacterSpawnType.OwnTerritory + 1; // The first option is "Random"
+        private const ItemFrequency DEFAULT_ITEM_FREQUENCY = ItemFrequency.Medium;
+        private const MultiplayerMode DEFAULT_MULTIPLAYER_MODE = MultiplayerMode.SemiSimultaneous;
+
+        /// <summary>
+        /// The last selections of the player in this session. New game setups start with them.
+        /// </summary>
+        private static MatchSettings LastSelections;
+
         // Lobby dropdown inputs
         public int WorldGeneratorDropdownIndex { get; private set; }
         public string WorldGeneratorDropdownOption { get; private set; }
@@ -23,15 +38,18 @@ namespace CaptureTheFlag
         public int WorldGeneratorIndex { get; private set; }
         public int WorldSize { get; private set; }
         public CharacterSpawnType SpawnType { get; private set; }
+        public ItemFrequency ItemFrequency { get; private set; }
         public MultiplayerMode MultiplayerMode { get; private set; } // Has no effect in singleplayer
 
         public MatchSettings()
         {
             Seed = new System.Random().Next();
 
-            SetWorldGeneratorDropdownIndex(0);
-            SetMapSizeDropdownIndex(0);
-            SetSpawnTypeDropdownIndex(0);
+            SetWorldGeneratorDropdownIndex(LastSelections?.WorldGeneratorDropdownIndex ?? DEFAULT_WORLD_GENERATOR_DROPDOWN_INDEX);
+            SetMapSizeDropdownIndex(LastSelections?.WorldSizeDropdownIndex ?? DEFAULT_WORLD_SIZE_DROPDOWN_INDEX);
+            SetSpawnTypeDropdownIndex(LastSelections?.SpawnTypeDropdownIndex ?? DEFAULT_SPAWN_TYPE_DROPDOWN_INDEX);
+            SetItemFrequency(LastSelections?.ItemFrequency ?? DEFAULT_ITEM_FREQUENCY);
+            SetMultiplayerMode(LastSelections?.MultiplayerMode ?? DEFAULT_MULTIPLAYER_MODE);
         }
 
         public MatchSettings(int[] settings)
@@ -43,7 +61,8 @@ namespace CaptureTheFlag
             WorldSize = settings[4];
             SpawnTypeDropdownIndex = settings[5];
             SpawnType = (CharacterSpawnType)settings[6];
-            MultiplayerMode = (MultiplayerMode)settings[7];
+            ItemFrequency = (ItemFrequency)settings[7];
+            MultiplayerMode = (MultiplayerMode)settings[8];
 
             WorldGeneratorDropdownOption = WorldGeneratorDropdownIndex == 0 ? "Random" : CtfMatch.WorldGenerators[WorldGeneratorDropdownIndex - 1].Label;
             WorldSizeDropdownOption = WorldSizeDropdownIndex == 0 ? "Random" : CtfMatch.MapSizes.Keys.ToList()[WorldSizeDropdownIndex - 1];
@@ -90,9 +109,22 @@ namespace CaptureTheFlag
             }
         }
 
+        public void SetItemFrequency(ItemFrequency frequency)
+        {
+            ItemFrequency = frequency;
+        }
+
         public void SetMultiplayerMode(MultiplayerMode mode)
         {
             MultiplayerMode = mode;
+        }
+
+        /// <summary>
+        /// Makes new game setups in this session start with the current selections.
+        /// </summary>
+        public void RememberSelections()
+        {
+            LastSelections = this;
         }
 
         public int[] ToIntArray()
@@ -106,6 +138,7 @@ namespace CaptureTheFlag
                 WorldSize,
                 SpawnTypeDropdownIndex,
                 (int)SpawnType,
+                (int)ItemFrequency,
                 (int)MultiplayerMode,
             };
         }

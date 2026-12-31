@@ -1,7 +1,9 @@
 Todo's for [[Capture The Flag]].
 
-## Outside Match
+## General Game
 - Instructions page or tutorial that explains the game
+- Support multi-language with a clean setup
+	- Add German
 
 ## List of planned items
 - Note: The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.
@@ -53,8 +55,6 @@ Todo's for [[Capture The Flag]].
 			- from outside it has the color of the occupier (gaia when none)
 
 ## Items
-- Add a new dropdown in Game setup for item frequency: None, Low, Medium (default), High, Very High
-	- min, max is removed by a constant given by this frequency. current is medium
 - give items a visual effect
 	- general consumable effect (maybe throw item in air and then back on to character)
 	- use effects based on item (camouflage cloak could need one for example, maybe just simple particle thingy)
@@ -73,7 +73,7 @@ Todo's for [[Capture The Flag]].
 	- "Converted": Controlled by opponent (fully changes actor in framework)
 
 ## Neutral Entities
-Things in the world that are part of map generation, but can be interact with in an interesting manner
+Things in the world that are part of map generation, but can be interact with in an interesting manner.
 - Tent item:
 	- Could maybe already spawn as a pitched tent, and be usable from start, but also packable to carry as item
 	- Would spawn randomly in forest with low spawn rate (so on avg 1-2 on medium map, but not limits enforced for variety)
@@ -153,14 +153,7 @@ Things in the world that are part of map generation, but can be interact with in
 ## Game Setup
 - Add 1 new options to game setup option "character spawns":
 	- Back row:
-		  Each character starts on a random node in the backmost row (jail zone)
-- Add option "Item spawns" for item frequency
-- Make constant for default/initial dropdown selections when entering game setup for the first time in a session
-	- Map = Forest
-	- Size = Standard
-	- Item Frequency = Standard
-	- Spawn = own territory
-	- Mode = Semi-Simultaneous
+		  Each character starts on a random node in the backmost row (jail respawn nodes)
 
 ## Possible Future Ideas (not strictly planned)
 - New game option with flag amount (up to 3). All need to be caught to win

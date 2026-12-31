@@ -208,7 +208,7 @@ namespace CaptureTheFlag
         private void CreateCtfObjects(System.Action onDoneCallback)
         {
             // Turn world into a CTF map
-            CtfMapGenerator.CreateCtfMap(this, World, MatchInfo.Settings.SpawnType, onDoneCallback);
+            CtfMapGenerator.CreateCtfMap(this, World, MatchInfo.Settings, onDoneCallback);
 
             // Set map zones
             NeutralZone = World.GetZone(id: 1);

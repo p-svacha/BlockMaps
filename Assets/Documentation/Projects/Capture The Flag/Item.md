@@ -24,7 +24,7 @@ The owner of the trap then knows where the victim is, except if they go to jail.
 
 **X-Ray Glasses**: the wearer sees everything in vision range, also through walls, and invisible characters and traps too (see [[Vision]]). Known traps stay on the map after taking the glasses off. Paths still lead through them. The other player notices it by the eye above the wearer and the [[Notification]].
 
-The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%). Items also spawn on [[Water|water]]. The Scavenger can find new ones during the match (see [[Ability]]). The flag is unique and never spawns randomly.
+The rarity decides how often an item spawns and the color of its frame: common (60%), rare (25%), epic (11%), legendary (4%). Items also spawn on [[Water|water]]. The item frequency in the game setup decides how many there are. The Scavenger can find new ones during the match (see [[Ability]]). The flag is unique and never spawns randomly.
 
 **Flag**: a passive item that belongs to a player, who always sees it while it lies on the map. It is either placed or dropped (see [[Entity State]]). It can be dropped for a teammate. The own team can only place it (see [[Capture The Flag]]), not drop, throw or swap it. A tagged carrier loses it to the tagger, who leaves the item they carried behind, but keeps their equipment. Taggers that can't carry items leave the flag where it is.
 

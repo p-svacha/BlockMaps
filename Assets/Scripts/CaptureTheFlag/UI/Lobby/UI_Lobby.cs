@@ -19,6 +19,7 @@ namespace CaptureTheFlag.UI
         public TMP_Dropdown MapDropdown;
         public TMP_Dropdown MapSizeDropdown;
         public TMP_Dropdown SpawnTypeDropdown;
+        public TMP_Dropdown ItemFrequencyDropdown;
         public GameObject MultiplayerModeRow;
         public TMP_Dropdown MultiplayerModeDropdown;
         public Image MapPreviewImage;
@@ -72,6 +73,13 @@ namespace CaptureTheFlag.UI
             SpawnTypeDropdown.AddOptions(spawnTypeOptions);
             SpawnTypeDropdown.value = 0;
 
+            // Item frequency
+            ItemFrequencyDropdown.ClearOptions();
+            List<string> itemFrequencyOptions = new List<string>();
+            foreach (var value in System.Enum.GetValues(typeof(ItemFrequency))) itemFrequencyOptions.Add(HelperFunctions.GetEnumDescription((ItemFrequency)value));
+            ItemFrequencyDropdown.AddOptions(itemFrequencyOptions);
+            ItemFrequencyDropdown.value = 0;
+
             // Multiplayer mode
             MultiplayerModeDropdown.ClearOptions();
             List<string> modeOptions = new List<string>();
@@ -85,6 +93,7 @@ namespace CaptureTheFlag.UI
             MapDropdown.onValueChanged.AddListener(MapDropdown_OnValueChanged);
             MapSizeDropdown.onValueChanged.AddListener(MapSizeDropdown_OnValueChanged);
             SpawnTypeDropdown.onValueChanged.AddListener(SpawnTypeDropdown_OnValueChanged);
+            ItemFrequencyDropdown.onValueChanged.AddListener(ItemFrequencyDropdown_OnValueChanged);
             MultiplayerModeDropdown.onValueChanged.AddListener(MultiplayerModeDropdown_OnValueChanged);
         }
 
@@ -107,6 +116,7 @@ namespace CaptureTheFlag.UI
             MapDropdown.SetValueWithoutNotify(data.Settings.WorldGeneratorDropdownIndex);
             MapSizeDropdown.SetValueWithoutNotify(data.Settings.WorldSizeDropdownIndex);
             SpawnTypeDropdown.SetValueWithoutNotify(data.Settings.SpawnTypeDropdownIndex);
+            ItemFrequencyDropdown.SetValueWithoutNotify((int)data.Settings.ItemFrequency);
             MultiplayerModeRow.SetActive(data.MatchType == CtfMatchType.Multiplayer);
             MultiplayerModeDropdown.SetValueWithoutNotify((int)data.Settings.MultiplayerMode);
 
@@ -132,6 +142,12 @@ namespace CaptureTheFlag.UI
             OnMatchSettingChanged();
         }
 
+        private void ItemFrequencyDropdown_OnValueChanged(int value)
+        {
+            LobbyData.Settings.SetItemFrequency((ItemFrequency)value);
+            OnMatchSettingChanged();
+        }
+
         private void MultiplayerModeDropdown_OnValueChanged(int value)
         {
             LobbyData.Settings.SetMultiplayerMode((MultiplayerMode)value);
@@ -140,6 +156,8 @@ namespace CaptureTheFlag.UI
 
         private void OnMatchSettingChanged()
         {
+            LobbyData.Settings.RememberSelections();
+
             if (LobbyData.MatchType == CtfMatchType.Singleplayer) SetData(LobbyData);
             if (LobbyData.MatchType == CtfMatchType.Multiplayer) NetworkClient.Instance.SendMessage(LobbyData.ToNetworkMessage());
         }

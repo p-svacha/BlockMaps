@@ -33,7 +33,7 @@ namespace CaptureTheFlag
                     Label = "common",
                     Description = "Found all over the map.",
                     Color = new Color(0.87f, 0.88f, 0.90f),
-                    Commonness = 60f,
+                    Commonness = 56f,
                 },
 
                 new ItemRarityDef()
@@ -42,7 +42,7 @@ namespace CaptureTheFlag
                     Label = "rare",
                     Description = "Found now and then.",
                     Color = new Color(0.32f, 0.54f, 0.82f),
-                    Commonness = 25f,
+                    Commonness = 26f,
                 },
 
                 new ItemRarityDef()
@@ -51,7 +51,7 @@ namespace CaptureTheFlag
                     Label = "epic",
                     Description = "Hard to find.",
                     Color = new Color(0.62f, 0.43f, 0.82f),
-                    Commonness = 11f,
+                    Commonness = 12f,
                 },
 
                 new ItemRarityDef()
@@ -60,7 +60,7 @@ namespace CaptureTheFlag
                     Label = "legendary",
                     Description = "Very hard to find.",
                     Color = new Color(0.85f, 0.53f, 0.22f),
-                    Commonness = 4f,
+                    Commonness = 6f,
                 },
 
                 new ItemRarityDef()

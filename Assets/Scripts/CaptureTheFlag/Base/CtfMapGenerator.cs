@@ -31,8 +31,14 @@ namespace CaptureTheFlag
         public const float FLAG_ZONE_RADIUS = 7.5f;  // Amount of tiles around flag that can't be entered by own team
 
         // Items
-        private const float MIN_ITEM_DENSITY = 1.4f; // per chunk
-        private const float MAX_ITEM_DENSITY = 1.6f; // per chunk
+        private static readonly Dictionary<ItemFrequency, float> ItemDensities = new Dictionary<ItemFrequency, float>() // per chunk
+        {
+            { ItemFrequency.None, 0f },
+            { ItemFrequency.Low, 0.75f },
+            { ItemFrequency.Medium, 1.5f },
+            { ItemFrequency.High, 2.5f },
+            { ItemFrequency.VeryHigh, 4f },
+        };
 
         /// <summary>
         /// List containing all EntityDefs of the characters that each player gets.
@@ -51,7 +57,7 @@ namespace CaptureTheFlag
         };
 
         private static World World;
-        private static CharacterSpawnType SpawnType;
+        private static MatchSettings Settings;
         private static Actor P1Actor;
         private static Actor P2Actor;
         private static List<Entity> CreatedEntities;
@@ -60,13 +66,13 @@ namespace CaptureTheFlag
         /// Adds all CTF world objects (zones, flags, characters, etc.) to an existing, fully initialized world.
         /// <br/>When all objects are created and the vision of the placed characters is done being recalculated, a callback can be called.
         /// </summary>
-        public static void CreateCtfMap(CtfMatch match, World world, CharacterSpawnType spawnType, System.Action onDoneCallback)
+        public static void CreateCtfMap(CtfMatch match, World world, MatchSettings settings, System.Action onDoneCallback)
         {
             if (!world.IsInitialized) throw new System.Exception("World needs to be initialized");
 
             Match = match;
             World = world;
-            SpawnType = spawnType;
+            Settings = settings;
 
             CreatedEntities = new List<Entity>();
             P1Actor = world.GetActor(1);
@@ -129,7 +135,7 @@ namespace CaptureTheFlag
             // Character roster
             foreach(EntityDef characterDef in CharacterRoster)
             {
-                if (SpawnType == CharacterSpawnType.AroundFlag)
+                if (Settings.SpawnType == CharacterSpawnType.AroundFlag)
                 {
                     Entity spawnedCharacter = EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
                     {
@@ -144,7 +150,7 @@ namespace CaptureTheFlag
                     if (spawnedCharacter == null) throw new System.Exception($"Failed to spawn character");
                     CreatedEntities.Add(spawnedCharacter);
                 }
-                else if (SpawnType == CharacterSpawnType.OwnTerritory)
+                else if (Settings.SpawnType == CharacterSpawnType.OwnTerritory)
                 {
                     int minXOffset = (int)(World.NumNodesPerSide * MIN_CHARACTER_SPAWN_X_RELATIVE);
                     int maxXOffset = (int)(World.NumNodesPerSide * MAX_CHARACTER_SPAWN_X_RELATIVE);
@@ -217,10 +223,7 @@ namespace CaptureTheFlag
 
         private static void AddItems()
         {
-            float itemDensity = Random.Range(MIN_ITEM_DENSITY, MAX_ITEM_DENSITY);
-            Debug.Log($"itemDensity = {itemDensity}");
-
-            float chancePerNode = itemDensity / 256;
+            float chancePerNode = ItemDensities[Settings.ItemFrequency] / 256;
 
             foreach(BlockmapNode node in World.GetAllNodes())
             {
