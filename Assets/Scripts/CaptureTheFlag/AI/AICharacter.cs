@@ -21,7 +21,7 @@ namespace CaptureTheFlag.AI
         private const float SWAP_ITEM_CHANCE_EACH_TURN = 0.7f;
         private const float CLOSE_DOOR_CHANCE_EACH_TURN = 0.7f;
         private const float SCAVENGE_CHANCE_EACH_TURN = 0.7f;
-        private const float CUT_OFF_CHANCE_EACH_TURN = 0.75f;
+        private const float BLOCK_CHANCE_EACH_TURN = 0.75f;
         private const float EXPECT_RETREAT_CHANCE_EACH_TURN = 0.25f;
         private const float MIN_ITEM_DISTANCE = 10; // Path cost
         private const float MAX_ITEM_DISTANCE = 30;
@@ -81,9 +81,9 @@ namespace CaptureTheFlag.AI
         public bool WantsToScavenge { get; private set; }
 
         /// <summary>
-        /// If this character blocks the way of opponents this turn when others already chase them, instead of chasing too. Is decided at the start of each turn.
+        /// If this character blocks the way of opponents this turn when others already chase them or nobody can, instead of chasing or patrolling. Is decided at the start of each turn.
         /// </summary>
-        public bool WantsToCutOff { get; private set; }
+        public bool WantsToBlock { get; private set; }
 
         /// <summary>
         /// If this character thinks this turn that opponents go back home instead of to our flag. Is decided at the start of each turn.
@@ -134,7 +134,7 @@ namespace CaptureTheFlag.AI
             WantsToSwapItem = Random.value < SWAP_ITEM_CHANCE_EACH_TURN;
             WantsToCloseDoors = Random.value < CLOSE_DOOR_CHANCE_EACH_TURN;
             WantsToScavenge = Random.value < SCAVENGE_CHANCE_EACH_TURN;
-            WantsToCutOff = Random.value < CUT_OFF_CHANCE_EACH_TURN;
+            WantsToBlock = Random.value < BLOCK_CHANCE_EACH_TURN;
             ExpectsRetreat = Random.value < EXPECT_RETREAT_CHANCE_EACH_TURN;
             ItemDistance = Random.Range(MIN_ITEM_DISTANCE, MAX_ITEM_DISTANCE);
             if (Random.value < NEW_COURAGE_CHANCE_EACH_TURN) Courage = Random.value;
@@ -361,7 +361,7 @@ namespace CaptureTheFlag.AI
         /// <summary>
         /// Returns if a node is in the own flag zone, where nobody of us can tag, not even those who are still inside of it.
         /// </summary>
-        private bool IsInOwnFlagZone(BlockmapNode node) => Player.FlagZone != null && Player.FlagZone.ContainsNode(node);
+        public bool IsInOwnFlagZone(BlockmapNode node) => Player.FlagZone != null && Player.FlagZone.ContainsNode(node);
 
         /// <summary>
         /// The path cost up to which this character goes after opponents that can be tagged.

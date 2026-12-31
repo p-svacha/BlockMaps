@@ -7,9 +7,9 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Job to go to a node on the guessed way of an opponent and wait for them there. The node gets chosen anew every turn, because the opponent moves too.
+    /// Job to go to a node where an opponent could come by and wait for them there. The node gets chosen anew every turn, because the opponent moves too.
     /// </summary>
-    public class AIJob_CutOffOpponent : AIJob_MoveToNode
+    public class AIJob_WaitForOpponent : AIJob_MoveToNode
     {
         private CtfCharacter Target;
         private bool WasTargetVisible; // When the node was chosen
@@ -17,7 +17,7 @@ namespace CaptureTheFlag.AI
 
         public override CtfCharacter TargetCharacter => Target;
 
-        public AIJob_CutOffOpponent(AICharacter c, NavigationPath path, CtfCharacter target) : base(c, path, $"Cutting off {target.LabelCap}")
+        public AIJob_WaitForOpponent(AICharacter c, NavigationPath path, CtfCharacter target, string description) : base(c, path, description)
         {
             Target = target;
             WasTargetVisible = target.IsVisibleByOpponent;

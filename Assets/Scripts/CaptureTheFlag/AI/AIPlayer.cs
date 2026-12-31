@@ -13,6 +13,9 @@ namespace CaptureTheFlag.AI
         // AI Behaviour
         private const float DEFEND_PERIMETER_RADIUS = 60; // Transition cost
         private const int BORDER_WIDTH = 10; // Tiles
+        private const float FRONT_WIDTH = 15; // Tiles to both sides of the flag
+        private const float FLAG_ZONE_RING_WIDTH = 4; // Tiles
+        private const float FLAG_ZONE_GUARD_DISTANCE = 10; // Tiles from the edge of the zone
 
         private const int MIN_DEFENDERS = 2;
 
@@ -56,6 +59,16 @@ namespace CaptureTheFlag.AI
         /// The nodes that defenders patrol: around the own flag, or along the border of the own territory while an opponent has it.
         /// </summary>
         public List<BlockmapNode> DefendPerimeterNodes { get; private set; }
+
+        /// <summary>
+        /// The most important part of the nodes to patrol: between the own flag and neutral, and right around the flag zone.
+        /// </summary>
+        public List<BlockmapNode> FrontNodes { get; private set; }
+
+        /// <summary>
+        /// The part of the front on land close to the flag zone, where we wait while an opponent is inside the zone.
+        /// </summary>
+        public List<BlockmapNode> FlagZoneGuardNodes { get; private set; }
 
         /// <summary>
         /// All nodes of the own territory that are close to neutral.
@@ -111,13 +124,30 @@ namespace CaptureTheFlag.AI
 
         private void UpdateDefendPerimeter()
         {
-            if (Opponent.Characters.Any(c => c.IsCarryingOpponentFlag)) DefendPerimeterNodes = OwnBorderNodes;
+            if (Opponent.Characters.Any(c => c.IsCarryingOpponentFlag))
+            {
+                DefendPerimeterNodes = OwnBorderNodes;
+                FrontNodes = OwnBorderNodes;
+            }
             else if (Flag.IsInWorld && (Flag.OriginNode != OwnFlagNode || DefendPerimeterNodes == OwnBorderNodes))
             {
                 OwnFlagNode = Flag.OriginNode;
-                DefendPerimeterNodes = OwnFlagNode.GetNodesInRange(DEFEND_PERIMETER_RADIUS).Where(n => (FlagZone == null || !FlagZone.ContainsNode(n)) && !Opponent.Territory.ContainsNode(n)).ToList();
+                DefendPerimeterNodes = OwnFlagNode.GetNodesInRange(DEFEND_PERIMETER_RADIUS).Where(n => (FlagZone == null || !FlagZone.ContainsNode(n)) && Territory.ContainsNode(n)).ToList();
+                FrontNodes = DefendPerimeterNodes.Where(n => IsInFront(n)).ToList();
+                FlagZoneGuardNodes = FrontNodes.Where(n => n is not WaterNode && GetDistanceToFlagZone(n) <= FLAG_ZONE_GUARD_DISTANCE).ToList();
             }
         }
+
+        private bool IsInFront(BlockmapNode node)
+        {
+            if (GetDistanceToFlagZone(node) <= FLAG_ZONE_RING_WIDTH) return true;
+
+            Vector2Int fromFlag = node.WorldCoordinates - OwnFlagNode.WorldCoordinates;
+            bool isTowardsNeutral = IsInWest ? fromFlag.x >= 0 : fromFlag.x <= 0;
+            return isTowardsNeutral && Mathf.Abs(fromFlag.y) <= FRONT_WIDTH;
+        }
+
+        private float GetDistanceToFlagZone(BlockmapNode node) => Vector2Int.Distance(node.WorldCoordinates, OwnFlagNode.WorldCoordinates) - CtfMapGenerator.FLAG_ZONE_RADIUS;
 
         public void StartTurn()
         {

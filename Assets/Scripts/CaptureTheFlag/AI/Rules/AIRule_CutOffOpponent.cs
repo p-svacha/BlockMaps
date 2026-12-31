@@ -25,7 +25,7 @@ namespace CaptureTheFlag.AI
         public override AICharacterJob GetJob(AICharacter c, out string reason)
         {
             reason = "we don't want to this turn";
-            if (!c.WantsToCutOff) return null;
+            if (!c.WantsToBlock) return null;
 
             reason = "there is no opponent whose way we should block";
             List<CtfCharacter> opponents = c.Opponent.Characters.Where(o => ShouldCutOff(c, o)).ToList();
@@ -40,7 +40,7 @@ namespace CaptureTheFlag.AI
                 if (spot == null) continue;
 
                 reason = $"{opponent.LabelCap} could come over {spot}";
-                return new AIJob_CutOffOpponent(c, search.GetPath(spot), opponent);
+                return new AIJob_WaitForOpponent(c, search.GetPath(spot), opponent, $"Cutting off {opponent.LabelCap}");
             }
 
             reason = $"we can't get ahead of {string.Join(", ", opponents.Select(o => o.LabelCap))}";
@@ -50,13 +50,13 @@ namespace CaptureTheFlag.AI
         private bool ShouldCutOff(AICharacter c, CtfCharacter opponent)
         {
             BlockmapNode position = c.Player.GetPositionToDefend(opponent);
-            if (position == null) return false;
+            if (position == null || c.IsInOwnFlagZone(position)) return false; // While they are in there, we guard the whole zone instead
 
             bool hasFlag = opponent.IsCarryingOpponentFlag;
             if (!hasFlag)
             {
                 if (c.Character.IsInOpponentTerritory || GetDistance(c, opponent) > c.ChaseDistance) return false;
-                if (c.GetTeammatesAfter(opponent).Count(t => t.Job is AIJob_CutOffOpponent) >= MAX_CHARACTERS) return false;
+                if (c.GetTeammatesAfter(opponent).Count(t => t.Job is AIJob_WaitForOpponent) >= MAX_CHARACTERS) return false;
             }
 
             // Someone has to go after them first, if that's possible
@@ -75,7 +75,7 @@ namespace CaptureTheFlag.AI
             NavigationPath path = c.Player.GuessPath(opponent, c.Player.GetPositionToDefend(opponent), c.ExpectsRetreat);
             if (path == null) return null;
 
-            List<BlockmapNode> takenSpots = c.GetTeammatesAfter(opponent).Where(t => t.Job is AIJob_CutOffOpponent).Select(t => t.Job.TargetNode).ToList();
+            List<BlockmapNode> takenSpots = c.GetTeammatesAfter(opponent).Where(t => t.Job is AIJob_WaitForOpponent).Select(t => t.Job.TargetNode).ToList();
 
             float opponentCost = 0f;
             foreach (Transition transition in path.Transitions)

@@ -1,10 +1,5 @@
 Todo's for [[Capture The Flag]].
 
-## Next Up (playtest notes, in this order)
-- **Bots**
-	- An opponent in the flag zone without the flag: defenders spread out around the zone and on the way to neutral
-	- Defenders patrol mostly between the flag and neutral
-
 ## General Game
 - Instructions page or tutorial that explains the game
 - Support multi-language with a clean setup
@@ -153,6 +148,10 @@ Things in the world that are part of map generation, but can be interact with in
 - MegaRandom:
 	- just repeats different world modifiers from other generators
 	- some restrctions (i.e. in first step just terrain modifiers, then entity modifiers, then buildings, etc.)
+
+## Bots
+- Add a way to let bot play vs bot and watch the match. Basically with vision toggle that is already in devmode, but also without devmode needing to be enabled. devmode would still be required to see the "thought process" tooltip behind bots.
+	- Maybe this needs a general spectator feature, but I also don't wanna overengineer this, I think it should actually be possible with not too many changes, all the systems should be there
 
 ## Possible Future Ideas (not strictly planned)
 - New game option with flag amount (up to 3). All need to be caught to win

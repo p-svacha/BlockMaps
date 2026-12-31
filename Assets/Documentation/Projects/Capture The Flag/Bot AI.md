@@ -19,8 +19,12 @@ When going to a random place, characters prefer places away from their teammates
 - The cloak to sneak into opponent territory, or up on opponents in their own
 - Traps on the way of an opponent: to them, to their flag or home with it. If they see nobody, defenders guess a way
 
+**Patrolling**: defenders mostly walk around between their flag and neutral, because everyone who steals the flag has to come through there. Sometimes they go anywhere else around the flag, or explore their territory.
+
 **Defending**: one character chases an intruder. Up to two others cut them off: they wait on the way they guess, at the first [[Node]] they reach earlier. Usually that's the way to the flag, sometimes the one back home. If they can't get ahead, or just don't want to this turn, they chase too, but never more than three per intruder. If an intruder disappears, one searches and the others still guess their way for one turn.
 If the intruder has the flag, two chase, and everyone who can get ahead blocks the way home, also attackers close to neutral.
+
+If an opponent is in the flag zone, nobody can go after them. Defenders (and attackers close by) then spread out around the zone, most of them on the side to neutral, and wait. Each turn they stay or change their place, and some rather patrol. If there are other opponents, one character goes after each of them.
 
 **Scavenging**: the Scavenger often searches for an item in opponent territory when they see nobody close.
 

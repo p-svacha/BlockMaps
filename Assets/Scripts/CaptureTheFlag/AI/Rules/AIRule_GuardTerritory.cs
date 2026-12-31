@@ -7,11 +7,12 @@ using UnityEngine;
 namespace CaptureTheFlag.AI
 {
     /// <summary>
-    /// Patrol around the own flag (or along the border while an opponent has it), or sometimes explore the own territory.
+    /// Patrol mostly between the own flag and neutral (or along the border while an opponent has the flag), or sometimes explore the own territory.
     /// </summary>
     public class AIRule_GuardTerritory : AIRule
     {
-        private const float EXPLORE_CHANCE = 0.25f;
+        private const float EXPLORE_CHANCE = 0.15f;
+        private const float FRONT_CHANCE = 0.8f; // Of all patrols
         private const float CLOSE_RANGE = 30; // Path cost
         private const int MIN_CLOSE_NODES = 30; // With less, we are stuck
 
@@ -30,6 +31,11 @@ namespace CaptureTheFlag.AI
             }
 
             // Patrol
+            if (Random.value < FRONT_CHANCE)
+            {
+                NavigationPath frontPath = c.GetPathToRandomNode(c.Player.FrontNodes);
+                if (frontPath != null) return new AIJob_MoveToNode(c, frontPath, "Patrolling front");
+            }
             NavigationPath patrolPath = c.GetPathToRandomNode(c.Player.DefendPerimeterNodes);
             if (patrolPath != null) return new AIJob_MoveToNode(c, patrolPath, "Patrolling");
 
