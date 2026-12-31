@@ -108,8 +108,6 @@ Things in the world that are part of map generation, but can be interact with in
 ## Characters
 
 ## Map Generator
-- Don't spawn characters with swimming <3 in water
-- Bug: Spawn mode "Around Flag" can spawn characters in neutral and even enemy territory
 
 ## Maps
 - Desert: sometimes slopes and cliffs cut characters with Hiking 1 off from most of the map (1 of 5 tested maps)
@@ -149,11 +147,6 @@ Things in the world that are part of map generation, but can be interact with in
 		- Guessing the way is shared with placing traps
 		- Tagging always comes first, only react to intruders that are seen or were just lost, sometimes chase anyway to stay unpredictable
 - When the flag is stolen, are nearby bots should have highest priority to recover flag
-
-## Game Setup
-- Add 1 new options to game setup option "character spawns":
-	- Back row:
-		  Each character starts on a random node in the backmost row (jail respawn nodes)
 
 ## Possible Future Ideas (not strictly planned)
 - New game option with flag amount (up to 3). All need to be caught to win

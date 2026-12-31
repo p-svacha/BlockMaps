@@ -25,6 +25,8 @@ namespace CaptureTheFlag
         private const int CHARACTER_SPAWN_VARIATION_AROUND_FLAG = 10; // When placed around flag
         private const float MIN_CHARACTER_SPAWN_X_RELATIVE = 0f; // How much backwards characters can spawn when spawned along full map width
         private const float MAX_CHARACTER_SPAWN_X_RELATIVE = 0.4f; // How much forwards characters can spawn when spawned along full map width
+        private const int REQUIRED_SWIMMING_LEVEL_ON_WATER = 3; // Characters need this swimming level to spawn on water
+        private const int MAX_CHARACTER_SPAWN_ATTEMPTS = 100;
         public const int REQUIRED_SPAWN_ROAMING_AREA = 100; // Characters need this many nodes to move around near them to (re)spawn somewhere
 
         public const float NEUTRAL_ZONE_SIZE = 0.1f; // size of neutral zone strip in %
@@ -110,12 +112,10 @@ namespace CaptureTheFlag
         /// </summary>
         private static void CreatePlayerSpawn(Actor player, bool isPlayer1)
         {
-            List<string> forbiddenTags = new List<string>() { NodeTags.NO_SPAWN };
+            Zone territory = World.GetZone(id: isPlayer1 ? 0 : 2);
 
             int flagSpawnOffset = GetRandomFlagDistanceFromMapEdge();
             int spawnX = isPlayer1 ? flagSpawnOffset : World.NumNodesPerSide - flagSpawnOffset - 1;
-
-            Direction faceDirection = isPlayer1 ? Direction.E : Direction.W;
 
             // Flag
             CtfFlag spawnedFlag = (CtfFlag)EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
@@ -124,56 +124,79 @@ namespace CaptureTheFlag
                 Actor = player,
                 RandomRotation = true,
                 PositionProperties = new EntitySpawnPositionProperties_WithinArea(spawnX, spawnX, MIN_FLAG_MAP_EDGE_OFFSET_ABSOLUTE, World.NumNodesPerSide - MIN_FLAG_MAP_EDGE_OFFSET_ABSOLUTE),
-                ForbiddenNodeTags = forbiddenTags
+                ForbiddenNodeTags = new List<string>() { NodeTags.NO_SPAWN }
             }, inWorldGen: false, maxAttempts: 50);
             CreatedEntities.Add(spawnedFlag);
             Match.RegisterItem(spawnedFlag);
 
             // Flag zone
-            AddFlagZone(World, spawnedFlag, territory: World.GetZone(id: isPlayer1 ? 0 : 2));
+            AddFlagZone(World, spawnedFlag, territory);
 
-            // Character roster
-            foreach(EntityDef characterDef in CharacterRoster)
+            // Characters
+            foreach (EntityDef characterDef in CharacterRoster) CreatedEntities.Add(SpawnCharacter(characterDef, player, isPlayer1, spawnedFlag, territory));
+        }
+
+        /// <summary>
+        /// Spawns a character in the territory of its player. The spawn type of the match decides where exactly.
+        /// </summary>
+        private static Entity SpawnCharacter(EntityDef characterDef, Actor player, bool isPlayer1, CtfFlag flag, Zone territory)
+        {
+            // Only good swimmers can start on water
+            bool canSpawnOnWater = characterDef.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Swimming] >= REQUIRED_SWIMMING_LEVEL_ON_WATER;
+            HashSet<BlockmapNode> allowedNodes = territory.Nodes.Where(n => canSpawnOnWater || n is not WaterNode).ToHashSet();
+
+            foreach (EntitySpawnPositionProperties position in GetCharacterSpawnPositions(isPlayer1, flag, territory))
             {
-                if (Settings.SpawnType == CharacterSpawnType.AroundFlag)
+                Entity spawnedCharacter = EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
                 {
-                    Entity spawnedCharacter = EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
-                    {
-                        Def = characterDef,
-                        Actor = player,
-                        PositionProperties = new EntitySpawnPositionProperties_AroundCoordinates(spawnedFlag.OriginNode.WorldCoordinates, CHARACTER_SPAWN_VARIATION_AROUND_FLAG),
-                        Rotation = faceDirection,
-                        RequiredRoamingArea = REQUIRED_SPAWN_ROAMING_AREA,
-                        ForbiddenNodeTags = forbiddenTags
+                    Def = characterDef,
+                    Actor = player,
+                    PositionProperties = position,
+                    Rotation = isPlayer1 ? Direction.E : Direction.W,
+                    RequiredRoamingArea = REQUIRED_SPAWN_ROAMING_AREA,
+                    AllowedNodes = allowedNodes,
+                    ForbiddenNodeTags = new List<string>() { NodeTags.NO_SPAWN }
+                }, inWorldGen: false, maxAttempts: MAX_CHARACTER_SPAWN_ATTEMPTS);
+                if (spawnedCharacter != null) return spawnedCharacter;
+            }
 
-                    }, inWorldGen: false, maxAttempts: 50);
-                    if (spawnedCharacter == null) throw new System.Exception($"Failed to spawn character");
-                    CreatedEntities.Add(spawnedCharacter);
-                }
-                else if (Settings.SpawnType == CharacterSpawnType.OwnTerritory)
-                {
+            throw new System.Exception($"Failed to spawn {characterDef.Label} with the spawn type {Settings.SpawnType}.");
+        }
+
+        /// <summary>
+        /// Returns where characters can spawn with the spawn type of the match. If there is no space, the next position in the list is used.
+        /// </summary>
+        private static List<EntitySpawnPositionProperties> GetCharacterSpawnPositions(bool isPlayer1, CtfFlag flag, Zone territory)
+        {
+            List<EntitySpawnPositionProperties> positions = new List<EntitySpawnPositionProperties>();
+            int maxY = World.NumNodesPerSide - 1;
+
+            switch (Settings.SpawnType)
+            {
+                case CharacterSpawnType.AroundFlag:
+                    positions.Add(new EntitySpawnPositionProperties_AroundCoordinates(flag.OriginNode.WorldCoordinates, CHARACTER_SPAWN_VARIATION_AROUND_FLAG));
+                    break;
+
+                case CharacterSpawnType.OwnTerritory:
                     int minXOffset = (int)(World.NumNodesPerSide * MIN_CHARACTER_SPAWN_X_RELATIVE);
                     int maxXOffset = (int)(World.NumNodesPerSide * MAX_CHARACTER_SPAWN_X_RELATIVE);
                     int minX = isPlayer1 ? minXOffset : World.NumNodesPerSide - maxXOffset - 1;
                     int maxX = isPlayer1 ? maxXOffset : World.NumNodesPerSide - minXOffset - 1;
-                    int minY = 0;
-                    int maxY = World.NumNodesPerSide - 1;
+                    positions.Add(new EntitySpawnPositionProperties_WithinArea(minX, maxX, 0, maxY));
+                    break;
 
-                    Entity spawnedCharacter = EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
+                case CharacterSpawnType.BackRow:
+                    for (int i = 0; i <= territory.MaxX - territory.MinX; i++)
                     {
-                        Def = characterDef,
-                        Actor = player,
-                        PositionProperties = new EntitySpawnPositionProperties_WithinArea(minX, maxX, minY, maxY),
-                        Rotation = faceDirection,
-                        RequiredRoamingArea = REQUIRED_SPAWN_ROAMING_AREA,
-                        ForbiddenNodeTags = forbiddenTags
+                        int x = isPlayer1 ? territory.MinX + i : territory.MaxX - i;
+                        positions.Add(new EntitySpawnPositionProperties_WithinArea(x, x, 0, maxY));
+                    }
+                    break;
 
-                    }, inWorldGen: false, maxAttempts: 50);
-
-                    if (spawnedCharacter == null) throw new System.Exception($"Failed to spawn character");
-                    CreatedEntities.Add(spawnedCharacter);
-                }
+                default: throw new System.Exception($"The spawn type {Settings.SpawnType} is not handled.");
             }
+
+            return positions;
         }
 
         /// <summary>
@@ -256,13 +279,19 @@ namespace CaptureTheFlag
         /// <summary>
         /// All the characters of a player spawn somewhere around the flag.
         /// </summary>
-        [Description("Around flag")]
+        [Description("Around Flag")]
         AroundFlag,
 
         /// <summary>
         /// All the characters of a player spawn at random positions in their territory.
         /// </summary>
-        [Description("Own territory")]
-        OwnTerritory
+        [Description("Own Territory")]
+        OwnTerritory,
+
+        /// <summary>
+        /// All the characters of a player spawn at random positions in the backmost row of their territory, where they also respawn after jail.
+        /// </summary>
+        [Description("Back Row")]
+        BackRow
     }
 }

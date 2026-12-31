@@ -11,7 +11,7 @@ namespace BlockmapFramework.WorldGeneration
     public class WorldGenerator_Forest : WorldGenerator
     {
         public override string Label => "Forest";
-        public override string Description => "A forest with varying density across different regions. Dirt paths make moving throught the forest easier. Some shacks, ponds and cliffs may be scattered throughout the forest.";
+        public override string Description => "A forest with varying density across different regions. Dirt paths make moving through the forest easier. Some shacks, ponds and cliffs may be scattered throughout the forest.";
         public override bool StartAsVoid => false;
 
         private static Dictionary<EntityDef, float> TreeProbabilities = new Dictionary<EntityDef, float>()
