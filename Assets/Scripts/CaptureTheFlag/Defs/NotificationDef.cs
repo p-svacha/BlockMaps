@@ -90,6 +90,15 @@ namespace CaptureTheFlag
 
                 new NotificationDef()
                 {
+                    DefName = "OpponentTurnedInvisible",
+                    Label = "opponent turned invisible",
+                    Description = "A visible opponent became invisible.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Hidden"),
+                    Text = "Enemy {0} turned invisible",
+                },
+
+                new NotificationDef()
+                {
                     DefName = "OpponentFlagFound",
                     Label = "enemy flag found",
                     Description = "The placed flag of the opponent became visible for the first time at this place.",
@@ -140,6 +149,15 @@ namespace CaptureTheFlag
 
                 new NotificationDef()
                 {
+                    DefName = "OpponentFlagPlaced",
+                    Label = "enemy flag placed",
+                    Description = "The opponent gave their flag a new place after getting it back.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
+                    Text = "The enemy placed their Flag again",
+                },
+
+                new NotificationDef()
+                {
                     DefName = "OpponentTagged",
                     Label = "opponent tagged",
                     Description = "An opponent was tagged.",
@@ -156,6 +174,15 @@ namespace CaptureTheFlag
                     UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
                     Sentiment = Sentiment.Bad,
                     Text = "{0} was tagged by enemy {1}",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "TrapSpotted",
+                    Label = "trap spotted",
+                    Description = "A trap of the opponent became visible.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Trap"),
+                    Text = "Enemy {0} spotted",
                 },
 
                 new NotificationDef()
@@ -210,13 +237,16 @@ namespace CaptureTheFlag
         public static NotificationDef OpponentSpotted;
         public static NotificationDef SpottedByOpponent;
         public static NotificationDef OpponentInFlagZone;
+        public static NotificationDef OpponentTurnedInvisible;
         public static NotificationDef OpponentFlagFound;
         public static NotificationDef FlagTaken;
         public static NotificationDef OpponentFlagLost;
         public static NotificationDef FlagRecovered;
         public static NotificationDef FlagPlaced;
+        public static NotificationDef OpponentFlagPlaced;
         public static NotificationDef OpponentTagged;
         public static NotificationDef OwnCharacterTagged;
+        public static NotificationDef TrapSpotted;
         public static NotificationDef OpponentTrapped;
         public static NotificationDef OwnCharacterTrapped;
         public static NotificationDef ReleasedFromJail;

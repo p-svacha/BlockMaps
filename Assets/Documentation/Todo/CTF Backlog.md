@@ -1,5 +1,21 @@
 Todo's for [[Capture The Flag]].
 
+## Next Up (playtest notes, in this order)
+- **1. Sight lines**
+	- Hovering a visible opponent draws faint dashed lines from its eyes to all your characters it sees right now (same rules as the eye indicator)
+	- Same when hovering a "spotted" notification
+	- With a character selected, lines from all opponents that see it. Replaces the eye next to the names if it looks good
+- **2. Abilities and context menu**
+	- Same abilities (Drop with two items, Consume from hand and ground) share one button, which opens a context menu to choose
+	- Context menu: bigger text, more margin, right click to dismiss
+	- Cooldowns are a part of abilities instead of a modifier, with the turns left in a small tab on top of the greyed out button
+- **3. Small cleanups**
+	- X-Ray Glasses give a general "X-Ray Vision" modifier, the glasses model belongs to the item
+	- Dropped flag is centered on its tile
+- **4. Bots**
+	- An opponent in the flag zone without the flag: defenders spread out around the zone and on the way to neutral
+	- Defenders patrol mostly between the flag and neutral
+
 ## General Game
 - Instructions page or tutorial that explains the game
 - Support multi-language with a clean setup
@@ -32,6 +48,8 @@ Todo's for [[Capture The Flag]].
 	- **Carried**: Items that work while being in the carry slot.
 		- **name tbd**: (rare) Auto-used (not dropped!) when going to jail to instantly respawn next turn.
 	- **Equipment**: Items that are worn by the character and visible.
+		- **name and design tbd**:
+			- item that gives an ability with cooldown
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
@@ -92,8 +110,6 @@ Things in the world that are part of map generation, but can be interact with in
 	- Reuse the one that shows "Not flat" when placing a trap
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
 - Tooltip jumps on first frame after being shown sometimes
-- Notification when a character in your vision activates a camouflage cloak
-- Notification when enemy flag was placed again after they recovered it (even when out of sight, but only jump there if it visible)
 
 ## Movement & Skills
 - Jump over gaps (needs new jumping transition type in framework, pathfinding support)

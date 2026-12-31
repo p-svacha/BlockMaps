@@ -258,7 +258,9 @@ namespace CaptureTheFlag
             if (VisionRange != previousVisionRange || SeesInvisible != CurrentVision.SeesInvisible) UpdateVision();
 
             SetAttachments(GetAttachmentsFromModifiers());
-            SetVisibilityMode(GetVisibilityModeFromModifiers());
+            VisibilityMode newVisibilityMode = GetVisibilityModeFromModifiers();
+            if (newVisibilityMode == VisibilityMode.Invisible && VisibilityMode != VisibilityMode.Invisible) Match.OnTurnInvisible(this);
+            SetVisibilityMode(newVisibilityMode);
 
             // Actions and UI
             UpdatePossibleActions();

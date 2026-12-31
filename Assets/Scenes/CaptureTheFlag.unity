@@ -6525,7 +6525,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTarget
   Type: 1
   Title: 
-  Text: Characters stop moving when they spot an opponent.
+  Text: Characters stop moving when they spot an opponent or an enemy trap.
   IsFocussed: 0
   CurrentDelay: 0
 --- !u!1001 &823349388

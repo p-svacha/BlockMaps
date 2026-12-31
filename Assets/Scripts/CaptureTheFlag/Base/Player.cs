@@ -81,7 +81,7 @@ namespace CaptureTheFlag
             foreach (BlockmapNode node in respawnNodes) node.AddExploredBy(Actor);
             foreach (Chunk chunk in respawnNodes.Select(n => n.Chunk).Distinct()) World.OnVisibilityChanged(chunk, Actor);
 
-            if (this == Match.LocalPlayer) Match.AddNotification(NotificationDefOf.ReleasedFromJail, c, c.LabelCap);
+            if (this == Match.LocalPlayer) Match.AddNotification(NotificationDefOf.ReleasedFromJail, c, UiColors.GetColoredName(c));
         }
 
         #region Getters

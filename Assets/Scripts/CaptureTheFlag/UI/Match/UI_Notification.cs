@@ -136,7 +136,11 @@ namespace CaptureTheFlag.UI
                     if (Notification.Def.StartedAbility != null) Match.StartAbility(character, Notification.Def.StartedAbility);
                 }
             }
-            if (eventData.button == PointerEventData.InputButton.Right && !IsInHistory) Destroy(gameObject);
+            if (eventData.button == PointerEventData.InputButton.Right && !IsInHistory)
+            {
+                Match.OnNotificationDismissed(Notification);
+                Destroy(gameObject);
+            }
         }
 
         private void MoveCameraToPosition()

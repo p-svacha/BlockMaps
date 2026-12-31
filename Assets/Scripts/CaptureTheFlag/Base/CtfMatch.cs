@@ -99,8 +99,11 @@ namespace CaptureTheFlag
         public List<Notification> Notifications { get; private set; } = new(); // All of this match, also the ones that the player removed from the list
         private HashSet<CtfCharacter> VisibleOpponents = new(); // Opponents that the local player saw in the last tick
         private HashSet<CtfCharacter> VisibleOpponentsInFlagZone = new();
+        private Dictionary<CtfCharacter, BlockmapNode> LastSpottedNodes = new(); // Where the local player last saw each opponent in this phase
         private HashSet<CtfCharacter> OpponentsSpottedThisPhase = new(); // Gets cleared at the start of the player turn and the NPC turn
-        private Dictionary<CtfCharacter, HashSet<CtfCharacter>> CharactersSpottedThisPhase = new(); // Own characters that each opponent saw while the local player saw them too. Includes the ones already seen when the phase started
+        private Dictionary<CtfCharacter, HashSet<CtfCharacter>> SpottedCharacters = new(); // Own characters that each opponent saw while the local player saw them too. Includes the ones already seen when the phase started
+        private Dictionary<CtfCharacter, HashSet<CtfCharacter>> ToldSpottedCharacters = new(); // The ones of them that are named in the notification
+        private HashSet<Entity> SpottedTraps = new(); // Traps of the opponent
         private int NumSeenNotifications; // How many there were when the local player ended their turn (or phase)
         public Dictionary<Player, Vector3> KnownFlagPositions { get; private set; } = new(); // Where the local player has last seen each flag, also while someone carried it. Empty for flags they haven't seen yet.
 
@@ -112,7 +115,7 @@ namespace CaptureTheFlag
         private int? CharacterCutoffAltitude; // The last altitude that was set because of the position of the selected character
 
         // Movement options
-        public bool IsStopOnSightEnabled { get; private set; } = true; // If own characters stop moving when they spot an opponent
+        public bool IsStopOnSightEnabled { get; private set; } = true; // If own characters stop moving when they spot an opponent or a trap
 
         // Options
         public bool DevMode { get; private set; }
@@ -347,8 +350,8 @@ namespace CaptureTheFlag
             if (character.IsInJail) return; // Already happening right now, their movement just got stopped by it
 
             // Notification first, because the character is not on the map anymore afterwards
-            if (character.Owner == LocalPlayer) AddNotification(character.IsCarryingOpponentFlag ? NotificationDefOf.OpponentFlagLost : NotificationDefOf.OwnCharacterTagged, character.WorldPosition, character.LabelCap, tagger.LabelCap);
-            else AddNotification(NotificationDefOf.OpponentTagged, character.WorldPosition, tagger.LabelCap, character.LabelCap);
+            if (character.Owner == LocalPlayer) AddNotification(character.IsCarryingOpponentFlag ? NotificationDefOf.OpponentFlagLost : NotificationDefOf.OwnCharacterTagged, character.WorldPosition, UiColors.GetColoredName(character), UiColors.GetColoredName(tagger));
+            else AddNotification(NotificationDefOf.OpponentTagged, character.WorldPosition, UiColors.GetColoredName(tagger), UiColors.GetColoredName(character));
 
             if (character.IsCarryingOpponentFlag && tagger.CanHoldItemsIn(ItemSlot.Carry)) TakeBackFlag(character, tagger);
             character.AddModifier(ModifierDefOf.Jailed, JAIL_TIME);
@@ -384,7 +387,7 @@ namespace CaptureTheFlag
         /// </summary>
         public void OnFlagRecovered(CtfCharacter holder)
         {
-            if (holder.Owner == LocalPlayer) AddNotification(NotificationDefOf.FlagRecovered, holder, holder.LabelCap);
+            if (holder.Owner == LocalPlayer) AddNotification(NotificationDefOf.FlagRecovered, holder, UiColors.GetColoredName(holder));
         }
 
         /// <summary>
@@ -405,6 +408,8 @@ namespace CaptureTheFlag
 
             player.FlagZone = CtfMapGenerator.AddFlagZone(World, flag, player.Territory);
             foreach (CtfCharacter c in player.Characters) c.UpdateOwnFlagZoneModifier();
+
+            if (player == Opponent) OnOpponentFlagPlaced(node);
         }
         public void PlaceOwnFlagAutomatically(Player player)
         {
@@ -413,14 +418,36 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// Tells the local player that the opponent flag has a new place, but only where it is if they see it.
+        /// </summary>
+        private void OnOpponentFlagPlaced(BlockmapNode node)
+        {
+            if (node.IsVisibleBy(LocalPlayer.Actor))
+            {
+                World.SetZoneVisibility(Opponent.FlagZone, ZoneVisibility.VisibleForEveryone); // They don't have to find it anymore
+                AddNotification(NotificationDefOf.OpponentFlagPlaced, Opponent.Flag.WorldPosition);
+            }
+            else AddNotification(NotificationDefOf.OpponentFlagPlaced, new List<Vector3>());
+        }
+
+        /// <summary>
+        /// Gets called right before a character becomes invisible for their opponent.
+        /// </summary>
+        public void OnTurnInvisible(CtfCharacter character)
+        {
+            if (character.Owner != Opponent || !character.IsVisibleBy(LocalPlayer.Actor)) return;
+            AddNotification(NotificationDefOf.OpponentTurnedInvisible, character.WorldPosition, UiColors.GetColoredName(character));
+        }
+
+        /// <summary>
         /// Gets called when a character walked onto a trap, before the trap has any effect.
         /// </summary>
         public void OnTrapTriggered(Entity trap, CtfCharacter victim)
         {
-            if (victim.Owner == LocalPlayer) AddNotification(NotificationDefOf.OwnCharacterTrapped, trap.WorldPosition, victim.LabelCap, trap.LabelCapWord);
+            if (victim.Owner == LocalPlayer) AddNotification(NotificationDefOf.OwnCharacterTrapped, trap.WorldPosition, UiColors.GetColoredName(victim), trap.LabelCapWord);
             else
             {
-                AddNotification(NotificationDefOf.OpponentTrapped, trap.WorldPosition, victim.LabelCap, trap.LabelCapWord);
+                AddNotification(NotificationDefOf.OpponentTrapped, trap.WorldPosition, UiColors.GetColoredName(victim), trap.LabelCapWord);
                 OpponentsSpottedThisPhase.Add(victim); // The trap can also make them visible, but one notification is enough
             }
         }
@@ -701,6 +728,7 @@ namespace CaptureTheFlag
             if (IsMatchRunning)
             {
                 UpdateVisibleOpponents();
+                UpdateSpottedTraps();
                 UpdateOpponentFlagZone();
                 UpdateKnownFlagPositions();
             }
@@ -748,6 +776,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// Tells the local player about opponents that just became visible, but only once per player turn and NPC turn for each.
         /// <br/>Also tells when a visible opponent sees another own character for the first time. Entering the flag zone is always told.
+        /// <br/>Opponents that were out of sight for a moment but didn't move are not new.
         /// </summary>
         private void UpdateVisibleOpponents()
         {
@@ -757,34 +786,36 @@ namespace CaptureTheFlag
                 bool isNewlyVisible = isVisible && VisibleOpponents.Add(opponent);
                 if (!isVisible) VisibleOpponents.Remove(opponent);
 
+                bool isStillThere = isNewlyVisible && LastSpottedNodes.TryGetValue(opponent, out BlockmapNode lastNode) && lastNode == opponent.OriginNode;
+                if (isVisible) LastSpottedNodes[opponent] = opponent.OriginNode;
+
                 bool isInFlagZone = isVisible && LocalPlayer.FlagZone != null && LocalPlayer.FlagZone.ContainsNode(opponent.OriginNode);
-                bool isNewlyInFlagZone = isInFlagZone && VisibleOpponentsInFlagZone.Add(opponent);
+                bool isNewlyInFlagZone = isInFlagZone && VisibleOpponentsInFlagZone.Add(opponent) && !isStillThere;
                 if (!isInFlagZone) VisibleOpponentsInFlagZone.Remove(opponent);
 
-                HashSet<CtfCharacter> spottedCharacters = CharactersSpottedThisPhase[opponent];
-                int numSpottedBefore = spottedCharacters.Count;
                 List<CtfCharacter> seenCharacters = isVisible ? GetCharactersSeenBy(opponent) : new List<CtfCharacter>();
-                spottedCharacters.UnionWith(seenCharacters);
-                bool hasSpottedNewCharacter = spottedCharacters.Count > numSpottedBefore;
+                bool hasSpottedNewCharacter = seenCharacters.Any(c => !SpottedCharacters[opponent].Contains(c));
+                SpottedCharacters[opponent].UnionWith(seenCharacters);
 
                 if (isNewlyInFlagZone)
                 {
                     OpponentsSpottedThisPhase.Add(opponent); // One notification is enough
-                    AddNotification(NotificationDefOf.OpponentInFlagZone, opponent, opponent.LabelCap);
+                    AddNotification(NotificationDefOf.OpponentInFlagZone, opponent, UiColors.GetColoredName(opponent));
                     StopCharactersSeeing(opponent);
                 }
                 else
                 {
-                    bool isNewlySpotted = isNewlyVisible && OpponentsSpottedThisPhase.Add(opponent);
+                    bool isNewlySpotted = isNewlyVisible && !isStillThere && OpponentsSpottedThisPhase.Add(opponent);
                     if (isNewlySpotted) StopCharactersSeeing(opponent);
 
                     if (isInFlagZone) continue; // Already told, and more important
                     if (hasSpottedNewCharacter || (isNewlySpotted && seenCharacters.Count > 0))
                     {
                         OpponentsSpottedThisPhase.Add(opponent);
-                        AddNotification(NotificationDefOf.SpottedByOpponent, opponent, opponent.LabelCap, string.Join(", ", spottedCharacters.Select(c => c.LabelCap)));
+                        ToldSpottedCharacters[opponent].UnionWith(seenCharacters);
+                        AddNotification(NotificationDefOf.SpottedByOpponent, opponent, UiColors.GetColoredName(opponent), string.Join(", ", ToldSpottedCharacters[opponent].Select(c => UiColors.GetColoredName(c))));
                     }
-                    else if (isNewlySpotted) AddNotification(NotificationDefOf.OpponentSpotted, opponent, opponent.LabelCap);
+                    else if (isNewlySpotted) AddNotification(NotificationDefOf.OpponentSpotted, opponent, UiColors.GetColoredName(opponent));
                 }
             }
         }
@@ -802,7 +833,39 @@ namespace CaptureTheFlag
             OpponentsSpottedThisPhase.Clear();
             foreach (CtfCharacter opponent in Opponent.Characters)
             {
-                CharactersSpottedThisPhase[opponent] = VisibleOpponents.Contains(opponent) ? GetCharactersSeenBy(opponent).ToHashSet() : new HashSet<CtfCharacter>();
+                if (!VisibleOpponents.Contains(opponent)) LastSpottedNodes.Remove(opponent);
+                ResetSpottedCharacters(opponent);
+            }
+        }
+
+        /// <summary>
+        /// Forgets which own characters the opponent has spotted, except for the ones that the local player sees them looking at right now.
+        /// </summary>
+        private void ResetSpottedCharacters(CtfCharacter opponent)
+        {
+            SpottedCharacters[opponent] = VisibleOpponents.Contains(opponent) ? GetCharactersSeenBy(opponent).ToHashSet() : new HashSet<CtfCharacter>();
+            ToldSpottedCharacters[opponent] = new HashSet<CtfCharacter>();
+        }
+
+        /// <summary>
+        /// Gets called when the player removed a notification from the list.
+        /// </summary>
+        public void OnNotificationDismissed(Notification notification)
+        {
+            if (notification.Def == NotificationDefOf.SpottedByOpponent) ResetSpottedCharacters((CtfCharacter)notification.Entity);
+        }
+
+        /// <summary>
+        /// Tells the local player about traps of the opponent when they see them for the first time.
+        /// </summary>
+        private void UpdateSpottedTraps()
+        {
+            foreach (Entity trap in Opponent.Actor.Entities.Where(e => e.HasComponent<Comp_Trap>()))
+            {
+                if (!trap.IsVisibleBy(LocalPlayer.Actor) || !SpottedTraps.Add(trap)) continue;
+
+                AddNotification(NotificationDefOf.TrapSpotted, trap.WorldPosition, trap.LabelCapWord);
+                StopCharactersSeeing(trap);
             }
         }
 
@@ -828,14 +891,14 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Stops everyone who walks and sees the opponent, so that the player can react. Only if the player turned it on.
+        /// Stops everyone who walks and sees the opponent or trap, so that the player can react. Only if the player turned it on.
         /// </summary>
-        private void StopCharactersSeeing(CtfCharacter opponent)
+        private void StopCharactersSeeing(Entity entity)
         {
             if (!IsStopOnSightEnabled) return;
             foreach (CtfCharacter c in LocalPlayer.Characters)
             {
-                if (c.CurrentAction is not Action_Movement || !opponent.IsVisibleBy(c)) continue;
+                if (c.CurrentAction is not Action_Movement || !entity.IsVisibleBy(c)) continue;
 
                 if (MatchType == CtfMatchType.Singleplayer) StopCharacter(c);
                 else NetworkClient.Instance.SendMessage(new NetworkMessage_StopCharacter(c));

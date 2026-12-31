@@ -21,6 +21,8 @@ namespace CaptureTheFlag
         public static readonly Color NEUTRAL = new Color(0.9f, 0.75f, 0.35f);
         public static readonly Color BAD = new Color(0.8f, 0.3f, 0.3f);
 
+        private const float NAME_BRIGHTENING = 0.45f; // Pure player colors are hard to read on dark backgrounds
+
         public static readonly Color TARGET_HIGHLIGHT = new Color(IMPORTANT.r, IMPORTANT.g, IMPORTANT.b, 0.6f); // For entities in the world
 
         public static Color GetSentimentColor(Sentiment sentiment)
@@ -43,6 +45,11 @@ namespace CaptureTheFlag
         /// Returns the text with tags so that it is displayed smaller and less prominent than the text next to it.
         /// </summary>
         public static string Detail(string text) => $"<size=85%>{SetColor(text, DETAIL)}</size>";
+
+        /// <summary>
+        /// Returns the name of the character with tags so that it is displayed in a brighter version of the color of their player.
+        /// </summary>
+        public static string GetColoredName(CtfCharacter character) => SetColor(character.LabelCap, Color.Lerp(character.Actor.Color, Color.white, NAME_BRIGHTENING));
 
         /// <summary>
         /// Returns the text with tags so that it is displayed in the given color.
