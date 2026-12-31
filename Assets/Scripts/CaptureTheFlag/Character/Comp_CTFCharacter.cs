@@ -9,6 +9,7 @@ namespace CaptureTheFlag
     {
         private CompProperties_CtfCharacter Props => (CompProperties_CtfCharacter)props;
 
+        public CharacterTypeDef Type => Props.Type;
         public Sprite Avatar => Props.Avatar;
         public float MaxActionPoints => Props.MaxActionPoints;
         public float MaxEnergy => Props.MaxEnergy;

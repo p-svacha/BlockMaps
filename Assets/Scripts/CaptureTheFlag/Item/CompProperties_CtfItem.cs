@@ -16,6 +16,11 @@ namespace CaptureTheFlag
         public ItemRarityDef Rarity { get; init; } = null;
 
         /// <summary>
+        /// The only type of characters that can use this item, or null if everyone can. Others can still carry it.
+        /// </summary>
+        public CharacterTypeDef UsableBy { get; init; } = null;
+
+        /// <summary>
         /// The amount of action points and energy it costs to use this item.
         /// </summary>
         public float UseCost { get; init; } = 0f;
@@ -52,6 +57,7 @@ namespace CaptureTheFlag
             if (Rarity == null) parent.ThrowValidationError("Items must have a Rarity.");
             if (!Category.WorksWhileHeld && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Items with a GivenModifier must have ModifierTurns, unless they work while held.");
             if (Category.WorksWhileHeld && ModifierTurns != Modifier.NO_LIMIT) parent.ThrowValidationError("Items that work while held can't have ModifierTurns because their modifier lasts as long as they are held.");
+            if (Category.WorksWhileHeld && UsableBy != null) parent.ThrowValidationError("Items that work while held can't have UsableBy because they work for everyone who holds them.");
             if (PlacedEntity != null && (PlacedEntity.Impassable || PlacedEntity.BlocksVision)) parent.ThrowValidationError("The PlacedEntity of an item must be passable and not block vision.");
             if (Category.WorksWhileHeld && PlacedEntity != null) parent.ThrowValidationError("Items that work while held can't have a PlacedEntity because they can't be used.");
 
@@ -65,6 +71,7 @@ namespace CaptureTheFlag
                 CompClass = this.CompClass,
                 Category = this.Category,
                 Rarity = this.Rarity,
+                UsableBy = this.UsableBy,
                 UseCost = this.UseCost,
                 EnergyRestored = this.EnergyRestored,
                 ActionPointsRestored = this.ActionPointsRestored,

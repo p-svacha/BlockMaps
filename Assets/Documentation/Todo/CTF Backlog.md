@@ -9,7 +9,7 @@ Todo's for [[Capture The Flag]].
 - Note: The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.
 - **Active**: Items that can be activated any time
 	- **Consumables**: Foods/Drinks for instant energy & AP regeneration, maybe other lasting effect, free to use
-		- **Dog treat**: (rare) consumable by dogs only, +10 energy, applies "Zoomies" for 2 turns
+		- **1 more fruit**: (common) so there are 4 fruits as a common archetype of basic items
 	- **Utility**: Items with a unique effect, cost AP to use
 		- **Whistle**: (rare) Usable only by humans. Choose any friendly dog to move 20 AP worth towards you without stopping (fixed path) and without spending energy.
 		- **Sledgehammer**: (legendary) Destroy any (non-character) adjacent entity, wall column, fence piece (maybe also air node or block)
@@ -38,7 +38,6 @@ Todo's for [[Capture The Flag]].
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
-		- **Slime Trap:** (rare) Applies "Slimed" for 5 turns
 		- **Conversion Trap**: (epic) applies "Converted" for 3 turns.
 	- **Utility**: visible to opponent
 		- **Camera** (common)
@@ -67,12 +66,11 @@ Todo's for [[Capture The Flag]].
 	- The CTF map generator will then look at every node with tag CTF_ITEMSPAWN and group them by {groupid} and spawn 1 item per group.
 	- For example if you want a room to always spawn an item, tag all nodes in the room with CTF_ITEMSPAWN_room05
 	- Or if you want that a specific node always has an item, just give it a unique groupid
+- Give Color trap own modifier with same effect, but one that also has a visual effect (like color splatters on them)
 
 ## Modifiers
 - Add visual effects to most modifiers, so that they are visible by looking at character (also for opponent), not just by small icon in selected character panel
 - New modifiers:
-	- "Slimed": -1 to all skills, but not below 1 (from this)
-	- "Zoomies": +1 to speed, +5 starting AP
 	- "Converted": Controlled by opponent (fully changes actor in framework)
 
 ## Abilities

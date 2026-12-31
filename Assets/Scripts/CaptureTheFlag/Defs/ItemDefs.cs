@@ -109,6 +109,27 @@ namespace CaptureTheFlag
 
                 new EntityDef(ItemBaseDef)
                 {
+                    DefName = "CtfItem_DogTreat",
+                    Label = "Dog Treat",
+                    Description = "+10 Energy, +1 Speed and +5 AP for 2 turns",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "DogTreat"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Consumable,
+                            Rarity = ItemRarityDefOf.Rare,
+                            UsableBy = CharacterTypeDefOf.Dog,
+                            EnergyRestored = 10f,
+                            ActionPointsRestored = 5f,
+                            GivenModifier = ModifierDefOf.Zoomies,
+                            ModifierTurns = 2,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
                     DefName = "CtfItem_RunningShoes",
                     Label = "Running Shoes",
                     Description = "+1 Speed",
@@ -191,6 +212,24 @@ namespace CaptureTheFlag
                             Rarity = ItemRarityDefOf.Rare,
                             UseCost = 2f,
                             PlacedEntity = EntityDefOf.ColorTrap,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_SlimeTrap",
+                    Label = "Slime Trap",
+                    Description = "Stops an opponent and lowers all their skills by 1 for 5 turns.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "SlimeTrap"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Utility,
+                            Rarity = ItemRarityDefOf.Rare,
+                            UseCost = 2f,
+                            PlacedEntity = EntityDefOf.SlimeTrap,
                         },
                     },
                 },
@@ -288,11 +327,13 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_Carrot;
         public static EntityDef CtfItem_Banana;
         public static EntityDef CtfItem_EnergyDrink;
+        public static EntityDef CtfItem_DogTreat;
         public static EntityDef CtfItem_RunningShoes;
         public static EntityDef CtfItem_TrekkingPoles;
         public static EntityDef CtfItem_XRayGlasses;
         public static EntityDef CtfItem_CamouflageCloak;
         public static EntityDef CtfItem_ColorTrap;
+        public static EntityDef CtfItem_SlimeTrap;
         public static EntityDef CtfItem_BearTrap;
         public static EntityDef CtfItem_JailTrap;
         public static EntityDef Flag;

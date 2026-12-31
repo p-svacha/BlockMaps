@@ -1,6 +1,7 @@
 using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CaptureTheFlag
@@ -17,9 +18,14 @@ namespace CaptureTheFlag
         public Sentiment Sentiment { get; init; } = Sentiment.Good;
 
         /// <summary>
-        /// How many stars get added to or removed from skills.
+        /// How many stars get added to or removed from skills. Removing never lowers a skill below SkillDef.MIN_LEVEL_WHEN_LOWERED.
         /// </summary>
         public Dictionary<SkillDef, int> SkillChanges { get; init; } = new();
+
+        /// <summary>
+        /// How many action points the character has more or less each turn, which is also their maximum.
+        /// </summary>
+        public float ActionPointsPerTurnChange { get; init; } = 0f;
 
         /// <summary>
         /// Something that happens once, every time a character gets this modifier.
@@ -129,6 +135,20 @@ namespace CaptureTheFlag
 
                 new ModifierDef()
                 {
+                    DefName = "Zoomies",
+                    Label = "Zoomies",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "DogTreat"),
+                    SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Speed, 1 } },
+                    ActionPointsPerTurnChange = 5f,
+                    Attachment = new AttachmentProperties()
+                    {
+                        Model = Resources.Load<GameObject>("CaptureTheFlag/Models/Equipment/Zoomies"),
+                        Point = AttachmentPointType.Feet,
+                    },
+                },
+
+                new ModifierDef()
+                {
                     DefName = "RunningShoes",
                     Label = "Running Shoes",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "RunningShoes"),
@@ -208,6 +228,20 @@ namespace CaptureTheFlag
 
                 new ModifierDef()
                 {
+                    DefName = "Slimed",
+                    Label = "slimed",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "SlimeTrap"),
+                    Sentiment = Sentiment.Bad,
+                    SkillChanges = DefDatabase<SkillDef>.AllDefs.ToDictionary(s => s, s => -1),
+                    Attachment = new AttachmentProperties()
+                    {
+                        Model = Resources.Load<GameObject>("CaptureTheFlag/Models/Equipment/Slime"),
+                        Point = AttachmentPointType.Feet,
+                    },
+                },
+
+                new ModifierDef()
+                {
                     DefName = "CarryingFlag",
                     Label = "carrying the flag",
                     Description = "Wins in own territory. Can be tagged in neutral territory.",
@@ -248,12 +282,14 @@ namespace CaptureTheFlag
         public static ModifierDef Respawned;
         public static ModifierDef Carrot;
         public static ModifierDef Banana;
+        public static ModifierDef Zoomies;
         public static ModifierDef RunningShoes;
         public static ModifierDef TrekkingPoles;
         public static ModifierDef XRayGlasses;
         public static ModifierDef Invisible;
         public static ModifierDef Visible;
         public static ModifierDef Trapped;
+        public static ModifierDef Slimed;
         public static ModifierDef CarryingFlag;
         public static ModifierDef HoldingOwnFlag;
         public static ModifierDef InOwnFlagZone;

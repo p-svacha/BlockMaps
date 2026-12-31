@@ -13,6 +13,7 @@ namespace CaptureTheFlag
             CompClass = typeof(Comp_CtfCharacter);
         }
 
+        public CharacterTypeDef Type { get; init; } = null;
         public Sprite Avatar { get; init; } = null;
         public float MaxActionPoints { get; init; } = 10;
         public float MaxEnergy { get; init; } = 60;
@@ -29,6 +30,7 @@ namespace CaptureTheFlag
 
         public override bool Validate(EntityDef parent)
         {
+            if (Type == null) parent.ThrowValidationError("Characters must have a Type.");
             foreach (SkillDef skill in DefDatabase<SkillDef>.AllDefs)
             {
                 if (!SkillLevels.TryGetValue(skill, out int level)) parent.ThrowValidationError($"SkillLevels does not contain a value for {skill.DefName}.");
@@ -43,6 +45,7 @@ namespace CaptureTheFlag
             return new CompProperties_CtfCharacter()
             {
                 CompClass = this.CompClass,
+                Type = this.Type,
                 Avatar = this.Avatar,
                 MaxActionPoints = this.MaxActionPoints,
                 MaxEnergy = this.MaxEnergy,

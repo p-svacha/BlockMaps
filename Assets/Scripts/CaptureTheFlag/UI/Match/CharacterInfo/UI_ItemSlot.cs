@@ -65,6 +65,7 @@ namespace CaptureTheFlag.UI
                 Tooltip.Title = item.LabelCapWord;
                 Tooltip.Text = $"{UiColors.SetColor(item.Rarity.LabelCap, item.Rarity.Color)}\n{item.Description}\n\n{UiColors.Highlight(item.Category.LabelCap)}";
                 if (item.Category.RequiredInteraction > slotInteraction) Tooltip.Text += $"\n{GetRequirementText(item.Category.RequiredInteraction)}"; // Else everyone who can hold it can also use it
+                if (item.UsableBy != null) Tooltip.Text += $"\n{UiColors.SetColor(item.UsableByText, UiColors.NOT_INTERACTABLE)}";
             }
             else
             {

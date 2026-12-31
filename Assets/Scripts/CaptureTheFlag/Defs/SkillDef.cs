@@ -12,6 +12,7 @@ namespace CaptureTheFlag
     public class SkillDef : Def
     {
         public const int MAX_LEVEL = 3;
+        public const int MIN_LEVEL_WHEN_LOWERED = 1; // Modifiers can't lower a skill any further
 
         public SkillGroup Group { get; init; } = SkillGroup.General;
 

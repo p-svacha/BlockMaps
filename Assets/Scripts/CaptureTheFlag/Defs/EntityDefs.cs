@@ -37,6 +37,7 @@ namespace CaptureTheFlag
                     new CompProperties_Movement() { },
                     new CompProperties_CtfCharacter()
                     {
+                        Type = CharacterTypeDefOf.Human,
                         Avatar = Resources.Load<Sprite>("CaptureTheFlag/Characters/human_avatar"),
                         SkillLevels = new Dictionary<SkillDef, int>()
                         {
@@ -76,6 +77,7 @@ namespace CaptureTheFlag
                     new CompProperties_Movement() { },
                     new CompProperties_CtfCharacter()
                     {
+                        Type = CharacterTypeDefOf.Dog,
                         Avatar = Resources.Load<Sprite>("CaptureTheFlag/Characters/dog_avatar"),
                         SkillLevels = new Dictionary<SkillDef, int>()
                         {

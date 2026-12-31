@@ -49,6 +49,27 @@ namespace CaptureTheFlag
 
                 new EntityDef(TrapBaseDef)
                 {
+                    DefName = "SlimeTrap",
+                    Label = "armed Slime Trap",
+                    Description = "A trap that covers its victim in slime.",
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Items/SlimeTrap"),
+                    RenderProperties = new EntityRenderProperties()
+                    {
+                        RenderType = EntityRenderType.StandaloneModel,
+                        Model = Resources.Load<GameObject>(TrapModelPath + "SlimeTrap"),
+                        PlayerColorMaterialIndex = 1,
+                    },
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_Trap()
+                        {
+                            GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Slimed, 5 } },
+                        },
+                    },
+                },
+
+                new EntityDef(TrapBaseDef)
+                {
                     DefName = "BearTrap",
                     Label = "armed Bear Trap",
                     Description = "A trap that holds its victim in place.",
@@ -95,6 +116,7 @@ namespace CaptureTheFlag
     public static partial class EntityDefOf
     {
         public static EntityDef ColorTrap;
+        public static EntityDef SlimeTrap;
         public static EntityDef BearTrap;
         public static EntityDef JailTrap;
     }

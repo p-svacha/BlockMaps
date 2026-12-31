@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.." || exit 1
 VERSION=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt | tr -d '\r')
 SDK="/c/Program Files/Unity/Hub/Editor/$VERSION/Editor/Data/DotNetSdk"
 CSC=$(find "$SDK/sdk" -name csc.dll 2>/dev/null | head -1)
-RSP=$(ls -t Library/Bee/artifacts/*/Assembly-CSharp.rsp 2>/dev/null | head -1)
+RSP=$(ls -t Library/Bee/artifacts/*E.dag/Assembly-CSharp.rsp 2>/dev/null | head -1)
 [ -n "$CSC" ] && [ -n "$RSP" ] || { echo "Compiler or Unity response file not found (Unity $VERSION)."; exit 1; }
 
 OUT=$(mktemp -d)

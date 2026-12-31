@@ -22,6 +22,12 @@ namespace CaptureTheFlag
             return targets;
         }
 
+        public override string GetUnavailableReason(CtfCharacter character, Entity target)
+        {
+            CtfItem item = (CtfItem)target;
+            return character.CanUseItem(item) ? null : item.UsableByText; // The interaction level is already checked
+        }
+
         public override string GetLabel(CtfCharacter character, Entity target)
         {
             if (IsConsumable(target)) return $"Consume {target.LabelCapWord}{(target.IsInInventory ? "" : " from Ground")}";

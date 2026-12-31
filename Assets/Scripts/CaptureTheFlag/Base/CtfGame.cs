@@ -18,7 +18,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// The version of the game, shown in the main menu. Ends with "-dev" between two releases.
         /// </summary>
-        public const string VERSION = "0.0.10";
+        public const string VERSION = "0.0.11-dev";
 
         /// <summary>
         /// If this is not a released version. Dev mode is only available then.
@@ -52,6 +52,7 @@ namespace CaptureTheFlag
             DefDatabase<AbilityDef>.AddDefs(AbilityDefs.GetDefs());
             DefDatabase<NotificationDef>.AddDefs(NotificationDefs.GetDefs());
             DefDatabaseRegistry.AddAllGlobalDefs();
+            DefDatabase<CharacterTypeDef>.AddDefs(CharacterTypeDefs.GetDefs());
             DefDatabase<EntityDef>.AddDefs(EntityDefs.GetCharacterDefs());
             DefDatabase<ItemCategoryDef>.AddDefs(ItemCategoryDefs.GetDefs());
             DefDatabase<ItemRarityDef>.AddDefs(ItemRarityDefs.GetDefs());

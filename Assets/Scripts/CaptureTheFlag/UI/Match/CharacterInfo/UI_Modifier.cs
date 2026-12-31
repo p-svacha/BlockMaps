@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -30,10 +31,14 @@ namespace CaptureTheFlag.UI
 
         private string GetTooltipText(Modifier modifier)
         {
-            // Description (can be empty) and skill changes
+            // Description (can be empty) and changes
             List<string> lines = new List<string>();
             if (modifier.Def.Description != "") lines.Add(modifier.Def.Description);
-            foreach (KeyValuePair<SkillDef, int> change in modifier.Def.SkillChanges) lines.Add($"{UiColors.Highlight(change.Value.ToString("+0;-0"))} {change.Key.LabelCap}");
+            Dictionary<SkillDef, int> skillChanges = modifier.Def.SkillChanges;
+            bool changesAllTheSame = skillChanges.Count == DefDatabase<SkillDef>.AllDefs.Count && skillChanges.Values.Distinct().Count() == 1;
+            if (changesAllTheSame) lines.Add($"{UiColors.Highlight(skillChanges.Values.First().ToString("+0;-0"))} to all skills");
+            else foreach (KeyValuePair<SkillDef, int> change in skillChanges) lines.Add($"{UiColors.Highlight(change.Value.ToString("+0;-0"))} {change.Key.LabelCap}");
+            if (modifier.Def.ActionPointsPerTurnChange != 0f) lines.Add($"{UiColors.Highlight(modifier.Def.ActionPointsPerTurnChange.ToString("+0.#;-0.#"))} Action Points per turn");
             string text = string.Join("\n", lines);
 
             // Duration

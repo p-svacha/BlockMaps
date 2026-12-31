@@ -347,8 +347,9 @@ namespace CaptureTheFlag
         public bool IsInOpponentTerritory => IsInWorld && Owner.Opponent.Territory.ContainsNode(OriginNode);
 
         // General
+        public CharacterTypeDef Type => CtfComp.Type;
         public Sprite Avatar => CtfComp.Avatar;
-        public float MaxActionPoints => CtfComp.MaxActionPoints;
+        public float MaxActionPoints => CtfComp.MaxActionPoints + Modifiers.Sum(m => m.Def.ActionPointsPerTurnChange);
         public float ActionPointsPerTurn => CanAct && IsInWorld ? MaxActionPoints : 0;
 
         public float MaxEnergy => CtfComp.MaxEnergy;
@@ -373,9 +374,23 @@ namespace CaptureTheFlag
         /// </summary>
         public int GetSkillLevel(SkillDef def)
         {
+            // No LINQ because pathfinding calls this very often
+            int level = GetIncreasedSkillLevel(def);
+            foreach (Modifier modifier in Modifiers)
+            {
+                int change = modifier.Def.GetSkillChange(def);
+                if (change < 0 && level > SkillDef.MIN_LEVEL_WHEN_LOWERED) level = Mathf.Max(level + change, SkillDef.MIN_LEVEL_WHEN_LOWERED);
+            }
+            return level;
+        }
+        /// <summary>
+        /// Returns the level (0-3) of a skill including only the modifiers that increase it. They always count before the ones that lower it.
+        /// </summary>
+        private int GetIncreasedSkillLevel(SkillDef def)
+        {
             int level = GetBaseSkillLevel(def);
-            foreach (Modifier modifier in Modifiers) level += modifier.Def.GetSkillChange(def); // No LINQ because pathfinding calls this very often
-            return Mathf.Clamp(level, 0, SkillDef.MAX_LEVEL);
+            foreach (Modifier modifier in Modifiers) level += Mathf.Max(modifier.Def.GetSkillChange(def), 0);
+            return Mathf.Min(level, SkillDef.MAX_LEVEL);
         }
 
         // Attributes from general skills
@@ -397,7 +412,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// Returns if this character is able to make use of the given item.
         /// </summary>
-        public bool CanUseItem(CtfItem item) => InteractionSkill >= item.Category.RequiredInteraction;
+        public bool CanUseItem(CtfItem item) => InteractionSkill >= item.Category.RequiredInteraction && (item.UsableBy == null || item.UsableBy == Type);
 
         // Attributes from movement skills
         public override bool CanMove => GetSkillLevel(SkillDefOf.Speed) > 0;
@@ -431,7 +446,8 @@ namespace CaptureTheFlag
         {
             string text = def.GetDetailsText(GetSkillLevel(def));
 
-            List<Modifier> skillModifiers = Modifiers.Where(m => m.Def.GetSkillChange(def) != 0).ToList();
+            bool canBeLowered = GetIncreasedSkillLevel(def) > SkillDef.MIN_LEVEL_WHEN_LOWERED;
+            List<Modifier> skillModifiers = Modifiers.Where(m => m.Def.GetSkillChange(def) > 0 || (m.Def.GetSkillChange(def) < 0 && canBeLowered)).ToList();
             if (skillModifiers.Count > 0) text += "\n";
             foreach (Modifier modifier in skillModifiers) text += $"\n{UiColors.Highlight(modifier.Def.GetSkillChange(def).ToString("+0;-0"))} from {modifier.Def.Label}";
 

@@ -16,6 +16,8 @@ namespace CaptureTheFlag
         public ItemCategoryDef Category => Def.GetCompProperties<CompProperties_CtfItem>().Category; // Not from the comp, because ghost markers don't have any
         public ItemRarityDef Rarity => Def.GetCompProperties<CompProperties_CtfItem>().Rarity;
         public ItemSlot Slot => Category.Slot;
+        public CharacterTypeDef UsableBy => Def.GetCompProperties<CompProperties_CtfItem>().UsableBy;
+        public string UsableByText => $"Only for {UsableBy.Label}s";
 
         // Animation
         private const float ROTATION_SPEED = 20f;
@@ -65,9 +67,9 @@ namespace CaptureTheFlag
         /// </summary>
         public virtual void TriggerUseEffect(CtfCharacter character)
         {
+            if (ItemComp.GivenModifier != null) character.AddModifier(ItemComp.GivenModifier, ItemComp.ModifierTurns); // First, because it can raise the maximum
             character.AddEnergy(ItemComp.EnergyRestored);
             character.AddActionPoints(ItemComp.ActionPointsRestored);
-            if (ItemComp.GivenModifier != null) character.AddModifier(ItemComp.GivenModifier, ItemComp.ModifierTurns);
         }
 
         /// <summary>
