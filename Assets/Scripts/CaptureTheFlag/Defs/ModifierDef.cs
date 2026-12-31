@@ -237,15 +237,6 @@ namespace CaptureTheFlag
                     EndEffect = character => character.MoveOutOfOwnFlagZone(),
                     PreventsTagging = true,
                 },
-
-                new ModifierDef()
-                {
-                    DefName = "Scavenged",
-                    Label = "scavenged",
-                    Description = "Can't scavenge again yet.",
-                    UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Scavenge"),
-                    Sentiment = Sentiment.Neutral,
-                },
             };
         }
     }
@@ -266,6 +257,5 @@ namespace CaptureTheFlag
         public static ModifierDef CarryingFlag;
         public static ModifierDef HoldingOwnFlag;
         public static ModifierDef InOwnFlagZone;
-        public static ModifierDef Scavenged;
     }
 }

@@ -42,12 +42,7 @@ namespace CaptureTheFlag
         public bool IsSpecial { get; init; } = false;
 
         /// <summary>
-        /// The modifier a character gets after using this ability. They can't use it again until it ends. Null if there is no such limit.
-        /// </summary>
-        public ModifierDef CooldownModifier { get; init; } = null;
-
-        /// <summary>
-        /// How many turns the cooldown modifier lasts.
+        /// After how many turns a character can use this ability again. 0 if there is no such limit.
         /// </summary>
         public int CooldownTurns { get; init; } = 0;
 
@@ -65,7 +60,6 @@ namespace CaptureTheFlag
         public override bool Validate()
         {
             if (AbilityClass == null || !AbilityClass.IsSubclassOf(typeof(Ability))) ThrowValidationError("AbilityClass must be a subclass of Ability.");
-            if ((CooldownModifier != null) != (CooldownTurns > 0)) ThrowValidationError("CooldownModifier and CooldownTurns must be set together.");
 
             return base.Validate();
         }

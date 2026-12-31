@@ -8,7 +8,6 @@ namespace CaptureTheFlag
     public static class AbilityDefs
     {
         private const string IconPath = "CaptureTheFlag/ActionIcons/";
-        private const int SCAVENGE_COOLDOWN = 5;
 
         public static List<AbilityDef> GetDefs()
         {
@@ -51,14 +50,14 @@ namespace CaptureTheFlag
                     RequiredInteraction = InteractionCategory.Basic,
                 },
 
+                // Order of the options when clicking on a held item
                 new AbilityDef()
                 {
-                    DefName = "DropItem",
-                    Label = "drop item",
-                    Description = "Put the item on this tile.",
-                    UiSprite = ResourceManager.LoadSprite(IconPath + "Drop"),
-                    AbilityClass = typeof(Ability_DropItem),
-                    RequiredInteraction = InteractionCategory.Basic,
+                    DefName = "UseItem",
+                    Label = "use item",
+                    Description = "Get the effect of the item.\n\nIt is gone afterwards.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
+                    AbilityClass = typeof(Ability_UseItem),
                 },
 
                 new AbilityDef()
@@ -68,6 +67,16 @@ namespace CaptureTheFlag
                     Description = "Throw the carried item onto a visible tile.\n\nCosts more the farther and higher it is.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Throw"),
                     AbilityClass = typeof(Ability_ThrowItem),
+                    RequiredInteraction = InteractionCategory.Basic,
+                },
+
+                new AbilityDef()
+                {
+                    DefName = "DropItem",
+                    Label = "drop item",
+                    Description = "Put the item on this tile.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Drop"),
+                    AbilityClass = typeof(Ability_DropItem),
                     RequiredInteraction = InteractionCategory.Basic,
                 },
 
@@ -83,24 +92,14 @@ namespace CaptureTheFlag
 
                 new AbilityDef()
                 {
-                    DefName = "UseItem",
-                    Label = "use item",
-                    Description = "Get the effect of the item.\n\nIt is gone afterwards.",
-                    UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
-                    AbilityClass = typeof(Ability_UseItem),
-                },
-
-                new AbilityDef()
-                {
                     DefName = "Scavenge",
                     Label = "scavenge",
-                    Description = $"Find a random item to carry.\n\nOnly in enemy territory, every {SCAVENGE_COOLDOWN} turns.",
+                    Description = "Find a random item to carry.\n\nOnly in enemy territory.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Scavenge"),
                     AbilityClass = typeof(Ability_Scavenge),
                     Cost = 6f,
                     IsSpecial = true,
-                    CooldownModifier = ModifierDefOf.Scavenged,
-                    CooldownTurns = SCAVENGE_COOLDOWN,
+                    CooldownTurns = 5,
                 },
 
                 new AbilityDef()

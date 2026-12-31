@@ -28,6 +28,7 @@ namespace CaptureTheFlag
         public PathSearch PathSearch { get; private set; } // All paths from the current node, null when not in the world
         public Dictionary<BlockmapNode, Action_Movement> PossibleMoves { get; private set; }
         public List<Action_UseAbility> ShownAbilities { get; private set; } // Abilities that have a button right now, also the ones that are not available
+        public Dictionary<AbilityDef, int> Cooldowns { get; private set; } = new(); // Turns until abilities can be used again, only has the ones that can't be used right now
         public CharacterAction CurrentAction { get; private set; }
 
         private const int MAX_PREVIEW_TURNS = 99;
@@ -86,7 +87,22 @@ namespace CaptureTheFlag
             Energy += EnergyRegeneration;
             if (Energy > MaxEnergy) Energy = MaxEnergy;
 
+            CountDownCooldowns();
             RefreshLabelText();
+        }
+
+        public void StartCooldown(AbilityDef def)
+        {
+            if (def.CooldownTurns > 0) Cooldowns[def] = def.CooldownTurns;
+        }
+
+        private void CountDownCooldowns()
+        {
+            foreach (AbilityDef def in Cooldowns.Keys.ToList())
+            {
+                Cooldowns[def]--;
+                if (Cooldowns[def] == 0) Cooldowns.Remove(def);
+            }
         }
 
         /// <summary>
@@ -499,6 +515,11 @@ namespace CaptureTheFlag
         /// Returns the action to use an ability that doesn't need a target.
         /// </summary>
         public Action_UseAbility GetAbility(AbilityDef def) => ShownAbilities.First(a => a.Def == def);
+
+        /// <summary>
+        /// Returns in how many turns this character can use an ability again. 0 if it has no cooldown right now.
+        /// </summary>
+        public int GetCooldown(AbilityDef def) => Cooldowns.TryGetValue(def, out int turns) ? turns : 0;
 
         public string GetLabelText()
         {

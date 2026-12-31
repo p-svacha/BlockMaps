@@ -70,8 +70,9 @@ namespace CaptureTheFlag.Network
             foreach (CtfCharacter c in Match.Characters)
             {
                 string modifiers = string.Join(", ", c.Modifiers.Select(m => $"{m.Def.DefName} {m.TurnsLeft}"));
+                string cooldowns = string.Join(", ", c.Cooldowns.Select(a => $"{a.Key.DefName} {a.Value}"));
                 string items = string.Join(", ", c.Inventory.Select(i => $"{i.Def.DefName} {i.Id}"));
-                summary.Add($"{c.LabelCap} of {c.Owner.Name}: node {GetNodeText(c)}, AP {ToText(c.ActionPoints)}, energy {ToText(c.Energy)}, items ({items}), modifiers ({modifiers}), {(c.IsInAction ? "in action" : "idle")}");
+                summary.Add($"{c.LabelCap} of {c.Owner.Name}: node {GetNodeText(c)}, AP {ToText(c.ActionPoints)}, energy {ToText(c.Energy)}, items ({items}), modifiers ({modifiers}), cooldowns ({cooldowns}), {(c.IsInAction ? "in action" : "idle")}");
             }
 
             foreach (Player p in Match.Players) summary.Add($"Flag of {p.Name}: placed in {(p.Flag.TurnsUntilPlaced == null ? "-" : p.Flag.TurnsUntilPlaced)} turns");

@@ -25,6 +25,8 @@ namespace CaptureTheFlag
         public TextMeshProUGUI TitleText;
         public Image Icon;
         public TextMeshProUGUI CostText;
+        public GameObject CooldownTab;
+        public TextMeshProUGUI CooldownText;
 
         public void Init(List<Action_UseAbility> actions)
         {
@@ -61,6 +63,11 @@ namespace CaptureTheFlag
             float minCost = Actions.Min(a => a.Cost);
             CostText.text = $"Cost: {minCost.ToString("0.#")}{(Actions.Any(a => a.Cost != minCost) ? "+" : "")}";
 
+            // Cooldown, which is the same for all actions because they belong to the same ability
+            int cooldown = Actions[0].Character.GetCooldown(Actions[0].Def);
+            CooldownTab.SetActive(cooldown > 0);
+            CooldownText.text = cooldown.ToString();
+
             List<string> unavailableReasons = Actions.Select(a => a.GetUnavailableReason()).ToList();
             bool isAvailable = unavailableReasons.Contains(null);
 
@@ -69,6 +76,7 @@ namespace CaptureTheFlag
             if (Actions.Contains(Actions[0].Match.TargetingAction)) Background.color = UiColors.NEUTRAL; // Same as the nodes to choose from
 
             string description = GetSharedText(Actions.Select(a => a.Description), Actions[0].Def.Description);
+            if (Actions[0].Def.CooldownTurns > 0) description += $"\n\nCooldown: {UiColors.Highlight(Actions[0].Def.CooldownTurns.ToString())} turns";
             GetComponent<TooltipTarget>().Text = description + (isAvailable ? "" : $"\n\n<color=red>{string.Join("\n", unavailableReasons.Distinct())}</color>");
         }
 

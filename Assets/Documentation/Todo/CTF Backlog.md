@@ -1,12 +1,10 @@
 Todo's for [[Capture The Flag]].
 
 ## Next Up (playtest notes, in this order)
-- **1. Ability cooldowns**
-	- Cooldowns are a part of abilities instead of a modifier, with the turns left in a small tab on top of the greyed out button
-- **2. Small cleanups**
+- **1. Small cleanups**
 	- X-Ray Glasses give a general "X-Ray Vision" modifier, the glasses model belongs to the item
 	- Dropped flag is centered on its tile
-- **3. Bots**
+- **2. Bots**
 	- An opponent in the flag zone without the flag: defenders spread out around the zone and on the way to neutral
 	- Defenders patrol mostly between the flag and neutral
 
@@ -44,6 +42,7 @@ Todo's for [[Capture The Flag]].
 	- **Equipment**: Items that are worn by the character and visible.
 		- **name and design tbd**:
 			- item that gives an ability with cooldown
+				- The item has to remember the cooldown, not the character, else it could be passed around and used every turn
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
@@ -83,6 +82,14 @@ Todo's for [[Capture The Flag]].
 	- "Slimed": -1 to all skills, but not below 1 (from this)
 	- "Zoomies": +1 to speed, +5 starting AP
 	- "Converted": Controlled by opponent (fully changes actor in framework)
+
+## Abilities
+- Sort ability buttons on bottom into groups with slightly less margin between buttons of the same group, and slightly bigger margin between groups.
+- Initial idea for sorting:
+	- Item abilities: dorp, throw, consume, use
+	- General abilities: rest, jail
+	- Unique abilities: scavenge
+	- World interaction abilities: door, ladder
 
 ## Neutral Entities
 Things in the world that are part of map generation, but can be interact with in an interesting manner.
@@ -168,3 +175,20 @@ Things in the world that are part of map generation, but can be interact with in
 	- 0: none, 1: from the last turn, 2: from the last 3 turns, 3: from the last 6 turns
 	- 3 for dogs ("scenting")
 	- Must not crowd the map with too many footprints
+- Dynamic Roster
+	- Currently, there are exactly 8 characters that are always in play
+	- With this feature, the character roster could be bigger
+		- For example, Jumper could come back (especially when the new jumping transition is in)
+	- New phase at start of the game (after map is generated, before you see it): Character selection
+		- A new screen or window where you see all possible characters and all information about them
+			- name, preview image, description (never visible atm), skills, height, unique abilities, etc.
+		- You select 8 characters to start
+		- The rest goes to the bench
+		- When both players lock in, the game starts as usual and the CtfMapGenerator spawns everything
+		- You don't see enemy selection
+	- When someone goes to jail, they go to the bench
+		- Jail cooldowns are then team-wide (player/actor-wide), not bound to characters
+	- When a jail cooldown is over, you get the normal respawn ability like now, but you can also select WHO from the bench respawns
+	- Energy works normal for benched characters, they regenerate it according to endurance every turn on the bench
+		- This would probably have to go hand in hand with a small general energy/endurance nerf, because with more available characters it might lead to that everyone who respawns is alwaysat full energy
+	- Still 8 characters in play (additional temporary ones like companions or converted units don't change anything related to this new feature, they can still just be additional ones)
