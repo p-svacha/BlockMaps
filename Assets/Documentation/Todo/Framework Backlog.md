@@ -12,7 +12,6 @@
 - Camera MSAA Anti-Aliasing is causing black pixel artifacts on air node mesh seams that use the surface shader
 	- so MSAA is turned off for now
 - Surface blending in SurfaceShader isn't perfect (but good enough so it's usually not noticable)
-- `PathSearch` can find equally close nodes in a different order on each computer. Stepping aside takes the first free one, so in multiplayer this could rarely cause a desync
 
 ## Misc
 - find better solution for z fighting (instead of offset)
@@ -49,20 +48,6 @@
 	- maybe also other steps
 	- Goal: 512 x 512 map (32 chunks) in 10 seconds preferred, 20 max. Now it takes like 50
 
-## Nodes and walls
-- Fences should be entities - climbability should be an inherent part of entities
-	- Make any entity climbable on its sides (also for crates, containers and so on), fences are then the first to use it
-	- Climbing should then ask entities, instead of checking fences and ladders separately
-	- [[Entity Shape]] is the preparation for it, hedges already show how to draw them and how they work with [[Actor Memory]]
-	- First measure how much slower many entities are than fences. Fences also follow slopes, and there can be several on one node
-- 45° angles for walls and surfaces, would be make round shapes and corners way nicer
-- stairs should have more steps when steeper (narrower therefore), step height should be constant
-- New cover layer for Nodes (for EcosystemSimulation)
-	- New CoverLayerDef
-	- nodes can have different layers stacked on top of each other
-	- examples are AutumnLeaves, Snow, Moss
-- dig/tunnel?
-
 ## Entities clipping into terrain
 - remove/make optional requirement that footprint needs to be fully connected. If it's not, then these just don't get added to occupied nodes
 	- i need this i.e. so that rocks can clip into cliffs
@@ -71,7 +56,7 @@
 
 ## Entity nodes
 - So that entities are not always just blocking: crates, containers, logs and cars to walk on
-- Do it right after climbable entities (see fences in nodes and walls), since most of them need climbable sides too
+- Most of them need climbable sides too: done with `ClimbProperties`, see [[Climbing]]
 - Order: things that stand still, then elevators and platforms that stop at fixed places, then things that move freely
 - [[Actor Memory]]: who remembers the entity also remembers its nodes. Transitions to removed nodes have to stay until the actor notices it
 - If the entity gets removed or moved, characters and items on top fall onto the node below
@@ -102,6 +87,7 @@ What works now: [[Entity Shape]]. Still open:
 - Different blocked parts per altitude (now they count for the full height of the entity). Needed for arches
 	- if an entity is on a decimal-height (so not exactly on an altitude, i.e. on a slope), the blocked parts of each altitude always count for 2 altitudes. so i.e. if an entity is 1x1 with height 2, and the lower cell blocks s wall and the higher cell blocks n wall, and then this entity is placed on a slope, then 3 cells are affected by it: (from bottom) cell 0 and 1 block s wall, and cell 1 and 2 block n wall
 - Vision hitbox per cell [Full/None/Wall_N/E/S/W]
+- Climbability per side, or even per cell (first version: an entity can be climbed on every side it blocks)
 
 ## Procedural Entities
 - Clearly define what a procedural entity is
@@ -118,12 +104,6 @@ What works now: [[Entity Shape]]. Still open:
 
 ## Batch-Rendered entities
 - Clean up batch rendered entities
-- Move fence system to batch-rendered entities
-	- Only if it cleanly works.
-	- Since fences follow nodes it might be a bit more challenging
-	- Might also require these first:
-		- Entity vision hitboxes per cell
-		- Entities can be climbable per cell wall
 - They already work pretty well in general
 - Need a solution for highlighting (i.e. in CTF later how is it displayed nicely in ability targeting when hovering an entity that is part of a batch render)
 - Maybe one mesh per altitude level is no longer needed and we can make the same system like the wall meshes with vertex visibility for visibility and fog of war.
@@ -141,9 +121,20 @@ One general system for everything that a [[Moving Entity]] can use to change its
 
 - Generated door meshes should not use world space textures (because they move)
 
-## Entities
+## Ladder as a normal entity
+- Climbing it is already general (`ClimbProperties`). Special is only that it knows the node it leads to (`Target`), which decides its height and removes it when that node disappears
+- Goal: only the bottom node, a side and a height, like a [[Fence]]. Then the `Ladder` class, `SourceLadders` and `TargetLadders` aren't needed anymore
+- To decide: what happens when the upper node disappears (probably the ladder just stays and leads nowhere)
+- "Use Ladder" in CTF would then look for climbs over an entity like that, instead of for ladders
+
+## Entity collision
+Which entities can share a [[Node|node]]. Now: only entities that all stand on node sides can, everything else can't.
+- Next topic, before destruction
 - Static entities types: Like high grass, maize, foliage, debris, puddle
 	- multiple static entities per node: one per type
+- Entities on node sides (fences, doors, ladders) should probably be able to share a node with things in the middle, like items, traps and cameras
+
+## Entities
 - More static entities (see following for inspiration):
 	- project zomboid streams
 	- fallout tactics streams
@@ -158,6 +149,22 @@ One general system for everything that a [[Moving Entity]] can use to change its
 ## Def
 - Somehow add a general validation method to detect when a Def type wasn't added to the DefDatabase, even though it is needed for another Def (so maybe make that a Def subclass can define a list of required other Def subclasses and if one them is empty when the first Def is added, throw a legible error)
 
+## Climbing
+-  Allow climbinging starting and stopping on slopes (uneven nodes)
+	- Calculate climb distance according to center height of where climb starts/ends
+	- This also includes climbing over sloped fences
+- Generalize CostUp and CostDown and add it as a general attribute to ClimbingCategory (maybe make that to a Def?)
+	- So the category strictly defines the cost of climbing too
+	- right now it can be very hard to understand what costs how much and why
+- Maybe: Split climbing transitions into steps, so characters can stop mid climb
+	- 1 step per altitiude/climbable piece
+	- Would require some invisible, vertical nodes
+	- Would need to find a good UX solution to hover these nodes
+	- While being at such a node, the moving entity should block all of these nodes above it as usual (so not 2 characters can not go into each other)
+	- Cost calculation should be easier as the new ClimbingTransition would also be only across a single wall piece or fence piece
+	- This would also allow characters to climb things where they can't get anywhere on top and just stick to the wall
+		- in CTF this would maybe be OP as you could just get virtual immunity by sticking onto a wall
+
 ## Pathfinding & Navmesh
 - Animation system for walking / climbing entities
 	- silly with just hopping from one side to the other with slight rotation would probably already look fun
@@ -169,17 +176,6 @@ One general system for everything that a [[Moving Entity]] can use to change its
 	- goes together with max hop up distance, and max hop down distance for altitude changes between jump source and target
 	- Currently it feels like the biggest weakness of the navmesh system that you can't jump over tile gaps (i.e. from roof to roof if there is a 1 tile gap in between)
 	- You can only jump to nodes you actively see
--  Allow climbinging starting and stopping on slopes (uneven nodes)
-	- Calculate climb distance according to center height of where climb starts/ends
-	- This also includes climbing over sloped fences
-- Maybe: Split climbing transitions into steps, so characters can stop mid climb
-	- 1 step per altitiude/climbable piece
-	- Would require some invisible, vertical nodes
-	- Would need to find a good UX solution to hover these nodes
-	- While being at such a node, the moving entity should block all of these nodes above it as usual (so not 2 characters can not go into each other)
-	- Cost calculation should be easier as the new ClimbingTransition would also be only across a single wall piece or fence piece
-	- This would also allow characters to climb things where they can't get anywhere on top and just stick to the wall
-		- in CTF this would maybe be OP as you could just get virtual immunity by sticking onto a wall
 
 ## Destruction
 - Add generic destruction animation that can be applied to all entities based on their model
@@ -188,7 +184,6 @@ One general system for everything that a [[Moving Entity]] can use to change its
 	- basically just a version of existing entity removal with an animation
 - Removed things need to stay drawn for an actor that explored them, until they see the node again. Else you instantly notice when something gets destroyed far away
 	- Works for all entities, including hedges, and for walls (see [[Actor Memory]])
-	- Missing for fences: solved once they are entities
 	- Not planned for nodes of the terrain (air nodes, blocks), so they shouldn't be destroyable during a game
 
 ## Water

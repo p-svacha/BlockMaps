@@ -117,7 +117,6 @@ namespace BlockmapFramework
         private Dictionary<int, Actor> Actors = new Dictionary<int, Actor>();
         private Dictionary<int, Entity> Entities = new Dictionary<int, Entity>();
         private Dictionary<int, WaterBody> WaterBodies = new Dictionary<int, WaterBody>();
-        private Dictionary<int, Fence> Fences = new Dictionary<int, Fence>();
         private Dictionary<int, Wall> Walls = new Dictionary<int, Wall>();
         private Dictionary<int, Zone> Zones = new Dictionary<int, Zone>();
         private Dictionary<int, Room> Rooms = new Dictionary<int, Room>();
@@ -127,7 +126,6 @@ namespace BlockmapFramework
         private int WaterBodyIdCounter;
         private int ActorIdCounter;
         private int ZoneIdCounter;
-        private int FenceIdCounter;
         private int WallIdCounter;
         private int RoomIdCounter;
 
@@ -166,7 +164,6 @@ namespace BlockmapFramework
         public int Layer_EntityMesh;
         public int Layer_EntityVisionCollider;
         public int Layer_WaterMesh;
-        public int Layer_FenceMesh;
         public int Layer_ProceduralEntityMesh;
         public int Layer_WallMesh;
         public int Layer_WallVisionCollider;
@@ -186,7 +183,6 @@ namespace BlockmapFramework
         public Entity HoveredEntity { get; private set; } // Where the active vision actor has last seen it, so it can be somewhere else or not exist anymore
         public Chunk HoveredChunk { get; private set; }
         public WaterBody HoveredWaterBody { get; private set; }
-        public Fence HoveredFence { get; private set; }
         public Wall HoveredWall { get; private set; }
 
         /// <summary>
@@ -197,6 +193,7 @@ namespace BlockmapFramework
         public Direction NodeHoverMode9 { get; private set; }
         public Direction NodeHoverMode8 { get; private set; }
         public Direction NodeHoverModeSides { get; private set; }
+        public Direction NodeHoverModeCorners { get; private set; }
         private float HoverEdgeSensitivity = 0.3f; // sensitivity for NodeHoverMode
 
         // Events
@@ -296,12 +293,11 @@ namespace BlockmapFramework
             Layer_EntityMesh = LayerMask.NameToLayer("EntityMesh");
             Layer_EntityVisionCollider = LayerMask.NameToLayer("EntityVisionCollider");
             Layer_WaterMesh = LayerMask.NameToLayer("Water");
-            Layer_FenceMesh = LayerMask.NameToLayer("Fence");
             Layer_ProceduralEntityMesh = LayerMask.NameToLayer("ProceduralEntityMesh");
             Layer_WallMesh = LayerMask.NameToLayer("WallMesh");
             Layer_WallVisionCollider = LayerMask.NameToLayer("WallVisionCollider");
 
-            Layer_AllMouseHoverLayers = (1 << Layer_NodeMesh | 1 << Layer_WaterMesh | 1 << Layer_FenceMesh | 1 << Layer_WallVisionCollider | 1 << Layer_RemovedWallCollider | 1 << Layer_EntityMesh | 1 << Layer_ProceduralEntityMesh);
+            Layer_AllMouseHoverLayers = (1 << Layer_NodeMesh | 1 << Layer_WaterMesh | 1 << Layer_WallVisionCollider | 1 << Layer_RemovedWallCollider | 1 << Layer_EntityMesh | 1 << Layer_ProceduralEntityMesh);
 
             // Create chunks
             if (Nodes.Count > 0) // World is being loaded. Chunks are not part of the save file, so create all that contain a loaded node
@@ -362,7 +358,6 @@ namespace BlockmapFramework
             WaterBodyIdCounter = WaterBodies.Count == 0 ? 0 : WaterBodies.Max(x => x.Key) + 1;
             ActorIdCounter = Actors.Count == 0 ? 0 : Actors.Max(x => x.Key) + 1;
             ZoneIdCounter = Zones.Count == 0 ? 0 : Zones.Max(x => x.Key) + 1;
-            FenceIdCounter = Fences.Count == 0 ? 0 : Fences.Max(x => x.Key) + 1;
             WallIdCounter = Walls.Count == 0 ? 0 : Walls.Max(x => x.Key) + 1;
             RoomIdCounter = Rooms.Count == 0 ? 0 : Rooms.Max(x => x.Key) + 1;
         }
@@ -469,9 +464,6 @@ namespace BlockmapFramework
             WaterBody oldHoveredWaterBody = HoveredWaterBody;
             WaterBody newHoveredWaterBody = null;
 
-            Fence oldHoveredFence = HoveredFence;
-            Fence newHoveredFence = null;
-
             Wall oldHoveredWall = HoveredWall;
             Wall newHoveredWall = null;
 
@@ -491,6 +483,7 @@ namespace BlockmapFramework
                 NodeHoverMode9 = GetNodeHoverMode9(insideHitPosition);
                 NodeHoverMode8 = GetNodeHoverMode8(insideHitPosition);
                 NodeHoverModeSides = GetNodeHoverModeSides(insideHitPosition);
+                NodeHoverModeCorners = GetNodeHoverModeCorners(insideHitPosition);
                 HoveredWorldCoordinates = GetWorldCoordinates(insideHitPosition);
 
                 // Hit node
@@ -528,20 +521,6 @@ namespace BlockmapFramework
                         newHoveredGroundNode = hitNode.GroundNode;
                         newHoveredDynamicNode = hitNode.GroundNode;
                         newHoveredChunk = hitNode.Chunk;
-                        break;
-                    }
-                }
-
-                // Hit fence
-                else if (objectHit.gameObject.layer == Layer_FenceMesh)
-                {
-                    Fence hitFence = GetFenceFromRaycastHit(hit);
-                    
-                    if (hitFence != null && hitFence.Node.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
-                    {
-                        newHoveredFence = hitFence;
-                        HoveredWorldCoordinates = hitFence.Node.WorldCoordinates;
-                        newHoveredChunk = hitFence.Chunk;
                         break;
                     }
                 }
@@ -588,15 +567,14 @@ namespace BlockmapFramework
                 // Hit batch entity
                 else if (hit.transform.gameObject.layer == Layer_ProceduralEntityMesh)
                 {
-                    Entity hitEntity = hit.transform.GetComponent<BatchEntityMesh>().GetEntity(HoveredWorldCoordinates);
+                    Entity hitEntity = hit.transform.GetComponent<BatchEntityMesh>().GetEntityFromRaycastHit(hit);
 
-                    if (hitEntity != null && hitEntity.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
+                    if (hitEntity.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
                     {
                         newHoveredEntity = hitEntity;
-
-                        LastSeenInfo lastSeenInfo = hitEntity.GetLastSeenInfo(ActiveVisionActor); // It is drawn there, but may already be somewhere else
-                        newHoveredNode = lastSeenInfo.OccupiedNodes.FirstOrDefault(n => n.WorldCoordinates == HoveredWorldCoordinates);
-                        newHoveredChunk = newHoveredNode != null ? newHoveredNode.Chunk : lastSeenInfo.OriginNode.Chunk;
+                        newHoveredNode = hitEntity.GetLastSeenNode(ActiveVisionActor); // It is drawn there, but may already be somewhere else
+                        HoveredWorldCoordinates = newHoveredNode.WorldCoordinates;
+                        newHoveredChunk = newHoveredNode.Chunk;
                         break;
                     }
                 }
@@ -611,7 +589,6 @@ namespace BlockmapFramework
             HoveredChunk = newHoveredChunk;
             HoveredEntity = newHoveredEntity;
             HoveredWaterBody = newHoveredWaterBody;
-            HoveredFence = newHoveredFence;
             HoveredWall = newHoveredWall;
 
             // Fire update events
@@ -650,30 +627,6 @@ namespace BlockmapFramework
             return GetNodeHoverModeSides(worldPos);
         }
 
-        /// <summary>
-        /// Returns all possible directions a fence/wall can have when hovering a position.
-        /// </summary>
-        private List<Direction> GetNodeHoverModes8(Vector3 worldPos)
-        {
-            List<Direction> sides = new List<Direction>();
-
-            Direction fullHoverMode = GetNodeHoverMode9(worldPos);
-            if (fullHoverMode == Direction.NW || fullHoverMode == Direction.NE || fullHoverMode == Direction.SW || fullHoverMode == Direction.SE)
-                sides.Add(fullHoverMode);
-
-            Vector2 posOnTile = new Vector2(worldPos.x - (int)worldPos.x, worldPos.z - (int)worldPos.z);
-            if (worldPos.x < 0) posOnTile.x++;
-            if (worldPos.z < 0) posOnTile.y++;
-
-            float epsilon = 0.2f;
-
-            if (posOnTile.x < epsilon) sides.Add(Direction.W);
-            if (posOnTile.x > 1f - epsilon) sides.Add(Direction.E);
-            if (posOnTile.y < epsilon) sides.Add(Direction.S);
-            if (posOnTile.y > 1f - epsilon) sides.Add(Direction.N);
-
-            return sides;
-        }
         private Direction GetNodeHoverModeSides(Vector3 worldPos)
         {
             Vector2 posOnTile = new Vector2(worldPos.x - (int)worldPos.x, worldPos.z - (int)worldPos.z);
@@ -732,29 +685,6 @@ namespace BlockmapFramework
 
             if (closestNode == null) Debug.LogWarning("GetDynamicNodeFromRaycastHit failed to find a node at world position: " + hit.point.ToString());
             return closestNode;
-        }
-        public Fence GetFenceFromRaycastHit(RaycastHit hit)
-        {
-            FenceMesh hitMesh = hit.transform.GetComponent<FenceMesh>();
-            int altitude = hitMesh.Altitude;
-
-            // If we are exactly on a coordinate border or corner, the hit could belong to the node on any side of it, so check all
-            foreach (Vector3 offset in new Vector3[] { new Vector3(0.001f, 0f, 0.001f), new Vector3(-0.01f, 0f, -0.01f), new Vector3(0.001f, 0f, -0.01f), new Vector3(-0.01f, 0f, 0.001f) })
-            {
-                Vector3 offsetHitPosition = hit.point + offset;
-                List<Direction> possibleHitSides = GetNodeHoverModes8(offsetHitPosition).Prepend(GetNodeHoverMode8(offsetHitPosition)).ToList(); // Most likely one first
-
-                foreach (BlockmapNode hitNode in GetNodes(GetWorldCoordinates(offsetHitPosition), altitude).OrderByDescending(x => x.MaxAltitude))
-                {
-                    foreach (Direction hitSide in possibleHitSides)
-                    {
-                        if (hitNode.Fences.ContainsKey(hitSide)) return hitNode.Fences[hitSide];
-                    }
-                }
-            }
-
-            Debug.LogWarning($"GetFenceFromRaycastHit failed to find a fence at world position: {hit.point}.");
-            return null;
         }
         public WallColumn GetWallColumnFromRaycastHit(RaycastHit hit)
         {
@@ -1073,8 +1003,8 @@ namespace BlockmapFramework
         }
         public void DeregisterNode(BlockmapNode node)
         {
-            // Destroy fences on node
-            while (node.Fences.Count > 0) DeregisterFence(node.Fences.Values.ToList()[0]);
+            // Destroy entities that are bound to the node
+            foreach (Entity e in node.Entities.Where(e => e.Def.FollowsGround).ToList()) RemoveEntity(e, updateWorld: false);
 
             // Destroy ladders from and to node
             while (node.SourceLadders.Count > 0) RemoveEntity(node.SourceLadders.Values.ToList()[0], updateWorld: false);
@@ -1219,16 +1149,12 @@ namespace BlockmapFramework
 
             Dictionary<Direction, int> newNodeAltitude = HelperFunctions.GetFlatHeights(altitude);
 
-            // Check if an entity or fence below is blocking this space
+            // Check if an entity below is blocking this space
             List<BlockmapNode> belowNodes = GetNodes(worldCoordinates, 0, altitude);
             foreach (BlockmapNode node in belowNodes)
             {
                 foreach (Entity e in node.Entities)
-                    if (e.GetMaxAltitudeAt(node) > altitude)
-                        return false;
-
-                foreach (Fence fence in node.Fences.Values)
-                    if (fence.MaxAltitude >= altitude)
+                    if (e.GetTopAltitudeAt(node) > altitude)
                         return false;
             }
 
@@ -1270,7 +1196,7 @@ namespace BlockmapFramework
         }
         public bool CanRemoveAirNode(DynamicNode node)
         {
-            if (node.Entities.Count > 0) return false;
+            if (node.Entities.Any(e => !e.Def.FollowsGround)) return false;
 
             return true;
         }
@@ -1316,16 +1242,10 @@ namespace BlockmapFramework
                 if (HelperFunctions.GetCorners().Count(x => otherNode.GetUndersideAltitude(x) == topAltitude) > 2) return false;
             }
 
-            // Check if an entity, fence or wall is blocking this space
+            // Check if an entity or wall is blocking this space
             int minAltitude = nodeBelow != null ? nodeBelow.BaseAltitude : altitude;
             int maxAltitude = topAltitude - 1;
             if (GetEntities(worldCoordinates, minAltitude, maxAltitude).Count > 0) return false;
-            foreach (BlockmapNode node in GetNodes(worldCoordinates))
-            {
-                foreach (Fence fence in node.Fences.Values)
-                    if (fence.MinAltitude <= maxAltitude && fence.MaxAltitude >= minAltitude)
-                        return false;
-            }
             if (GetWalls(worldCoordinates).Any(x => x.MinAltitude <= maxAltitude && x.MaxAltitude >= minAltitude)) return false;
 
             return true;
@@ -1398,7 +1318,7 @@ namespace BlockmapFramework
             // Check if something is on the node when removing the block directly below it
             if (altitude >= node.MaxAltitude - 1 || altitude >= node.BaseAltitude)
             {
-                if (node.Entities.Count > 0) return false;
+                if (node.Entities.Any(e => !e.Def.FollowsGround)) return false;
                 if (node.TargetLadders.Count > 0) return false;
             }
 
@@ -1718,64 +1638,6 @@ namespace BlockmapFramework
             if (updateWorld) UpdateWorldSystems(new Parcel(new Vector2Int(water.MinX, water.MinY), new Vector2Int(water.MaxX - water.MinX + 1, water.MaxY - water.MinY + 1)));
         }
 
-        public bool CanBuildFence(FenceDef def, BlockmapNode node, Direction side, int height)
-        {
-            List<Direction> affectedSides = HelperFunctions.GetAffectedDirections(side);
-
-            // Check if disallowed corner
-            if (HelperFunctions.IsCorner(side) && !def.CanBuildOnCorners) return false;
-
-            // Adjust height if it's higher than fence type allows
-            if (height > def.MaxHeight) height = def.MaxHeight;
-
-            return CanBuildOnNodeSide(node, side, height, allowSlopes: true);
-        }
-        public void BuildFence(FenceDef def, BlockmapNode node, Direction side, int height, bool updateWorld)
-        {
-            // Adjust height if it's higher than fence type allows
-            if (height > def.MaxHeight) height = def.MaxHeight;
-
-            // Create and register new fence
-            Fence fence = new Fence(this, def, FenceIdCounter++, node, side, height);
-            RegisterFence(fence);
-
-            // Fire content change event
-            OnWorldContentChanged?.Invoke();
-
-            // Update world around coordinates
-            if (updateWorld) UpdateWorldSystems(node.WorldCoordinates);
-        }
-        public void RegisterFence(Fence fence, bool registerInWorld = true)
-        {
-            // In world
-            if (registerInWorld) Fences.Add(fence.Id, fence);
-
-            // In chunk
-            fence.Node.Chunk.RegisterFence(fence);
-
-            // On node
-            fence.Node.Fences.Add(fence.Side, fence);
-        }
-        public void RemoveFence(Fence fence, bool updateWorld)
-        {
-            // Deregister
-            BlockmapNode node = fence.Node;
-            DeregisterFence(fence);
-
-            // Fire content change event
-            OnWorldContentChanged?.Invoke();
-
-            // Update world around coordinates
-            if (updateWorld) UpdateWorldSystems(node.WorldCoordinates);
-        }
-        public void DeregisterFence(Fence fence)
-        {
-            BlockmapNode node = fence.Node;
-            Fences.Remove(fence.Id);
-            node.Fences.Remove(fence.Side);
-            node.Chunk.DeregisterFence(fence);
-        }
-
         public bool CanBuildWall(Vector3Int globalCellCoordinates, Direction side)
         {
             if (!IsInWorld(new Vector2Int(globalCellCoordinates.x, globalCellCoordinates.z))) return false;
@@ -1788,18 +1650,6 @@ namespace BlockmapFramework
 
             foreach (BlockmapNode nodeOnCoordinate in nodesOnCoordinate)
             {
-                // Check if we would overlap a fence
-                foreach (Fence fence in nodeOnCoordinate.Fences.Values)
-                {
-                    foreach (Direction affectedSide in affectedSides)
-                    {
-                        if (fence.Side == affectedSide)
-                        {
-                            if (fence.MinAltitude <= altitude && fence.MaxAltitude >= altitude) return false;
-                        }
-                    }
-                }
-
                 // Check if we would overlap a ladder
                 foreach (Ladder ladder in nodeOnCoordinate.SourceLadders.Values)
                 {
@@ -1809,13 +1659,10 @@ namespace BlockmapFramework
                     }
                 }
 
-                // Check if we would overlap another entity on that side (i.e. a door)
+                // Check if we would overlap another entity on that side (i.e. a door or fence)
                 foreach (Entity e in nodeOnCoordinate.Entities)
                 {
-                    if (affectedSides.Any(s => e.IsBuiltOn(nodeOnCoordinate, s)))
-                    {
-                        if (e.MinAltitude <= altitude && e.MaxAltitude >= altitude) return false;
-                    }
+                    if (affectedSides.Any(s => e.IsBuiltOn(nodeOnCoordinate, s) && e.GetMinAltitude(nodeOnCoordinate, s) <= altitude && e.GetMaxAltitude(nodeOnCoordinate, s) >= altitude)) return false;
                 }
             }
 
@@ -1922,8 +1769,7 @@ namespace BlockmapFramework
 
             // Check if source node is viable for a ladder
             if (!source.IsFlat(side)) return possibleTargetNodes;
-            if (source.Fences.ContainsKey(side)) return possibleTargetNodes;
-            if (source.Entities.Any(e => e.IsBuiltOn(source, side))) return possibleTargetNodes; // i.e. another ladder or a door
+            if (source.Entities.Any(e => e.IsBuiltOn(source, side))) return possibleTargetNodes; // i.e. another ladder, a door or a fence
 
             // Get target node (need to be adjacent, higher up and flat on the target direction)
             int sourceAltitude = source.GetMinAltitude(side);
@@ -2045,12 +1891,8 @@ namespace BlockmapFramework
         {
             List<Direction> affectedSides = HelperFunctions.GetAffectedDirections(side);
 
-            // Check if node already has a fence on that side
-            foreach (Direction dir in affectedSides)
-                if (node.Fences.ContainsKey(dir)) return false;
-
-            // Check if an entity (ladder or door) is already there
-            if (node.Entities.Any(e => e.IsBuiltOn(node, side))) return false;
+            // Check if an entity (ladder, door or fence) is already there
+            if (node.Entities.Any(e => affectedSides.Any(dir => e.IsBuiltOn(node, dir)))) return false;
 
             // Check if we are on a slope without being allowed
             if (!allowSlopes && !node.IsFlat(side)) return false;
@@ -2405,7 +2247,6 @@ namespace BlockmapFramework
         /// </summary>
         public IEnumerable<T> GetEntitiesKnownBy<T>(Actor actor) where T : Entity => Entities.Values.Concat(RemovedEntities).OfType<T>().Where(e => e.IsExploredBy(actor));
         public List<WaterBody> GetAllWaterBodies() => WaterBodies.Values.ToList();
-        public List<Fence> GetAllFences() => Fences.Values.ToList();
         public List<Zone> GetAllZones() => Zones.Values.ToList();
         public List<Wall> GetAllWalls() => Walls.Values.ToList();
         private List<Wall> GetAllBlockWalls() => Nodes.Values.OfType<DynamicNode>().SelectMany(x => x.BlockWalls).ToList();
@@ -2418,7 +2259,6 @@ namespace BlockmapFramework
         public Actor GetActor(int id) => Actors[id];
         public Entity GetEntity(int id) => Entities[id];
         public WaterBody GetWaterBody(int id) => WaterBodies[id];
-        public Fence GetFence(int id) => Fences[id];
         public Zone GetZone(int id) => Zones[id];
         public Wall GetWall(int id) => Walls[id];
 
@@ -2614,7 +2454,7 @@ namespace BlockmapFramework
             List<Entity> entities = new List<Entity>();
             foreach (BlockmapNode node in GetNodes(worldCoordinates))
                 foreach (Entity e in node.Entities)
-                    if (e.MinAltitude <= maxHeight && e.MaxAltitude >= minHeight)
+                    if (e.MinAltitude <= maxHeight && e.GetTopAltitudeAt(node) > minHeight)
                         entities.Add(e);
             return entities;
         }
@@ -2720,27 +2560,26 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if the given side of the given cell is blocked by something. (Fence / Wall / Entity)
+        /// Returns if the given side of the given cell is blocked by something. (Wall / Entity)
         /// </summary>
         public bool IsBlocked(Vector3Int globalCellCoordinates, Direction side)
         {
             // Check if a wall is there
             if (GetWall(globalCellCoordinates, side) != null) return true;
 
-            // Check if a fence or entity is there
+            // Check if an entity is there
             int altitude = globalCellCoordinates.y;
             List<BlockmapNode> nodesOnCoordinate = GetNodes(new Vector2Int(globalCellCoordinates.x, globalCellCoordinates.z));
             foreach(BlockmapNode node in nodesOnCoordinate)
             {
-                if (node.Fences.TryGetValue(side, out Fence fence) && fence.MinAltitude <= altitude && fence.MaxAltitude >= altitude) return true;
-                if (node.Entities.Any(e => e.Blocks(node, side) && e.MinAltitude <= altitude && e.MaxAltitude >= altitude)) return true;
+                if (node.Entities.Any(e => e.Blocks(node, side) && e.GetMinAltitude(node, side) <= altitude && e.GetMaxAltitude(node, side) >= altitude)) return true;
             }
 
             return false;
         }
 
         /// <summary>
-        /// If present, returns the climbable (ladder, fence, wall, block wall) on the given side of a specific cell.
+        /// If present, returns the climbable (entity, wall, block wall) on the given side of a specific cell.
         /// </summary>
         public IClimbable GetClimbable(Vector3Int globalCellCoordinates, Direction side)
         {
@@ -2750,32 +2589,17 @@ namespace BlockmapFramework
             Vector3Int adjacentCellCoordinates = new Vector3Int(adjacentCoordinates.x, altitude, adjacentCoordinates.y);
             Direction oppositeSide = HelperFunctions.GetOppositeDirection(side);
 
-            // Nodes on source side
-            foreach (BlockmapNode node in GetNodes(worldCoordinates))
-            {
-                // Look for fence on source side
-                if (node.Fences.TryGetValue(side, out Fence fence))
-                    if (fence.MinAltitude <= altitude && fence.MaxAltitude >= altitude)
-                        return fence;
-
-                // Look for ladder on source side
-                if (node.SourceLadders.TryGetValue(side, out Ladder ladder))
-                    if (ladder.LadderStartAltitude <= altitude && ladder.LadderEndAltitude > altitude)
-                        return ladder;
-            }
+            // Look for entity on source side
+            IClimbable entitySide = GetClimbableEntitySide(worldCoordinates, altitude, side, isFromOutside: false);
+            if (entitySide != null) return entitySide;
 
             // Look for wall piece on source side
             Wall wall = GetWall(globalCellCoordinates, side);
             if (wall != null) return wall;
 
-            // Nodes on adjacent opposite side
-            foreach (BlockmapNode adjNode in GetNodes(adjacentCoordinates))
-            {
-                // Look for fence on adjacent opposite side
-                if (adjNode.Fences.TryGetValue(oppositeSide, out Fence fence))
-                    if (fence.MinAltitude <= altitude && fence.MaxAltitude >= altitude)
-                        return fence;
-            }
+            // Look for entity on adjacent opposite side
+            IClimbable oppositeEntitySide = GetClimbableEntitySide(adjacentCoordinates, altitude, oppositeSide, isFromOutside: true);
+            if (oppositeEntitySide != null) return oppositeEntitySide;
 
             // Look for wall piece on adjacent opposite side
             Wall oppositeWall = GetWall(adjacentCellCoordinates, oppositeSide);
@@ -2789,6 +2613,20 @@ namespace BlockmapFramework
             }
 
             // No climbable found
+            return null;
+        }
+        private IClimbable GetClimbableEntitySide(Vector2Int worldCoordinates, int altitude, Direction side, bool isFromOutside)
+        {
+            foreach (BlockmapNode node in GetNodes(worldCoordinates))
+            {
+                foreach (Entity e in node.Entities)
+                {
+                    if (e.Def.ClimbProperties == null) continue;
+                    if (isFromOutside && !e.Def.ClimbProperties.IsClimbableFromOutside) continue;
+                    if (!e.Blocks(node, side)) continue;
+                    if (e.GetMinAltitude(node, side) <= altitude && e.GetMaxAltitude(node, side) >= altitude) return new ClimbableEntitySide(e, node, side);
+                }
+            }
             return null;
         }
 
@@ -2943,7 +2781,6 @@ namespace BlockmapFramework
             SaveLoadManager.SaveOrLoadDeepDictionary(ref Actors, "actors");
             SaveLoadManager.SaveOrLoadDeepDictionary(ref Nodes, "nodes");
             SaveLoadManager.SaveOrLoadDeepDictionary(ref Entities, "entities");
-            SaveLoadManager.SaveOrLoadDeepDictionary(ref Fences, "fences");
             SaveLoadManager.SaveOrLoadDeepDictionary(ref Walls, "walls");
             SaveLoadManager.SaveOrLoadDeepDictionary(ref WaterBodies, "waterBodies");
             SaveLoadManager.SaveOrLoadDeepDictionary(ref Zones, "zones");
@@ -2956,7 +2793,6 @@ namespace BlockmapFramework
                 foreach (Actor actor in Actors.Values) actor.PostLoad();
                 foreach (BlockmapNode node in Nodes.Values) node.PostLoad();
                 foreach (Entity e in Entities.Values) e.PostLoad();
-                foreach (Fence f in Fences.Values) f.PostLoad();
                 foreach (Wall w in Walls.Values) w.PostLoad();
                 foreach (WaterBody wb in WaterBodies.Values) wb.PostLoad();
                 foreach (Zone z in Zones.Values) z.PostLoad();

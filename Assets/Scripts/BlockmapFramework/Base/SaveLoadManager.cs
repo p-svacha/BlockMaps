@@ -519,11 +519,11 @@ namespace BlockmapFramework
                 {
                     list = new HashSet<Vector2Int>();
                     string value = reader.ReadElementContentAsString();
-                    string[] values = value.Split(';');
+                    string[] values = value.Split(';', StringSplitOptions.RemoveEmptyEntries);
                     foreach (string vecString in values)
                     {
                         string[] atts = vecString.Split(',');
-                        list.Add(new Vector2Int(int.Parse(values[0]), int.Parse(values[1])));
+                        list.Add(new Vector2Int(int.Parse(atts[0]), int.Parse(atts[1])));
                     }
                 }
             }

@@ -68,6 +68,7 @@ namespace WorldEditor
                     Def = SelectedEntity,
                     Actor = owner,
                     PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(World.HoveredNode),
+                    Rotation = GetRotation(),
                     CustomHeight = height,
                     AllowCollisionWithOtherEntities = AllowCollisionsToggle.isOn,
                 };
@@ -85,11 +86,22 @@ namespace WorldEditor
                 BuildPreview.SetActive(true);
                 BuildPreview.transform.position = World.HoveredNode.Chunk.WorldPosition;
                 MeshBuilder previewMeshBuilder = new MeshBuilder(BuildPreview);
-                SelectedEntity.RenderProperties.BatchRenderFunction(previewMeshBuilder, World.HoveredNode, height, true);
+                SelectedEntity.RenderProperties.BatchRenderFunction(previewMeshBuilder, World.HoveredNode, SpawnProperties.ResolvedRotation, height, true);
                 previewMeshBuilder.ApplyMesh(addCollider: false, castShadows: false);
                 BuildPreview.GetComponent<MeshRenderer>().material.color = c;
             }
             else BuildPreview.SetActive(false);
+        }
+
+        /// <summary>
+        /// Returns the rotation in which the selected entity stands on the hovered side or corner of the node. Only relevant for entities that stand on node sides.
+        /// </summary>
+        private Direction GetRotation()
+        {
+            if (!SelectedEntity.IsOnNodeSides) return DEFAULT_ROTATION;
+            return HelperFunctions.GetSides().First(r => IsOn(World.NodeHoverModeSides, r) || IsOn(World.NodeHoverModeCorners, r));
+
+            bool IsOn(Direction side, Direction rotation) => EntityManager.IsBlockedByShape(SelectedEntity.Shape, Vector2Int.one, World.HoveredNode, rotation, isMirrored: false, World.HoveredNode, side);
         }
 
         public override void HandleKeyboardInputs()

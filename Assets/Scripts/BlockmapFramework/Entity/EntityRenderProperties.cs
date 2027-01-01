@@ -44,8 +44,9 @@ namespace BlockmapFramework
 
         /// <summary>
         /// If Type is set to Batch, this function will render the entity.
+        /// <br/>Parameters are: MeshBuilder, Node, Rotation, Height, IsPreview.
         /// </summary>
-        public System.Action<MeshBuilder, BlockmapNode, int, bool> BatchRenderFunction { get; init; } = (meshBuilder, node, height, isPreview) => throw new System.Exception("BatchRenderFunction not defined");
+        public System.Action<MeshBuilder, BlockmapNode, Direction, int, bool> BatchRenderFunction { get; init; } = (meshBuilder, node, rotation, height, isPreview) => throw new System.Exception("BatchRenderFunction not defined");
 
         /// <summary>
         /// If Type is set to StandaloneGenerated, this function will be used to create the mesh for the entity.
@@ -109,6 +110,12 @@ namespace BlockmapFramework
         /// <br/>Commonly used for entities that should never clip the ground and are okay with floating above some of their occupied nodes.
         /// </summary>
         HighestPoint,
+
+        /// <summary>
+        /// The bottom and top of the entity follow the shape of the node it is on, so it has no exact y position. Its world position is on the lowest point of the node.
+        /// <br/>The node can still be reshaped with the entity on it. Only possible for batch-rendered entities.
+        /// </summary>
+        FollowGround,
 
         /// <summary>
         /// The entity world position gets calculated by a custom function, referenced in WorldPositionFunction.

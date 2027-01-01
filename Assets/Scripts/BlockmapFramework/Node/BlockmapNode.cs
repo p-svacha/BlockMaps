@@ -116,7 +116,6 @@ namespace BlockmapFramework
 
         // Things on this node
         public HashSet<Entity> Entities = new HashSet<Entity>();
-        public Dictionary<Direction, Fence> Fences = new Dictionary<Direction, Fence>();
         public List<Zone> Zones = new List<Zone>();
 
         /// <summary>
@@ -559,7 +558,6 @@ namespace BlockmapFramework
 
         #region Getters
 
-        public bool HasFence => Fences.Count > 0;
         /// <summary>
         /// The center world position of this node purely by shape. Can be retrieved without a drawn mesh.
         /// </summary>
@@ -798,12 +796,11 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if the given corner is blocked by an entity, fence or wall.
+        /// Returns if the given corner is blocked by an entity or wall.
         /// </summary>
         private bool IsCornerBlocked(Direction corner)
         {
             if (IsBlockedByEntity(corner)) return true; // Entity on corner
-            if (Fences.ContainsKey(corner)) return true; // Fence on corner
 
             // Check for wall corner piece
             int cornerAltitude = Altitude[corner];
@@ -814,15 +811,12 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if there is an entity, fence or wall directly blocking this side of the node.
+        /// Returns if there is an entity or wall directly blocking this side of the node.
         /// </summary>
         public bool IsSideBlocked(Direction side, Entity ignoredEntity = null)
         {
             // Entities
             if (IsBlockedByEntity(side, ignoredEntity)) return true;
-
-            // Fences
-            if (Fences.ContainsKey(side)) return true;
 
             // Walls (in sloped nodes, this checks is a wall within the slope, for flat slopes this for loop gets skipped)
             for (int i = GetMinAltitude(side); i < GetMaxAltitude(side); i++)

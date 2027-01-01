@@ -27,11 +27,6 @@ namespace BlockmapFramework
         public WaterNode[,] WaterNodes { get; private set; }
 
         /// <summary>
-        /// All fences present in this chunk, grouped by local coordinates
-        /// </summary>
-        public Dictionary<Vector2Int, List<Fence>> Fences = new Dictionary<Vector2Int, List<Fence>>();
-
-        /// <summary>
         /// All walls present in this chunk, grouped by local cell coordinates
         /// </summary>
         public Dictionary<Vector3Int, List<Wall>> Walls = new Dictionary<Vector3Int, List<Wall>>();
@@ -50,11 +45,10 @@ namespace BlockmapFramework
         /// </summary>
         private List<Zone> Zones = new List<Zone>();
 
-        // Meshes (many types of things like nodes and fences are combined into one mesh per chunk to increase performance)
+        // Meshes (many types of things like nodes and walls are combined into one mesh per chunk to increase performance)
         public List<NodeMesh> NodeMeshes; // 1 mesh per layer (see DynamicNodes)
         public NodeMesh GroundMesh => NodeMeshes[0];
         public WaterMesh WaterMesh;
-        public Dictionary<int, FenceMesh> FenceMeshes;
         public WallMesh WallMesh;
         public Dictionary<int, BatchEntityMesh> BatchEntityMeshes;
         private Dictionary<Entity, BlockmapNode> DrawnBatchEntities = new Dictionary<Entity, BlockmapNode>(); // All entities in the BatchEntityMeshes and the node they are drawn on
@@ -62,7 +56,6 @@ namespace BlockmapFramework
         // Performance Profilers
         static readonly ProfilerMarker pm_GenerateNodeMeshes = new ProfilerMarker("GenerateNodeMeshes");
         static readonly ProfilerMarker pm_GenerateWaterMesh = new ProfilerMarker("GenerateWaterMesh");
-        static readonly ProfilerMarker pm_GenerateFenceMeshes = new ProfilerMarker("GenerateFenceMeshes");
         static readonly ProfilerMarker pm_GenerateWallMeshes = new ProfilerMarker("GenerateWallMeshes");
         static readonly ProfilerMarker pm_GenerateBatchEntityMeshes = new ProfilerMarker("GenerateBatchEntityMeshes");
 
@@ -103,7 +96,6 @@ namespace BlockmapFramework
             WallMesh = wallMeshObject.AddComponent<WallMesh>();
             WallMesh.Init(this);
 
-            FenceMeshes = new Dictionary<int, FenceMesh>();
             BatchEntityMeshes = new Dictionary<int, BatchEntityMesh>();
         }
 
@@ -159,15 +151,6 @@ namespace BlockmapFramework
             Zones.Remove(z);
         }
 
-        public void RegisterFence(Fence f)
-        {
-            if (Fences.ContainsKey(f.LocalCoordinates)) Fences[f.LocalCoordinates].Add(f);
-            else Fences.Add(f.LocalCoordinates, new List<Fence>() { f });
-        }
-        public void DeregisterFence(Fence f)
-        {
-            Fences[f.LocalCoordinates].Remove(f);
-        }
         public void RegisterWall(Wall w)
         {
             Vector3Int localCoords = w.LocalCellCoordinates;
@@ -228,12 +211,7 @@ namespace BlockmapFramework
             WaterMesh.Draw();
             pm_GenerateWaterMesh.End();
 
-            // Meshes per height level
-            pm_GenerateFenceMeshes.Begin();
-            foreach (FenceMesh mesh in FenceMeshes.Values) GameObject.Destroy(mesh.gameObject);
-            FenceMeshes = FenceMeshGenerator.GenerateMeshes(this);
-            pm_GenerateFenceMeshes.End();
-
+            // Batch entity meshes
             DrawBatchEntities(World.ActiveVisionActor);
 
             // Chunk position
@@ -308,7 +286,7 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Shows or hides all nodes, walls, fences and entities according to the vision of the specified actor.
+        /// Shows or hides all nodes, walls and entities according to the vision of the specified actor.
         /// <br/> Also moves or tints entities according to their last known position of the specified actor.
         /// <br/> Does not change the vision values (SeenBy, ExploredBy) of the nodes, only accesses them.
         /// </summary>
@@ -317,7 +295,6 @@ namespace BlockmapFramework
             // Node visibility
             WaterMesh.SetVisibility(actor);
             foreach (NodeMesh mesh in NodeMeshes) mesh.SetVisibility(actor);
-            foreach (FenceMesh mesh in FenceMeshes.Values) mesh.SetVisibility(actor);
             UpdateBatchEntities(actor);
             foreach (BatchEntityMesh mesh in BatchEntityMeshes.Values) mesh.SetVisibility(actor);
 
@@ -338,7 +315,6 @@ namespace BlockmapFramework
         public void ShowTextures(bool show)
         {
             foreach (NodeMesh mesh in NodeMeshes) mesh.ShowTextures(show);
-            foreach (FenceMesh mesh in FenceMeshes.Values) mesh.ShowTextures(show);
             foreach (BatchEntityMesh mesh in BatchEntityMeshes.Values) mesh.ShowTextures(show);
             foreach (Entity entity in Entities.Where(x => x.IsStandaloneEntity)) entity.ShowTextures(show);
             WaterMesh.ShowTextures(show);
@@ -524,10 +500,6 @@ namespace BlockmapFramework
             return new List<WallColumn>();
         }
 
-        public List<Fence> GetFences(int altitude)
-        {
-            return Fences.Select(x => x.Value).SelectMany(x => x).Where(x => x.Node.BaseAltitude == altitude).ToList();
-        }
         public HashSet<Entity> GetAllEntities() => Entities;
         /// <summary>
         /// Returns all batch entities that the given actor sees or remembers on this chunk and the node they are on as far as the actor knows. Also includes ones that don't exist anymore.

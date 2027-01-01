@@ -93,11 +93,11 @@ namespace BlockmapFramework
                     return false;
                 }
 
-                // Check if the sides that the entity blocks are free
-                foreach (Direction side in HelperFunctions.GetSides())
+                // Check if the sides and corners that the entity blocks are free
+                foreach (Direction side in HelperFunctions.GetAllDirections8())
                 {
                     if (!EntityManager.IsBlockedByShape(spawnProps.ResolvedDef.Shape, new Vector2Int(spawnProps.ResolvedDef.Dimensions.x, spawnProps.ResolvedDef.Dimensions.z), spawnProps.ResolvedTargetNode, spawnProps.ResolvedRotation, spawnProps.ResolvedMirrored, occupiedNode, side)) continue;
-                    if (!spawnProps.World.CanBuildOnNodeSide(occupiedNode, side, spawnProps.ResolvedHeight, allowSlopes: false))
+                    if (!spawnProps.World.CanBuildOnNodeSide(occupiedNode, side, spawnProps.ResolvedHeight, allowSlopes: spawnProps.ResolvedDef.FollowsGround))
                     {
                         failReason = "Side is not free";
                         return false;

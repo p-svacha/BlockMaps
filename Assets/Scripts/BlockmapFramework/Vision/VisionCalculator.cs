@@ -86,7 +86,7 @@ namespace BlockmapFramework
             Vision = new VisionData(entity.SeesInvisible);
             LayerMask = (1 << World.Layer_NodeMesh) |
                     (1 << World.Layer_WaterMesh) | (1 << World.Layer_EntityVisionCollider) |
-                    (1 << World.Layer_FenceMesh) | (1 << World.Layer_WallVisionCollider);
+                    (1 << World.Layer_WallVisionCollider);
             if (IsPreview) LayerMask |= 1 << World.Layer_RemovedWallCollider; // The actor maybe doesn't know that they are gone
         }
 
@@ -134,7 +134,7 @@ namespace BlockmapFramework
             }
 
             // Add all nodes that are reachable from the origin node
-            foreach (Transition t in OriginNode.GetTransitions(knownBy: IsPreview ? Entity.Actor : null)) Vision.AddVisibleNode(t.To);
+            foreach (Transition t in OriginNode.GetTransitions(knownBy: IsPreview ? Entity.Actor : null)) See(t.To);
 
             // Add all entities on the same node. The rays never hit them because they start inside of them.
             foreach (Entity e in GetEntitiesOn(OriginNode))
@@ -484,7 +484,6 @@ namespace BlockmapFramework
             if (layer == World.Layer_WaterMesh) return IsUnexplored(World.GetGroundNode(World.GetWorldCoordinates(hit.point)));
             if (IsWallLayer(layer)) return !World.GetWallColumnFromRaycastHit(hit).Walls.Any(w => w.IsExploredBy(Entity.Actor));
             if (layer == World.Layer_EntityVisionCollider) return !((Entity)hit.transform.GetComponent<WorldObjectCollider>().Object).IsExploredBy(Entity.Actor);
-            if (layer == World.Layer_FenceMesh) return IsUnexplored(World.GetFenceFromRaycastHit(hit)?.Node);
             throw new System.Exception($"Vision ray hit an object on layer {layer}, which is not handled.");
         }
         private bool IsUnexplored(BlockmapNode node) => node != null && !node.IsExploredBy(Entity.Actor);
@@ -515,16 +514,11 @@ namespace BlockmapFramework
                 Entity entity = (Entity)hit.transform.GetComponent<WorldObjectCollider>().Object;
                 return entity != Entity && entity.BlocksVision(); // Look through ourselves
             }
-            if (layer == World.Layer_FenceMesh)
-            {
-                Fence fence = World.GetFenceFromRaycastHit(hit);
-                return fence == null || fence.BlocksVision; // Somehow we couldn't detect what fence we hit => just stop there
-            }
             throw new System.Exception($"Vision ray hit an object on layer {layer}, which is not handled.");
         }
 
         /// <summary>
-        /// Returns if the collider that was hit only belongs to one thing, unlike the meshes that contain all nodes or fences of a chunk.
+        /// Returns if the collider that was hit only belongs to one thing, unlike the meshes that contain all nodes of a chunk.
         /// </summary>
         private bool HasOwnCollider(RaycastHit hit) => hit.transform.TryGetComponent(out WorldObjectCollider _);
 

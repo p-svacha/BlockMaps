@@ -14,10 +14,10 @@ Tool to generate, build, change and test [[World|worlds]]. New framework feature
 | Void Tool | holes in the map |
 | Water | [[Water]] |
 | Build Walls | [[Wall]]. Middle click changes the material, also of [[Block Wall\|block walls]] |
-| Build Fences | [[Fence]] |
 | Place Interactables | everything [[Interactable]], like doors. Middle click changes the state |
 | Build Ladder | [[Ladder]] |
-| Spawn Object, Spawn Character, Place Procedural Object | [[Entity]] |
+| Spawn Object, Spawn Character | [[Entity]] |
+| Place Procedural Object | hedges and [[Fence\|fences]]. Fences are placed on the hovered side or corner |
 | Select & Move | [[Moving Entity]] |
 | Place Feature | features like the shack |
 

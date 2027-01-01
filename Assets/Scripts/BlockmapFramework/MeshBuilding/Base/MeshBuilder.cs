@@ -142,6 +142,11 @@ namespace BlockmapFramework
             SubmeshTriangles[triangle.SubmeshIndex].Remove(triangle);
         }
 
+        /// <summary>
+        /// Returns how many triangles each submesh has so far.
+        /// </summary>
+        public List<int> GetNumTriangles() => SubmeshTriangles.Select(t => t.Count).ToList();
+
         public int GetSubmesh(string materialPath) => GetSubmesh(MaterialManager.LoadMaterial(materialPath));
         public int GetSubmesh(Material material)
         {

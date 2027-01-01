@@ -140,7 +140,7 @@ namespace BlockmapFramework.WorldGeneration
         /// <summary>
         /// Fence on both sides.
         /// </summary>
-        public FenceDef Fence { get; init; }
+        public EntityDef Fence { get; init; }
 
         /// <summary>
         /// How likely each shape is for bridges. If a shape is not possible somewhere, the bridge will be straight.
@@ -156,7 +156,7 @@ namespace BlockmapFramework.WorldGeneration
         {
             Surface = SurfaceDefOf.WoodPlanks,
             WallMaterial = WallMaterialDefOf.WoodPlanks,
-            Fence = FenceDefOf.WoodenFence,
+            Fence = EntityDefOf.WoodenFence,
         };
     }
 }

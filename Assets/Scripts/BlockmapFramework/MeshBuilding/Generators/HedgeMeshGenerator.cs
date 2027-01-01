@@ -10,7 +10,7 @@ namespace BlockmapFramework
         private const float BEVEL_HEIGHT = 0.15f;
         private const float BEVEL_WIDTH = 0.1f;
 
-        public static void BuildHedgeMesh(MeshBuilder meshBuilder, BlockmapNode node, int height, bool isPreview = false)
+        public static void BuildHedgeMesh(MeshBuilder meshBuilder, BlockmapNode node, Direction rotation, int height, bool isPreview)
         {
             Material mat = isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/NodeMaterials/Hedge");
             int submesh = meshBuilder.GetSubmesh(mat);

@@ -316,7 +316,6 @@ namespace BlockmapFramework.WorldGeneration
             {
                 DynamicNode ground = World.GetGroundNode(coordinates);
                 World.RemoveEntities(ground, updateWorld: false);
-                foreach (Fence fence in ground.Fences.Values.ToList()) World.RemoveFence(fence, updateWorld: false);
             }
         }
 

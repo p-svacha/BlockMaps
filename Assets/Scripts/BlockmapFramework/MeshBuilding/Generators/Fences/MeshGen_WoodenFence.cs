@@ -16,14 +16,7 @@ namespace BlockmapFramework
         private const float RAIL_WIDTH = 0.035f;
         private const int NUM_RAILS_PER_ALTITUDE = 1; // Including the top beam
 
-        public static void DrawMesh(MeshBuilder meshBuilder, BlockmapNode node, Direction side, int height, bool isPreview)
-        {
-            if (HelperFunctions.IsSide(side)) DrawSide(meshBuilder, node, side, height, isPreview);
-            else if (HelperFunctions.IsCorner(side)) DrawCorner(meshBuilder, node, side, height, isPreview);
-            else throw new System.Exception("Invalid side " + side.ToString());
-        }
-
-        private static void DrawSide(MeshBuilder meshBuilder, BlockmapNode node, Direction side, int height, bool isPreview)
+        public static void DrawSide(MeshBuilder meshBuilder, BlockmapNode node, Direction side, int height, bool isPreview)
         {
             int submesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/NodeMaterials/Wood"));
 
@@ -48,8 +41,9 @@ namespace BlockmapFramework
             }
         }
 
-        private static void DrawCorner(MeshBuilder meshBuilder, BlockmapNode node, Direction side, int height, bool isPreview)
+        public static void DrawCorner(MeshBuilder meshBuilder, BlockmapNode node, Direction rotation, int height, bool isPreview)
         {
+            Direction corner = HelperFunctions.GetNextDirection8(rotation); // NE when facing north
             int submesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/NodeMaterials/Wood"));
 
             float startX = 0;
@@ -60,7 +54,7 @@ namespace BlockmapFramework
             float dimZ = WIDTH;
             Vector3 pos = new Vector3(startX, startY, startZ);
             Vector3 dim = new Vector3(dimX, dimY, dimZ);
-            meshBuilder.BuildCube(node, side, submesh, pos, dim, adjustToNodeSlope: true);
+            meshBuilder.BuildCube(node, corner, submesh, pos, dim, adjustToNodeSlope: true);
         }
     }
 }

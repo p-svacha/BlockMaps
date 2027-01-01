@@ -24,7 +24,6 @@ namespace WorldEditor
         public TextMeshProUGUI NumAirNodesText;
         public TextMeshProUGUI NumWallsText;
         public TextMeshProUGUI NumEntitiesText;
-        public TextMeshProUGUI NumFencesText;
 
         [Header("Vision")]
         public TMP_Dropdown VisionModeDropdown;
@@ -168,7 +167,6 @@ namespace WorldEditor
             NumAirNodesText.text = World.GetAllAirNodes().Count.ToString();
             NumWallsText.text = World.GetAllWalls().Count.ToString();
             NumEntitiesText.text = World.GetAllEntities().Count.ToString();
-            NumFencesText.text = World.GetAllFences().Count.ToString();
         }
 
         #endregion

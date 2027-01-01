@@ -42,7 +42,6 @@ namespace WorldEditor
         public SpawnObjectTool SpawnObjectTool;
         public ProceduralEntityTool ProceduralEntityTool;
         public WaterTool WaterTool;
-        public FenceTool FenceTool;
         public LadderTool LadderTool;
         public WallTool WallTool;
         [FormerlySerializedAs("DoorTool")] public InteractableTool InteractableTool;
@@ -103,7 +102,6 @@ namespace WorldEditor
                 { EditorToolId.Block, BlockTool },
                 { EditorToolId.SpawnObject, SpawnObjectTool },
                 { EditorToolId.ProceduralEntity, ProceduralEntityTool },
-                { EditorToolId.Fence, FenceTool },
                 { EditorToolId.Wall, WallTool },
                 { EditorToolId.Interactable, InteractableTool },
                 { EditorToolId.Ladder, LadderTool },
@@ -228,7 +226,6 @@ namespace WorldEditor
             }
             if (World.HoveredEntity != null) text += "\nEntity: " + World.HoveredEntity.ToString();
             if (World.HoveredWaterBody != null) text += "\nWaterbody";
-            if (World.HoveredFence != null) text += "\nFence: " + World.HoveredFence.ToString();
             if (World.HoveredWall != null)
             {
                 if (isShowingExpandedDebugInfo) text += "\n" + World.HoveredWall.DebugInfoLong();

@@ -3,12 +3,12 @@ Mini-wiki for the BlockMaps framework and the projects using it. One page per te
 ## The world
 - [[World]] · [[Coordinates]] · [[Chunk]]
 - [[Node]] · [[Slope]] · [[Ground Node]] · [[Air Node]] · [[Solid Body]] · [[Surface]] · [[Node Tag]] · [[Water]]
-- [[Wall]] · [[Wall Column]] · [[Block Wall]] · [[Fence]]
+- [[Wall]] · [[Wall Column]] · [[Block Wall]]
 - [[Actor]] · [[Zone]] · [[Room]]
 
 ## Entities
 - [[Entity]] · [[Entity Shape]] · [[Entity State]] · [[Component]] · [[Inventory]] · [[Attachment]]
-- [[Moving Entity]] · [[Interactable]] · [[Door]] · [[Sliding Gate]] · [[Ladder]]
+- [[Moving Entity]] · [[Interactable]] · [[Door]] · [[Sliding Gate]] · [[Ladder]] · [[Fence]]
 
 ## Pathfinding
 - [[Pathfinding]] · [[Navmesh]] · [[Transition]] · [[Climbing]]

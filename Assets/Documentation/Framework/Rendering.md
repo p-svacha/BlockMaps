@@ -1,4 +1,4 @@
-- **[[Node|Nodes]], [[Fence|fences]], small [[Entity|entities]]**: combined into few meshes per [[Chunk]].
+- **[[Node|Nodes]], small [[Entity|entities]] (hedges, [[Fence|fences]])**: combined into few meshes per [[Chunk]].
 - **[[Wall|Walls]]**: combined into one mesh per [[Chunk]]. Hidden walls are left out and explored ones are darkened, so the mesh is redrawn when the [[Vision]] changes.
 - **Other entities**: own GameObject with a Blender model ([[Making Entity Models]]) or a generated mesh.
 

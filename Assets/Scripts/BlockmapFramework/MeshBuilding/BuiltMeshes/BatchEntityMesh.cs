@@ -12,9 +12,9 @@ namespace BlockmapFramework
         public int Altitude { get; private set; }
 
         /// <summary>
-        /// All entities in this mesh by the world coordinates they are drawn on.
+        /// The entity that each triangle belongs to, for each submesh.
         /// </summary>
-        private Dictionary<Vector2Int, Entity> Entities = new();
+        private List<List<Entity>> TriangleEntities = new();
 
         public void Init(Chunk chunk, int level)
         {
@@ -24,9 +24,14 @@ namespace BlockmapFramework
             gameObject.layer = chunk.World.Layer_ProceduralEntityMesh;
         }
 
-        public void AddEntity(Entity entity, BlockmapNode node)
+        /// <summary>
+        /// Needs to be called after the entity has been drawn, with the amount of triangles that each submesh has now. All new ones belong to the entity.
+        /// </summary>
+        public void AddEntity(Entity entity, List<int> numTriangles)
         {
-            Entities[node.WorldCoordinates] = entity;
+            while (TriangleEntities.Count < numTriangles.Count) TriangleEntities.Add(new List<Entity>());
+            for (int i = 0; i < numTriangles.Count; i++)
+                while (TriangleEntities[i].Count < numTriangles[i]) TriangleEntities[i].Add(entity);
         }
 
         public override void SetVisibility(Actor activeVisionActor)
@@ -35,8 +40,18 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns the entity that is drawn on the given coordinates, or null if there is none.
+        /// Returns the entity that was hit by a raycast hitting this mesh.
         /// </summary>
-        public Entity GetEntity(Vector2Int worldCoordinates) => Entities.TryGetValue(worldCoordinates, out Entity entity) ? entity : null;
+        public Entity GetEntityFromRaycastHit(RaycastHit hit)
+        {
+            // The triangles of all submeshes are numbered one after the other
+            int index = hit.triangleIndex;
+            foreach (List<Entity> submeshEntities in TriangleEntities)
+            {
+                if (index < submeshEntities.Count) return submeshEntities[index];
+                index -= submeshEntities.Count;
+            }
+            throw new System.Exception($"Triangle {hit.triangleIndex} of {name} doesn't belong to any entity.");
+        }
     }
 }

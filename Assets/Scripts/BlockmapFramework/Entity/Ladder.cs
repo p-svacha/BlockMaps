@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace BlockmapFramework
 {
-    public class Ladder : Entity, IClimbable
+    public class Ladder : Entity
     {
         public const string LADDER_ENTITY_NAME = "ladder";
 
@@ -37,15 +37,6 @@ namespace BlockmapFramework
         /// How hight the ladder is
         /// </summary>
         public int LadderHeight { get; private set; }
-
-
-        // IClimbable
-        public ClimbingCategory ClimbSkillRequirement => ClimbingCategory.Basic;
-        public float ClimbCostUp => 0.8f;
-        public float ClimbCostDown => 0.6f;
-        public float ClimbTransformOffset => LadderMeshGenerator.LADDER_POLE_SIZE;
-        public Direction ClimbSide => Side;
-        public bool IsClimbable => true;
 
         #region Init
         

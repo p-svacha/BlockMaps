@@ -225,8 +225,8 @@ namespace BlockmapFramework
 
         public bool CanChangeShape(Direction mode)
         {
-            // Entities: Can't change height in any entity is on the node (includes ladders/doors)
-            if (Entities.Count > 0) return false;
+            // Entities: Can't change height if any entity is on the node (includes ladders/doors), except if it follows the ground
+            if (Entities.Any(e => !e.Def.FollowsGround)) return false;
 
             return true;
         }
@@ -281,22 +281,15 @@ namespace BlockmapFramework
             // Check that the own solid body doesn't get inverted
             if (HasBody && newBaseHeight < BottomAltitude) return false;
 
-            // Check if increasing height would lead to a fence intersecting with a node above
+            // Check if increasing height would lead to an entity intersecting with a node above
             if (isIncrease)
             {
-                foreach (Fence fence in Fences.Values)
+                foreach (Entity e in Entities)
                 {
-                    Dictionary<Direction, int> newFenceHeights = fence.GetMaxHeights(newAltitude);
-                    foreach(BlockmapNode nodeAbove in nodesOnCoordinate)
+                    foreach (BlockmapNode nodeAbove in nodesOnCoordinate)
                     {
-                        if (nodeAbove == this) continue;
-                        if (nodeAbove.BaseAltitude >= newBaseHeight)
-                        {
-                            foreach(Direction corner in newFenceHeights.Keys)
-                            {
-                                if (nodeAbove.GetUndersideAltitude(corner) < newFenceHeights[corner]) return false;
-                            }
-                        }
+                        if (nodeAbove == this || nodeAbove.BaseAltitude < newBaseHeight) continue;
+                        if (e.GetCornersOn(this).Any(c => newAltitude[c] + e.Height > nodeAbove.GetUndersideAltitude(c))) return false;
                     }
                 }
             }
@@ -324,18 +317,14 @@ namespace BlockmapFramework
                 }
             }
 
-            // Check if decreasing height would intersect with a fence below
-            if(!isIncrease)
+            // Check if decreasing height would intersect with an entity below
+            if (!isIncrease)
             {
                 foreach (BlockmapNode nodeBelow in World.GetNodes(WorldCoordinates, 0, BaseAltitude - 1))
                 {
-                    foreach(Fence fence in nodeBelow.Fences.Values)
+                    foreach (Entity e in nodeBelow.Entities)
                     {
-                        Dictionary<Direction, int> fenceHeights = fence.MaxHeights;
-                        foreach(Direction corner in fenceHeights.Keys)
-                        {
-                            if (fenceHeights[corner] > newAltitude[corner]) return false;
-                        }
+                        if (e.GetCornersOn(nodeBelow).Any(c => e.GetMaxAltitude(nodeBelow, c) >= newAltitude[c])) return false;
                     }
                 }
             }

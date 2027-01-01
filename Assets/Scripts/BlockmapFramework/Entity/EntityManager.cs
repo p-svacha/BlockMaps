@@ -124,7 +124,7 @@ namespace BlockmapFramework
 
             // Calculate y position based on PositionType
             float y = 0;
-            if (positionType == PositionType.LowestPoint)
+            if (positionType == PositionType.LowestPoint || positionType == PositionType.FollowGround)
             {
                 y = occupiedNodes.Min(n => n.BaseWorldAltitude);
             }

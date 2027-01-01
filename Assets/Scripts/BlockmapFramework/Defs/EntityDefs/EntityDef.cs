@@ -63,6 +63,11 @@ namespace BlockmapFramework
         public float MovementSlowdown { get; init; } = 0f;
 
         /// <summary>
+        /// How the entity can be climbed, on every side that it blocks. Null means that it can't be climbed.
+        /// </summary>
+        public EntityClimbProperties ClimbProperties { get; init; } = null;
+
+        /// <summary>
         /// If true, the entity will block incoming vision rays and stuff behind will not be visible.
         /// <br/>If false, the entity will be see-through.
         /// </summary>
@@ -132,6 +137,7 @@ namespace BlockmapFramework
             Shape = new EntityShape(orig.Shape);
             Impassable = orig.Impassable;
             MovementSlowdown = orig.MovementSlowdown;
+            ClimbProperties = orig.ClimbProperties == null ? null : new EntityClimbProperties(orig.ClimbProperties);
             RequiresFlatTerrain = orig.RequiresFlatTerrain;
             VariableHeight = orig.VariableHeight;
             ExploredBehaviour = orig.ExploredBehaviour;
@@ -146,6 +152,11 @@ namespace BlockmapFramework
         /// If true, the entity only stands on some sides of its nodes (like a door), so there can be several such entities on the same node.
         /// </summary>
         public bool IsOnNodeSides => Shape.BlockedParts.Count > 0 && Shape.BlockedParts.Values.All(parts => !parts.Contains(Direction.None));
+
+        /// <summary>
+        /// If true, the bottom and top of the entity follow the shape of the node it is on.
+        /// </summary>
+        public bool FollowsGround => RenderProperties.PositionType == PositionType.FollowGround;
 
         public bool HasCompProperties<T>()
         {
@@ -184,6 +195,7 @@ namespace BlockmapFramework
 
             if (RenderProperties.PositionType == PositionType.Custom && RenderProperties.GetWorldPositionFunction == EntityManager.GetWorldPosition) ThrowValidationError("GetWorldPositionFunction needs to be set to a custom function if PositionType is set to Custom.");
             if (RenderProperties.PositionType != PositionType.Custom && RenderProperties.GetWorldPositionFunction != EntityManager.GetWorldPosition) ThrowValidationError("GetWorldPositionFunction cannot be changed if PositionType is not set to Custom.");
+            if (FollowsGround && RenderProperties.RenderType != EntityRenderType.Batch) ThrowValidationError("Only batch-rendered entities can follow the ground.");
             if (RenderProperties.PositionType == PositionType.CenterPoint && (Dimensions.x != 1 || Dimensions.z != 1)) ThrowValidationError("CenterPoint positioning is only implemented for 1x1 entities atm.");
 
             foreach (CompProperties props in Components)

@@ -19,7 +19,7 @@ namespace CaptureTheFlag
 
         public override string GetUnavailableReason(CtfCharacter character, Entity target)
         {
-            if (character.ClimbingSkill < ((Ladder)target).ClimbSkillRequirement) return "Unable to climb ladders";
+            if (character.ClimbingSkill < target.Def.ClimbProperties.SkillRequirement) return "Unable to climb ladders";
 
             Transition transition = GetTransition(character, target);
             if (transition == null || !transition.CanPass(character)) return "Unable to get to the other end";

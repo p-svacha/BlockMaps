@@ -8,6 +8,6 @@ One wall piece on a side or corner of a single [[Coordinates|cell]]. Independent
 - Walls above each other form a [[Wall Column]].
 - [[Block Wall|Block walls]] are the special walls around solid ground.
 
-Not the same as a [[Fence]], which belongs to a node.
+Not the same as a [[Fence]], which is an [[Entity]] on a node.
 
 Code: `Wall.cs`

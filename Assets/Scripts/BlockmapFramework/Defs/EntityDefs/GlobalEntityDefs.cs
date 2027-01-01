@@ -24,6 +24,7 @@ namespace BlockmapFramework
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.Batch,
+                        PositionType = PositionType.FollowGround,
                         BatchRenderFunction = HedgeMeshGenerator.BuildHedgeMesh,
                     },
                 },
@@ -36,6 +37,14 @@ namespace BlockmapFramework
                     EntityClass = typeof(Ladder),
                     VariableHeight = true,
                     Impassable = false,
+                    ClimbProperties = new EntityClimbProperties()
+                    {
+                        SkillRequirement = ClimbingCategory.Basic,
+                        CostUp = 0.8f,
+                        CostDown = 0.6f,
+                        Width = LadderMeshGenerator.LADDER_POLE_SIZE,
+                        IsClimbableFromOutside = false,
+                    },
                     Shape = new EntityShape()
                     {
                         BlockedParts = new Dictionary<Vector2Int, List<Direction>>()
@@ -197,6 +206,7 @@ namespace BlockmapFramework
                 },
             };
 
+            Defs.AddRange(FenceEntityDefs.GetDefs());
             Defs.AddRange(InteractableEntityDefs.GetDefs());
             Defs.AddRange(RockEntityDefs.GetDefs());
             Defs.AddRange(ShrubEntityDefs.GetDefs());

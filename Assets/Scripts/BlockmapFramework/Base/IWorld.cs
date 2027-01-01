@@ -276,48 +276,6 @@ namespace BlockmapFramework
         /// <param name="updateWorld">If true, updates world systems around the water area.</param>
         void RemoveWaterBody(WaterBody water, bool updateWorld);
 
-        // --- Fences ---
-
-        /// <summary>
-        /// Checks whether a fence of a given definition can be built on a node side at a height.
-        /// </summary>
-        /// <param name="def">Fence definition.</param>
-        /// <param name="node">Target node.</param>
-        /// <param name="side">Node side (direction / corner).</param>
-        /// <param name="height">Fence height.</param>
-        /// <returns>True if build is valid.</returns>
-        bool CanBuildFence(FenceDef def, BlockmapNode node, Direction side, int height);
-
-        /// <summary>
-        /// Builds a fence on a node side and optionally updates nearby systems.
-        /// </summary>
-        /// <param name="def">Fence definition.</param>
-        /// <param name="node">Target node.</param>
-        /// <param name="side">Node side.</param>
-        /// <param name="height">Fence height (clamped to def).</param>
-        /// <param name="updateWorld">If true, updates world systems around the node.</param>
-        void BuildFence(FenceDef def, BlockmapNode node, Direction side, int height, bool updateWorld);
-
-        /// <summary>
-        /// Registers a fence in world, chunk, and node registries.
-        /// </summary>
-        /// <param name="fence">Fence to register.</param>
-        /// <param name="registerInWorld">If true, adds to the global Fences registry.</param>
-        void RegisterFence(Fence fence, bool registerInWorld = true);
-
-        /// <summary>
-        /// Removes a fence and optionally updates nearby systems.
-        /// </summary>
-        /// <param name="fence">Fence to remove.</param>
-        /// <param name="updateWorld">If true, updates world systems around the node.</param>
-        void RemoveFence(Fence fence, bool updateWorld);
-
-        /// <summary>
-        /// Deregisters a fence from world, chunk, and node registries.
-        /// </summary>
-        /// <param name="fence">Fence to deregister.</param>
-        void DeregisterFence(Fence fence);
-
         // --- Walls ---
 
         /// <summary>

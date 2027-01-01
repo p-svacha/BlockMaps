@@ -908,7 +908,15 @@ namespace BlockmapFramework
         public int MinAltitude => GetMinAltitude(OriginNode);
         private int GetMinAltitude(BlockmapNode originNode) => Mathf.FloorToInt(GetWorldPosition(originNode, Rotation, Height, IsMirrored).y / World.NodeHeight); // Rounded down to y-position of its center
         public int MaxAltitude => GetMaxAltitude(OriginNode);
-        public int GetMaxAltitude(BlockmapNode originNode) => Mathf.CeilToInt((GetWorldPosition(originNode, Rotation, Height, IsMirrored).y / World.NodeHeight) + (Height - 1)); // Rounded up to y-position of its center + height
+        public int GetMaxAltitude(BlockmapNode originNode) => Def.FollowsGround ? originNode.MaxAltitude + Height - 1 : Mathf.CeilToInt((GetWorldPosition(originNode, Rotation, Height, IsMirrored).y / World.NodeHeight) + (Height - 1)); // Rounded up to y-position of its center + height
+        /// <summary>
+        /// Returns the lowest altitude this entity covers on the given side or corner of a node it is on.
+        /// </summary>
+        public int GetMinAltitude(BlockmapNode node, Direction side) => Def.FollowsGround ? node.GetMinAltitude(side) : MinAltitude;
+        /// <summary>
+        /// Returns the highest altitude this entity covers on the given side or corner of a node it is on.
+        /// </summary>
+        public int GetMaxAltitude(BlockmapNode node, Direction side) => Def.FollowsGround ? node.GetMaxAltitude(side) + Height - 1 : MaxAltitude - (Height - GetHeightAt(node));
         public int Height => Dimensions.y;
         public float WorldHeight => World.GetWorldY(Height);
 
@@ -960,9 +968,18 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns the maximum altitude this entity covers on the given node.
+        /// Returns the altitude of the top of this entity on the given node.
         /// </summary>
-        public int GetMaxAltitudeAt(BlockmapNode node) => MinAltitude + GetHeightAt(node);
+        public int GetTopAltitudeAt(BlockmapNode node) => Def.FollowsGround ? GetCornersOn(node).Max(c => node.Altitude[c]) + Height : MinAltitude + GetHeightAt(node);
+
+        /// <summary>
+        /// Returns all corners of a node that this entity stands on. All of them, except if it only stands on some sides.
+        /// </summary>
+        public List<Direction> GetCornersOn(BlockmapNode node)
+        {
+            if (!Def.IsOnNodeSides) return HelperFunctions.GetCorners();
+            return HelperFunctions.GetCorners().Where(c => HelperFunctions.GetAffectedDirections(c).Any(dir => IsBuiltOn(node, dir))).ToList();
+        }
 
         /// <summary>
         /// Returns if this entity blocks the given part (None = center, side or corner) of a node it is on.

@@ -31,7 +31,6 @@ namespace BlockmapFramework
             DefDatabase<WallMaterialDef>.AddDefs(GlobalWallMaterialDefs.Defs);
             DefDatabase<WallMaterialDef>.AddDefs(RetroWallMaterialDefs.Defs);
             DefDatabase<EntityDef>.AddDefs(GlobalEntityDefs.GetAllGlobalEntityDefs());
-            DefDatabase<FenceDef>.AddDefs(GlobalFenceDefs.Defs);
             DefDatabase<MapGenFeatureDef>.AddDefs(GlobalMapGenFeatureDefs.Defs);
         }
 

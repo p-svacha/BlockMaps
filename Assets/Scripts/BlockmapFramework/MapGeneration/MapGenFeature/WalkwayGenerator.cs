@@ -334,7 +334,7 @@ namespace BlockmapFramework.WorldGeneration
                 if (row.HasPillars) BuildPillars(world, walkway, row, style, nodes);
             }
 
-            if (walkway.IsBridge && Random.value < LADDER_CHANCE) TryBuildLadder(world, walkway, nodes);
+            if (walkway.IsBridge && Random.value < LADDER_CHANCE) TryBuildLadder(world, walkway, style, nodes);
         }
 
         /// <summary>
@@ -377,7 +377,7 @@ namespace BlockmapFramework.WorldGeneration
                 if (!nodes.TryGetValue(adjacentCoordinates, out DynamicNode adjacentNode) && walkway.Grounds.Any(g => g.Coordinates.Contains(adjacentCoordinates))) adjacentNode = world.GetGroundNode(adjacentCoordinates);
                 if (adjacentNode != null && world.DoAdjacentHeightsMatch(node, adjacentNode, side)) continue;
 
-                world.BuildFence(style.Fence, node, side, walkway.FenceHeight, updateWorld: false);
+                world.SpawnEntity(style.Fence, node, rotation: side, isMirrored: false, world.Gaia, updateWorld: false, height: walkway.FenceHeight);
             }
         }
 
@@ -386,7 +386,7 @@ namespace BlockmapFramework.WorldGeneration
         /// </summary>
         private static void BuildPillars(World world, Walkway walkway, WalkwayRow row, WalkwayStyle style, Dictionary<Vector2Int, DynamicNode> nodes)
         {
-            List<DynamicNode> edgeNodes = row.Coordinates.Select(c => nodes[c]).Where(n => n.Fences.Count > 0).ToList();
+            List<DynamicNode> edgeNodes = row.Coordinates.Select(c => nodes[c]).Where(n => n.Entities.Any(e => e.Def == style.Fence)).ToList();
             if (edgeNodes.Count == 0) return;
 
             BuildPillar(edgeNodes.First(), HelperFunctions.GetPreviousSideDirection(row.Direction));
@@ -406,20 +406,21 @@ namespace BlockmapFramework.WorldGeneration
         /// <summary>
         /// Builds a ladder leading up to a random flat part of the bridge, from the water or ground next to it. That part has no fence then.
         /// </summary>
-        private static void TryBuildLadder(World world, Walkway bridge, Dictionary<Vector2Int, DynamicNode> nodes)
+        private static void TryBuildLadder(World world, Walkway bridge, WalkwayStyle style, Dictionary<Vector2Int, DynamicNode> nodes)
         {
-            List<Fence> fences = bridge.Rows.Where(r => r.IsFlat && !r.HasPillars).SelectMany(r => r.Coordinates).SelectMany(c => nodes[c].Fences.Values).ToList();
-            foreach (Fence fence in fences.GetShuffledList())
+            List<Entity> fences = bridge.Rows.Where(r => r.IsFlat && !r.HasPillars).SelectMany(r => r.Coordinates).SelectMany(c => nodes[c].Entities).Where(e => e.Def == style.Fence).ToList();
+            foreach (Entity fence in fences.GetShuffledList())
             {
-                Direction ladderSide = HelperFunctions.GetOppositeDirection(fence.Side); // On the node below
-                DynamicNode ground = world.GetAdjacentGroundNode(fence.Node, fence.Side);
+                Direction ladderSide = HelperFunctions.GetOppositeDirection(fence.Rotation); // On the node below
+                DynamicNode ground = world.GetAdjacentGroundNode(fence.OriginNode, fence.Rotation);
                 if (ground == null) continue;
+                BlockmapNode fenceNode = fence.OriginNode; // Gets lost when the fence is removed
                 BlockmapNode bottomNode = ground.IsCenterUnderWater ? ground.WaterNode : ground;
                 bottomNode.RecalculatePassability(); // Not done yet in world generation
-                if (bottomNode.IsImpassable() || !world.CanBuildLadder(bottomNode, ladderSide, fence.Node)) continue;
+                if (bottomNode.IsImpassable() || !world.CanBuildLadder(bottomNode, ladderSide, fenceNode)) continue;
 
-                world.RemoveFence(fence, updateWorld: false);
-                world.BuildLadder(bottomNode, fence.Node, ladderSide, updateWorld: false);
+                world.RemoveEntity(fence, updateWorld: false);
+                world.BuildLadder(bottomNode, fenceNode, ladderSide, updateWorld: false);
                 return;
             }
         }
@@ -428,7 +429,6 @@ namespace BlockmapFramework.WorldGeneration
         {
             DynamicNode ground = world.GetGroundNode(coordinates);
             world.RemoveEntities(ground, updateWorld: false);
-            foreach (Fence fence in ground.Fences.Values.ToList()) world.RemoveFence(fence, updateWorld: false);
         }
 
         #endregion

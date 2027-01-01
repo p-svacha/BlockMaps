@@ -96,6 +96,8 @@ Things in the world that are part of map generation, but can be interact with in
 		- Chance applied per shack
 
 ## UI / UX
+- Hovering over an item in the world should spawn a tooltip (after standard tooltip hover duration) showing all information about the item (same tooltip as when hovering item slot in UI)
+- Item item tooltip, "Common" rarity should be a bit more grayish, so it's visibly different than the effect text.
 - Small note next to the mouse when hovering a node that can't be reached because of a missing skill, like "Can't swim" or "Too steep"
 	- Reuse the one that shows "Not flat" when placing a trap
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving

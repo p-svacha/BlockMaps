@@ -17,7 +17,6 @@ namespace WorldEditor
         ProceduralEntity,
         SelectAndMove,
         Water,
-        Fence,
         Ladder,
         Wall,
         Interactable,

@@ -109,6 +109,9 @@ namespace BlockmapFramework
         /// </summary>
         public void OnNodeRemoved(BlockmapNode node)
         {
+            // Nobody can ever see that place again
+            foreach (Entity entity in LastSeenInfos.Where(x => x.Key.IsRemoved && x.Value.OccupiedNodes.Contains(node)).Select(x => x.Key).ToList()) Forget(entity);
+
             if (OldNavmesh.Count == 0) return;
 
             OldNavmesh.Remove(node);

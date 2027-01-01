@@ -24,14 +24,14 @@ Any amount of nodes can exist above the ground/terrain layer.
 _Example of a world that has both ground and air nodes with various shapes and surfaces._
 <br/>
 
-### Walls and Fences
+### Walls
 Walls exist in cells on the 3d-grid an are placed on a specific side or corner within a cell. They are not directly related to nodes and exist independetly of them.
-Fences are a very similar object type to walls in the sense that they also exist on cell edges, but in contrast to walls they are bound to specific nodes and adjust to that node's shape.
-Walls and fences directly affect the navmesh, pathfinding and vision system.
-Walls and fences can also be climbed and/or vaulted over by entities, depending on the attributes of both.
+Walls directly affect the navmesh, pathfinding and vision system.
+Walls can also be climbed and/or vaulted over by entities, depending on the attributes of both.
 
 ### Entities
-Entities are all things that exist in the world, from static props like rocks and trees to dynamic agents like characters or interactive objects like doors and ladders.
+Entities are all things that exist in the world, from static props like rocks and trees to dynamic agents like characters or interactive objects like doors and ladders, or fences on the edge of a node that adjust to the node's shape.
+Just like walls, they can be made climbable.
 
 Entity blueprints (which define how an entity looks, behaves and interacts with various systems) are highly customizable. Things like how it's rendered (premade model, procedurally generated, texture variants) to it's exact shape of how it affects the navmesh and pathfinding (fully blocking, slowing down, decoration only), to how it interacts with the vision system (opaque, transparent), can all be easily defined in the blueprint.
 
@@ -45,10 +45,10 @@ For people familiar with the RimWorld codebase, the system is highly inspired fr
 Each of these "content blueprints" contains lots of attributes that can be mixed and matched to create highly detailed and specialized behaviours.
 For example each surface can define its own rules on if/how fast entities move on it, how tiles with the surface are rendered.
 This system then interacts with the blueprints of entities, which define the rules on if/how the entities can move (walking, swimming, climping, vaulting), how far they can see, how big they are, how they affect other entities' vision, if they can be picked up and much more. The way entities are rendered in the world is also customizable, ranging from basic things like their model, materials and texture variants, to things like what materials should be colored according the owning players colors and how it should be placed in varying elevation.
-Similary blueprints for walls and fences, that exist on the egde of grid cells, can be created as well.
+Similary blueprints for walls, that exist on the egde of grid cells, can be created as well.
 
 ## Navmesh, Pathfinding and Movement
-The navmesh will be generated during world initialization based on all nodes, walls, fences and entities and can then be updated anytime at runtime. For small areas this is very performant and can always be done if an element (i.e. surface, wall, entity) that affects the navmesh changes.
+The navmesh will be generated during world initialization based on all nodes, walls and entities and can then be updated anytime at runtime. For small areas this is very performant and can always be done if an element (i.e. surface, wall, entity) that affects the navmesh changes.
 
 The framework comes with a custom implementation of the A* algorithm that is used for pathfinding. Pathfinding is entity-specific and takes into account an entity's specific movement attributes.
 When searching for paths, various options can be configures like forbidden zones, or the vision system (i.e. only take into account explored nodes).
@@ -78,7 +78,7 @@ The conventional per-frame update loop should only be used for handling inputs a
 ## Chunks, Performance and Limits
 Each world is split up into chunks, made up out of 16x16 nodes each horizontally and the full world height vertically.
 
-All rendering is handled on a chunk-to-chunk basis. Nodes, fences, walls and entities (if so configured) are combined into few meshes per chunk.
+All rendering is handled on a chunk-to-chunk basis. Nodes, walls and entities (if so configured) are combined into few meshes per chunk.
 Recalculating of world systems (rerendering chunks, recalculating navmesh, recalculating vision) can and should always be done locally for only the affected area and performance of that is therefore not affected by world size.
 
 The main performance bottleneck for big worlds is mainly the duration it takes for the initial calculations when loading a world the first time (especially navmesh generation).

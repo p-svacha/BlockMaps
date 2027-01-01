@@ -275,7 +275,7 @@ namespace BlockmapFramework.WorldGeneration
                         
 
                         // Build
-                        World.BuildFence(FenceDefOf.WoodenFence, node, side, 1, updateWorld: false);
+                        World.SpawnEntity(EntityDefOf.WoodenFence, node, rotation: side, isMirrored: false, World.Gaia, updateWorld: false, height: 1);
                     }
                 }
             }
