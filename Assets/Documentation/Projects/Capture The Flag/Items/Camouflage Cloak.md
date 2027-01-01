@@ -1,5 +1,5 @@
 ---
 Rarity: Epic
-Type: Utility
+Type: Single-Use
 ---
 Invisible for this turn and the next.

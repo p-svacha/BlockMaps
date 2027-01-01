@@ -28,6 +28,7 @@ namespace CaptureTheFlag
             Color.red
         };
 
+        private const int DEV_MODE_MODIFIER_TIME = 5; // Turns, only for modifiers that do something when they end
         private const float COUNTDOWN_LENGTH_BEFORE_PLAYER_TURN = 3f;
 
         // Match setting option
@@ -1383,6 +1384,26 @@ namespace CaptureTheFlag
             else GiveNewItem(character, itemDef);
 
             foreach (CtfCharacter c in Characters) c.UpdatePossibleActions(); // Without the flag zone, others can go to more nodes too
+            if (SelectedCharacter == character) RefreshSelectedCharacter();
+        }
+
+        /// <summary>
+        /// Returns if modifiers of a character can be added and removed out of nothing, which is only possible in dev mode. Not synced in multiplayer.
+        /// </summary>
+        public bool CanChangeModifiersInDevMode => DevMode && MatchType == CtfMatchType.Singleplayer && IsMatchRunning;
+
+        /// <summary>
+        /// Adds a modifier to a character that stays until it gets removed again, except if something has to happen when it ends. If the character already has it, it ends now.
+        /// </summary>
+        public void ToggleModifierInDevMode(CtfCharacter character, ModifierDef def)
+        {
+            if (character.HasModifier(def))
+            {
+                character.RemoveModifier(def);
+                def.EndEffect?.Invoke(character);
+            }
+            else character.AddModifier(def, def.EndEffect != null ? DEV_MODE_MODIFIER_TIME : Modifier.NO_LIMIT);
+
             if (SelectedCharacter == character) RefreshSelectedCharacter();
         }
 

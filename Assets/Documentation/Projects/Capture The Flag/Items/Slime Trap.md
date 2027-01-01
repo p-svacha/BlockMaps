@@ -1,6 +1,6 @@
 ---
 Rarity: Rare
-Type: Utility
+Type: Placeable
 ---
 A [[Item#Placeables|trap]] that takes one star of every skill for 5 turns.
 

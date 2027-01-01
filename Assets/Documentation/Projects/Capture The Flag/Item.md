@@ -79,10 +79,19 @@ views:
       - Rarity
       - Type
   - type: table
-    name: Utility
+    name: Placeable
     filters:
       and:
-        - Type == "Utility"
+        - Type == "Placeable"
+    order:
+      - file.name
+      - Rarity
+      - Type
+  - type: table
+    name: Single-Use
+    filters:
+      and:
+        - Type == "Single-Use"
     order:
       - file.name
       - Rarity
@@ -115,10 +124,11 @@ The type decides in which slot an item goes, how it is used and which level of t
 - **Passive** (1): gives a [[Modifier]] while being held (the [[Flag]]).
 - **Equipment** (2): same, but goes in the equipment slot (Running Shoes, Trekking Poles, X-Ray Glasses).
 - **Consumable** (1): consumed once, by the holder or directly from the ground without picking it up, for energy, action points and/or a [[Modifier]]. Never more than the maximum.
-- **Utility** (2): used once for any effect (Camouflage Cloak, Camera, traps, [[Sledgehammer]]).
+- **Placeable** (2): placed in the world once (Camera, traps), see below.
+- **Single-Use** (2): used once for any other effect (Camouflage Cloak, [[Sledgehammer]]).
 
 ## Placeables
-Some items place an [[Entity]] in the world when used, up to 4 nodes away and only on visible ground. It belongs to the player who placed it and can disappear after some turns.
+Placeable items put an [[Entity]] in the world when used, up to 4 nodes away and only on visible ground. It belongs to the player who placed it and can disappear after some turns.
 
 **Traps** can't be seen by the opponent. They can be placed on top of invisible characters and hidden traps, so nothing is given away. A trap goes off when an opponent walks onto any of its tiles: they stop there, only pay for the distance they walked, and the trap is gone. Being on a tile when the trap gets placed doesn't count.
 The owner of the trap then knows where the victim is, except if they go to jail.

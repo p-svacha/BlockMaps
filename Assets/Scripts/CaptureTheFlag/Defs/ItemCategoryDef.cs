@@ -67,9 +67,17 @@ namespace CaptureTheFlag
 
                 new ItemCategoryDef()
                 {
-                    DefName = "Utility",
-                    Label = "utility",
-                    Description = "Can be used once.",
+                    DefName = "Placeable",
+                    Label = "placeable",
+                    Description = "Can be placed in the world once.",
+                    RequiredInteraction = InteractionCategory.Intermediate,
+                },
+
+                new ItemCategoryDef()
+                {
+                    DefName = "SingleUse",
+                    Label = "single-use",
+                    Description = "Can be used once for a unique effect.",
                     RequiredInteraction = InteractionCategory.Intermediate,
                 },
             };
@@ -82,6 +90,7 @@ namespace CaptureTheFlag
         public static ItemCategoryDef Passive;
         public static ItemCategoryDef Equipment;
         public static ItemCategoryDef Consumable;
-        public static ItemCategoryDef Utility;
+        public static ItemCategoryDef Placeable;
+        public static ItemCategoryDef SingleUse;
     }
 }

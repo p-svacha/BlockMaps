@@ -117,6 +117,29 @@ namespace CaptureTheFlag.UI
                 UI_Modifier modifierElement = Instantiate(ModifierPrefab, ModifierContainer.transform);
                 modifierElement.Init(modifier);
             }
+
+            if (Match.CanChangeModifiersInDevMode) Instantiate(ModifierPrefab, ModifierContainer.transform).InitAsDevModeButton(() => ShowDevModeMenu(c));
+        }
+
+        /// <summary>
+        /// Shows a list of all modifiers, where a click adds or removes one.
+        /// </summary>
+        private void ShowDevModeMenu(CtfCharacter c)
+        {
+            ContextMenu.Instance.Show(DefDatabase<ModifierDef>.AllDefs.Select(def => new ContextMenuOption($"{(c.HasModifier(def) ? "Remove" : "Add")} {def.LabelCapWord}", () => ToggleModifier(c, def), isEnabled: c.IsInWorld || c.HasModifier(def))).ToList());
+        }
+
+        private void ToggleModifier(CtfCharacter c, ModifierDef def)
+        {
+            if (Match.CanChangeModifiersInDevMode) Match.ToggleModifierInDevMode(c, def);
+        }
+
+        /// <summary>
+        /// Redraws everything in the next update.
+        /// </summary>
+        public void Redraw()
+        {
+            displayedCharacter = null;
         }
 
         /// <summary>
@@ -124,7 +147,7 @@ namespace CaptureTheFlag.UI
         /// </summary>
         public void OnModifiersChanged(CtfCharacter c)
         {
-            if (c == displayedCharacter) displayedCharacter = null; // Redraws everything in the next update
+            if (c == displayedCharacter) Redraw();
         }
 
         private void ShowActionPreview(CtfCharacter c, CharacterAction action)

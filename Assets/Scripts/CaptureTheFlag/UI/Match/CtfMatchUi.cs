@@ -463,6 +463,7 @@ namespace CaptureTheFlag.UI
 
         public void OnSetDevMode(bool active)
         {
+            CharacterInfo.Redraw(); // Has more options in dev mode
             if(active)
             {
                 DevModeButton.GetComponent<Image>().color = Color.white;

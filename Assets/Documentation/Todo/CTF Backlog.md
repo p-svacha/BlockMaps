@@ -7,21 +7,24 @@ Todo's for [[Capture The Flag]].
 - Update repository readme section about game
 
 ## List of planned items
-- Note: The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.
-- **Mysberry:** (common, special)
-	- Does not spawn as normal item
-	- +2 AP + 1 one random one of the following effects:
-		- +10 Energy
-		- +1 Speed for 2 turns
-		- +1 Vision for 2 turns
-		- +1 Hiking for 2 turns
-		- Invisible for 2 turns
-		- 1 more positive tbd
-		- -1 Speed for 2 turns
-		- -1 Vision for 2 turns
-		- -1 Hiking for 2 turns
-	- Have randomized color (does not coincide with their effect!)
-- **Active**: 
+- Notes
+	- The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.
+	- no-spawn means it shouldn't spawn in the default item spread step in the CTF map generation. because it is acquirable through another way
+- **Consumable**
+	- **Mysberry:** (consumable, common, no-spawn)
+		- Does not spawn as normal item
+		- +2 AP + 1 one random one of the following effects:
+			- +10 Energy
+			- +1 Speed for 2 turns
+			- +1 Vision for 2 turns
+			- +1 Hiking for 2 turns
+			- Invisible for 2 turns
+			- 1 more positive tbd
+			- -1 Speed for 2 turns
+			- -1 Vision for 2 turns
+			- -1 Hiking for 2 turns
+		- Have randomized color (does not coincide with their effect!)
+- **Single-Use**:
 	- **Utility**: Items with a unique effect, cost AP to use
 		- **Whistle**: (rare) Usable only by humans. Choose any friendly dog to move 20 AP worth towards you without stopping (fixed path) and without spending energy.
 	- **Guns**: An item tape with a shared base logic. For 2 AP, can apply the guns effect to anyone in the users vision.
@@ -38,13 +41,13 @@ Todo's for [[Capture The Flag]].
 				- Speed 3 Vision 2
 			- **Scout Bot:** (epic)
 				- Speed 1 Vision 3
-- **Passive**:
+- **Passive**
 	- **Carried**: Items that work while being in the carry slot.
 		- **name tbd**: (rare) Auto-used (not dropped!) when going to jail to instantly respawn next turn.
-	- **Equipment**: Items that are worn by the character and visible.
-		- **name and design tbd**:
-			- item that gives an ability with cooldown
-				- The item has to remember the cooldown, not the character, else it could be passed around and used every turn
+- **Equipment**
+	- **name and design tbd**:
+		- item that gives an ability with cooldown
+			- The item has to remember the cooldown, not the character, else it could be passed around and used every turn
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
@@ -56,7 +59,7 @@ Todo's for [[Capture The Flag]].
 			- not flat top so it's clear that it isn't climbable
 			- does nothing except affect navmesh to block chokepoints
 			- can be on water too
-		- **Tent:** (legendary, special)
+		- **Tent:** (legendary, special, no-spawn)
 			- Spawn as objects as part of map generation
 			- Big (4x3), one character can be inside at a time
 			- Requires flat ground

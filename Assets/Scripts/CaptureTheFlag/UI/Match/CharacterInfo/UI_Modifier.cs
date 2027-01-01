@@ -13,6 +13,8 @@ namespace CaptureTheFlag.UI
     /// </summary>
     public class UI_Modifier : MonoBehaviour
     {
+        private const int DEV_MODE_BUTTON_FONT_SIZE = 28;
+
         [Header("Elements")]
         public Image Frame;
         public Image Icon;
@@ -27,6 +29,23 @@ namespace CaptureTheFlag.UI
 
             Tooltip.Title = modifier.Def.LabelCap;
             Tooltip.Text = GetTooltipText(modifier);
+        }
+
+        /// <summary>
+        /// Makes this element a button to add and remove modifiers in dev mode, instead of showing one.
+        /// </summary>
+        public void InitAsDevModeButton(System.Action onClick)
+        {
+            Frame.color = UiColors.IMPORTANT;
+            Icon.gameObject.SetActive(false);
+            TurnsText.text = "+";
+            TurnsText.fontSize = DEV_MODE_BUTTON_FONT_SIZE;
+            TurnsText.alignment = TextAlignmentOptions.Center;
+
+            Tooltip.Title = "Dev Mode";
+            Tooltip.Text = "Add or remove modifiers";
+
+            gameObject.AddComponent<Button>().onClick.AddListener(() => onClick());
         }
 
         private string GetTooltipText(Modifier modifier)

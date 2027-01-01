@@ -105,7 +105,8 @@ namespace CaptureTheFlag
         {
             get
             {
-                string text = $"{UiColors.SetColor(Rarity.LabelCap, Rarity.Color)}\n{Description}\n\n{UiColors.Highlight(Category.LabelCap)}";
+                string smallGap = "<size=50%>\n</size>";
+                string text = $"{UiColors.SetColor(Category.LabelCap, ItemRarityDefOf.Common.Color)}\n{smallGap}{Description}\n{smallGap}{UiColors.SetColor(Rarity.LabelCap, Rarity.Color)}";
                 if (Category.RequiredInteraction > SkillValues.INTERACTION_ITEM_SLOT[Slot]) text += "\n" + UiColors.SetColor(SkillDefOf.Interaction.GetRequirementText((int)Category.RequiredInteraction), UiColors.NOT_INTERACTABLE); // Else everyone who can hold it can also use it
                 if (UsableBy != null) text += "\n" + UiColors.SetColor(UsableByText, UiColors.NOT_INTERACTABLE);
                 return text;

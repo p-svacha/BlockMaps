@@ -23,6 +23,7 @@ namespace CaptureTheFlag
 
         public override void Validate(EntityDef itemDef)
         {
+            if (itemDef.GetCompProperties<CompProperties_CtfItem>().Category != ItemCategoryDefOf.Placeable) itemDef.ThrowValidationError("Items with an ItemEffect_Place must have the category Placeable.");
             if (PlacedEntity == null) itemDef.ThrowValidationError("An ItemEffect_Place must have a PlacedEntity.");
             if (!PlacedEntity.HasCompProperties<CompProperties_Placeable>()) itemDef.ThrowValidationError("The PlacedEntity of an item must have CompProperties_Placeable.");
             if (PlacedEntity.BlocksVision) itemDef.ThrowValidationError("The PlacedEntity of an item can't block vision.");

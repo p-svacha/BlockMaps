@@ -1,6 +1,6 @@
 ---
 Rarity: Legendary
-Type: Utility
+Type: Single-Use
 ---
 Destroys one object or wall next to the character: a tree, a rock, a fence, a door, a [[Ladder]], a [[Camera]], a [[Wall Column]]... Costs 4. See [[Destruction]].
 
