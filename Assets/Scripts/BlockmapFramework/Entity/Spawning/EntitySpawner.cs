@@ -46,6 +46,13 @@ namespace BlockmapFramework
                 return false;
             }
 
+            // Entities that ignore collisions can overlap with everything, just not with an exact copy of themselves
+            if (def.IgnoresCollisions && spawnProps.ResolvedTargetNode.Entities.Any(e => e.Def == def && e.OriginNode == spawnProps.ResolvedTargetNode && e.Rotation == spawnProps.ResolvedRotation))
+            {
+                failReason = "The same is already here";
+                return false;
+            }
+
             // Perform some checks for all nodes that would be occupied when placing the entity on the given node
             foreach (BlockmapNode occupiedNode in occupiedNodes)
             {
@@ -77,13 +84,6 @@ namespace BlockmapFramework
                 if (def.RequiresFlatTerrain && !occupiedNode.IsFlat())
                 {
                     failReason = "Not flat";
-                    return false;
-                }
-
-                // Entities that ignore collisions still can't be inside of each other
-                if (def.IgnoresCollisions && occupiedNode.Entities.Any(e => e.Def.IgnoresCollisions))
-                {
-                    failReason = "Something is in the way";
                     return false;
                 }
 

@@ -114,6 +114,7 @@ Things in the world that are part of map generation, but can be interact with in
 		- removing it would lead to a nice 3 utility skills + 3 movement skills
 
 ## Map Generator
+- Forest: add some shrubs, sparingly. Several on the same node make a thicket
 - In all spawn types, as a general rule, try to spread them out a little
 	- not sure what best way to implement is
 		- ensure minimum distance? could lead to more errors

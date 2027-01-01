@@ -18,7 +18,7 @@ Entities attached to nodes:
 - **Sharing a node**: two entities can be on the same node if they don't take up the same part of it.
 	- Entities on node sides, like a [[Fence]] or a [[Door]], only take up the sides and corners they block (see [[Entity Shape]]).
 	- All others take up the center. Bigger ones also take up the sides between their own nodes, so they can't stand across a fence or [[Wall]].
-	- Entities that **ignore collisions**, like bushes, take up nothing. Only two of them can't be inside of each other.
+	- Entities that **ignore collisions**, like bushes, take up nothing and can overlap with everything. Only the same one with the same rotation can't be on the same origin node twice. Their slowdowns add up, so many bushes make a thicket.
 - When placing with the mouse, the footprint is centered on the mouse. With an even size (2x2) it depends on the hovered part of the node to which side it extends.
 
 Code: `Entity.cs`, `EntityDef.cs`, `EntitySpawner.cs` (random placement)

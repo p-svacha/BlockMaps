@@ -63,7 +63,7 @@ namespace BlockmapFramework
         public float MovementSlowdown { get; init; } = 0f;
 
         /// <summary>
-        /// If true, the entity doesn't take up any space, so others can be placed inside of it and the other way around (like bushes). Only entities that both ignore collisions can't be inside of each other.
+        /// If true, the entity doesn't take up any space, so it can overlap with any other entity (like bushes). Only the same entity with the same rotation can't be placed twice on the same node.
         /// </summary>
         public bool IgnoresCollisions { get; init; } = false;
 

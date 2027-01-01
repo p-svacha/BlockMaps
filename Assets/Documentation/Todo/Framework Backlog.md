@@ -132,7 +132,6 @@ One general system for everything that a [[Moving Entity]] can use to change its
 Which entities can share a [[Node|node]], see [[Entity]]. Now there is room for one entity in the center, and bushes ignore collisions.
 - Static entities types: Like high grass, maize, foliage, debris, puddle
 	- multiple static entities per node: one per type
-	- Would replace "ignores collisions"
 
 ## Entities
 - More static entities (see following for inspiration):
