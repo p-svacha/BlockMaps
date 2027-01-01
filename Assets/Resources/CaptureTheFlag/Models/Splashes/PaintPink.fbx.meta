@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 3e6b85dbad5345c0bc1cbdce53856c94
+guid: 20d8850fc35f4e12aa77633cc82d6696
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: SlimeGreen
-    second: {fileID: 2100000, guid: c6d151454f8341f98037b97c87708e7b, type: 2}
+      name: PaintPink
+    second: {fileID: 2100000, guid: 1fd34e8f0f5f41a98ad0814b30e329b6, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -186,6 +186,11 @@ namespace BlockmapFramework
         private Dictionary<Attachment, MeshRenderer> AttachmentRenderers = new();
 
         /// <summary>
+        /// The models of everything that was already scattered over this entity, relative to the mesh object. Kept because they take a while to create and never change.
+        /// </summary>
+        private Dictionary<ScatterProperties, ObjectModelPart> ScatterModels = new();
+
+        /// <summary>
         /// The collider that is used for hovering and selecting the entity with the cursor.
         /// <br/>Null for entities that are not standalone. Detection there is handled with custom logic in World.UpdateHoveredObjects.
         /// </summary>
@@ -634,7 +639,7 @@ namespace BlockmapFramework
         {
             foreach (Attachment attachment in attachments)
             {
-                if (!Def.RenderProperties.AttachmentPoints.ContainsKey(attachment.Properties.Point)) throw new System.Exception($"Can't attach a model to {LabelCap} because {Def.DefName} has no attachment point {attachment.Properties.Point}.");
+                if (attachment.Properties.Scatter == null && !Def.RenderProperties.AttachmentPoints.ContainsKey(attachment.Properties.Point)) throw new System.Exception($"Can't attach a model to {LabelCap} because {Def.DefName} has no attachment point {attachment.Properties.Point}.");
             }
 
             Attachments = attachments;
@@ -759,6 +764,8 @@ namespace BlockmapFramework
 
         private MeshRenderer CreateAttachmentObject(Attachment attachment)
         {
+            if (attachment.Properties.Scatter != null) return CreateScatterObject(attachment.Properties.Scatter);
+
             AttachmentPoint point = Def.RenderProperties.AttachmentPoints[attachment.Properties.Point];
 
             GameObject attachmentObject = new GameObject($"attachment_{attachment.Properties.Point}");
@@ -774,6 +781,36 @@ namespace BlockmapFramework
             if (attachment.Properties.PlayerColorMaterialIndex != -1) renderer.materials[attachment.Properties.PlayerColorMaterialIndex].color = attachment.Actor.Color;
 
             return renderer;
+        }
+
+        /// <summary>
+        /// Creates one object with all scattered models. They always stay at the same place on the same entity.
+        /// </summary>
+        private MeshRenderer CreateScatterObject(ScatterProperties scatter)
+        {
+            if (!ScatterModels.ContainsKey(scatter)) ScatterModels.Add(scatter, CreateScatterModel(scatter));
+            ObjectModelPart model = ScatterModels[scatter];
+
+            GameObject scatterObject = new GameObject("attachment_scatter");
+            scatterObject.layer = World.Layer_EntityMesh;
+            scatterObject.transform.SetParent(MeshObject.transform, worldPositionStays: false);
+            scatterObject.transform.localScale = model.Transform.lossyScale;
+
+            scatterObject.AddComponent<MeshFilter>().sharedMesh = model.Mesh;
+            MeshRenderer renderer = scatterObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = model.Materials;
+            return renderer;
+        }
+
+        private ObjectModelPart CreateScatterModel(ScatterProperties scatter)
+        {
+            MeshBuilder meshBuilder = new MeshBuilder();
+            Vector3 scale = Def.RenderProperties.ModelScale;
+            int seed = Id + Animator.StringToHash(scatter.Models[0].name); // Different things on the same entity must not be at the same places
+            ScatterMeshGenerator.BuildScatterMesh(meshBuilder, MeshObject.GetComponent<MeshFilter>().sharedMesh, scale, scatter, seed);
+
+            // The mesh is already built for the scaled surface, so the scale must not be applied again
+            return new ObjectModelPart(meshBuilder.BuildMesh(), meshBuilder.Materials.ToArray(), Matrix4x4.Scale(scale).inverse);
         }
 
         /// <summary>

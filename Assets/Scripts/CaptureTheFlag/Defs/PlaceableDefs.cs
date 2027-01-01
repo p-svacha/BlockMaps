@@ -66,7 +66,7 @@ namespace CaptureTheFlag
                         new CompProperties_Placeable(),
                         new CompProperties_Trap()
                         {
-                            GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Visible, 5 } },
+                            GivenModifiers = new Dictionary<ModifierDef, int>() { { ModifierDefOf.Colored, 5 } },
                         },
                     },
                 },

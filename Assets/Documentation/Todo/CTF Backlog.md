@@ -80,13 +80,10 @@ Todo's for [[Capture The Flag]].
 	- Or if you want that a specific node always has an item, just give it a unique groupid
 	- Use in existing map generators
 	- This doesn't replace the current system or frequency, but is rather an extension to it, and the two systems should work well together
-- Give Color trap own modifier with same effect, but one that also has a visual effect (like color splatters on them)
 
 ## Modifiers
-- Add visual effects to most modifiers, so that they are visible by looking at character (also for opponent), not just by small icon in selected character panel
 - New modifiers:
 	- "Converted": Controlled by opponent (fully changes actor in framework)
-- Check if "colored" and "slimed" modifier could look better, maybe with color/slime splashes across body rather than at feet
 
 ## Neutral Entities
 Things in the world that are part of map generation, but can be interact with in an interesting manner.
@@ -116,6 +113,7 @@ Things in the world that are part of map generation, but can be interact with in
 		- Requires interaction 1
 		- Adds a Mysberry to the carry slot.
 		- Reduced bush berries by 1
+	- Spawn rate maybe around 2 on average on a standard forest map, but no limits enforced for variety
 
 ## UI / UX
 - Note for a missing skill also when it's needed on the way there, like climbing up a cliff (now only for the hovered node itself)
@@ -131,9 +129,6 @@ Things in the world that are part of map generation, but can be interact with in
 		- it has less identity than other skills
 		- it would avoid those with hiking 1 getting stuck in maps
 		- removing it would lead to a nice 3 utility skills + 3 movement skills
-
-## Dev Mode
-- Add option to apply any modifier to a character
 
 
 # Maps

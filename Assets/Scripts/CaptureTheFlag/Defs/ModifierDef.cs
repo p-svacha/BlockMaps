@@ -68,7 +68,7 @@ namespace CaptureTheFlag
         public bool SeesInvisible { get; init; } = false;
 
         /// <summary>
-        /// The model that is attached to the character while having this modifier.
+        /// What is attached to the character while having this modifier, either one model or many scattered over the body.
         /// </summary>
         public AttachmentProperties Attachment { get; init; } = null;
 
@@ -145,14 +145,9 @@ namespace CaptureTheFlag
                 {
                     DefName = "Zoomies",
                     Label = "Zoomies",
-                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Lightning"),
+                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Lightning"), // No attachment on purpose, the opponent shouldn't know about it
                     SkillChanges = new Dictionary<SkillDef, int>() { { SkillDefOf.Speed, 1 } },
                     ActionPointsPerTurnChange = 5f,
-                    Attachment = new AttachmentProperties()
-                    {
-                        Model = Resources.Load<GameObject>("CaptureTheFlag/Models/Equipment/Zoomies"),
-                        Point = AttachmentPointType.Feet,
-                    },
                 },
 
                 new ModifierDef()
@@ -207,12 +202,22 @@ namespace CaptureTheFlag
 
                 new ModifierDef()
                 {
-                    DefName = "Visible",
-                    Label = "visible",
+                    DefName = "Colored",
+                    Label = "colored",
                     Description = "Always seen by the opponent.",
                     UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "ColorTrap"),
                     Sentiment = Sentiment.Bad,
                     VisibilityMode = VisibilityMode.Revealed,
+                    Attachment = new AttachmentProperties()
+                    {
+                        Scatter = new ScatterProperties()
+                        {
+                            Models = LoadSplashModels("PaintPink", "PaintYellow", "PaintBlue", "PaintOrange"),
+                            Amount = 22,
+                            MinScale = 0.45f,
+                            MaxScale = 0.9f,
+                        },
+                    },
                 },
 
                 new ModifierDef()
@@ -243,8 +248,14 @@ namespace CaptureTheFlag
                     SkillChanges = DefDatabase<SkillDef>.AllDefs.ToDictionary(s => s, s => -1),
                     Attachment = new AttachmentProperties()
                     {
-                        Model = Resources.Load<GameObject>("CaptureTheFlag/Models/Equipment/Slime"),
-                        Point = AttachmentPointType.Feet,
+                        Scatter = new ScatterProperties()
+                        {
+                            Models = LoadSplashModels("SlimeBlob", "SlimeDrip", "SlimeDripLong"),
+                            Amount = 20,
+                            MinScale = 0.45f,
+                            MaxScale = 0.9f,
+                            HangsDown = true,
+                        },
                     },
                 },
 
@@ -281,6 +292,8 @@ namespace CaptureTheFlag
                 },
             };
         }
+
+        private static List<GameObject> LoadSplashModels(params string[] names) => names.Select(name => Resources.Load<GameObject>("CaptureTheFlag/Models/Splashes/" + name)).ToList();
     }
 
     [DefOf]
@@ -296,7 +309,7 @@ namespace CaptureTheFlag
         public static ModifierDef TrekkingPoles;
         public static ModifierDef XRayGlasses;
         public static ModifierDef Invisible;
-        public static ModifierDef Visible;
+        public static ModifierDef Colored;
         public static ModifierDef Trapped;
         public static ModifierDef Slimed;
         public static ModifierDef CarryingFlag;

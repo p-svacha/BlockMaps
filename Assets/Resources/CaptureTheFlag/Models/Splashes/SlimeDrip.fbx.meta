@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: d8d8c1b658144299954f781e5a98c4bd
+guid: 0f89c0981cbd4c7eba4d62664088ba3a
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: EquipmentYellow
-    second: {fileID: 2100000, guid: ad6dba73e58144ddb724baa3bfd90770, type: 2}
+      name: SlimeGreen
+    second: {fileID: 2100000, guid: c6d151454f8341f98037b97c87708e7b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
