@@ -219,24 +219,9 @@ namespace BlockmapFramework
         #region Navmesh
 
         /// <summary>
-        /// Returns the cheapest transition for the given entity to get from this node to the specified target node.
-        /// <br/>Returns null if no transition to the target node exists.
+        /// Returns all transitions starting on this node as far as the given actor knows. If the actor is null, they are how they really are.
         /// </summary>
-        public Transition GetCheapestTransition(MovingEntity entity, BlockmapNode target)
-        {
-            Transition cheapestTransition = null;
-            float cheapestCost = float.MaxValue;
-            foreach(Transition t in TransitionsByTarget[target])
-            {
-                float cost = t.GetMovementCost(entity);
-                if(cost < cheapestCost)
-                {
-                    cheapestCost = cost;
-                    cheapestTransition = t;
-                }
-            }
-            return cheapestTransition;
-        }
+        public List<Transition> GetTransitions(Actor knownBy) => knownBy == null ? Transitions : knownBy.Memory.GetTransitions(this);
 
         /// <summary>
         /// Clears all transitions of this node. Only called by the navmesh.
@@ -758,9 +743,9 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if an entity can stand on this node.
+        /// Returns if an entity is capable of standing on this node, no matter if something is in the way.
         /// </summary>
-        protected virtual bool CanEntityStandHere(Entity e)
+        public virtual bool CanEntityStandHere(Entity e)
         {
             if (e is MovingEntity movingEntity && Steepness > movingEntity.GetMaxSteepness(this)) return false;
             return true;

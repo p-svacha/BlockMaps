@@ -23,3 +23,16 @@ Editor improvements:
 - show interaction skill in character tool
 - in select & move tool, add checkbox to ignore undiscovered nodes for selected character's actor
 - bug: in the select&move tool, when teleporting while moving, the move doesnt stop
+
+## Entity Tools
+- Since there exist more and more objects, the standard selection panel starts to overflow (already did happen in spawn object tool), so we need some system for categorization.
+	- Probably main categories with tabs  
+	- Then subcategories within the tabs
+	- Also a way to filter or search would be nice
+	- Take a look at how tab navigation works in TournamentSimulator project, could use the same or a similar one here
+	- This should then be applied to all selections (walls & surfaces, etc.)
+- Merge "Spawn Object", "Place Procedural Object" and "Place Interactables" into one general tool to place new entities.
+	- Requires new tab system
+- Merge "Build Air Node" and "Build Blocks" into one tool, since the UI is exactly the same. (even though underlying technical stuff differs quit a bit)
+	- Simply have a checkbox if it should be solid, and if checked, also show selection for wall types for the solid part
+	- If checked, also add a new "height" parameter for how big the underyling solid block should be (shift + scroll)

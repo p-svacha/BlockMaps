@@ -13,6 +13,7 @@ namespace BlockmapFramework
     public class PathSearch
     {
         private MovingEntity Entity;
+        private Actor KnownBy;
         private bool OnlyExploredNodes;
         private float MaxTransitionCost;
 
@@ -34,10 +35,13 @@ namespace BlockmapFramework
         /// <param name="entity">The entity that moves. If null, all transitions can be used.</param>
         /// <param name="onlyExploredNodes">If true, only nodes that are explored by the entity's actor are considered.</param>
         /// <param name="maxTransitionCost">Transitions that cost more are never used.</param>
-        public PathSearch(BlockmapNode source, MovingEntity entity = null, bool onlyExploredNodes = false, float maxTransitionCost = float.MaxValue)
+        /// <param name="knownBy">The search is only based on what this actor knows. If null, it's the actor of the entity.</param>
+        /// <param name="useRealWorld">If true, the search doesn't care about what anyone knows. Without an entity and an actor, that's always the case.</param>
+        public PathSearch(BlockmapNode source, MovingEntity entity = null, bool onlyExploredNodes = false, float maxTransitionCost = float.MaxValue, Actor knownBy = null, bool useRealWorld = false)
         {
             Source = source;
             Entity = entity;
+            KnownBy = useRealWorld ? null : knownBy ?? entity?.Actor;
             OnlyExploredNodes = onlyExploredNodes;
             MaxTransitionCost = maxTransitionCost;
 
@@ -71,7 +75,7 @@ namespace BlockmapFramework
         private void SearchNeighbours(BlockmapNode node)
         {
             LastTransitions.TryGetValue(node, out Transition lastTransition);
-            foreach (Transition transition in node.Transitions)
+            foreach (Transition transition in node.GetTransitions(KnownBy))
             {
                 BlockmapNode neighbour = transition.To;
 
@@ -109,7 +113,7 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns the cheapest path to a node that has been found. It's always a new object, because paths change while an entity moves along them.
+        /// Returns the cheapest path to a node that has been found. It's always a new object, because paths can be changed.
         /// </summary>
         public NavigationPath GetPath(BlockmapNode node)
         {

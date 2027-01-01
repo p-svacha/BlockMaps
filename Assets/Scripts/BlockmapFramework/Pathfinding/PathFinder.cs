@@ -19,13 +19,17 @@ namespace BlockmapFramework
         // A* algorithm implementation. https://pavcreations.com/tilemap-based-a-star-algorithm-implementation-in-unity-game/
         /// <summary>
         /// Returns the shortest path from a source node to a target node for the given entity.
-        /// <br/>Returned path includes both source and target.
+        /// <br/>Returned path includes both source and target. It can also lead through unexplored nodes.
         /// </summary>
-        /// <param name="considerUnexploredNodes">If true, only nodes that are explored by the entity's actor are considered for a path.</param>
-        public static NavigationPath GetPath(MovingEntity entity, BlockmapNode from, BlockmapNode to, bool considerUnexploredNodes = false)
+        /// <param name="knownBy">The path is only based on what this actor knows. If null, it's the actor of the entity.</param>
+        public static NavigationPath GetPath(MovingEntity entity, BlockmapNode from, BlockmapNode to, Actor knownBy = null)
         {
             if (from == null || to == null) return null;
-            if (from == to || !to.IsPassable(entity)) return null;
+            if (from == to) return null;
+
+            // Don't search everything if it's already clear that the target can't be reached
+            knownBy ??= entity.Actor;
+            if (!to.IsPassable(entity) && !knownBy.Memory.RemembersWayTo(to, entity)) return null;
 
             PriorityQueue<BlockmapNode> openSet = new PriorityQueue<BlockmapNode>(); // Nodes that are queued for searching
             HashSet<BlockmapNode> closedSet = new HashSet<BlockmapNode>(); // Nodes that have already been searched
@@ -60,7 +64,7 @@ namespace BlockmapFramework
 
                 // Explore neighbours
                 transitionToNodes.TryGetValue(currentNode, out Transition lastTransition);
-                foreach (Transition transition in currentNode.Transitions)
+                foreach (Transition transition in currentNode.GetTransitions(knownBy))
                 {
                     BlockmapNode neighbour = transition.To;
 
@@ -68,7 +72,6 @@ namespace BlockmapFramework
                     if (closedSet.Contains(neighbour)) continue;
                     if (!transition.CanPass(entity)) continue;
                     if (lastTransition != null && lastTransition.BlocksNext(transition)) continue;
-                    if (considerUnexploredNodes && !transition.IsExploredBy(entity.Actor)) continue;
 
                     float tentativeGCost = gCosts[currentNode] + GetCCost(transition, entity);
 
@@ -99,9 +102,9 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns the cost of going from any one node to any other for a specified entity when taking the cheapest possible path.
         /// </summary>
-        public static float GetPathCost(MovingEntity entity, BlockmapNode from, BlockmapNode to, bool considerUnexploredNodes = false)
+        public static float GetPathCost(MovingEntity entity, BlockmapNode from, BlockmapNode to, Actor knownBy = null)
         {
-            NavigationPath path = GetPath(entity, from, to, considerUnexploredNodes);
+            NavigationPath path = GetPath(entity, from, to, knownBy);
             if (path == null) return float.MaxValue;
             else return path.GetCost(entity);
         }

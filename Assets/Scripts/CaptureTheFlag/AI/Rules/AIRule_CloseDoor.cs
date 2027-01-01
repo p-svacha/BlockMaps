@@ -33,7 +33,7 @@ namespace CaptureTheFlag.AI
             actions = actions.Where(a => !threats.Any(t => a.Target.Interactable.CanBeUsedBy(t))).ToList();
             if (actions.Count == 0) return null;
 
-            List<NavigationPath> paths = threats.Select(t => Pathfinder.GetPath(t, t.OriginNode, c.Character.OriginNode)).Where(p => p != null).ToList();
+            List<NavigationPath> paths = threats.Select(t => Pathfinder.GetPath(t, t.OriginNode, c.Character.OriginNode, knownBy: c.Player.Actor)).Where(p => p != null).ToList();
             Action_UseAbility action = actions.FirstOrDefault(a => paths.Count > 0 && paths.All(p => WouldBlock(a.Target.Interactable, p)));
             reason = action == null ? "not everyone who is after us comes through the same door" : $"{string.Join(", ", threats.Select(t => t.LabelCap))} can't open it";
             return action == null ? null : new AIJob_SingleAction(c, action, action.Label);

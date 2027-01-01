@@ -61,8 +61,7 @@ namespace BlockmapFramework
             // Climb skill
             if ((int)entity.ClimbingSkill < (int)ClimbSkillRequirement) return false;
 
-            // Higher node needs to be passable in climb direction
-            if (!HigherNode.IsPassable(HelperFunctions.GetOppositeDirection(ClimbDirection), entity)) return false;
+            if (!HigherNode.CanEntityStandHere(entity)) return false;
 
             return base.CanPass(entity);
         }

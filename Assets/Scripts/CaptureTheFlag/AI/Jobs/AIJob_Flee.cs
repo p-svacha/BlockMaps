@@ -80,6 +80,6 @@ namespace CaptureTheFlag.AI
         /// <summary>
         /// Returns the cost of the fastest way any opponent we are fleeing from could get to the given node.
         /// </summary>
-        private float GetCostForOpponents(BlockmapNode node) => FleeingFrom.Min(c => Pathfinder.GetPathCost(c, c.Node, node));
+        private float GetCostForOpponents(BlockmapNode node) => FleeingFrom.Min(c => Pathfinder.GetPathCost(c, c.Node, node, knownBy: Player.Actor));
     }
 }

@@ -104,7 +104,7 @@ namespace CaptureTheFlag.AI
             // Guess the way of an opponent we see, else of any opponent coming from somewhere in neutral
             CtfCharacter opponent = threats.Count > 0 ? threats.RandomElement() : c.Opponent.Characters.RandomElement();
             BlockmapNode from = threats.Count > 0 ? opponent.OriginNode : c.Match.NeutralZone.Nodes.RandomElement();
-            NavigationPath path = isAttacker ? Pathfinder.GetPath(opponent, from, c.Character.OriginNode) : c.Player.GuessPath(opponent, from, goesHome: false);
+            NavigationPath path = isAttacker ? Pathfinder.GetPath(opponent, from, c.Character.OriginNode, knownBy: c.Player.Actor) : c.Player.GuessPath(opponent, from, goesHome: false);
             if (path == null) return null;
 
             HashSet<BlockmapNode> choosableNodes = action.Def.Ability.GetChoosableNodes(c.Character, action.Target, onlyVisible: true);

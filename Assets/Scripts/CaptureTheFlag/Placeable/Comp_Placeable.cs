@@ -33,9 +33,9 @@ namespace CaptureTheFlag
             TurnsLeft--;
             if (TurnsLeft > 0) return;
 
-            Parcel area = entity.OccupiedArea;
+            HashSet<BlockmapNode> occupiedNodes = entity.OccupiedNodes; // Afterwards, it has none
             World.RemoveEntity(entity, updateWorld: false);
-            if (entity.Impassable) World.UpdateNavmesh(area);
+            if (entity.Impassable) World.UpdateNavmesh(entity, occupiedNodes);
         }
     }
 }

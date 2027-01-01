@@ -12,16 +12,25 @@ namespace CaptureTheFlag
     /// </summary>
     public class Action_Movement : CharacterAction
     {
-        /// <summary>
-        /// Exact order of nodes that are traversed for this movement, including the origin and target node.
-        /// </summary>
-        public NavigationPath Path { get; private set; }
-        public BlockmapNode Target => Path.Target;
+        private NavigationPath Path; // Null if the steps were given directly
+        private List<PathStep> Steps;
+
+        public BlockmapNode Target { get; private set; }
         public override BlockmapNode TargetNode => Target;
 
         public Action_Movement(CtfCharacter c, NavigationPath path, float cost) : base(c, cost)
         {
             Path = path;
+            Target = path.Target;
+        }
+
+        /// <summary>
+        /// Creates a movement that was planned by someone else, who may have known other things about the world.
+        /// </summary>
+        public Action_Movement(CtfCharacter c, List<PathStep> steps) : base(c, steps.Aggregate(0f, (sum, s) => sum + s.Cost)) // Not Sum(), because that rounds differently than a PathSearch
+        {
+            Steps = steps;
+            Target = steps.Last().Node;
         }
 
         public override string GetUnavailableReason()
@@ -37,10 +46,7 @@ namespace CaptureTheFlag
             Character.MovementComp.OnStopMoving += OnCharacterStoppedMoving;
 
             // Start movement of character entity
-            Character.MovementComp.MoveAlong(Path);
-
-            // If something blocks the path later, stop instead of taking another one that can be much longer
-            Character.MovementComp.OnNewPath += Character.MovementComp.StopAtNextNode;
+            Character.MovementComp.MoveAlong(GetSteps());
         }
 
         public override void DoPause()
@@ -55,17 +61,21 @@ namespace CaptureTheFlag
         private void OnCharacterStoppedMoving()
         {
             Character.MovementComp.OnStopMoving -= OnCharacterStoppedMoving;
-            Character.MovementComp.OnNewPath -= Character.MovementComp.StopAtNextNode;
 
-            // Don't pay for the rest of the path if the character got stopped before the target
-            if (Character.OriginNode != Target) Cost -= Path.GetCost(Character);
+            // Only pay for what was really walked, which can be less if something stopped the character or if something was not in the way anymore
+            Cost = Character.MovementComp.WalkedCost;
 
             EndAction();
         }
 
+        /// <summary>
+        /// Returns what the character is going to walk. Only created when needed, because most possible movements never get used.
+        /// </summary>
+        private List<PathStep> GetSteps() => Steps ??= Path.GetSteps(Character);
+
         public override NetworkMessage_CharacterAction GetNetworkAction()
         {
-            return new NetworkMessage_MoveCharacter(Character, Path);
+            return new NetworkMessage_MoveCharacter(Character, GetSteps());
         }
     }
 }

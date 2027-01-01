@@ -156,7 +156,7 @@ namespace BlockmapFramework
             if (!targetNode.IsPassable(HelperFunctions.GetOppositeDirection(postDir))) return;
             if (!targetNode.IsPassable(oppositeDir)) return;
 
-            int maxHeight = Mathf.Min(node.FreeHeadSpace[dir], targetNode.FreeHeadSpace[oppositeDir], preNode.FreeHeadSpace[preNodeCorner], postNode.FreeHeadSpace[postNodeCorner]);
+            int maxHeight = Mathf.Min(node.MaxPassableHeight[dir], targetNode.MaxPassableHeight[oppositeDir], preNode.FreeHeadSpace[preNodeCorner], postNode.FreeHeadSpace[postNodeCorner]);
             node.AddTransition(new AdjacentWalkTransition(node, targetNode, dir, maxHeight), isWalkTransition: true);
         }
 
@@ -277,6 +277,7 @@ namespace BlockmapFramework
             BlockmapNode higherNode = isAscend ? to : from;
             Direction climbSide = isAscend ? dir : oppositeDir;
             if (lowerNode.FreeHeadSpace[Direction.None] <= climbHeight) return false; // A node above is blocking the climb
+            if (!higherNode.IsPassable(HelperFunctions.GetOppositeDirection(climbSide))) return false; // Something is in the way at the top
 
             List<IClimbable> climb = GetClimbUp(lowerNode, climbSide);
             if (climb.Count != climbHeight) return false;

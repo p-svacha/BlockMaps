@@ -1045,13 +1045,30 @@ namespace BlockmapFramework
         /// </summary>
         public void UpdateNavmesh(Parcel area)
         {
-            Navmesh.Update(GetNodesInUpdateArea(area));
-            UpdateNavmeshDisplay();
+            List<BlockmapNode> nodes = GetNodesInUpdateArea(area);
+            if (area == null) foreach (Actor actor in Actors.Values) actor.Memory.ForgetOldTransitions();
+            UpdateNavmesh(nodes, nodes.Where(n => area != null && area.Contains(n.WorldCoordinates)).ToHashSet(), changedEntity: null);
         }
         /// <summary>
         /// Updates the navmesh around the given entity right away. Useful if it only changes where others can move, so that nothing else needs to be updated.
         /// </summary>
-        public void UpdateNavmesh(Entity entity) => UpdateNavmesh(entity.OccupiedArea);
+        public void UpdateNavmesh(Entity entity) => UpdateNavmesh(entity, entity.OccupiedNodes);
+        /// <summary>
+        /// Updates the navmesh around the given nodes right away, because the given entity has changed or was removed there.
+        /// </summary>
+        public void UpdateNavmesh(Entity entity, HashSet<BlockmapNode> changedNodes)
+        {
+            Parcel area = Parcel.GetBounds(changedNodes.Select(n => n.WorldCoordinates).ToList());
+            UpdateNavmesh(GetNodesInUpdateArea(area), changedNodes.ToHashSet(), entity);
+        }
+        private void UpdateNavmesh(List<BlockmapNode> nodes, HashSet<BlockmapNode> changedNodes, Entity changedEntity)
+        {
+            if (changedNodes.Count > 0)
+                foreach (Actor actor in Actors.Values) actor.Memory.OnNavmeshChanging(nodes, changedNodes, changedEntity);
+
+            Navmesh.Update(nodes);
+            UpdateNavmeshDisplay();
+        }
 
         #endregion
 
@@ -1076,6 +1093,7 @@ namespace BlockmapFramework
 
             // Node
             Nodes.Remove(node.Id); // Global registry
+            foreach (Actor actor in Actors.Values) actor.Memory.OnNodeRemoved(node);
 
             // Chunk registry
             node.Chunk.DeregisterNode(node);
@@ -1150,6 +1168,7 @@ namespace BlockmapFramework
         {
             foreach (BlockmapNode node in Nodes.Values) node.AddExploredBy(actor);
             foreach (Entity entity in Entities.Values.Where(x => x.IsInWorld)) actor.Memory.Remember(entity);
+            actor.Memory.ForgetOldTransitions();
             foreach (Wall wall in Walls.Values) wall.AddExploredBy(actor);
             foreach (Wall wall in GetAllBlockWalls()) wall.AddExploredBy(actor);
 

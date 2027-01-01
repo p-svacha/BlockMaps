@@ -77,6 +77,11 @@ namespace BlockmapFramework
         public Vector2Int GetWorldCoordinates(Vector2Int v) => GetWorldCoordinates(v.x, v.y); 
 
         /// <summary>
+        /// Returns if the given world coordinates are within this parcel.
+        /// </summary>
+        public bool Contains(Vector2Int worldCoordinates) => worldCoordinates.x >= MinX && worldCoordinates.x < MaxX && worldCoordinates.y >= MinY && worldCoordinates.y < MaxY;
+
+        /// <summary>
         /// Returns if this parcel is fully within the given world.
         /// </summary>
         public bool IsInWorld(World world)

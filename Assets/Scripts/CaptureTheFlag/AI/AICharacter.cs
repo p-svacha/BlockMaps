@@ -427,7 +427,7 @@ namespace CaptureTheFlag.AI
         {
             if (IsInvisible) return new List<CtfCharacter>(); // Nobody can go after us
 
-            return Opponent.Characters.Where(c => c.IsVisibleByOpponent && c.CanActNextTurn && c.IsInRange(node, maxDistance, out _)).ToList();
+            return Opponent.Characters.Where(c => c.IsVisibleByOpponent && c.CanActNextTurn && c.IsInRange(node, maxDistance, out _, knownBy: Player.Actor)).ToList();
         }
 
         /// <summary>
@@ -460,7 +460,7 @@ namespace CaptureTheFlag.AI
         /// </summary>
         public NavigationPath GetPath(BlockmapNode targetNode)
         {
-            return Pathfinder.GetPath(Character, Character.OriginNode, targetNode, considerUnexploredNodes: false);
+            return Pathfinder.GetPath(Character, Character.OriginNode, targetNode);
         }
 
         /// <summary>

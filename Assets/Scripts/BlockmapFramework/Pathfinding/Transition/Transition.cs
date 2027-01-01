@@ -26,6 +26,11 @@ namespace BlockmapFramework
         /// </summary>
         protected int MaxHeight { get; private set; }
 
+        /// <summary>
+        /// The maximum headspace a moving entity is allowed to need to stand on the target node.
+        /// </summary>
+        private int MaxHeightOnTarget;
+
         public Transition(BlockmapNode from, BlockmapNode to, Direction dir, int maxHeight)
         {
             From = from;
@@ -33,16 +38,20 @@ namespace BlockmapFramework
             Direction = dir;
             OppositeDirection = HelperFunctions.GetOppositeDirection(Direction);
             MaxHeight = maxHeight;
+            MaxHeightOnTarget = to.MaxPassableHeight[Direction.None];
         }
 
         /// <summary>
-        /// Returns if the given entity can use this transition.
+        /// Returns if the given entity is capable and allowed to use this transition.
+        /// <br/>Only checks the entity. What is in the way was already checked when the transition got created, and can be different by now if an actor remembers an old one.
         /// </summary>
         public virtual bool CanPass(MovingEntity entity)
         {
             if (!entity.CanMove) return false;
             if (Mathf.Max(entity.GetRequiredHeadspace(From), entity.GetRequiredHeadspace(To)) > MaxHeight) return false;
-            if (!To.IsPassable(entity)) return false;
+            if (entity.GetRequiredHeadspace(To) > MaxHeightOnTarget) return false;
+            if (!To.CanEntityStandHere(entity)) return false;
+            if (To.IsForbiddenFor(entity)) return false;
             if (To.IsForbiddenFor(entity.Actor) && !From.IsForbiddenFor(entity.Actor)) return false; // Entities inside of a forbidden zone can't leave and enter it again
 
             return true;

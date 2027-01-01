@@ -31,6 +31,8 @@ namespace BlockmapFramework
         public const int MAX_INTERMEDIATE_CLIMB_HEIGHT = 6; // in tiles = 0.5m
         public const int MAX_ADVANCED_CLIMB_HEIGHT = 10; // in tiles = 0.5m
 
+        private const int MAX_NODES_TO_STEP_ASIDE = 200;
+
         // Current movement
         public bool IsMoving { get; private set; }
         public bool IsMovementPaused { get; private set; }
@@ -39,10 +41,22 @@ namespace BlockmapFramework
         public int ClimbIndex { get; set; }
         public int TransitionPathIndex { get; set; }
 
-        // Pathfinding
-        public NavigationPath TargetPath { get; private set; }
-        public BlockmapNode Target => TargetPath.Target;
+        // Path
+        private Queue<PathStep> RemainingSteps = new(); // Without the one that the entity is currently doing
+        public BlockmapNode Target { get; private set; }
         public Transition CurrentTransition { get; private set; }
+        private bool FindsNewWay; // If true, the entity takes another way to the target if something is in the way
+        private bool IsSteppingAside; // True while walking to the closest free node because the way was blocked at a node where the entity can't stay
+
+        /// <summary>
+        /// What the steps of the last given path have really cost so far.
+        /// </summary>
+        public float WalkedCost { get; private set; }
+
+        /// <summary>
+        /// Costs with a lower difference than this are considered the same.
+        /// </summary>
+        private const float COST_EPSILON = 0.01f;
 
         // Events
         /// <summary>
@@ -85,7 +99,7 @@ namespace BlockmapFramework
         #region Actions
 
         /// <summary>
-        /// Finds a path and walks towards the target node
+        /// Finds a path and walks towards the target node. If the entity bumps into something it didn't know about, it takes another way.
         /// </summary>
         public void MoveTo(BlockmapNode target)
         {
@@ -102,27 +116,28 @@ namespace BlockmapFramework
                 return;
             }
 
-            // If we are still moving, add that transition we're currently on as the first transition of the path
-            if (IsMoving) path.Transitions.Insert(0, CurrentTransition);
-
-            // Set new path
-            MoveAlong(path);
+            MoveAlong(path.GetSteps(Entity), findsNewWay: true);
         }
 
         /// <summary>
-        /// Starts moving according to the given path.
+        /// Starts walking exactly the given steps. If something is in the way that wasn't known, the entity stops in front of it.
         /// </summary>
-        public void MoveAlong(NavigationPath path)
+        public void MoveAlong(List<PathStep> steps) => MoveAlong(steps, findsNewWay: false);
+        private void MoveAlong(List<PathStep> steps, bool findsNewWay)
         {
-            if (!IsMoving) // If we are standing still, set the first transition and discard the first node since its the one we stand on and therefore already reached it.
-            {
-                SetCurrentTransition(path.Transitions[0]);
-                path.RemoveFirstNode();
-            }
-
-            TargetPath = path;
-            IsMoving = true;
+            SetSteps(steps);
+            FindsNewWay = findsNewWay;
+            IsSteppingAside = false;
+            WalkedCost = 0f;
             OnNewPath?.Invoke();
+
+            if (!IsMoving) StartNextStep(); // Else the current step gets finished first
+        }
+
+        private void SetSteps(List<PathStep> steps)
+        {
+            RemainingSteps = new Queue<PathStep>(steps);
+            Target = steps.Last().Node;
         }
 
         /// <summary>
@@ -141,20 +156,12 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Recalculates the path to the current target.
-        /// </summary>
-        private void FindNewPathToTarget()
-        {
-            MoveTo(Target);
-        }
-
-        /// <summary>
-        /// Gets triggered when the center of a node of the target path is reached. Updates the NextNode and MoveDirection
+        /// Gets triggered when the center of a node of the path is reached.
         /// </summary>
         private void ReachNextNode()
         {
             BlockmapNode reachedNode = CurrentTransition.To;
-            TargetPath.RemoveFirstTransition();
+            if (!IsSteppingAside) WalkedCost += CurrentTransition.GetMovementCost(Entity);
 
             // Update the last known position of this entity for all actors that can currently see it
             foreach (Entity e in entity.SeenBy) e.Actor.Memory.Remember(entity);
@@ -164,39 +171,85 @@ namespace BlockmapFramework
             if (!IsMoving) return; // One of them stopped the movement
 
             // Target reached or stopping early
-            if(reachedNode == Target || (IsStopRequested && Entity.CanStopOn(reachedNode)))
-            {
-                Stop();
-            }
-            // Target not yet reached
-            else
-            {
-                Transition newTransition = TargetPath.Transitions[0];
-                BlockmapNode newNextNode = newTransition.To;
-
-                // TargetPath is still valid => take that path
-                if (newTransition != null && newTransition.CanPass(Entity))
-                {
-                    IsMoving = true;
-                    newNextNode.AddEntity(entity);
-                    TargetPath.RemoveFirstNode();
-                    SetCurrentTransition(newTransition);
-                }
-                // TargetPath is no longer valid, find new path
-                else
-                {
-                    // Debug.Log("Target path no longer valid, finding new path");
-                    FindNewPathToTarget();
-                }
-
-            }
-
+            if (RemainingSteps.Count == 0 || (IsStopRequested && Entity.CanStopOn(reachedNode))) Stop();
+            else StartNextStep();
         }
 
-        private void SetCurrentTransition(Transition t)
+        /// <summary>
+        /// Starts to walk to the next node of the path, if that is really possible.
+        /// </summary>
+        private void StartNextStep()
         {
-            CurrentTransition = t;
+            Transition transition = GetNextTransition();
+            if (transition == null)
+            {
+                OnWayBlocked();
+                return;
+            }
+
+            RemainingSteps.Dequeue();
+            IsMoving = true;
+            transition.To.AddEntity(entity);
+            CurrentTransition = transition;
             CurrentTransition.OnTransitionStart(Entity);
+        }
+
+        /// <summary>
+        /// Returns how the entity really gets to the next node of the path. Null if that's not possible or costs more than planned.
+        /// </summary>
+        private Transition GetNextTransition()
+        {
+            PathStep step = RemainingSteps.Peek();
+            if (!entity.OriginNode.TransitionsByTarget.TryGetValue(step.Node, out List<Transition> transitions)) return null;
+
+            // Take the planned one if it still exists, else the cheapest
+            return transitions.Where(t => t.CanPass(Entity) && t.GetMovementCost(Entity) <= step.Cost + COST_EPSILON)
+                .OrderByDescending(t => t.GetMovementCost(Entity) >= step.Cost - COST_EPSILON).ThenBy(t => t.GetMovementCost(Entity)).FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Gets triggered when the next step of the path is not possible, because something is there that wasn't known when the path was planned.
+        /// </summary>
+        private void OnWayBlocked()
+        {
+            entity.Actor.Memory.OnWayBlocked(entity.OriginNode);
+
+            // Find another way with what we know now
+            if (FindsNewWay && !IsStopRequested)
+            {
+                NavigationPath path = Pathfinder.GetPath(Entity, entity.OriginNode, Target);
+                if (path == null)
+                {
+                    Stop();
+                    return;
+                }
+
+                SetSteps(path.GetSteps(Entity));
+                OnNewPath?.Invoke();
+                StartNextStep();
+                return;
+            }
+
+            // Stop here
+            if (!IsMoving || Entity.CanStopOn(entity.OriginNode))
+            {
+                Stop();
+                return;
+            }
+
+            // Can't stay here, so go to the closest node where that's possible. Has to be the same for everyone in a multiplayer game, so what the actor knows doesn't matter
+            PathSearch search = new PathSearch(entity.OriginNode, Entity, useRealWorld: true);
+            search.Continue(maxNodes: MAX_NODES_TO_STEP_ASIDE);
+            BlockmapNode freeNode = search.FoundNodes.FirstOrDefault(n => n != entity.OriginNode && Entity.CanStopOn(n));
+            if (freeNode == null)
+            {
+                Stop();
+                return;
+            }
+
+            IsSteppingAside = true;
+            SetSteps(search.GetPath(freeNode).GetSteps(Entity));
+            StartNextStep();
         }
 
         /// <summary>
@@ -209,7 +262,7 @@ namespace BlockmapFramework
             IsMoving = false;
             IsStopRequested = false;
             CurrentTransition = null;
-            TargetPath = null;
+            RemainingSteps.Clear();
             OnStopMoving?.Invoke();
         }
 
@@ -226,16 +279,16 @@ namespace BlockmapFramework
         #region Getters
 
         /// <summary>
-        /// Returns if the target node is reachable with a path that doesn't cost more than the given limit. The total cost is only set if it is.
+        /// Returns if the target node is reachable with a path that doesn't cost more than the given limit, as far as the given actor knows (null = the actor of this entity). The total cost is only set if it is.
         /// </summary>
-        public bool IsInRange(BlockmapNode targetNode, float maxCost, out float totalCost)
+        public bool IsInRange(BlockmapNode targetNode, float maxCost, out float totalCost, Actor knownBy = null)
         {
             totalCost = 0f;
 
             // First check if the target node is even close. If not: skip detailed check
             if (Pathfinder.GetMinCost(Entity, entity.OriginNode, targetNode) > maxCost) return false;
 
-            PathSearch search = new PathSearch(entity.OriginNode, Entity);
+            PathSearch search = new PathSearch(entity.OriginNode, Entity, knownBy: knownBy);
             search.Continue(maxCost, target: targetNode);
             if (!search.HasPathTo(targetNode)) return false;
 

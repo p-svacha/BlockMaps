@@ -222,7 +222,7 @@ namespace CaptureTheFlag
         {
             if (MovementComp.IsMoving) MovementComp.Stop(); // Can also be on the way to the node or away from it
 
-            PathSearch search = new PathSearch(OriginNode, this);
+            PathSearch search = new PathSearch(OriginNode, this, useRealWorld: true);
             search.Continue(maxNodes: MAX_NODES_TO_MOVE_AWAY);
             BlockmapNode closestNode = search.FoundNodes.FirstOrDefault(n => n != node && CanStopOn(n));
             if (closestNode == null) closestNode = World.GetAllNodes().OrderBy(n => Vector3.Distance(n.MeshCenterWorldPosition, WorldPosition)).First(n => n != node && CanBePutOn(n)); // Can't walk anywhere

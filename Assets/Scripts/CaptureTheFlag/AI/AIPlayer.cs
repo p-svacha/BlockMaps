@@ -363,7 +363,7 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
-        /// Guesses the way of an opponent: home if they have our flag, are already at it or if we expect it, else to our flag. Returns null if there is no way.
+        /// Guesses the way of an opponent with what we know: home if they have our flag, are already at it or if we expect it, else to our flag. Returns null if there is no way.
         /// </summary>
         public NavigationPath GuessPath(CtfCharacter opponent, BlockmapNode from, bool goesHome)
         {
@@ -371,7 +371,7 @@ namespace CaptureTheFlag.AI
 
             if (!GuessedPaths.TryGetValue((opponent, from, goesHome), out NavigationPath path))
             {
-                path = goesHome ? GetPathHome(opponent, from) : Pathfinder.GetPath(opponent, from, OwnFlagNode);
+                path = goesHome ? GetPathHome(opponent, from) : Pathfinder.GetPath(opponent, from, OwnFlagNode, knownBy: Actor);
                 GuessedPaths.Add((opponent, from, goesHome), path);
             }
             return path;
@@ -384,7 +384,7 @@ namespace CaptureTheFlag.AI
         {
             const int NODES_PER_STEP = 200;
 
-            PathSearch search = new PathSearch(from, opponent);
+            PathSearch search = new PathSearch(from, opponent, knownBy: Actor);
             int numChecked = 0;
             while (true)
             {

@@ -88,7 +88,7 @@ namespace CaptureTheFlag.AI
             float danger = 0f;
             foreach (CtfCharacter opponent in AICharacter.GetThreats(node, DANGER_DISTANCE))
             {
-                opponent.IsInRange(node, DANGER_DISTANCE, out float distance);
+                opponent.IsInRange(node, DANGER_DISTANCE, out float distance, knownBy: Player.Actor);
                 float opponentDanger = (DANGER_DISTANCE - distance) * DANGER_COST_PER_DISTANCE;
                 if (distance <= AICharacter.OPPONENT_TURN_DISTANCE) opponentDanger += DANGER_COST;
                 danger = Mathf.Max(danger, opponentDanger);

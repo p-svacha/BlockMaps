@@ -128,12 +128,12 @@ namespace WorldEditor
 
             if(PathCache.TryGetValue(World.HoveredNode, out NavigationPath cachedPath)) // A path to the hovered node is cached 
             {
-                TargetPath = cachedPath == null ? null : new NavigationPath(cachedPath);
+                TargetPath = cachedPath;
             }
             else // A path to the hovered node is not yet cached
             {
                 TargetPath = Pathfinder.GetPath(SelectedEntity, SelectedEntity.OriginNode, World.HoveredNode);
-                PathCache.Add(World.HoveredNode, TargetPath == null ? null : new NavigationPath(TargetPath)); // add to cache
+                PathCache.Add(World.HoveredNode, TargetPath); // add to cache
             }
 
             if (TargetPath == null) return;

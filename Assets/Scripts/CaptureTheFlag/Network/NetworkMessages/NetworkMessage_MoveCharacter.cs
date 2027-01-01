@@ -7,34 +7,28 @@ using UnityEngine;
 namespace CaptureTheFlag.Network
 {
     /// <summary>
-    /// Message that a character should move along a path.
+    /// Message that a character should walk a path. The clients can remember different things about the world, so it only contains what was planned.
+    /// <br/>Everyone then checks each step with the real world while the character walks.
     /// </summary>
     [System.Serializable]
     public class NetworkMessage_MoveCharacter : NetworkMessage_CharacterAction
     {
-        public int[] PathNodeIds; // Including the origin and target node
+        public int OriginNodeId;
+        public int[] StepNodeIds;
+        public float[] StepCosts;
 
-        public NetworkMessage_MoveCharacter(CtfCharacter character, NavigationPath path) : base(character)
+        public NetworkMessage_MoveCharacter(CtfCharacter character, List<PathStep> steps) : base(character)
         {
-            PathNodeIds = path.Nodes.Select(n => n.Id).ToArray();
+            OriginNodeId = character.OriginNode.Id;
+            StepNodeIds = steps.Select(s => s.Node.Id).ToArray();
+            StepCosts = steps.Select(s => s.Cost).ToArray();
         }
 
         public override CharacterAction CreateAction(CtfCharacter character)
         {
-            if (!character.IsInWorld || character.OriginNode.Id != PathNodeIds[0]) return null;
+            if (!character.IsInWorld || character.OriginNode.Id != OriginNodeId) return null;
 
-            NavigationPath path = new NavigationPath(character.OriginNode);
-            float cost = 0f;
-            for (int i = 1; i < PathNodeIds.Length; i++)
-            {
-                // Take the cheapest way to the next node
-                Transition transition = path.Target.Transitions.Where(t => t.To.Id == PathNodeIds[i] && t.CanPass(character)).OrderBy(t => t.GetMovementCost(character)).FirstOrDefault();
-                if (transition == null) return null;
-
-                path.AddTransition(transition);
-                cost += transition.GetMovementCost(character);
-            }
-            return new Action_Movement(character, path, cost);
+            return new Action_Movement(character, StepNodeIds.Select((id, i) => new PathStep(character.World.GetNode(id), StepCosts[i])).ToList());
         }
     }
 }

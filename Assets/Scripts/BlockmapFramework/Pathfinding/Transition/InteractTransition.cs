@@ -17,8 +17,6 @@ namespace BlockmapFramework
         /// </summary>
         private int NeededState;
 
-        private bool IsBlocked => Interactable.Entity.IsInWorld && Interactable.States.BlocksWay(From, To, Direction, Interactable.Entity.StateIndex);
-
         public InteractTransition(BlockmapNode from, BlockmapNode to, Direction dir, int maxHeight, Comp_Interactable interactable, int neededState) : base(from, to, dir, maxHeight)
         {
             Interactable = interactable;
@@ -27,24 +25,23 @@ namespace BlockmapFramework
 
         public override float GetMovementCost(MovingEntity entity)
         {
-            float value = base.GetMovementCost(entity);
-            if (IsBlocked) value += Interactable.GetCost(entity);
-            return value;
+            return base.GetMovementCost(entity) + Interactable.GetCost(entity);
         }
 
-        protected override bool CanPassSides(MovingEntity entity) => IsBlocked ? Interactable.CanBeUsedBy(entity) : base.CanPassSides(entity);
+        public override bool CanPass(MovingEntity entity) => Interactable.CanBeUsedBy(entity) && base.CanPass(entity);
 
         /// <summary>
         /// Nobody can see what is behind a closed door, but everyone who knows the door knows that it leads somewhere.
         /// </summary>
         public override bool IsExploredBy(Actor actor) => base.IsExploredBy(actor) || Interactable.Entity.IsExploredBy(actor);
 
-        public override bool BlocksNext(Transition next) => IsBlocked && Interactable.States.BlocksWay(next.From, next.To, next.Direction, NeededState);
+        public override bool BlocksNext(Transition next) => Interactable.States.BlocksWay(next.From, next.To, next.Direction, NeededState);
 
         public override void EntityMovementTick(MovingEntity entity, out bool finishedTransition, out BlockmapNode originNode)
         {
             // Change the state and wait for it. Also if someone changes it again before we are through
-            if (entity.OriginNode == From && Interactable.Entity.IsInWorld && (IsBlocked || Interactable.States.IsChanging))
+            bool isBlocked = Interactable.States.BlocksWay(From, To, Direction, Interactable.Entity.StateIndex);
+            if (entity.OriginNode == From && Interactable.Entity.IsInWorld && (isBlocked || Interactable.States.IsChanging))
             {
                 Interactable.States.ChangeState(NeededState);
                 finishedTransition = false;

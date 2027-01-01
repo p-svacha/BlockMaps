@@ -47,17 +47,8 @@ namespace CaptureTheFlag
             DefDatabaseRegistry.ClearAllDatabases();
 
             // Load defs
-            DefDatabase<SkillDef>.AddDefs(SkillDefs.GetDefs());
-            DefDatabase<ModifierDef>.AddDefs(ModifierDefs.GetDefs());
-            DefDatabase<AbilityDef>.AddDefs(AbilityDefs.GetDefs());
-            DefDatabase<NotificationDef>.AddDefs(NotificationDefs.GetDefs());
             DefDatabaseRegistry.AddAllGlobalDefs();
-            DefDatabase<CharacterTypeDef>.AddDefs(CharacterTypeDefs.GetDefs());
-            DefDatabase<EntityDef>.AddDefs(EntityDefs.GetCharacterDefs());
-            DefDatabase<ItemCategoryDef>.AddDefs(ItemCategoryDefs.GetDefs());
-            DefDatabase<ItemRarityDef>.AddDefs(ItemRarityDefs.GetDefs());
-            DefDatabase<EntityDef>.AddDefs(PlaceableDefs.GetDefs());
-            DefDatabase<EntityDef>.AddDefs(ItemDefs.GetDefs());
+            CtfDefs.AddAllDefs();
 
             DefDatabaseRegistry.ResolveAllReferences();
             DefDatabaseRegistry.OnLoadingDone();

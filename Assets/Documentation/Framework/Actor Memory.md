@@ -12,4 +12,6 @@ What happens if the old place is seen and the entity isn't there anymore is set 
 
 A removed entity stays drawn until everyone who remembers it knows that it's gone. Only hedges disappear right away, because they are drawn together with the [[Chunk]].
 
-Code: `ActorMemory.cs`, `LastSeenInfo.cs`, `Actor.Memory`, `Entity.GetLastSeenInfo()`
+It also remembers the old [[Transition|transitions]] around everything that changed unseen (moved doors, placed or removed things), until the actor notices the change. That's why [[Pathfinding]] never gives away what the actor hasn't seen.
+
+Code: `ActorMemory.cs`, `LastSeenInfo.cs`, `UnseenNavmeshChange.cs`, `Actor.Memory`, `Entity.GetLastSeenInfo()`

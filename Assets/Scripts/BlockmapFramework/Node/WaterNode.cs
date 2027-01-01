@@ -62,7 +62,7 @@ namespace BlockmapFramework
             if (!GroundNode.IsCenterUnderWater) return true; // Surface node on same spot is passable
             return base.IsImpassable(dir);
         }
-        protected override bool CanEntityStandHere(Entity entity)
+        public override bool CanEntityStandHere(Entity entity)
         {
             if (entity == null) return false;
             if (entity is MovingEntity mEntity && !mEntity.CanSwim) return false;

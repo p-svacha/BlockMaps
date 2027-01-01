@@ -19,6 +19,16 @@ namespace BlockmapFramework
         /// </summary>
         private Dictionary<Entity, LastSeenInfo> LastSeenInfos = new();
 
+        /// <summary>
+        /// The transitions that the actor still knows for each node where they have changed unnoticed.
+        /// </summary>
+        private Dictionary<BlockmapNode, List<Transition>> OldTransitions = new();
+
+        /// <summary>
+        /// The reasons for the old transitions. If a node has several, its old transitions stay until the actor has noticed all of them.
+        /// </summary>
+        private List<UnseenNavmeshChange> UnseenNavmeshChanges = new();
+
         public ActorMemory(Actor actor)
         {
             Actor = actor;
@@ -51,21 +61,82 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Forgets all entities.
+        /// Forgets everything.
         /// </summary>
         public void Clear()
         {
             foreach (Entity entity in LastSeenInfos.Keys.ToList()) Forget(entity);
+            ForgetOldTransitions();
         }
 
         /// <summary>
-        /// Gets called when the actor sees the given nodes. Forgets all entities that should be there but aren't anymore.
+        /// Forgets all old transitions, so that the actor knows how the navmesh really is.
+        /// </summary>
+        public void ForgetOldTransitions()
+        {
+            OldTransitions.Clear();
+            UnseenNavmeshChanges.Clear();
+        }
+
+        /// <summary>
+        /// Gets called right before the transitions of the given nodes change. Remembers the current ones if the actor doesn't notice it.
+        /// </summary>
+        /// <param name="changedNodes">The nodes where something has changed.</param>
+        /// <param name="changedEntity">The entity that caused the change, if there is one.</param>
+        public void OnNavmeshChanging(List<BlockmapNode> affectedNodes, HashSet<BlockmapNode> changedNodes, Entity changedEntity)
+        {
+            if (World.SeesEverything(Actor)) return;
+
+            // Only where the actor knows something
+            HashSet<BlockmapNode> knownNodes = affectedNodes.Where(n => n.IsExploredBy(Actor) || n.Transitions.Any(t => t.IsExploredBy(Actor))).ToHashSet();
+            if (knownNodes.Count == 0) return;
+
+            UnseenNavmeshChange change = new UnseenNavmeshChange(changedNodes, changedEntity, knownNodes);
+            if (change.IsNoticedBy(Actor)) return;
+
+            foreach (BlockmapNode node in knownNodes)
+            {
+                if (OldTransitions.ContainsKey(node)) continue; // Already changed before
+                OldTransitions.Add(node, node.Transitions.Where(t => World.GetNode(t.To.Id) == t.To).ToList());
+            }
+
+            if (changedEntity != null) UnseenNavmeshChanges.RemoveAll(c => c.Entity == changedEntity); // Only the last change of an entity matters
+            UnseenNavmeshChanges.Add(change);
+        }
+
+        /// <summary>
+        /// Gets called when a node doesn't exist anymore.
+        /// </summary>
+        public void OnNodeRemoved(BlockmapNode node)
+        {
+            if (OldTransitions.Count == 0) return;
+
+            OldTransitions.Remove(node);
+            foreach (List<Transition> transitions in OldTransitions.Values) transitions.RemoveAll(t => t.To == node);
+        }
+
+        /// <summary>
+        /// Gets called when something that the actor didn't know about stops one of their entities on the given node. Now they know it.
+        /// </summary>
+        public void OnWayBlocked(BlockmapNode node) => ForgetUnseenNavmeshChanges(c => c.AffectedNodes.Contains(node));
+
+        private void ForgetUnseenNavmeshChanges(System.Predicate<UnseenNavmeshChange> predicate)
+        {
+            if (UnseenNavmeshChanges.RemoveAll(predicate) == 0) return;
+
+            HashSet<BlockmapNode> remainingNodes = UnseenNavmeshChanges.SelectMany(c => c.AffectedNodes).ToHashSet();
+            foreach (BlockmapNode node in OldTransitions.Keys.Where(n => !remainingNodes.Contains(n)).ToList()) OldTransitions.Remove(node);
+        }
+
+        /// <summary>
+        /// Gets called when the actor sees the given nodes. Forgets everything that should be there but isn't anymore.
         /// </summary>
         public void OnNodesSeen(HashSet<BlockmapNode> nodes)
         {
             if (nodes.Count == 0) return;
 
             foreach (Entity entity in LastSeenInfos.Where(x => IsForgottenWhenSeen(x.Key, x.Value) && x.Value.OccupiedNodes.Any(n => nodes.Contains(n))).Select(x => x.Key).ToList()) Forget(entity);
+            ForgetUnseenNavmeshChanges(c => c.IsNoticedBy(Actor)); // After the entities, since it depends on them
         }
 
         #endregion
@@ -81,6 +152,20 @@ namespace BlockmapFramework
         /// Returns if the actor remembers the given entity.
         /// </summary>
         public bool Remembers(Entity entity) => LastSeenInfos.ContainsKey(entity);
+
+        /// <summary>
+        /// Returns all transitions starting on the given node as far as the actor knows.
+        /// </summary>
+        public List<Transition> GetTransitions(BlockmapNode node)
+        {
+            if (OldTransitions.Count == 0 || World.SeesEverything(Actor)) return node.Transitions;
+            return OldTransitions.TryGetValue(node, out List<Transition> transitions) ? transitions : node.Transitions;
+        }
+
+        /// <summary>
+        /// Returns if the actor remembers an old transition that the given entity could use to get to a node.
+        /// </summary>
+        public bool RemembersWayTo(BlockmapNode node, MovingEntity entity) => OldTransitions.Values.Any(transitions => transitions.Any(t => t.To == node && t.CanPass(entity)));
 
         /// <summary>
         /// Returns if the actor forgets the given entity as soon as they see the place where they last saw it.

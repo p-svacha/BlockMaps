@@ -46,18 +46,6 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Creates a copy of an existing NavigationPath.
-        /// </summary>
-        public NavigationPath(NavigationPath source)
-        {
-            Nodes = new List<BlockmapNode>();
-            Nodes.AddRange(source.Nodes);
-
-            Transitions = new List<Transition>();
-            Transitions.AddRange(source.Transitions);
-        }
-
-        /// <summary>
         /// Creates a complete path with all the given nodes and transitions.
         /// </summary>
         public NavigationPath(List<BlockmapNode> nodes, List<Transition> transitions)
@@ -69,48 +57,16 @@ namespace BlockmapFramework
         #region Change Path
 
         /// <summary>
-        /// Adds the given transition and transition target to this path.
-        /// </summary>
-        public void AddTransition(Transition t)
-        {
-            if (t.From != Target) throw new System.Exception("The start point of the given transition doesn't fit the current target of this path.");
-
-            Transitions.Add(t);
-            Nodes.Add(t.To);
-        }
-
-        /// <summary>
-        /// Removes the first node, representing that the starting point of the path is now the first element of the transitions list.
-        /// </summary>
-        public void RemoveFirstNode()
-        {
-            if (Nodes.Count != Transitions.Count + 1) throw new System.Exception("Can't remove first node if the current starting point of this path is already a transition.");
-
-            Nodes.RemoveAt(0);
-        }
-
-        /// <summary>
-        /// Remove the first transition, representing that the starting point of the path is now the first element of the nodes list.
-        /// </summary>
-        public void RemoveFirstTransition()
-        {
-            if (Transitions.Count != Nodes.Count) throw new System.Exception("Can't remove first transition if the current starting point of this path is already a node.");
-
-            Transitions.RemoveAt(0);
-        }
-
-        /// <summary>
         /// Changes the path so that the new starting point is the given node.
         /// <br/>Only works if the node is part of the path.
         /// </summary>
         public void CutEverythingBefore(BlockmapNode node)
         {
             if (!Nodes.Contains(node)) throw new System.Exception($"Can't cut path because {node} is not part of it. Path has {Nodes.Count} nodes and {Transitions.Count} transitions.");
-            while(Nodes[0] != node)
-            {
-                RemoveFirstNode();
-                RemoveFirstTransition();
-            }
+
+            int index = Nodes.IndexOf(node);
+            Nodes.RemoveRange(0, index);
+            Transitions.RemoveRange(0, index);
         }
 
         #endregion
@@ -128,36 +84,14 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if this is a path from one node to another one in a single transition.
+        /// Returns everything that the given entity needs to walk this path.
         /// </summary>
-        public bool IsSingleTransitionPath()
-        {
-            return Nodes.Count == 2 && Transitions.Count == 1;
-        }
+        public List<PathStep> GetSteps(MovingEntity entity) => Transitions.Select(t => new PathStep(t.To, t.GetMovementCost(entity))).ToList();
 
         /// <summary>
-        /// Checks for all transitions and nodes in this path if they still exist.
+        /// Returns if the given entity can still use this path, as far as its actor knows.
         /// </summary>
-        public bool IsValid()
-        {
-            if (Nodes.Any(n => Pathfinder.World.GetNode(n.Id) == null)) return false;
-            foreach(Transition t in Transitions)
-            {
-                if (!t.From.TransitionsByTarget.ContainsKey(t.To)) return false;
-            }
-            return true;
-        }
-
-        /// <summary>
-        /// Checks and returns if this path can be fully used by the given entity.
-        /// </summary>
-        public bool CanPass(MovingEntity e)
-        {
-            if (!IsValid()) return false;
-            if (Nodes.Any(n => !n.IsPassable(e))) return false;
-            if (Transitions.Any(t => !t.CanPass(e))) return false;
-            return true;
-        }
+        public bool CanPass(MovingEntity entity) => Transitions.All(t => t.From.GetTransitions(entity.Actor).Any(known => known.To == t.To && known.CanPass(entity)));
 
         #endregion
     }

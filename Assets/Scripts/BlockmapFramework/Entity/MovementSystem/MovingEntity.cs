@@ -90,9 +90,9 @@ namespace BlockmapFramework
         public int GetMaxSteepness(BlockmapNode node) => node.IsStairs() ? MaxStairSlope : MaxSlope;
 
         /// <summary>
-        /// Returns if the target node is reachable with a path that costs less than the given limit.
+        /// Returns if the target node is reachable with a path that costs less than the given limit, as far as the given actor knows (null = the actor of this entity).
         /// </summary>
-        public bool IsInRange(BlockmapNode targetNode, float maxCost, out float totalCost) => MovementComp.IsInRange(targetNode, maxCost, out totalCost);
+        public bool IsInRange(BlockmapNode targetNode, float maxCost, out float totalCost, Actor knownBy = null) => MovementComp.IsInRange(targetNode, maxCost, out totalCost, knownBy);
 
         /// <summary>
         /// Returns the movement speed this entity has right now taking into account the surface its on.

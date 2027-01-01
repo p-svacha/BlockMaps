@@ -13,10 +13,7 @@
 - Surface blending in SurfaceShader isn't perfect (but good enough so it's usually not noticable)
 - The preview in [[Vision]] gives away changes that weren't seen: if a known door was opened (or a known object moved or removed) out of sight, the preview already uses its real state
 	- It should use what the actor last saw, but the rays only know the real world
-	- Same for [[Pathfinding]]: paths avoid a new object that blocks a known [[Node]], also if the actor hasn't seen it yet
-		- Idea: attach it to the option of the pathfinder that only uses explored nodes, so that it also ignores what the actor hasn't seen
-		- The [[Navmesh]] has no [[Transition|transitions]] onto blocked nodes at all, so it has to remember the ones that are only blocked by an object
-		- That option is called `considerUnexploredNodes` in `Pathfinder.GetPath()`, but does the opposite: rename it to `onlyExploredNodes` like in `PathSearch`
+- Entities that slow down movement (shrubs) always count how they really are, also if they changed unseen
 
 ## Misc
 - find better solution for z fighting (instead of offset)
@@ -97,6 +94,31 @@ What works now: [[Entity Shape]]. Still open:
 	- if an entity is on a decimal-height (so not exactly on an altitude, i.e. on a slope), the blocked parts of each altitude always count for 2 altitudes. so i.e. if an entity is 1x1 with height 2, and the lower cell blocks s wall and the higher cell blocks n wall, and then this entity is placed on a slope, then 3 cells are affected by it: (from bottom) cell 0 and 1 block s wall, and cell 1 and 2 block n wall
 - Vision hitbox per cell [Full/None/Wall_N/E/S/W]
 
+## Procedural Entities
+- Clearly define what a procedural entity is
+	- Currently there is just the hedge
+	- I think it means any entity that with the following criteria:
+		- Has it's mesh generated at runtime
+		- Has dynamic dimensions in at least axis
+			- Def defines which axis' are variable and the limits
+			- or example hedge simply has a variable height
+			- Later a shipping container for example could have variable everything
+	- Procedural is independent from EntityRenderType!
+		- So for example hedge has render type Batch
+		- The shipping container would then probably have StandaloneGenerated
+
+## Batch-Rendered entities
+- Clean up batch rendered entities
+- Move fence system to batch-rendered entities
+	- Only if it cleanly works.
+	- Since fences follow nodes it might be a bit more challenging
+	- Might also require these first:
+		- Entity vision hitboxes per cell
+		- Entities can be climbable per cell wall
+- They already work pretty well in general
+- Need a solution of how they work with memory and when removed out of sight
+- Need a solution for highlighting (i.e. in CTF later how is it displayed nicely in ability targeting when hovering an entity that is part of a batch render)
+
 ## Interactable entities
 One general system for everything that a [[Moving Entity]] can use to change its state. What works now: [[Interactable]]. Planned next steps:
 - Later: use the [[Sliding Gate]] on maps
@@ -119,6 +141,9 @@ One general system for everything that a [[Moving Entity]] can use to change its
 	- all materials with an index present in the list will be given that color
 	- Use for cars
 
+## Def
+- Somehow add a general validation method to detect when a Def type wasn't added to the DefDatabase, even though it is needed for another Def (so maybe make that a Def subclass can define a list of required other Def subclasses and if one them is empty when the first Def is added, throw a legible error)
+
 ## Pathfinding & Navmesh
 - Animation system for walking / climbing entities
 	- silly with just hopping from one side to the other with slight rotation would probably already look fun
@@ -129,8 +154,17 @@ One general system for everything that a [[Moving Entity]] can use to change its
 	- like this horizontal gaps can be closed (i.e. from roof to roof), or allows for jumping characters (with better jump than movement)
 	- goes together with max hop up distance, and max hop down distance for altitude changes between jump source and target
 	- Currently it feels like the biggest weakness of the navmesh system that you can't jump over tile gaps (i.e. from roof to roof if there is a 1 tile gap in between)
--  Allow climbinging starting and stopping on slopes
+	- You can only jump to nodes you actively see
+-  Allow climbinging starting and stopping on slopes (uneven nodes)
 	- Calculate climb distance according to center height of where climb starts/ends
+- Maybe: Split climbing transitions into steps, so characters can stop mid climb
+	- 1 step per altitiude/climbable piece
+	- Would require some invisible, vertical nodes
+	- Would need to find a good UX solution to hover these nodes
+	- While being at such a node, the moving entity should block all of these nodes above it as usual (so not 2 characters can not go into each other)
+	- Cost calculation should be easier as the new ClimbingTransition would also be only across a single wall piece or fence piece
+	- This would also allow characters to climb things where they can't get anywhere on top and just stick to the wall
+		- in CTF this would maybe be OP as you could just get virtual immunity by sticking onto a wall
 
 ## Destruction
 - Add generic destruction animation that can be applied to all entities based on their model

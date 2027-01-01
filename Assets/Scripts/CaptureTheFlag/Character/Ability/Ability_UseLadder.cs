@@ -43,7 +43,7 @@ namespace CaptureTheFlag
             character.MovementComp.OnStopMoving += OnStopMoving;
 
             // Start movement of character entity
-            character.MovementComp.MoveAlong(new NavigationPath(GetTransition(character, target)));
+            character.MovementComp.MoveAlong(new NavigationPath(GetTransition(character, target)).GetSteps(character));
         }
 
         public override void Pause(CtfCharacter character) => character.MovementComp.PauseMovement();
