@@ -21,10 +21,10 @@ namespace BlockmapFramework
         private const float BEAM_THICKNESS = 0.03f;
         private const float BEAM_WIDTH = 0.12f;
 
-        public static void GenerateSlidingGateMesh(MeshBuilder meshBuilder, int width, int height, bool isMirrored, bool isPreview)
+        public static void GenerateSlidingGateMesh(MeshBuilder meshBuilder, int width, int height, bool isMirrored)
         {
-            int plankSubmesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/Special/DoorMaterial"));
-            int beamSubmesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/Special/LadderMaterial"));
+            int plankSubmesh = meshBuilder.GetSubmesh(MaterialManager.LoadMaterial("Materials/Special/DoorMaterial"));
+            int beamSubmesh = meshBuilder.GetSubmesh(MaterialManager.LoadMaterial("Materials/Special/LadderMaterial"));
 
             float startX = (isMirrored ? -width : 0f) - OVERLAP;
             float dimX = width + 2 * OVERLAP;

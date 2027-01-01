@@ -18,7 +18,7 @@ namespace WorldEditor
         private WallShapeDef SelectedWallShape;
         private WallMaterialDef SelectedWallMaterial;
 
-        private GameObject BuildPreview;
+        private ObjectModel BuildPreview = new();
 
         [Header("Elements")]
         public UI_SelectionPanel ShapeSelection;
@@ -96,36 +96,25 @@ namespace WorldEditor
 
         private void UpdatePreview()
         {
+            BuildPreview.Clear();
+
             // Get hovered coordinates
             Vector2Int hoveredCoordinates = World.GetHoveredCoordinates(BuildAltitude);
 
             // Check if we are hovering in the world
-            if (!World.IsInWorld(hoveredCoordinates))
-            {
-                BuildPreview.SetActive(false);
-                return;
-            }
-            BuildPreview.SetActive(true);
+            if (!World.IsInWorld(hoveredCoordinates)) return;
 
             // Calculate position data
             Vector3Int globalCellPosition = new Vector3Int(hoveredCoordinates.x, BuildAltitude, hoveredCoordinates.y);
-            Vector3Int localCellPosition = World.GetLocalCellCoordinates(globalCellPosition);
 
             // Get wall side
             Direction side;
             if (SelectedWallShape.IsCornerShape) side = World.GetNodeHoverModeCorners(BuildAltitude);
             else side = World.GetNodeHoverModeSides(BuildAltitude);
 
-            // Get if we can build on current hovered position
-            Color c = Color.white;
-            if (!World.CanBuildWall(globalCellPosition, side)) c = Color.red;
-
-            // Build preview mesh
-            MeshBuilder previewMeshBuilder = new MeshBuilder(BuildPreview);
-            WallMeshGenerator.DrawWall(World, previewMeshBuilder, globalCellPosition, localCellPosition, side, SelectedWallShape, SelectedWallMaterial, MirrorToggle.isOn, isPreview: true);
-            previewMeshBuilder.ApplyMesh(addCollider: false, castShadows: false);
-            BuildPreview.GetComponent<MeshRenderer>().material.color = c;
-            BuildPreview.transform.position = World.GetChunk(hoveredCoordinates).WorldPosition; // Position is always based on chunk since there's 1 mesh per chunk
+            // Draw preview
+            BuildPreview.Add(World, globalCellPosition, side, SelectedWallShape, SelectedWallMaterial, MirrorToggle.isOn);
+            BuildPreview.DrawPreview(World.CanBuildWall(globalCellPosition, side));
         }
 
         public override void HandleLeftClick()
@@ -147,13 +136,7 @@ namespace WorldEditor
             World.BuildWall(globalCellPosition, side, SelectedWallShape, SelectedWallMaterial, updateWorld: true, MirrorToggle.isOn);
         }
 
-        public override void HandleRightClick()
-        {
-            if (World.HoveredWall == null) return;
-            if (World.HoveredWall.IsBlockWall) return; // Can't be removed because they are part of a solid block
-
-            World.RemoveWall(World.HoveredWall, updateWorld: true);
-        }
+        public override IVisionTarget GetRemovableObject() => World.HoveredWall != null && !World.HoveredWall.IsBlockWall ? World.HoveredWall : null; // Block walls are part of a solid block
 
         public override void HandleMiddleClick()
         {
@@ -176,14 +159,12 @@ namespace WorldEditor
 
         public override void OnSelect()
         {
-            BuildPreview = new GameObject("WallPreview");
-
             ShowHelperGrid(HelperGridToggle.isOn);
             SetAltitude(int.Parse(AltitudeInput.text));
         }
         public override void OnDeselect()
         {
-            GameObject.Destroy(BuildPreview);
+            BuildPreview.Clear();
             Editor.AltitudeHelperPlane.SetActive(false);
         }
     }

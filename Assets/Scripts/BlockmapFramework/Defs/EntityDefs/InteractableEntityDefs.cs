@@ -99,7 +99,7 @@ namespace BlockmapFramework
                 RenderProperties = new EntityRenderProperties()
                 {
                     RenderType = EntityRenderType.StandaloneGenerated,
-                    StandaloneRenderFunction = (meshBuilder, height, isMirrored, isPreview) => SlidingGateMeshGenerator.GenerateSlidingGateMesh(meshBuilder, width, height, isMirrored, isPreview),
+                    StandaloneRenderFunction = (meshBuilder, height, isMirrored) => SlidingGateMeshGenerator.GenerateSlidingGateMesh(meshBuilder, width, height, isMirrored),
                 },
                 Components = new List<CompProperties>()
                 {

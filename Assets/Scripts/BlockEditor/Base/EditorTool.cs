@@ -30,10 +30,23 @@ namespace WorldEditor
         public virtual void UpdateTool() { }
         public virtual void HandleLeftClick() { }
         public virtual void HandleLeftDrag() { }
-        public virtual void HandleRightClick() { }
+        /// <summary>
+        /// By default, a right click removes the object that is highlighted.
+        /// </summary>
+        public virtual void HandleRightClick()
+        {
+            IVisionTarget target = GetRemovableObject();
+            if (target is Entity entity) World.RemoveEntity(entity, updateWorld: true);
+            else if (target is Wall wall) World.RemoveWall(wall, updateWorld: true);
+        }
         public virtual void HandleRightDrag() { }
         public virtual void HandleMiddleClick() { }
         public virtual void HandleKeyboardInputs() { }
+
+        /// <summary>
+        /// Returns the hovered entity or wall that a right click with this tool would remove, which gets highlighted. Null if there is none.
+        /// </summary>
+        public virtual IVisionTarget GetRemovableObject() => null;
 
         public virtual void OnDeselect() { }
         public virtual void OnSelect() { }

@@ -17,7 +17,7 @@ namespace WorldEditor
         public override string Name => "Place Interactables";
         public override Sprite Icon => ResourceManager.LoadSprite(IconBasePath + "Interactable");
 
-        private EntityPlacementPreview BuildPreview;
+        private ObjectModel BuildPreview = new();
         private int Height => int.Parse(HeightInput.text);
         private EntityDef SelectedEntity;
         private Direction CurrentRotation;
@@ -46,12 +46,12 @@ namespace WorldEditor
         public void SelectEntity(EntityDef def)
         {
             SelectedEntity = def;
-            if (BuildPreview != null) BuildPreview.SetDef(def);
         }
 
         public override void UpdateTool()
         {
             // Preview
+            BuildPreview.Clear();
             if (World.HoveredNode != null)
             {
                 if (HeightInput.text == "") return;
@@ -72,11 +72,11 @@ namespace WorldEditor
                 // Check if entity can be placed
                 bool canPlace = EntitySpawner.CanSpawnEntity(SpawnProperties, inWorldGen: false, out string failReason);
 
-                BuildPreview.Show(SpawnProperties, positionProperties, canPlace);
+                BuildPreview.Add(SpawnProperties);
+                BuildPreview.DrawPreview(canPlace);
                 if (canPlace) Tooltip.Instance.gameObject.SetActive(false);
                 else Tooltip.Instance.Init(Tooltip.TooltipType.TextOnly, "", failReason);
             }
-            else BuildPreview.Hide();
         }
 
         public override void HandleKeyboardInputs()
@@ -110,13 +110,7 @@ namespace WorldEditor
             EntitySpawner.TrySpawnEntity(SpawnProperties, inWorldGen: false, updateWorld: true);
         }
 
-        public override void HandleRightClick()
-        {
-            if (World.HoveredEntity == null) return;
-            if (World.HoveredEntity.Interactable == null) return;
-
-            World.RemoveEntity(World.HoveredEntity, updateWorld: true);
-        }
+        public override IVisionTarget GetRemovableObject() => World.HoveredEntity != null && World.HoveredEntity.Interactable != null ? World.HoveredEntity : null;
 
         public override void HandleMiddleClick()
         {
@@ -126,14 +120,9 @@ namespace WorldEditor
             World.HoveredEntity.Interactable.Interact();
         }
 
-        public override void OnSelect()
-        {
-            BuildPreview = new EntityPlacementPreview(SelectedEntity);
-        }
         public override void OnDeselect()
         {
-            if (BuildPreview != null) BuildPreview.Destroy();
-            BuildPreview = null;
+            BuildPreview.Clear();
             Tooltip.Instance.gameObject.SetActive(false);
         }
     }

@@ -15,7 +15,7 @@ namespace WorldEditor
         public override string Name => "Spawn Object";
         public override Sprite Icon => ResourceManager.LoadSprite(IconBasePath + "SpawnObject");
 
-        private EntityPlacementPreview BuildPreview;
+        private ObjectModel BuildPreview = new();
 
         private EntityDef SelectedEntity;
         private Direction CurrentRotation;
@@ -62,6 +62,7 @@ namespace WorldEditor
         public override void UpdateTool()
         {
             // Preview
+            BuildPreview.Clear();
             if (World.HoveredNode != null)
             {
                 // Generate spawn properties
@@ -82,11 +83,11 @@ namespace WorldEditor
                 // Check if entity can be placed
                 bool canPlace = EntitySpawner.CanSpawnEntity(SpawnProperties, inWorldGen: false, out string failReason);
 
-                BuildPreview.Show(SpawnProperties, positionProperties, canPlace);
+                BuildPreview.Add(SpawnProperties);
+                BuildPreview.DrawPreview(canPlace);
                 if (canPlace) Tooltip.Instance.gameObject.SetActive(false);
                 else Tooltip.Instance.Init(Tooltip.TooltipType.TextOnly, "", failReason);
             }
-            else BuildPreview.Hide();
         }
 
         public override void HandleKeyboardInputs()
@@ -110,20 +111,11 @@ namespace WorldEditor
             EntitySpawner.TrySpawnEntity(SpawnProperties, inWorldGen: false, updateWorld: true);
         }
 
-        public override void HandleRightClick()
-        {
-            if (World.HoveredEntity == null) return;
-            if (!World.HoveredEntity.IsStandaloneEntity) return;
-                
-            World.RemoveEntity(World.HoveredEntity, updateWorld: true);
-        }
+        public override IVisionTarget GetRemovableObject() => World.HoveredEntity != null && World.HoveredEntity.IsStandaloneEntity ? World.HoveredEntity : null;
 
         public void SelectEntity(EntityDef def)
         {
             SelectedEntity = def;
-
-            // Update preview
-            if (BuildPreview != null) BuildPreview.SetDef(def);
 
             // Update variant dropdown
             string prevSelectedOption = VariantDropdown.options.Count == 0 ? "" : VariantDropdown.options[VariantDropdown.value].text;
@@ -144,14 +136,9 @@ namespace WorldEditor
             }
         }
 
-        public override void OnSelect()
-        {
-            BuildPreview = new EntityPlacementPreview(SelectedEntity);
-        }
         public override void OnDeselect()
         {
-            if (BuildPreview != null) BuildPreview.Destroy();
-            BuildPreview = null;
+            BuildPreview.Clear();
         }
     }
 }

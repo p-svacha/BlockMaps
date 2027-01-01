@@ -95,13 +95,8 @@ What works now: [[Entity Shape]]. Still open:
 ## Batch-Rendered entities
 - Clean up batch rendered entities
 - They already work pretty well in general
-- Need a solution for highlighting (i.e. in CTF later how is it displayed nicely in ability targeting when hovering an entity that is part of a batch render)
 - Maybe one mesh per altitude level is no longer needed and we can make the same system like the wall meshes with vertex visibility for visibility and fog of war.
 	- Then we could have one mesh per chunk.
-
-## Walls
-- WallColumns need a solution for hightlighting (i.e. in CTF later how is it displayed nicely in ability targeting when hovering a wallcolumn)
-
 
 ## Interactable entities
 One general system for everything that a [[Moving Entity]] can use to change its state. What works now: [[Interactable]]. Planned next steps:
@@ -114,7 +109,8 @@ One general system for everything that a [[Moving Entity]] can use to change its
 ## Ladder as a normal entity
 - Climbing it is already general (`ClimbProperties`). Special is only that it knows the node it leads to (`Target`), which decides its height and removes it when that node disappears
 - Goal: only the bottom node, a side and a height, like a [[Fence]]. Then the `Ladder` class, `SourceLadders` and `TargetLadders` aren't needed anymore
-- To decide: what happens when the upper node disappears (probably the ladder just stays and leads nowhere)
+- Ladders don't need to know about there top node, they can also exist as floating leading to nowhere.
+	- With that they should no different from a "normal" entitiy and not need any extra handling
 - Ladders should also be allowed on water
 - "Use Ladder" in CTF would then look for climbs over an entity like that, instead of for ladders
 

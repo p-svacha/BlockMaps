@@ -60,6 +60,7 @@ namespace WorldEditor
         public static Color ButtonUnselectedColor = new Color(0.27f, 0.27f, 0.27f);
 
         public World World { get; private set; }
+        private IVisionTarget HighlightedObject;
 
         void Start()
         {
@@ -144,6 +145,7 @@ namespace WorldEditor
 
             // Set new world
             World = world;
+            HighlightedObject = null;
 
             // Set initial display settings
             World.DisplaySettings.ShowTextures(true);
@@ -197,6 +199,7 @@ namespace WorldEditor
         protected override void OnFrame()
         {
             CurrentTool.UpdateTool();
+            UpdateHighlightedObject();
         }
         protected override void Render(float alpha)
         {
@@ -207,6 +210,21 @@ namespace WorldEditor
         }
 
         #region Controls
+
+        /// <summary>
+        /// Highlights what a right click with the current tool would remove.
+        /// </summary>
+        private void UpdateHighlightedObject()
+        {
+            if (World == null) return;
+
+            IVisionTarget target = HelperFunctions.IsMouseOverUi() ? null : CurrentTool.GetRemovableObject();
+            if (target == HighlightedObject) return;
+
+            if (HighlightedObject != null) World.SetHighlighted(HighlightedObject, false);
+            if (target != null) World.SetHighlighted(target, true);
+            HighlightedObject = target;
+        }
 
         private void UpdateHoverInfoText()
         {

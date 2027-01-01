@@ -16,7 +16,10 @@ namespace BlockmapFramework
         public int CurrentSubmesh = -1;
         private Dictionary<Material, int> Submeshes; // Stores the materials for each submesh
 
-        private List<Material> Materials = new List<Material>();
+        /// <summary>
+        /// The material of each submesh.
+        /// </summary>
+        public List<Material> Materials { get; private set; } = new List<Material>();
 
         /// <summary>
         /// Create a mesh builder for a new game object

@@ -1,6 +1,6 @@
 Tool to generate, build, change and test [[World|worlds]]. New framework features are tested here first.
 
-**General controls**: left click builds, right click removes, Ctrl + mouse wheel changes the height. Previews turn red when something can't be built.
+**General controls**: left click builds, right click removes, Ctrl + mouse wheel changes the height. What a right click would remove is highlighted. Previews are green, or red when something can't be built.
 
 | Tool | For |
 |---|---|

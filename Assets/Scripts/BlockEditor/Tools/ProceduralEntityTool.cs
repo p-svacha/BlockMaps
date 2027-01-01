@@ -15,7 +15,7 @@ namespace WorldEditor
         public override string Name => "Place Procedural Object";
         public override Sprite Icon => ResourceManager.LoadSprite(IconBasePath + "ProceduralEntity");
 
-        private GameObject BuildPreview;
+        private ObjectModel BuildPreview = new();
         private EntityDef SelectedEntity;
         private EntitySpawnProperties SpawnProperties;
 
@@ -53,6 +53,7 @@ namespace WorldEditor
         public override void UpdateTool()
         {
             // Preview
+            BuildPreview.Clear();
             if (World.HoveredNode != null)
             {
                 if (HeightInput.text == "") return;
@@ -60,7 +61,6 @@ namespace WorldEditor
                 Actor owner = World.GetActor(PlayerDropdown.options[PlayerDropdown.value].text);
 
                 // Check if can spawn
-                Color c = Color.white;
                 SpawnProperties = new EntitySpawnProperties(World)
                 {
                     Def = SelectedEntity,
@@ -72,22 +72,13 @@ namespace WorldEditor
                 SpawnProperties.Validate(inWorldGen: false, out _);
                 SpawnProperties.Resolve();
 
-                if (!EntitySpawner.CanSpawnEntity(SpawnProperties, inWorldGen: false, out string failReason))
-                {
-                    c = Color.red;
-                    Tooltip.Instance.Init(Tooltip.TooltipType.TextOnly, "", failReason);
-                }
-                else Tooltip.Instance.gameObject.SetActive(false);
+                bool canPlace = EntitySpawner.CanSpawnEntity(SpawnProperties, inWorldGen: false, out string failReason);
 
-                // Build Preview
-                BuildPreview.SetActive(true);
-                BuildPreview.transform.position = World.HoveredNode.Chunk.WorldPosition;
-                MeshBuilder previewMeshBuilder = new MeshBuilder(BuildPreview);
-                SelectedEntity.RenderProperties.BatchRenderFunction(previewMeshBuilder, World.HoveredNode, SpawnProperties.ResolvedRotation, height, true);
-                previewMeshBuilder.ApplyMesh(addCollider: false, castShadows: false);
-                BuildPreview.GetComponent<MeshRenderer>().material.color = c;
+                BuildPreview.Add(SpawnProperties);
+                BuildPreview.DrawPreview(canPlace);
+                if (canPlace) Tooltip.Instance.gameObject.SetActive(false);
+                else Tooltip.Instance.Init(Tooltip.TooltipType.TextOnly, "", failReason);
             }
-            else BuildPreview.SetActive(false);
         }
 
         /// <summary>
@@ -126,21 +117,11 @@ namespace WorldEditor
             EntitySpawner.TrySpawnEntity(SpawnProperties, inWorldGen: false, updateWorld: true);
         }
 
-        public override void HandleRightClick()
-        {
-            if (World.HoveredEntity == null) return;
-            if (World.HoveredEntity.Def.RenderProperties.RenderType != EntityRenderType.Batch) return;
+        public override IVisionTarget GetRemovableObject() => World.HoveredEntity != null && World.HoveredEntity.Def.RenderProperties.RenderType == EntityRenderType.Batch ? World.HoveredEntity : null;
 
-            World.RemoveEntity(World.HoveredEntity, updateWorld: true);
-        }
-
-        public override void OnSelect()
-        {
-            BuildPreview = new GameObject("ProcEntityPreview");
-        }
         public override void OnDeselect()
         {
-            GameObject.Destroy(BuildPreview);
+            BuildPreview.Clear();
             if (World.HoveredNode != null) World.HoveredNode.ShowOverlay(false);
             Tooltip.Instance.gameObject.SetActive(false);
         }

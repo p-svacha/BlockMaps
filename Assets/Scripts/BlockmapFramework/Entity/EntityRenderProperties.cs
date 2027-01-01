@@ -44,14 +44,15 @@ namespace BlockmapFramework
 
         /// <summary>
         /// If Type is set to Batch, this function will render the entity.
-        /// <br/>Parameters are: MeshBuilder, Node, Rotation, Height, IsPreview.
+        /// <br/>Parameters are: MeshBuilder, Node, Rotation, Height.
         /// </summary>
-        public System.Action<MeshBuilder, BlockmapNode, Direction, int, bool> BatchRenderFunction { get; init; } = (meshBuilder, node, rotation, height, isPreview) => throw new System.Exception("BatchRenderFunction not defined");
+        public System.Action<MeshBuilder, BlockmapNode, Direction, int> BatchRenderFunction { get; init; } = (meshBuilder, node, rotation, height) => throw new System.Exception("BatchRenderFunction not defined");
 
         /// <summary>
         /// If Type is set to StandaloneGenerated, this function will be used to create the mesh for the entity.
+        /// <br/>Parameters are: MeshBuilder, Height, IsMirrored.
         /// </summary>
-        public System.Action<MeshBuilder, int, bool, bool> StandaloneRenderFunction { get; init; } = (meshBuilder, height, isMirrored, isPreview) => throw new System.Exception("StandaloneRenderFunction not defined");
+        public System.Action<MeshBuilder, int, bool> StandaloneRenderFunction { get; init; } = (meshBuilder, height, isMirrored) => throw new System.Exception("StandaloneRenderFunction not defined");
 
         /// <summary>
         /// Defines where exactly the entity transform is located when placed somewhere.

@@ -65,6 +65,7 @@ namespace BlockmapFramework
         // Quick accessors for special materials
         public static Material BlendbaleSurfaceMaterial => LoadMaterial("Materials/Special/SurfaceMaterial");
         public static Material BuildPreviewMaterial => LoadMaterial("Materials/Special/BuildPreviewMaterial");
+        public static Material HighlightMaterial => LoadMaterial("Materials/Special/HighlightMaterial");
 
         #region Textures
 

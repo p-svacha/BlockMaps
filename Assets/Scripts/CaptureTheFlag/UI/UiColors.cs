@@ -24,8 +24,6 @@ namespace CaptureTheFlag
 
         private const float PLAYER_COLOR_BRIGHTENING = 0.45f; // Pure player colors are hard to read on dark backgrounds
 
-        public static readonly Color TARGET_HIGHLIGHT = new Color(IMPORTANT.r, IMPORTANT.g, IMPORTANT.b, 0.6f); // For entities in the world
-
         public static Color GetSentimentColor(Sentiment sentiment)
         {
             return sentiment switch

@@ -119,13 +119,7 @@ namespace WorldEditor
             }
             else World.SpawnEntity(SelectedEntity, spawnNode, Direction.N, isMirrored: false, owner, updateWorld: true);
         }
-        public override void HandleRightClick()
-        {
-            if (World.HoveredEntity == null) return;
-            if (!World.HoveredEntity.HasComponent<Comp_Movement>()) return;
-
-            World.RemoveEntity(World.HoveredEntity, updateWorld: true);
-        }
+        public override IVisionTarget GetRemovableObject() => World.HoveredEntity != null && World.HoveredEntity.HasComponent<Comp_Movement>() ? World.HoveredEntity : null;
 
         public override void OnHoveredNodeChanged(BlockmapNode oldNode, BlockmapNode newNode)
         {

@@ -65,7 +65,7 @@ namespace CaptureTheFlag.UI
             else if (ability.Match.HoveredAction == ability) ability.Match.HoveredAction = null;
 
             if (ability.Target == null || (isHovered && !ability.Target.IsInWorld)) return; // Held items are not in the world
-            ability.Target.ShowHighlight(isHovered ? UiColors.TARGET_HIGHLIGHT : null);
+            ability.Target.World.SetHighlighted(ability.Target, isHovered);
         }
     }
 }

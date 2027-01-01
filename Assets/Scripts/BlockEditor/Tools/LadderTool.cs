@@ -15,7 +15,7 @@ namespace WorldEditor
         private BlockmapNode TargetNode;
         private EntityDef SelectedLadder;
 
-        private GameObject BuildPreview;
+        private ObjectModel BuildPreview = new();
 
         public override void Init(BlockEditor editor)
         {
@@ -25,6 +25,7 @@ namespace WorldEditor
 
         public override void UpdateTool()
         {
+            BuildPreview.Clear();
             if (World.HoveredNode != null)
             {
                 Texture2D overlayTexture = ResourceManager.GetTileSelector(World.NodeHoverModeSides);
@@ -51,25 +52,12 @@ namespace WorldEditor
                     int height = top.GetMaxAltitude(HelperFunctions.GetOppositeDirection(side)) - bottom.GetMinAltitude(side);
 
                     // Preview
-                    BuildPreview.SetActive(true);
-                    MeshBuilder previewMeshBuilder = new MeshBuilder(BuildPreview);
-                    BuildPreview.transform.position = SelectedLadder.RenderProperties.GetWorldPositionFunction(SelectedLadder, World, bottom, side, height, false);
-                    BuildPreview.transform.rotation = HelperFunctions.Get2dRotationByDirection(side);
-                    LadderMeshGenerator.GenerateLadderMesh(previewMeshBuilder, height, isPreview: true);
-                    previewMeshBuilder.ApplyMesh();
-                    BuildPreview.GetComponent<MeshRenderer>().material.color = c;
+                    BuildPreview.Add(SelectedLadder, bottom, side, height, isMirrored: false);
+                    BuildPreview.DrawPreview(canBuild);
                 }
-                else
-                {
-                    TargetNode = null;
-                    BuildPreview.SetActive(false);
-                }
+                else TargetNode = null;
             }
-            else
-            {
-                TargetNode = null;
-                BuildPreview.SetActive(false);
-            }
+            else TargetNode = null;
         }
 
         public override void HandleLeftClick()
@@ -80,13 +68,7 @@ namespace WorldEditor
             World.BuildLadder(World.HoveredNode, TargetNode, World.NodeHoverModeSides, updateWorld: true);
         }
 
-        public override void HandleRightClick()
-        {
-            if (World.HoveredEntity == null) return;
-            if (!(World.HoveredEntity is Ladder)) return;
-
-            World.RemoveEntity(World.HoveredEntity, updateWorld: true);
-        }
+        public override IVisionTarget GetRemovableObject() => World.HoveredEntity as Ladder;
 
 
         public override void OnHoveredNodeChanged(BlockmapNode oldNode, BlockmapNode newNode)
@@ -97,13 +79,9 @@ namespace WorldEditor
             TargetIndex = 0;
         }
 
-        public override void OnSelect()
-        {
-            BuildPreview = new GameObject("LadderPreview");
-        }
         public override void OnDeselect()
         {
-            GameObject.Destroy(BuildPreview);
+            BuildPreview.Clear();
             if (World.HoveredNode != null) World.HoveredNode.ShowOverlay(false);
         }
     }

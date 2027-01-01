@@ -24,7 +24,7 @@ namespace BlockmapFramework
                 MeshBuilder meshBuilder = new MeshBuilder(meshObject);
                 foreach ((Entity e, BlockmapNode node) in entitiesOnAltitude)
                 {
-                    e.Def.RenderProperties.BatchRenderFunction(meshBuilder, node, e.Rotation, e.Height, false);
+                    e.Def.RenderProperties.BatchRenderFunction(meshBuilder, node, e.Rotation, e.Height);
                     mesh.AddEntity(e, meshBuilder.GetNumTriangles());
                 }
                 meshBuilder.ApplyMesh();

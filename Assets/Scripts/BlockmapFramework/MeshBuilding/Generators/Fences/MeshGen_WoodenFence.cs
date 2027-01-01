@@ -16,9 +16,9 @@ namespace BlockmapFramework
         private const float RAIL_WIDTH = 0.035f;
         private const int NUM_RAILS_PER_ALTITUDE = 1; // Including the top beam
 
-        public static void DrawSide(MeshBuilder meshBuilder, BlockmapNode node, Direction side, int height, bool isPreview)
+        public static void DrawSide(MeshBuilder meshBuilder, BlockmapNode node, Direction side, int height)
         {
-            int submesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/NodeMaterials/Wood"));
+            int submesh = meshBuilder.GetSubmesh(MaterialManager.LoadMaterial("Materials/NodeMaterials/Wood"));
 
             float fenceHeight = World.NodeHeight * height;
 
@@ -41,10 +41,10 @@ namespace BlockmapFramework
             }
         }
 
-        public static void DrawCorner(MeshBuilder meshBuilder, BlockmapNode node, Direction rotation, int height, bool isPreview)
+        public static void DrawCorner(MeshBuilder meshBuilder, BlockmapNode node, Direction rotation, int height)
         {
             Direction corner = HelperFunctions.GetNextDirection8(rotation); // NE when facing north
-            int submesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/NodeMaterials/Wood"));
+            int submesh = meshBuilder.GetSubmesh(MaterialManager.LoadMaterial("Materials/NodeMaterials/Wood"));
 
             float startX = 0;
             float dimX = WIDTH;

@@ -35,13 +35,13 @@ namespace BlockmapFramework
         {
             foreach (List<WallColumn> columns in chunk.WallColumns.Values)
             {
-                foreach (WallColumn column in columns) DrawWallColumn(chunk.World, meshBuilder, column, activeVisionActor);
+                foreach (WallColumn column in columns) DrawWallColumn(meshBuilder, column, activeVisionActor);
             }
 
             if (chunk.World.DisplaySettings.IsVisionCutoffEnabled) DrawCutFaces(chunk, meshBuilder, activeVisionActor);
         }
 
-        private static void DrawWallColumn(World world, MeshBuilder meshBuilder, WallColumn column, Actor activeVisionActor)
+        private static void DrawWallColumn(MeshBuilder meshBuilder, WallColumn column, Actor activeVisionActor)
         {
             List<Wall> walls = column.Walls;
             int index = 0;
@@ -60,8 +60,7 @@ namespace BlockmapFramework
                 // Draw
                 int height = walls[index - 1].MaxAltitude - bottomWall.MinAltitude + 1;
                 int firstVertex = meshBuilder.Vertices.Count;
-                if (bottomWall.IsBlockWall) DrawBlockWall(meshBuilder, bottomWall, height);
-                else DrawWall(world, meshBuilder, bottomWall.GlobalCellCoordinates, bottomWall.LocalCellCoordinates, bottomWall.Side, bottomWall.Shape, bottomWall.Material, bottomWall.IsMirrored, height);
+                DrawWall(meshBuilder, bottomWall, height);
                 SetVertexVisibility(meshBuilder, firstVertex, vis);
             }
         }
@@ -113,11 +112,20 @@ namespace BlockmapFramework
         #region Single wall pieces
 
         /// <summary>
+        /// Adds the mesh of an existing wall to a MeshBuilder. Can be higher than the wall to draw identical walls above it as one piece.
+        /// </summary>
+        public static void DrawWall(MeshBuilder meshBuilder, Wall wall, int height)
+        {
+            if (wall.IsBlockWall) DrawBlockWall(meshBuilder, wall, height);
+            else DrawWall(wall.Chunk.World, meshBuilder, wall.GlobalCellCoordinates, wall.LocalCellCoordinates, wall.Side, wall.Shape, wall.Material, wall.IsMirrored, height);
+        }
+
+        /// <summary>
         /// Adds the mesh of a single wall piece to a MeshBuilder. The height is in altitude steps.
         /// </summary>
-        public static void DrawWall(World world, MeshBuilder meshBuilder, Vector3Int globalCellPosition, Vector3Int localCellPosition, Direction side, WallShapeDef shape, WallMaterialDef material, bool isMirrored, int height = 1, bool isPreview = false)
+        public static void DrawWall(World world, MeshBuilder meshBuilder, Vector3Int globalCellPosition, Vector3Int localCellPosition, Direction side, WallShapeDef shape, WallMaterialDef material, bool isMirrored, int height = 1)
         {
-            shape.RenderFunction(world, meshBuilder, globalCellPosition, localCellPosition, side, isPreview ? MaterialManager.BuildPreviewMaterial : material.Material, isMirrored, height);
+            shape.RenderFunction(world, meshBuilder, globalCellPosition, localCellPosition, side, material.Material, isMirrored, height);
         }
 
         /// <summary>

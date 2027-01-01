@@ -18,9 +18,9 @@ namespace BlockmapFramework
         private const float HANDLE_MARGIN_X = 0.1f;
         private const float HANDLE_SIZE = 0.1f;
 
-        public static void GenerateDoorMesh(MeshBuilder meshBuilder, int height, bool isMirrored, bool isPreview)
+        public static void GenerateDoorMesh(MeshBuilder meshBuilder, int height, bool isMirrored)
         {
-            int doorSubmesh = meshBuilder.GetSubmesh(isPreview ? MaterialManager.BuildPreviewMaterial : MaterialManager.LoadMaterial("Materials/Special/DoorMaterial"));
+            int doorSubmesh = meshBuilder.GetSubmesh(MaterialManager.LoadMaterial("Materials/Special/DoorMaterial"));
             int handleSubmesh = meshBuilder.GetSubmesh(MaterialManager.LoadMaterial("Materials/Special/LadderMaterial"));
 
             // Anchor point (needed for correct door rotation)

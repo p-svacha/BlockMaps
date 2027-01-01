@@ -20,7 +20,7 @@ namespace CaptureTheFlag
         public BlockmapNode HoveredChoice { get; private set; }
 
         private World World => Action.Character.World;
-        private EntityPlacementPreview Preview;
+        private ObjectModel Preview = new();
         private BlockmapNode MarkedNode;
         private bool IsShowingTooltip;
 
@@ -36,15 +36,12 @@ namespace CaptureTheFlag
         public void Update(bool isMouseOverUi)
         {
             HoveredChoice = null;
+            Preview.Clear();
 
-            if (isMouseOverUi || World.HoveredNode == null)
-            {
-                if (Preview != null) Preview.Hide();
-                HideTooltip();
-            }
+            if (isMouseOverUi || World.HoveredNode == null) HideTooltip();
             else UpdateHoveredChoice();
 
-            MarkNode(Preview == null ? HoveredChoice : null);
+            MarkNode(Preview.Parts.Count == 0 ? HoveredChoice : null);
             Action.ChosenNode = HoveredChoice; // Updates the cost
         }
 
@@ -53,7 +50,7 @@ namespace CaptureTheFlag
             EntitySpawnPositionProperties_CenteredOnPosition position = new EntitySpawnPositionProperties_CenteredOnPosition(World.HoveredNode, World.HoveredWorldPosition);
             EntitySpawnProperties placement = Action.Def.Ability.GetPlacement(Action.Character, Action.Target, position);
 
-            if (placement != null) UpdatePlacement(placement, position);
+            if (placement != null) UpdatePlacement(placement);
             else if (!World.IsHoveringNodeSide && ChoosableNodes.Contains(World.HoveredNode)) HoveredChoice = World.HoveredNode;
         }
 
@@ -69,15 +66,15 @@ namespace CaptureTheFlag
             MarkedNode = node;
         }
 
-        private void UpdatePlacement(EntitySpawnProperties placement, EntitySpawnPositionProperties_CenteredOnPosition position)
+        private void UpdatePlacement(EntitySpawnProperties placement)
         {
             placement.Validate(inWorldGen: false, out _);
             placement.Resolve();
             bool canPlace = EntitySpawner.CanSpawnEntity(placement, inWorldGen: false, out string failReason);
 
             // Preview
-            if (Preview == null) Preview = new EntityPlacementPreview(placement.ResolvedDef);
-            Preview.Show(placement, position, canPlace);
+            Preview.Add(placement);
+            Preview.DrawPreview(canPlace);
 
             // Tooltip with the reason why it can't be placed
             if (canPlace)
@@ -97,7 +94,7 @@ namespace CaptureTheFlag
         /// </summary>
         public void End()
         {
-            if (Preview != null) Preview.Destroy();
+            Preview.Clear();
             MarkNode(null);
             HideTooltip();
         }
