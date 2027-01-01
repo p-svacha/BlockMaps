@@ -7,12 +7,13 @@ using UnityEngine.EventSystems;
 
 public class TooltipTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
+    public const float DELAY = 0.5f; // seconds
+
     public Tooltip.TooltipType Type;
     public string Title;
     public string Text;
 
     [HideInInspector] public bool IsFocussed;
-    private float Delay = 0.5f;
     [HideInInspector] public float CurrentDelay;
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -34,7 +35,7 @@ public class TooltipTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         if(IsFocussed)
         {
-            if(CurrentDelay < Delay) CurrentDelay += Time.deltaTime;
+            if(CurrentDelay < DELAY) CurrentDelay += Time.deltaTime;
             else ShowTooltip();
         }
     }

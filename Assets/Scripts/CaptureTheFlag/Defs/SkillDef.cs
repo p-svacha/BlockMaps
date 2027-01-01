@@ -29,6 +29,11 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// Returns the text that tells the player that a character needs at least the given level for something.
+        /// </summary>
+        public string GetRequirementText(int level) => $"Needs {LabelCap} {level}";
+
+        /// <summary>
         /// Returns a text explaining the skill and all its levels, with the given level highlighted.
         /// </summary>
         public string GetDetailsText(int level)

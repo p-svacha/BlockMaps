@@ -24,7 +24,7 @@ namespace CaptureTheFlag
         public Dictionary<SkillDef, int> SkillLevels { get; init; } = new();
 
         /// <summary>
-        /// The abilities with IsSpecial that this character can use.
+        /// The abilities of the group Special that this character can use.
         /// </summary>
         public List<AbilityDef> SpecialAbilities { get; init; } = new();
 

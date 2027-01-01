@@ -19,6 +19,7 @@ namespace CaptureTheFlag
                     Label = "interact",
                     Description = "Use something nearby, like a door.",
                     AbilityClass = typeof(Ability_Interact),
+                    Group = AbilityGroup.World,
                 },
 
                 new AbilityDef()
@@ -28,6 +29,7 @@ namespace CaptureTheFlag
                     Description = "Climb to the other end of the ladder.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Ladder"),
                     AbilityClass = typeof(Ability_UseLadder),
+                    Group = AbilityGroup.World,
                 },
 
                 new AbilityDef()
@@ -37,6 +39,7 @@ namespace CaptureTheFlag
                     Description = "Pick up the item on this tile.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "PickUp"),
                     AbilityClass = typeof(Ability_PickUpItem),
+                    Group = AbilityGroup.Item,
                     RequiredInteraction = InteractionCategory.Basic,
                 },
 
@@ -47,6 +50,7 @@ namespace CaptureTheFlag
                     Description = "Drop your item and pick up the one on this tile.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Swap"),
                     AbilityClass = typeof(Ability_SwapItem),
+                    Group = AbilityGroup.Item,
                     RequiredInteraction = InteractionCategory.Basic,
                 },
 
@@ -58,6 +62,7 @@ namespace CaptureTheFlag
                     Description = "Get the effect of the item.\n\nIt is gone afterwards.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
                     AbilityClass = typeof(Ability_UseItem),
+                    Group = AbilityGroup.Item,
                 },
 
                 new AbilityDef()
@@ -67,6 +72,7 @@ namespace CaptureTheFlag
                     Description = "Throw the carried item onto a visible tile.\n\nCosts more the farther and higher it is.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Throw"),
                     AbilityClass = typeof(Ability_ThrowItem),
+                    Group = AbilityGroup.Item,
                     RequiredInteraction = InteractionCategory.Basic,
                 },
 
@@ -77,6 +83,7 @@ namespace CaptureTheFlag
                     Description = "Put the item on this tile.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Drop"),
                     AbilityClass = typeof(Ability_DropItem),
+                    Group = AbilityGroup.Item,
                     RequiredInteraction = InteractionCategory.Basic,
                 },
 
@@ -87,6 +94,7 @@ namespace CaptureTheFlag
                     Description = "Put your Flag on this tile, with a new flag zone around it.",
                     UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
                     AbilityClass = typeof(Ability_PlaceFlag),
+                    Group = AbilityGroup.Item,
                     RequiredInteraction = InteractionCategory.Basic,
                 },
 
@@ -98,7 +106,7 @@ namespace CaptureTheFlag
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Scavenge"),
                     AbilityClass = typeof(Ability_Scavenge),
                     Cost = 6f,
-                    IsSpecial = true,
+                    Group = AbilityGroup.Special,
                     CooldownTurns = 5,
                 },
 

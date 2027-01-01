@@ -8,6 +8,7 @@ An ability is something a character in [[Capture The Flag]] can do by button, li
 - **Scavenge** (only the Scavenger): find a random [[Item]] for the empty carry slot, never equipment. Rare ones are as rare as on the map. Costs 6, only in enemy territory, with a cooldown of 5 turns.
 - **Rest** costs a full turn of action points but no energy. It gives the energy regeneration of a turn one more time.
 - Hovering a button highlights what it is used on in the world.
+- The buttons are sorted into groups: items, things in the world, special ones (Scavenge), general ones.
 - **Shared buttons**: if the same ability with the same icon can be used on several things, there is one button for all of them, like for dropping one of two items. Clicking it opens a menu to choose. Options that are not possible are grey and say why.
 - An [[Interactable]] next to the character has a button with its own name and icon, like "Open Door". It is only needed to close things, or to open one without walking through. When walking, characters open doors on their way for the same cost.
 - For some, something in the world has to be chosen first: a [[Node]] (like for placing an [[Item]]), an [[Entity]] or a [[Wall Column]]. Everything possible is yellow and the hovered one is marked or pulses. Only what the player sees right now can be chosen. Left click confirms, right click or Esc cancels.

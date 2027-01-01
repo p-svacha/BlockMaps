@@ -71,7 +71,7 @@ namespace CaptureTheFlag
             {
                 // Interaction skill
                 InteractionCategory requiredInteraction = Def.Ability.GetRequiredInteraction(Character, Target);
-                if (Character.InteractionSkill < requiredInteraction) return $"Needs {SkillDefOf.Interaction.LabelCap} {(int)requiredInteraction}";
+                if (Character.InteractionSkill < requiredInteraction) return SkillDefOf.Interaction.GetRequirementText((int)requiredInteraction);
 
                 // Cooldown
                 int cooldown = Character.GetCooldown(Def);

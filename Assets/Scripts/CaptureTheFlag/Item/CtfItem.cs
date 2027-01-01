@@ -96,6 +96,24 @@ namespace CaptureTheFlag
 
         #endregion
 
+        #region Getters
+
+        /// <summary>
+        /// The text with everything about this item that is shown in its tooltip below the name.
+        /// </summary>
+        public string TooltipText
+        {
+            get
+            {
+                string text = $"{UiColors.SetColor(Rarity.LabelCap, Rarity.Color)}\n{Description}\n\n{UiColors.Highlight(Category.LabelCap)}";
+                if (Category.RequiredInteraction > SkillValues.INTERACTION_ITEM_SLOT[Slot]) text += "\n" + UiColors.SetColor(SkillDefOf.Interaction.GetRequirementText((int)Category.RequiredInteraction), UiColors.NOT_INTERACTABLE); // Else everyone who can hold it can also use it
+                if (UsableBy != null) text += "\n" + UiColors.SetColor(UsableByText, UiColors.NOT_INTERACTABLE);
+                return text;
+            }
+        }
+
+        #endregion
+
         #region Render
 
         public override void Render(float alpha)

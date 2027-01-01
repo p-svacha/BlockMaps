@@ -8,6 +8,19 @@ Todo's for [[Capture The Flag]].
 
 ## List of planned items
 - Note: The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.
+- **Mysberry:** (common, special)
+	- Does not spawn as normal item
+	- +2 AP + 1 one random one of the following effects:
+		- +10 Energy
+		- +1 Speed for 2 turns
+		- +1 Vision for 2 turns
+		- +1 Hiking for 2 turns
+		- Invisible for 2 turns
+		- 1 more positive tbd
+		- -1 Speed for 2 turns
+		- -1 Vision for 2 turns
+		- -1 Hiking for 2 turns
+	- Have randomized color (does not coincide with their effect!)
 - **Active**: 
 	- **Utility**: Items with a unique effect, cost AP to use
 		- **Whistle**: (rare) Usable only by humans. Choose any friendly dog to move 20 AP worth towards you without stopping (fixed path) and without spending energy.
@@ -43,7 +56,8 @@ Todo's for [[Capture The Flag]].
 			- not flat top so it's clear that it isn't climbable
 			- does nothing except affect navmesh to block chokepoints
 			- can be on water too
-		- **Tent:** (spawns as part of map generator)
+		- **Tent:** (legendary, special)
+			- Spawn as objects as part of map generation
 			- Big (4x3), one character can be inside at a time
 			- Requires flat ground
 			- Immune to tagging and more rest while inside, but no vision except the tent itself for the person outside
@@ -71,36 +85,38 @@ Todo's for [[Capture The Flag]].
 	- "Converted": Controlled by opponent (fully changes actor in framework)
 - Check if "colored" and "slimed" modifier could look better, maybe with color/slime splashes across body rather than at feet
 
-## Abilities
-- Sort ability buttons on bottom into groups with slightly less margin between buttons of the same group, and slightly bigger margin between groups.
-- Initial idea for sorting:
-	- Item abilities: dorp, throw, consume, use
-	- General abilities: rest, jail
-	- Unique abilities: scavenge
-	- World interaction abilities: door, ladder
-
 ## Neutral Entities
 Things in the world that are part of map generation, but can be interact with in an interesting manner.
-- Tent item:
-	- Could maybe already spawn as a pitched tent, and be usable from start, but also packable to carry as item
+- **Tent**:
+	- Spawns as a pitched tent, and is usable from start, but also packable to carry as item
 	- Would spawn randomly in forest with low spawn rate (so on avg 1-2 on medium map, but not limits enforced for variety)
 - Neutral characters like wolves (count as dogs)
 	- would require a new "Neutral Turn", that is active  in both singleplayer and multiplayer AFTER player and NPC turn.
 	- Wander randomly
 	- Convert them for 5 turns when throwing any kind of consumable at them (10 if it is a treat or zauberläckerli)
-- Selecta Automat:
+- **Vending Machine**:
 	- Can be interacted with to drop a random item on tile on front of it.
 	- Cooldown of 5 turns.
 	- small chance to spawn next to walls inside or outside shack in forest
 		- Chance applied per shack
+- **Mysberry Bush**:
+	- Spawn randomly as part of normal foliage
+	- 2x2, thick bushes that block vision and movement, lowest point
+	- Does not require flat land, but has a max altitude difference in its footprint of 1
+		- this should be doable through a general rule in the framework Def
+	- It grows a Mysberry every 3-10 turns, up to 3. They are clearly visible on the model and have randomized colors (attachment?)
+	- Spawns with 0-2 berries initially
+	- When standing next to it, offers the ability "Pick Berry":
+		- Always shown
+			- Not availabe when no berries on bush
+		- Costs 2 AP
+		- Requires interaction 1
+		- Adds a Mysberry to the carry slot.
+		- Reduced bush berries by 1
 
 ## UI / UX
-- Hovering over an item in the world should spawn a tooltip (after standard tooltip hover duration) showing all information about the item (same tooltip as when hovering item slot in UI)
-- Item item tooltip, "Common" rarity should be a bit more grayish, so it's visibly different than the effect text.
-- Small note next to the mouse when hovering a node that can't be reached because of a missing skill, like "Can't swim" or "Too steep", maybe with a mention of the missing skill (like "requires Hiking 2")
-	- Reuse the one that shows "Not flat" when placing a trap
+- Note for a missing skill also when it's needed on the way there, like climbing up a cliff (now only for the hovered node itself)
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
-- Tooltip jumps on first frame after being shown sometimes
 
 ## Movement & Skills
 - Jump over gaps (needs new jumping transition type in framework, pathfinding support)

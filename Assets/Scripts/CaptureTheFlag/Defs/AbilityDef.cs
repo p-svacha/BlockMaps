@@ -37,9 +37,9 @@ namespace CaptureTheFlag
         public bool IsForOutsideWorld { get; init; } = false;
 
         /// <summary>
-        /// If true, only characters that have it in CompProperties_CtfCharacter.SpecialAbilities can use this ability, instead of everyone.
+        /// Decides where the button is. Special abilities can only be used by characters that have it in CompProperties_CtfCharacter.SpecialAbilities, instead of by everyone.
         /// </summary>
-        public bool IsSpecial { get; init; } = false;
+        public AbilityGroup Group { get; init; } = AbilityGroup.General;
 
         /// <summary>
         /// After how many turns a character can use this ability again. 0 if there is no such limit.
@@ -63,5 +63,16 @@ namespace CaptureTheFlag
 
             return base.Validate();
         }
+    }
+
+    /// <summary>
+    /// The buttons of the abilities are shown in this order, with a bigger gap between two groups.
+    /// </summary>
+    public enum AbilityGroup
+    {
+        Item,
+        World,
+        Special,
+        General
     }
 }

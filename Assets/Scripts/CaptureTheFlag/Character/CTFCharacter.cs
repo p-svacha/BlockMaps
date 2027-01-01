@@ -597,9 +597,23 @@ namespace CaptureTheFlag
         public List<Entity> GetAbilityTargets(AbilityDef def)
         {
             if (!CanAct || def.IsForOutsideWorld == IsInWorld) return new List<Entity>();
-            if (def.IsSpecial && !CtfComp.HasSpecialAbility(def)) return new List<Entity>();
+            if (def.Group == AbilityGroup.Special && !CtfComp.HasSpecialAbility(def)) return new List<Entity>();
 
             return def.Ability.GetTargets(this);
+        }
+
+        /// <summary>
+        /// Returns what this character would need to be able to stand on a node. Null if they can, or if nobody can because something is in the way.
+        /// <br/>Only looks at the node itself, not at the way there.
+        /// </summary>
+        public string GetMissingSkillText(BlockmapNode node)
+        {
+            if (!node.IsExploredBy(Actor) || Actor.Memory.IsImpassable(node) || node.CanEntityStandHere(this)) return null;
+            if (node is WaterNode) return SkillDefOf.Swimming.GetRequirementText(1);
+
+            int[] maxSteepness = node.IsStairs() ? SkillValues.MAX_STAIR_SLOPE : SkillValues.MAX_SLOPE;
+            int requiredLevel = System.Array.FindIndex(maxSteepness, s => s >= node.Steepness);
+            return requiredLevel == -1 ? "Too steep" : SkillDefOf.Hiking.GetRequirementText(requiredLevel);
         }
 
         /// <summary>

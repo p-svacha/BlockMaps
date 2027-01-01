@@ -28,6 +28,9 @@ public class Tooltip : MonoBehaviour
 
     public void Init(TooltipType type, string title, string text, int maxWidth = MAX_WIDTH)
     {
+        // Show it first, because the size can't be calculated while it is inactive
+        gameObject.SetActive(true);
+
         // Show/hide title text
         Title.gameObject.SetActive(type == TooltipType.TitleAndText);
         Title.text = title;
@@ -49,12 +52,9 @@ public class Tooltip : MonoBehaviour
         float finalWidth = Mathf.Min(neededWidth, maxWidth);
         rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, finalWidth);
 
-        // Initial placement
-        rect.ForceUpdateRectTransforms();
+        // 5) Calculate the height now, else the initial placement would still use the one of the previous text
+        LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
         RepositionTooltip();
-
-        // Show it
-        gameObject.SetActive(true);
     }
 
     public void Hide()

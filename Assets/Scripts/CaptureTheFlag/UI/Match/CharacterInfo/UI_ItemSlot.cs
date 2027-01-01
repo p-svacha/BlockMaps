@@ -59,22 +59,17 @@ namespace CaptureTheFlag.UI
             Button.colors = buttonColors;
 
             // Tooltip
-            InteractionCategory slotInteraction = SkillValues.INTERACTION_ITEM_SLOT[Slot];
             if (item != null)
             {
                 Tooltip.Title = item.LabelCapWord;
-                Tooltip.Text = $"{UiColors.SetColor(item.Rarity.LabelCap, item.Rarity.Color)}\n{item.Description}\n\n{UiColors.Highlight(item.Category.LabelCap)}";
-                if (item.Category.RequiredInteraction > slotInteraction) Tooltip.Text += $"\n{GetRequirementText(item.Category.RequiredInteraction)}"; // Else everyone who can hold it can also use it
-                if (item.UsableBy != null) Tooltip.Text += $"\n{UiColors.SetColor(item.UsableByText, UiColors.NOT_INTERACTABLE)}";
+                Tooltip.Text = item.TooltipText;
             }
             else
             {
                 Tooltip.Title = $"{Slot} Slot";
-                Tooltip.Text = c.CanHoldItemsIn(Slot) ? "Empty" : GetRequirementText(slotInteraction);
+                Tooltip.Text = c.CanHoldItemsIn(Slot) ? "Empty" : UiColors.SetColor(SkillDefOf.Interaction.GetRequirementText((int)SkillValues.INTERACTION_ITEM_SLOT[Slot]), UiColors.NOT_INTERACTABLE);
             }
         }
-
-        private string GetRequirementText(InteractionCategory interaction) => UiColors.SetColor($"Needs {SkillDefOf.Interaction.LabelCap} {(int)interaction}", UiColors.NOT_INTERACTABLE);
 
         /// <summary>
         /// Shows all abilities that have something to do with this slot. In dev mode, an item can be added if it is empty.

@@ -68,8 +68,9 @@ namespace CaptureTheFlag.UI
 
         private const int MAX_NOTIFICATIONS = 14; // As many as fit on the screen
 
-        private const int BOT_DECISION_TOOLTIP_WIDTH = 420; // px
-        private string DisplayedBotDecision = ""; // Empty if the tooltip is not shown
+        private const float ABILITY_GROUP_SPACING = 12f; // px, added between buttons of different groups
+
+        private WorldTooltip WorldTooltip;
 
         private void Awake()
         {
@@ -91,6 +92,9 @@ namespace CaptureTheFlag.UI
         public void Init(CtfMatch match)
         {
             Match = match;
+
+            WorldTooltip?.Hide();
+            WorldTooltip = new WorldTooltip(Match);
 
             CharacterInfo.Init(Match);
             GameOverPanel.Init(match);
@@ -134,6 +138,7 @@ namespace CaptureTheFlag.UI
             UpdateOptionButtons();
             UpdateEndTurnButton();
             UpdateHoveredCharacter();
+            WorldTooltip.Update();
             UpdateCenterNotification();
         }
 
@@ -212,7 +217,6 @@ namespace CaptureTheFlag.UI
             foreach (KeyValuePair<CtfCharacter, UI_CharacterSelectionPanel> panel in CharacterSelection) panel.Value.SetHighlighted(panel.Key == hoveredCharacter);
 
             UpdateHoverInfoText(hoveredCharacter);
-            UpdateBotDecisionTooltip(hoveredCharacter);
         }
 
         private void UpdateHoverInfoText(CtfCharacter hoveredCharacter)
@@ -322,26 +326,6 @@ namespace CaptureTheFlag.UI
         }
 
         /// <summary>
-        /// In dev mode, hovering a character of a bot shows how they decided what to do.
-        /// </summary>
-        private void UpdateBotDecisionTooltip(CtfCharacter hoveredCharacter)
-        {
-            string title = "";
-            string text = "";
-            if (Match.DevMode && hoveredCharacter != null && hoveredCharacter.Owner is AIPlayer bot)
-            {
-                title = bot.GetDevModeLabel(hoveredCharacter);
-                text = bot.GetDecisionText(hoveredCharacter);
-            }
-
-            if (title + text == DisplayedBotDecision) return;
-            DisplayedBotDecision = title + text;
-
-            if (text == "") Tooltip.Instance.Hide();
-            else Tooltip.Instance.Init(Tooltip.TooltipType.TitleAndText, title, text, BOT_DECISION_TOOLTIP_WIDTH);
-        }
-
-        /// <summary>
         /// Updates the selection panel for a single character.
         /// </summary>
         public void UpdateSelectionPanel(CtfCharacter c)
@@ -364,15 +348,26 @@ namespace CaptureTheFlag.UI
             // Character Label
             c.UI_Label.SetSelected(true);
 
-            // Abilities, the ones that would look the same share a button
+            // Abilities, sorted by group. The ones that would look the same share a button
             ContextMenu.Instance.Hide(); // Its abilities can be outdated
             AbilitiesContainer.SetActive(true);
             HelperFunctions.DestroyAllChildredImmediately(AbilitiesContainer);
-            foreach (IGrouping<(AbilityDef, Sprite), Action_UseAbility> abilities in c.ShownAbilities.GroupBy(a => (a.Def, a.Icon)))
+            AbilityGroup? previousGroup = null;
+            foreach (IGrouping<(AbilityDef, Sprite), Action_UseAbility> abilities in c.ShownAbilities.OrderBy(a => a.Def.Group).GroupBy(a => (a.Def, a.Icon)))
             {
+                AbilityGroup group = abilities.Key.Item1.Group;
+                if (previousGroup != null && group != previousGroup) AddAbilityGroupSpacing();
+                previousGroup = group;
+
                 UI_CharacterAction actionBtn = Instantiate(CharacterActionButtonPrefab, AbilitiesContainer.transform);
                 actionBtn.Init(abilities.ToList());
             }
+        }
+        private void AddAbilityGroupSpacing()
+        {
+            RectTransform spacing = new GameObject("spacing", typeof(RectTransform)).GetComponent<RectTransform>();
+            spacing.SetParent(AbilitiesContainer.transform, worldPositionStays: false);
+            spacing.sizeDelta = new Vector2(ABILITY_GROUP_SPACING, 0f);
         }
         public void DeselectCharacter(CtfCharacter c)
         {
