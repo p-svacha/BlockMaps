@@ -89,9 +89,9 @@ namespace BlockmapFramework
         public VisibilityMode VisibilityMode { get; init; } = VisibilityMode.Normal;
 
         /// <summary>
-        /// Flag if entity can only be placed when the whole footprint is flat.
+        /// How much higher the highest point of the ground below the entity can be than the lowest one. 0 means that it needs completely flat ground, null that there is no limit.
         /// </summary>
-        public bool RequiresFlatTerrain { get; init; } = false;
+        public int? MaxGroundAltitudeDifference { get; init; } = null;
 
         /// <summary>
         /// Flag if the height of this entity is not fixed and can have different values.
@@ -144,7 +144,7 @@ namespace BlockmapFramework
             MovementSlowdown = orig.MovementSlowdown;
             IgnoresCollisions = orig.IgnoresCollisions;
             ClimbProperties = orig.ClimbProperties == null ? null : new EntityClimbProperties(orig.ClimbProperties);
-            RequiresFlatTerrain = orig.RequiresFlatTerrain;
+            MaxGroundAltitudeDifference = orig.MaxGroundAltitudeDifference;
             VariableHeight = orig.VariableHeight;
             ExploredBehaviour = orig.ExploredBehaviour;
             WaterBehaviour = orig.WaterBehaviour;

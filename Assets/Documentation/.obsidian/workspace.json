@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/CTF Backlog.md",
+                "file": "Projects/Capture The Flag/Item.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CTF Backlog"
+              "title": "Item"
             }
           }
         ]
@@ -193,13 +193,14 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Projects/Capture The Flag/Items/Running Shoes.md",
+    "Projects/Capture The Flag/Item.md",
+    "Todo/CTF Backlog.md",
     "Framework/Entity/Flight.md.meta",
     "Framework/Entity/Flight.md",
     "Todo/Framework Backlog.md",
-    "Todo/CTF Backlog.md",
     "Projects/Capture The Flag/Items/Sledgehammer.md.meta",
     "Projects/Capture The Flag/Items/Sledgehammer.md",
-    "Projects/Capture The Flag/Item.md",
     "Todo/Project Ideas.md",
     "Todo/Block Editor Backlog.md",
     "Framework/Destruction.md.meta",
@@ -228,7 +229,6 @@
     "Projects/Capture The Flag/Items/X-Ray Glasses.md",
     "Projects/Capture The Flag/Items/X-Ray Glasses.md.meta",
     "Projects/Capture The Flag/Items/Trekking Poles.md",
-    "Projects/Capture The Flag/Items/Slime Trap.md.meta",
     "Attachments/bug01.png",
     "bug01.png"
   ]

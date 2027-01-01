@@ -18,7 +18,7 @@ namespace CaptureTheFlag
             Impassable = false,
             BlocksVision = false,
             VisibilityMode = VisibilityMode.Invisible,
-            RequiresFlatTerrain = true,
+            MaxGroundAltitudeDifference = 0,
             RenderProperties = new EntityRenderProperties(), // Each trap has its own
         };
 
@@ -36,6 +36,7 @@ namespace CaptureTheFlag
                     Impassable = true,
                     BlocksVision = false,
                     VisionRange = SkillValues.VISION_RANGE[1],
+                    MaxGroundAltitudeDifference = 1,
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,

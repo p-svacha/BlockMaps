@@ -8,7 +8,7 @@ namespace CaptureTheFlag
     /// <summary>
     /// For all entities that get placed by items. Can let them fall apart after some turns.
     /// </summary>
-    public class Comp_Placeable : EntityComp
+    public class Comp_Placeable : TurnComp
     {
         private CompProperties_Placeable Props => (CompProperties_Placeable)props;
 
@@ -23,15 +23,12 @@ namespace CaptureTheFlag
             TurnsLeft = Props.Turns;
         }
 
-        /// <summary>
-        /// Gets called at the start of each turn of the owner. Returns if the entity falls apart now.
-        /// </summary>
-        public bool CountDown()
+        public override void OnStartTurn(CtfMatch match)
         {
-            if (TurnsLeft == null) return false;
+            if (TurnsLeft == null) return;
 
             TurnsLeft--;
-            return TurnsLeft <= 0;
+            if (TurnsLeft <= 0) match.DestroyObject(entity);
         }
     }
 }

@@ -16,7 +16,7 @@ namespace CaptureTheFlag
         public Color Color { get; init; } = Color.white;
 
         /// <summary>
-        /// How likely it is that a spawned item has this rarity, relative to the other rarities. 0 means that it never spawns randomly.
+        /// How likely it is that a spawned item has this rarity, relative to the other rarities. Rarer ones are also more valuable for bots.
         /// </summary>
         public float Commonness { get; init; } = 1f;
     }
@@ -33,7 +33,7 @@ namespace CaptureTheFlag
                     Label = "common",
                     Description = "Found all over the map.",
                     Color = new Color(0.6f, 0.61f, 0.63f),
-                    Commonness = 56f,
+                    Commonness = 40f,
                 },
 
                 new ItemRarityDef()
@@ -42,7 +42,7 @@ namespace CaptureTheFlag
                     Label = "rare",
                     Description = "Found now and then.",
                     Color = new Color(0.32f, 0.54f, 0.82f),
-                    Commonness = 26f,
+                    Commonness = 30f,
                 },
 
                 new ItemRarityDef()
@@ -51,7 +51,7 @@ namespace CaptureTheFlag
                     Label = "epic",
                     Description = "Hard to find.",
                     Color = new Color(0.62f, 0.43f, 0.82f),
-                    Commonness = 12f,
+                    Commonness = 20f,
                 },
 
                 new ItemRarityDef()
@@ -60,7 +60,7 @@ namespace CaptureTheFlag
                     Label = "legendary",
                     Description = "Very hard to find.",
                     Color = new Color(0.85f, 0.53f, 0.22f),
-                    Commonness = 6f,
+                    Commonness = 10f,
                 },
 
                 new ItemRarityDef()
@@ -69,7 +69,7 @@ namespace CaptureTheFlag
                     Label = "unique",
                     Description = "There is only one.",
                     Color = new Color(0.90f, 0.82f, 0.45f),
-                    Commonness = 0f,
+                    Commonness = 1f,
                 },
             };
         }

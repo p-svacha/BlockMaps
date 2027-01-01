@@ -53,6 +53,13 @@ namespace BlockmapFramework
                 return false;
             }
 
+            // Check if the ground is flat enough
+            if (def.MaxGroundAltitudeDifference != null && occupiedNodes.Max(n => n.MaxAltitude) - occupiedNodes.Min(n => n.BaseAltitude) > def.MaxGroundAltitudeDifference)
+            {
+                failReason = def.MaxGroundAltitudeDifference == 0 ? "Not flat" : "Too steep";
+                return false;
+            }
+
             // Perform some checks for all nodes that would be occupied when placing the entity on the given node
             foreach (BlockmapNode occupiedNode in occupiedNodes)
             {
@@ -77,13 +84,6 @@ namespace BlockmapFramework
                 if (occupiedNode.MaxPassableHeight[Direction.None] < spawnProps.ResolvedHeight)
                 {
                     failReason = "Not enough headspace";
-                    return false;
-                }
-
-                // Check if flat
-                if (def.RequiresFlatTerrain && !occupiedNode.IsFlat())
-                {
-                    failReason = "Not flat";
                     return false;
                 }
 

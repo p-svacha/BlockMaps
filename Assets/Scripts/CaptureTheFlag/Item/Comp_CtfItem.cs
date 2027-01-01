@@ -15,7 +15,7 @@ namespace CaptureTheFlag
         public float UseCost => Props.UseCost;
         public float EnergyRestored => Props.EnergyRestored;
         public float ActionPointsRestored => Props.ActionPointsRestored;
-        public ModifierDef GivenModifier => Props.GivenModifier;
+        public List<ModifierDef> GivenModifiers => Props.GivenModifiers;
         public int ModifierTurns => Props.ModifierTurns;
         public ItemEffect Effect => Props.Effect;
     }

@@ -8,7 +8,7 @@
 	- make shoreheight based on mouse pointer y coordinate (so you can click on walls too and it adds the water up until that height)
 - Show entity stats in static entity tool in editor
 	- same way as moving entities
-	- IsPassable, BlocksVision, Dimensions, RequiresFlatTerrain
+	- IsPassable, BlocksVision, Dimensions, MaxGroundAltitudeDifference
 	- for all entity tool types
 
 Editor improvements:

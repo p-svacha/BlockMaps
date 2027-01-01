@@ -37,11 +37,12 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// The modifier this item gives to its holder. Passive items and equipment give it while being held, all others when they get used.
+        /// <br/>If there are several, one of them is chosen randomly each time the item gets used.
         /// </summary>
-        public ModifierDef GivenModifier { get; init; } = null;
+        public List<ModifierDef> GivenModifiers { get; init; } = new();
 
         /// <summary>
-        /// For how many turns the modifier lasts. Not needed for items that work while held.
+        /// For how many turns the modifier lasts, no matter which one it is. Not needed for items that work while held.
         /// </summary>
         public int ModifierTurns { get; init; } = Modifier.NO_LIMIT;
 
@@ -50,12 +51,18 @@ namespace CaptureTheFlag
         /// </summary>
         public ItemEffect Effect { get; init; } = null;
 
+        /// <summary>
+        /// If false, this item can't be found on the map or by scavenging, because there is another way to get it.
+        /// </summary>
+        public bool SpawnsRandomly { get; init; } = true;
+
         public override bool Validate(EntityDef parent)
         {
             if (Category == null) parent.ThrowValidationError("Items must have a Category.");
             if (Rarity == null) parent.ThrowValidationError("Items must have a Rarity.");
-            if (!Category.WorksWhileHeld && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Items with a GivenModifier must have ModifierTurns, unless they work while held.");
+            if (!Category.WorksWhileHeld && GivenModifiers.Count > 0 && ModifierTurns <= 0) parent.ThrowValidationError("Items with GivenModifiers must have ModifierTurns, unless they work while held.");
             if (Category.WorksWhileHeld && ModifierTurns != Modifier.NO_LIMIT) parent.ThrowValidationError("Items that work while held can't have ModifierTurns because their modifier lasts as long as they are held.");
+            if (Category.WorksWhileHeld && GivenModifiers.Count > 1) parent.ThrowValidationError("Items that work while held can't have several GivenModifiers because nothing random happens when picking them up.");
             if (Category.WorksWhileHeld && UsableBy != null) parent.ThrowValidationError("Items that work while held can't have UsableBy because they work for everyone who holds them.");
             if (Category.WorksWhileHeld && Effect != null) parent.ThrowValidationError("Items that work while held can't have an Effect because they can't be used.");
             if (Effect != null) Effect.Validate(parent);
@@ -74,9 +81,10 @@ namespace CaptureTheFlag
                 UseCost = this.UseCost,
                 EnergyRestored = this.EnergyRestored,
                 ActionPointsRestored = this.ActionPointsRestored,
-                GivenModifier = this.GivenModifier,
+                GivenModifiers = new List<ModifierDef>(this.GivenModifiers),
                 ModifierTurns = this.ModifierTurns,
                 Effect = this.Effect,
+                SpawnsRandomly = this.SpawnsRandomly,
             };
         }
     }

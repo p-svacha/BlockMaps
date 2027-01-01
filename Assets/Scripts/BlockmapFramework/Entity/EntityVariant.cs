@@ -20,6 +20,11 @@ namespace BlockmapFramework
         public Dictionary<int, Material> OverwrittenMaterials { get; init; } = new();
 
         /// <summary>
+        /// The icon of this variant. Null means that it has the same as the EntityDef.
+        /// </summary>
+        public Sprite UiSprite { get; init; } = null;
+
+        /// <summary>
         /// Creates a new entity variant.
         /// </summary>
         public EntityVariant() { }
@@ -31,6 +36,7 @@ namespace BlockmapFramework
         {
             VariantName = orig.VariantName;
             OverwrittenMaterials = orig.OverwrittenMaterials.ToDictionary(x => x.Key, x => x.Value);
+            UiSprite = orig.UiSprite;
         }
 
     }

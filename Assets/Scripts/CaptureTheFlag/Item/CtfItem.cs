@@ -1,6 +1,7 @@
 using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CaptureTheFlag
@@ -61,7 +62,7 @@ namespace CaptureTheFlag
         /// </summary>
         public virtual void TriggerUseEffect(CtfCharacter character)
         {
-            if (ItemComp.GivenModifier != null) character.AddModifier(ItemComp.GivenModifier, ItemComp.ModifierTurns); // First, because it can raise the maximum
+            if (ItemComp.GivenModifiers.Count > 0) character.AddModifier(character.Match.ChooseRandomly(() => ItemComp.GivenModifiers.RandomElement()), ItemComp.ModifierTurns); // First, because it can raise the maximum
             character.AddEnergy(ItemComp.EnergyRestored);
             character.AddActionPoints(ItemComp.ActionPointsRestored);
         }
@@ -69,7 +70,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// Returns the modifier that the given character has as long as they hold this item, or null if there is none.
         /// </summary>
-        protected virtual ModifierDef GetModifierWhileHeld(CtfCharacter holder) => Category.WorksWhileHeld ? ItemComp.GivenModifier : null;
+        protected virtual ModifierDef GetModifierWhileHeld(CtfCharacter holder) => Category.WorksWhileHeld ? ItemComp.GivenModifiers.FirstOrDefault() : null;
 
         /// <summary>
         /// The amount of turns that the modifier lasts while holding this item.

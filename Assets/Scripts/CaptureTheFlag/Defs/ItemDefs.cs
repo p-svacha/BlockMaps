@@ -64,7 +64,7 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Consumable,
                             Rarity = ItemRarityDefOf.Common,
                             EnergyRestored = 10f,
-                            GivenModifier = ModifierDefOf.Carrot,
+                            GivenModifiers = new List<ModifierDef>() { ModifierDefOf.Carrot },
                             ModifierTurns = 5,
                         },
                     },
@@ -83,7 +83,7 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Consumable,
                             Rarity = ItemRarityDefOf.Common,
                             EnergyRestored = 10f,
-                            GivenModifier = ModifierDefOf.Banana,
+                            GivenModifiers = new List<ModifierDef>() { ModifierDefOf.Banana },
                             ModifierTurns = 5,
                         },
                     },
@@ -102,7 +102,7 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Consumable,
                             Rarity = ItemRarityDefOf.Common,
                             EnergyRestored = 10f,
-                            GivenModifier = ModifierDefOf.JellyBaby,
+                            GivenModifiers = new List<ModifierDef>() { ModifierDefOf.JellyBaby },
                             ModifierTurns = 5,
                         },
                     },
@@ -140,7 +140,7 @@ namespace CaptureTheFlag
                             UsableBy = CharacterTypeDefOf.Dog,
                             EnergyRestored = 10f,
                             ActionPointsRestored = 5f,
-                            GivenModifier = ModifierDefOf.Zoomies,
+                            GivenModifiers = new List<ModifierDef>() { ModifierDefOf.Zoomies },
                             ModifierTurns = 2,
                         },
                     },
@@ -157,8 +157,8 @@ namespace CaptureTheFlag
                         new CompProperties_CtfItem()
                         {
                             Category = ItemCategoryDefOf.Equipment,
-                            Rarity = ItemRarityDefOf.Rare,
-                            GivenModifier = ModifierDefOf.RunningShoes,
+                            Rarity = ItemRarityDefOf.Epic,
+                            GivenModifiers = new List<ModifierDef>() { ModifierDefOf.RunningShoes },
                         },
                     },
                 },
@@ -175,7 +175,7 @@ namespace CaptureTheFlag
                         {
                             Category = ItemCategoryDefOf.Equipment,
                             Rarity = ItemRarityDefOf.Rare,
-                            GivenModifier = ModifierDefOf.TrekkingPoles,
+                            GivenModifiers = new List<ModifierDef>() { ModifierDefOf.TrekkingPoles },
                         },
                     },
                 },
@@ -192,7 +192,7 @@ namespace CaptureTheFlag
                         {
                             Category = ItemCategoryDefOf.Equipment,
                             Rarity = ItemRarityDefOf.Legendary,
-                            GivenModifier = ModifierDefOf.XRayGlasses,
+                            GivenModifiers = new List<ModifierDef>() { ModifierDefOf.XRayGlasses },
                         },
                     },
                 },
@@ -210,7 +210,7 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.SingleUse,
                             Rarity = ItemRarityDefOf.Epic,
                             UseCost = 2f,
-                            GivenModifier = ModifierDefOf.Invisible,
+                            GivenModifiers = new List<ModifierDef>() { ModifierDefOf.Invisible },
                             ModifierTurns = 2,
                         },
                     },
@@ -345,7 +345,8 @@ namespace CaptureTheFlag
                         {
                             Category = ItemCategoryDefOf.Passive,
                             Rarity = ItemRarityDefOf.Unique,
-                            GivenModifier = ModifierDefOf.CarryingFlag,
+                            GivenModifiers = new List<ModifierDef>() { ModifierDefOf.CarryingFlag },
+                            SpawnsRandomly = false,
                         },
                         new CompProperties_States()
                         {
@@ -361,12 +362,13 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Returns a random item, optionally only one for the given slot. The rarity is chosen first, so that the amount of items per rarity doesn't matter.
+        /// Returns a random item out of all that spawn randomly, optionally only one for the given slot. The rarity is chosen first, so that the amount of items per rarity doesn't matter.
         /// </summary>
         public static EntityDef GetRandomItem(ItemSlot? slot = null)
         {
             Dictionary<ItemRarityDef, List<EntityDef>> itemsByRarity = DefDatabase<EntityDef>.AllDefs
                 .Where(d => d.HasCompProperties<CompProperties_CtfItem>())
+                .Where(d => d.GetCompProperties<CompProperties_CtfItem>().SpawnsRandomly)
                 .Where(d => slot == null || d.GetCompProperties<CompProperties_CtfItem>().Category.Slot == slot)
                 .GroupBy(d => d.GetCompProperties<CompProperties_CtfItem>().Rarity)
                 .ToDictionary(g => g.Key, g => g.ToList());

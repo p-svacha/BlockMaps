@@ -12,17 +12,24 @@ Todo's for [[Capture The Flag]].
 	- no-spawn means it shouldn't spawn in the default item spread step in the CTF map generation. because it is acquirable through another way
 - **Consumable**
 	- **Mysberry:** (consumable, common, no-spawn)
-		- Does not spawn as normal item
-		- +2 AP + 1 one random one of the following effects:
-			- +10 Energy
-			- +1 Speed for 2 turns
-			- +1 Vision for 2 turns
-			- +1 Hiking for 2 turns
-			- Invisible for 2 turns
-			- 1 more positive tbd
-			- -1 Speed for 2 turns
-			- -1 Vision for 2 turns
-			- -1 Hiking for 2 turns
+		- Only comes from Mysberry Bushes, also can't be scavenged
+		- +2 AP + one random modifier for 2 turns. Each can always be rolled, even if it does nothing for the character:
+			- Positive
+				- Speed Berry: +1 Speed
+				- Vision Berry: +1 Vision
+				- Endurance Berry: +1 Endurance
+				- Magic Berry: +1 to all skills
+				- Energy Berry: +10 Energy once, the modifier only tells so
+				- Invisibility Berry: invisible
+				- X-Ray Berry: sees through walls and sees invisible things
+			- Neutral
+				- Tasteless Berry: no effect, the modifier only tells so
+			- Negative
+				- Slow Berry: -1 Speed
+				- Blurry Berry: -1 Vision
+				- Slime Berry: same effect and visuals as "Slimed"
+				- Stun Berry: can't act
+		- The modifier shows what you got, no notification needed
 		- Have randomized color (does not coincide with their effect!)
 - **Single-Use**:
 	- **Utility**: Items with a unique effect, cost AP to use
@@ -101,18 +108,22 @@ Things in the world that are part of map generation, but can be interact with in
 		- Chance applied per shack
 - **Mysberry Bush**:
 	- Spawn randomly as part of normal foliage
-	- 2x2, thick bushes that block vision and movement, lowest point
+	- 2x2, height 2 (hides dogs but not humans), thick bushes that block vision and movement, lowest point
 	- Does not require flat land, but has a max altitude difference in its footprint of 1
 		- this should be doable through a general rule in the framework Def
-	- It grows a Mysberry every 3-10 turns, up to 3. They are clearly visible on the model and have randomized colors (attachment?)
+	- It grows a Mysberry every 3-10 turns, up to 3. They are clearly visible near the top of the model and have randomized colors (attachment?)
+		- The timer stops at 3 and restarts when one is taken
+		- Hovering shows how many there are
 	- Spawns with 0-2 berries initially
-	- When standing next to it, offers the ability "Pick Berry":
-		- Always shown
-			- Not availabe when no berries on bush
-		- Costs 2 AP
-		- Requires interaction 1
-		- Adds a Mysberry to the carry slot.
-		- Reduced bush berries by 1
+	- When standing next to it, offers two abilities:
+		- "Pick Berry": adds a Mysberry to the carry slot, not available when already carrying something
+		- "Consume Berry": eats it directly from the bush, also possible while carrying something
+		- Both:
+			- Always shown, but not available when no berries on bush
+			- Cost 2 AP
+			- Require interaction 1
+			- Reduce bush berries by 1
+	- When the bush gets destroyed, its berries are gone too
 	- Spawn rate maybe around 2 on average on a standard forest map, but no limits enforced for variety
 
 ## UI / UX

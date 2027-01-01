@@ -78,7 +78,7 @@ namespace BlockmapFramework
                             { new Vector2Int(0, 1), 2 },
                         },
                     },
-                    RequiresFlatTerrain = true,
+                    MaxGroundAltitudeDifference = 0,
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,
@@ -101,7 +101,7 @@ namespace BlockmapFramework
                             { new Vector2Int(0, 1), 2 },
                         },
                     },
-                    RequiresFlatTerrain = true,
+                    MaxGroundAltitudeDifference = 0,
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,
@@ -124,7 +124,7 @@ namespace BlockmapFramework
                             { new Vector2Int(0, 1), 3 },
                         },
                     },
-                    RequiresFlatTerrain = true,
+                    MaxGroundAltitudeDifference = 0,
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,
@@ -139,7 +139,7 @@ namespace BlockmapFramework
                     Description = "A small log.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "log_2x1/log_2x1_fbx"),
                     Dimensions = new Vector3Int(2, 1, 1),
-                    RequiresFlatTerrain = true,
+                    MaxGroundAltitudeDifference = 0,
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,
@@ -154,7 +154,7 @@ namespace BlockmapFramework
                     Description = "A crate.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "crate/crate01_fbx"),
                     Dimensions = new Vector3Int(2, 4, 2),
-                    RequiresFlatTerrain = true,
+                    MaxGroundAltitudeDifference = 0,
                     RenderProperties = new EntityRenderProperties()
                     {
                         RenderType = EntityRenderType.StandaloneModel,

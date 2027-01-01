@@ -58,7 +58,7 @@ namespace CaptureTheFlag.AI
                 reason = action.Choice == null ? "no place here is on the way of an opponent" : $"an opponent could walk over {action.Choice}";
                 if (action.Choice == null) return false;
             }
-            else if (item.GivenModifier != null && item.GivenModifier.VisibilityMode == VisibilityMode.Invisible)
+            else if (item.GivenModifiers.Count > 0 && item.GivenModifiers.All(m => m.VisibilityMode == VisibilityMode.Invisible))
             {
                 if (!CanSneakUp(c, out reason)) return false;
             }

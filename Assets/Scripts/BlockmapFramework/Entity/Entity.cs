@@ -372,7 +372,7 @@ namespace BlockmapFramework
                 }
 
                 // Variant materials
-                if (Def.RenderProperties.Variants.Count > 0)
+                if (HasVariants)
                 {
                     EntityVariant variant = Def.RenderProperties.Variants[Variant];
                     Material[] modelMaterials = MeshRenderer.materials;
@@ -955,7 +955,8 @@ namespace BlockmapFramework
         public virtual string LabelCap => Label.CapitalizeFirst();
         public virtual string LabelCapWord => Label.CapitalizeEachWord();
         public virtual string Description => Def.Description;
-        public virtual Sprite UiSprite => Def.UiSprite;
+        public virtual Sprite UiSprite => HasVariants && Def.RenderProperties.Variants[Variant].UiSprite != null ? Def.RenderProperties.Variants[Variant].UiSprite : Def.UiSprite;
+        private bool HasVariants => Def.RenderProperties.Variants.Count > 0;
 
         public virtual bool Impassable => Def.Impassable;
         public virtual float MovementSlowdown => Def.MovementSlowdown;
@@ -968,7 +969,6 @@ namespace BlockmapFramework
         public virtual float VisionRange => Def.VisionRange;
         public virtual bool SeesInvisible => Def.SeesInvisible;
         public virtual bool BlocksVision() => Def.BlocksVision;
-        public virtual bool RequiresFlatTerrain => Def.RequiresFlatTerrain;
         public virtual Vector3Int Dimensions => Def.VariableHeight ? new Vector3Int(Def.Dimensions.x, overrideHeight, Def.Dimensions.z) : Def.Dimensions;
         public Vector2Int Dimensions2d => new Vector2Int(Dimensions.x, Dimensions.z);
 

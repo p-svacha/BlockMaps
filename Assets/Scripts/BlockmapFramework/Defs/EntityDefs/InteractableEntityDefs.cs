@@ -93,7 +93,7 @@ namespace BlockmapFramework
                 Dimensions = new Vector3Int(2 * width, 1, 1),
                 VariableHeight = true,
                 Impassable = false,
-                RequiresFlatTerrain = true,
+                MaxGroundAltitudeDifference = 0,
                 Shape = GetSlidingGateShape(startX: 0, width),
                 VisionColliderType = VisionColliderType.MeshCollider,
                 RenderProperties = new EntityRenderProperties()

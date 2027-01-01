@@ -93,6 +93,7 @@ namespace CaptureTheFlag
         public bool IsMatchRunning => (State == MatchState.CountdownBeforePlayerTurn || State == MatchState.PlayerTurn || State == MatchState.WaitingForOtherPlayerTurn || State == MatchState.NpcTurn);
         public bool IsLoaded => IsMatchRunning || State == MatchState.MatchReadyToStart || State == MatchState.GameFinished;
         public int CurrentTick { get; private set; }
+        public Random.State RandomState { get; private set; } // Only for ChooseRandomly(), the same for all clients
         public int Turn { get; private set; } // Starts at 1. A turn consists of the player turn and the NPC turn after it.
         private List<int> TurnStartTicks = new(); // In world ticks
         public TurnPhase CurrentPhase { get; private set; } // Characters can only act in their own phase of the player turn
@@ -257,14 +258,15 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Everything random that a character does during the match has to be chosen with this, so that the result is the same for all clients.
-        /// <br/>Within the given function, UnityEngine.Random only depends on the match, the turn and the character.
+        /// Everything random that has an effect on the match while it is running has to be chosen with this, so that the result is the same for all clients.
+        /// <br/>Within the given function, UnityEngine.Random continues the random values of the match, which only depend on the seed and on everything that was chosen before.
         /// </summary>
-        public T ChooseRandomly<T>(CtfCharacter character, System.Func<T> choose)
+        public T ChooseRandomly<T>(System.Func<T> choose)
         {
             Random.State previousState = Random.state;
-            Random.InitState(MatchInfo.Settings.Seed + Turn * 1000 + character.Id);
+            Random.state = RandomState;
             T choice = choose();
+            RandomState = Random.state;
             Random.state = previousState;
             return choice;
         }
@@ -299,6 +301,7 @@ namespace CaptureTheFlag
         {
             UI.HideCenterNotification();
             CurrentTick = 0;
+            InitRandomState();
             StartPlayerTurn();
         }
 
@@ -496,6 +499,7 @@ namespace CaptureTheFlag
             Turn++;
             TurnStartTicks.Add(World.CurrentTick);
             foreach (CtfCharacter c in Characters) c.SetPhase(GetPhase(c));
+            foreach (TurnComp comp in World.GetAllEntities().SelectMany(e => e.Components).OfType<TurnComp>().ToList()) comp.OnStartTurn(this);
             foreach (Player p in Players) p.OnStartTurn();
             StartPhase(Phases[0]);
         }
@@ -583,7 +587,7 @@ namespace CaptureTheFlag
         {
             foreach (CtfCharacter c in player.Characters.Where(c => c.NeedsToRespawn))
             {
-                BlockmapNode node = ChooseRandomly(c, () => player.GetRespawnNodes(c).RandomElement());
+                BlockmapNode node = ChooseRandomly(() => player.GetRespawnNodes(c).RandomElement());
                 new Action_UseAbility(c, AbilityDefOf.Respawn, target: null) { Choice = node }.Perform();
             }
         }
@@ -1191,6 +1195,14 @@ namespace CaptureTheFlag
                     cutoffAltitude = Mathf.Min(cutoffAltitude, node.MinUndersideAltitude - 1);
 
             return cutoffAltitude;
+        }
+
+        private void InitRandomState()
+        {
+            Random.State previousState = Random.state;
+            Random.InitState(MatchInfo.Settings.Seed);
+            RandomState = Random.state;
+            Random.state = previousState;
         }
 
         #endregion
