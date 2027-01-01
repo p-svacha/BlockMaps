@@ -19,6 +19,11 @@ namespace BlockmapFramework
         public HashSet<BlockmapNode> ExploredNodes { get; private set; } = new();
 
         /// <summary>
+        /// Nodes below visible entities that block vision. They count as visible too.
+        /// </summary>
+        private HashSet<BlockmapNode> NodesBelowEntities = new();
+
+        /// <summary>
         /// If the visible entities are also visible if they are invisible.
         /// </summary>
         public bool SeesInvisible { get; private set; }
@@ -33,12 +38,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns if the node is visible with only this vision, either itself or because of something on it. Same rules as BlockmapNode.IsVisibleBy().
         /// </summary>
-        public bool IsNodeVisible(BlockmapNode node)
-        {
-            if (VisibleNodes.Contains(node)) return true;
-            foreach (Entity e in node.Entities) if (e.BlocksVision() && VisibleEntities.Contains(e)) return true;
-            return false;
-        }
+        public bool IsNodeVisible(BlockmapNode node) => VisibleNodes.Contains(node) || NodesBelowEntities.Contains(node);
 
         /// <summary>
         /// Returns if the wall is visible with only this vision, either itself or because of a node next to it. Same rules as Wall.IsVisibleBy().
@@ -57,6 +57,7 @@ namespace BlockmapFramework
         {
             HashSet<Chunk> chunks = new HashSet<Chunk>();
             foreach (BlockmapNode n in VisibleNodes) chunks.Add(n.Chunk);
+            foreach (BlockmapNode n in NodesBelowEntities) chunks.Add(n.Chunk);
             foreach (Entity e in VisibleEntities) if (e.IsInWorld) chunks.Add(e.Chunk);
             foreach (WallColumn c in VisibleWallColumns) chunks.Add(c.Chunk);
             return chunks;
@@ -67,7 +68,12 @@ namespace BlockmapFramework
             VisibleNodes.Add(n);
             ExploredNodes.Remove(n);
         }
-        public void AddVisibleEntity(Entity e) => VisibleEntities.Add(e);
+        /// <param name="occupiedNodes">The nodes where the entity is seen.</param>
+        public void AddVisibleEntity(Entity e, HashSet<BlockmapNode> occupiedNodes)
+        {
+            VisibleEntities.Add(e);
+            if (e.BlocksVision()) NodesBelowEntities.UnionWith(occupiedNodes);
+        }
         public void AddVisibleWallColumn(WallColumn c) => VisibleWallColumns.Add(c);
 
         public void AddExploredNode(BlockmapNode n)

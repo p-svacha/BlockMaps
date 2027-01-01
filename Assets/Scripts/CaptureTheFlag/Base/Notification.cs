@@ -44,7 +44,7 @@ namespace CaptureTheFlag
         public List<Vector3> GetPositions(Actor actor)
         {
             LastSeenInfo lastSeenInfo = Entity?.GetLastSeenInfo(actor);
-            return lastSeenInfo != null ? new List<Vector3>() { lastSeenInfo.Position } : Positions;
+            return lastSeenInfo != null ? new List<Vector3>() { lastSeenInfo.WorldPosition } : Positions;
         }
     }
 }

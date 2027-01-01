@@ -51,6 +51,10 @@ namespace BlockmapFramework
         /// If true, everything that the actor of the entity hasn't explored yet is ignored, because the result would give it away.
         /// </summary>
         private bool IsPreview;
+        /// <summary>
+        /// Where and in what state the actor last saw each entity that is not like that anymore. Previews use this instead of how it really is, else it's empty.
+        /// </summary>
+        private Dictionary<Entity, LastSeenInfo> OutdatedInfos;
 
         private Vector3 EyePosition;
         private float VisionRange;
@@ -74,6 +78,7 @@ namespace BlockmapFramework
             World = entity.World;
             DebugVisionRays = debugVisionRays;
             IsPreview = previewNode != null;
+            OutdatedInfos = IsPreview ? entity.Actor.Memory.GetOutdatedInfos() : new Dictionary<Entity, LastSeenInfo>();
             OriginNode = previewNode ?? entity.OriginNode;
 
             EyePosition = GetEyePosition();
@@ -88,6 +93,24 @@ namespace BlockmapFramework
         /// Returns everything that is currently visible for the entity or should be marked as explored.
         /// </summary>
         public VisionData GetVision()
+        {
+            if (OutdatedInfos.Count == 0) return CalculateVision();
+
+            // Put everything where the actor last saw it, but only while calculating
+            foreach ((Entity e, LastSeenInfo info) in OutdatedInfos) e.MoveVisionCollidersTo(info);
+            Physics.SyncTransforms();
+            try
+            {
+                return CalculateVision();
+            }
+            finally
+            {
+                foreach (Entity e in OutdatedInfos.Keys) e.ResetVisionColliders();
+                Physics.SyncTransforms();
+            }
+        }
+
+        private VisionData CalculateVision()
         {
             switch (Entity.VisionMode)
             {
@@ -110,12 +133,12 @@ namespace BlockmapFramework
             }
 
             // Add all nodes that are reachable from the origin node
-            foreach (Transition t in OriginNode.Transitions) Vision.AddVisibleNode(t.To);
+            foreach (Transition t in OriginNode.GetTransitions(knownBy: IsPreview ? Entity.Actor : null)) Vision.AddVisibleNode(t.To);
 
             // Add all entities on the same node. The rays never hit them because they start inside of them.
-            foreach (Entity e in OriginNode.Entities)
+            foreach (Entity e in GetEntitiesOn(OriginNode))
             {
-                if (e != Entity && e.OccupiedNodes.Contains(OriginNode)) Vision.AddVisibleEntity(e); // Entities moving towards this node are already in the list too
+                if (e != Entity && GetOccupiedNodes(e).Contains(OriginNode)) Vision.AddVisibleEntity(e, GetOccupiedNodes(e)); // Entities moving towards this node are already in the list too
             }
 
             return Vision;
@@ -138,11 +161,10 @@ namespace BlockmapFramework
                     Targets.Add(node, null);
 
                     // Entities are in range if one of their nodes is
-                    foreach (Entity e in node.Entities)
+                    foreach (Entity e in GetEntitiesOn(node))
                     {
                         if (e.Actor == Entity.Actor) continue; // Don't check for entities of the same actor since they see them anyway
                         if (e.Def.VisionColliderType == VisionColliderType.NodeBased) continue; // Only visible together with its node
-                        if (IsPreview && !e.IsExploredBy(Entity.Actor)) continue;
                         if (Targets.ContainsKey(e)) continue;
 
                         looks.Add((e, GetCentralCollider(e).bounds.center));
@@ -184,7 +206,7 @@ namespace BlockmapFramework
                     if (!IsInRange(node.MeshCenterWorldPosition)) continue;
 
                     See(node);
-                    foreach (Entity e in node.Entities) if (e != Entity) See(e);
+                    foreach (Entity e in GetEntitiesOn(node)) if (e != Entity) See(e);
                 }
 
                 foreach (WallColumn wallColumn in World.GetWallColumns(worldCoordinates))
@@ -307,7 +329,7 @@ namespace BlockmapFramework
             Vector3 toTop = new Vector3(0f, bounds.size.y * OUTER_POINT_DISTANCE, 0f);
 
             List<Vector3> points = new List<Vector3>() { bounds.center + toTop, bounds.center - toTop };
-            if (entity.VisionColliders.Count > 1) points.AddRange(entity.VisionColliders.Select(c => c.bounds.center));
+            if (GetVisionColliders(entity).Count > 1) points.AddRange(GetVisionColliders(entity).Select(c => c.bounds.center));
             if (entity is not MovingEntity) points.AddRange(HelperFunctions.GetSides().Select(s => bounds.center + Vector3.Scale(GetDirectionVector(s), bounds.size) * OUTER_POINT_DISTANCE).OrderBy(p => (p - EyePosition).sqrMagnitude).Take(3));
             return points;
         }
@@ -338,12 +360,12 @@ namespace BlockmapFramework
             {
                 if (!e.BlocksVision() || e.Def.IsOnNodeSides || (e.IsInvisibleFor(Entity.Actor) && !Vision.SeesInvisible)) continue;
 
-                foreach (BlockmapNode node in e.OccupiedNodes)
+                foreach (BlockmapNode node in GetOccupiedNodes(e))
                 {
                     foreach (WallColumn column in GetWallColumnsNextTo(node.WorldCoordinates))
                     {
                         if (column.Walls[0].IsBlockWall) continue; // Already visible because of the node in front of them
-                        if (column.MaxAltitude >= node.BaseAltitude && column.MinAltitude <= e.MaxAltitude) Vision.AddVisibleWallColumn(column);
+                        if (column.MaxAltitude >= node.BaseAltitude && column.MinAltitude <= GetMaxAltitude(e)) Vision.AddVisibleWallColumn(column);
                     }
                 }
             }
@@ -487,7 +509,8 @@ namespace BlockmapFramework
             if (layer == World.Layer_EntityVisionCollider)
             {
                 WorldObjectCollider collider = hit.transform.GetComponent<WorldObjectCollider>();
-                return collider.Object != Entity && ((Entity)collider.Object).BlocksVision(collider); // Look through ourselves
+                Entity entity = (Entity)collider.Object;
+                return entity != Entity && entity.BlocksVision() && collider.State == GetStateIndex(entity); // Look through ourselves
             }
             if (layer == World.Layer_FenceMesh)
             {
@@ -519,12 +542,12 @@ namespace BlockmapFramework
             {
                 Vision.AddVisibleNode(node);
                 if (node is WaterNode waterNode) Vision.AddVisibleNode(waterNode.GroundNode);
-                foreach (Entity nodeEntity in node.Entities.Where(x => x.Def.VisionColliderType == VisionColliderType.NodeBased)) Vision.AddVisibleEntity(nodeEntity);
+                foreach (Entity nodeEntity in GetEntitiesOn(node).Where(x => x.Def.VisionColliderType == VisionColliderType.NodeBased)) Vision.AddVisibleEntity(nodeEntity, GetOccupiedNodes(nodeEntity));
             }
             else if (target is Entity e)
             {
-                Vision.AddVisibleEntity(e);
-                foreach (BlockmapNode n in e.OccupiedNodes) Vision.AddExploredNode(n);
+                Vision.AddVisibleEntity(e, GetOccupiedNodes(e));
+                foreach (BlockmapNode n in GetOccupiedNodes(e)) Vision.AddExploredNode(n);
             }
             else if (target is WallColumn column)
             {
@@ -536,6 +559,20 @@ namespace BlockmapFramework
         #endregion
 
         #region Getters
+
+        // How entities are, or in a preview, how the actor last saw them
+        private HashSet<Entity> GetEntitiesOn(BlockmapNode node)
+        {
+            if (!IsPreview) return node.Entities;
+
+            HashSet<Entity> entities = node.Entities.Where(e => e.IsExploredBy(Entity.Actor) && !OutdatedInfos.ContainsKey(e)).ToHashSet();
+            foreach ((Entity e, LastSeenInfo info) in OutdatedInfos) if (info.OccupiedNodes.Contains(node)) entities.Add(e);
+            return entities;
+        }
+        private HashSet<BlockmapNode> GetOccupiedNodes(Entity entity) => OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.OccupiedNodes : entity.OccupiedNodes;
+        private int GetStateIndex(Entity entity) => OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.StateIndex : entity.StateIndex;
+        private int GetMaxAltitude(Entity entity) => entity.GetMaxAltitude(OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.OriginNode : entity.OriginNode);
+        private List<Collider> GetVisionColliders(Entity entity) => entity.GetVisionColliders(GetStateIndex(entity));
 
         /// <summary>
         /// Returns all world coordinates that could possibly be within vision range.
@@ -560,11 +597,12 @@ namespace BlockmapFramework
         /// </summary>
         private Collider GetCentralCollider(Entity entity)
         {
-            if (entity.VisionColliders.Count == 1) return entity.VisionColliders[0];
+            List<Collider> colliders = GetVisionColliders(entity);
+            if (colliders.Count == 1) return colliders[0];
 
-            Bounds bounds = entity.VisionColliders[0].bounds;
-            foreach (Collider collider in entity.VisionColliders) bounds.Encapsulate(collider.bounds);
-            return entity.VisionColliders.OrderBy(c => (c.bounds.center - bounds.center).sqrMagnitude).First();
+            Bounds bounds = colliders[0].bounds;
+            foreach (Collider collider in colliders) bounds.Encapsulate(collider.bounds);
+            return colliders.OrderBy(c => (c.bounds.center - bounds.center).sqrMagnitude).First();
         }
 
         private bool IsInRange(Vector3 position) => (position - EyePosition).sqrMagnitude <= VisionRange * VisionRange;

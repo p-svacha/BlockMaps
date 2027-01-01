@@ -74,7 +74,7 @@ namespace CaptureTheFlag
             if (showLabel)
             {
                 // Show label at real position if currently visible, else at last known position
-                Vector3 characterPosition = Character.IsVisible ? Character.WorldPosition : Character.GetLastSeenInfo(activeVisionActor).Position;
+                Vector3 characterPosition = Character.IsVisible ? Character.WorldPosition : Character.GetLastSeenInfo(activeVisionActor).WorldPosition;
                 Vector3 targetWorldPosition = characterPosition + WorldOffset;
                 Vector3 screenPosition = Character.Match.World.Camera.Camera.WorldToScreenPoint(targetWorldPosition);
                 transform.position = screenPosition;

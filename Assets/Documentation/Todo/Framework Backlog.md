@@ -11,8 +11,6 @@
 - Camera MSAA Anti-Aliasing is causing black pixel artifacts on air node mesh seams that use the surface shader
 	- so MSAA is turned off for now
 - Surface blending in SurfaceShader isn't perfect (but good enough so it's usually not noticable)
-- The preview in [[Vision]] gives away changes that weren't seen: if a known door was opened (or a known object moved or removed) out of sight, the preview already uses its real state
-	- It should use what the actor last saw, but the rays only know the real world
 - Entities that slow down movement (shrubs) always count how they really are, also if they changed unseen
 
 ## Misc
@@ -41,6 +39,8 @@
 	- It is a long chain where each step needs the one before: meshes change, new colliders get created from them, entities get moved on top of the new colliders, then vision rays need all colliders to be up to date
 	- First write down the full chain (what needs what), then decide
 	- Goal would be an update that is done within one tick. Then the match in [[Multiplayer]] would no longer have to pause for doors and traps
+- In the framework rework regarding ActorMemory and everything along with it we already implemented temporarily moving vision colliders to the last seen position to have an memory-acccurate vision preview
+	- The code there might be relevant, because there we have to move colliders and shoot rays at the new colliders at the same time too
 
 ## Performance
 - Increase performance of detecting climb transitions on empty perlin map

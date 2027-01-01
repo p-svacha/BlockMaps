@@ -14,4 +14,6 @@ A removed entity stays drawn until everyone who remembers it knows that it's gon
 
 It also remembers the old [[Transition|transitions]] around everything that changed unseen (moved doors, placed or removed things), until the actor notices the change. That's why [[Pathfinding]] never gives away what the actor hasn't seen.
 
+The real [[Vision]] never uses the memory, only the vision preview does.
+
 Code: `ActorMemory.cs`, `LastSeenInfo.cs`, `UnseenNavmeshChange.cs`, `Actor.Memory`, `Entity.GetLastSeenInfo()`

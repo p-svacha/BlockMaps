@@ -1055,7 +1055,7 @@ namespace CaptureTheFlag
             else if (isFromHoveredNode)
             {
                 BlockmapNode hoveredNode = hoveredCharacter?.GetLastSeenInfo(LocalPlayer.Actor)?.OriginNode ?? World.HoveredNode;
-                if (hoveredNode != null && hoveredNode.IsPassable(SelectedCharacter) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
+                if (hoveredNode != null && hoveredNode.IsPassable(SelectedCharacter, knownBy: LocalPlayer.Actor) && !HelperFunctions.IsMouseOverUiExcept(UI.CharacterLabelsContainer))
                 {
                     VisionPreviewEntity = SelectedCharacter;
                     VisionPreviewNode = hoveredNode;

@@ -29,7 +29,7 @@ namespace BlockmapFramework
 
             // Don't search everything if it's already clear that the target can't be reached
             knownBy ??= entity.Actor;
-            if (!to.IsPassable(entity) && !knownBy.Memory.RemembersWayTo(to, entity)) return null;
+            if (!to.IsPassable(entity, knownBy)) return null;
 
             PriorityQueue<BlockmapNode> openSet = new PriorityQueue<BlockmapNode>(); // Nodes that are queued for searching
             HashSet<BlockmapNode> closedSet = new HashSet<BlockmapNode>(); // Nodes that have already been searched

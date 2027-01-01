@@ -774,8 +774,15 @@ namespace BlockmapFramework
 
         public bool IsPassable() => !IsImpassable() && IsPassable(Direction.None);
         public bool IsPassable(Direction dir) => !IsImpassable(dir) && MaxPassableHeight[dir] > 0;
-        public bool IsPassable(Entity e) => !IsImpassable() && !IsForbiddenFor(e) && IsPassable(Direction.None, e);
         public bool IsPassable(Direction dir, Entity e) => !IsImpassable(dir) && MaxPassableHeight[dir] >= e.GetRequiredHeadspace(this) && CanEntityStandHere(e);
+        /// <summary>
+        /// Returns if the given entity can be on this node, as far as the given actor knows (null = how it really is).
+        /// </summary>
+        public bool IsPassable(Entity e, Actor knownBy = null)
+        {
+            bool isImpassable = knownBy == null ? IsImpassable() : knownBy.Memory.IsImpassable(this);
+            return !isImpassable && !IsForbiddenFor(e) && MaxPassableHeight[Direction.None] >= e.GetRequiredHeadspace(this) && CanEntityStandHere(e);
+        }
 
         /// <summary>
         /// Returns if the given corner is blocked by an entity, fence or wall.

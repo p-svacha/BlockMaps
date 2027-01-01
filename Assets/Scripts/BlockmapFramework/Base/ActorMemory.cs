@@ -154,6 +154,11 @@ namespace BlockmapFramework
         public bool Remembers(Entity entity) => LastSeenInfos.ContainsKey(entity);
 
         /// <summary>
+        /// Returns where and in what state the actor last saw each entity that is not like that anymore.
+        /// </summary>
+        public Dictionary<Entity, LastSeenInfo> GetOutdatedInfos() => LastSeenInfos.Where(x => !x.Value.IsUpToDate(x.Key) && !x.Key.IsVisibleBy(Actor)).ToDictionary(x => x.Key, x => x.Value);
+
+        /// <summary>
         /// Returns all transitions starting on the given node as far as the actor knows.
         /// </summary>
         public List<Transition> GetTransitions(BlockmapNode node)
@@ -163,9 +168,13 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns if the actor remembers an old transition that the given entity could use to get to a node.
+        /// Returns if the given node is completely impassable for any kind of moving entity as far as the actor knows.
         /// </summary>
-        public bool RemembersWayTo(BlockmapNode node, MovingEntity entity) => OldTransitions.Values.Any(transitions => transitions.Any(t => t.To == node && t.CanPass(entity)));
+        public bool IsImpassable(BlockmapNode node)
+        {
+            if (!OldTransitions.ContainsKey(node)) return node.IsImpassable();
+            return GetTransitions(node).Count == 0; // Impassable nodes never have any
+        }
 
         /// <summary>
         /// Returns if the actor forgets the given entity as soon as they see the place where they last saw it.

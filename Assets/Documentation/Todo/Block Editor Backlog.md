@@ -36,3 +36,4 @@ Editor improvements:
 - Merge "Build Air Node" and "Build Blocks" into one tool, since the UI is exactly the same. (even though underlying technical stuff differs quit a bit)
 	- Simply have a checkbox if it should be solid, and if checked, also show selection for wall types for the solid part
 	- If checked, also add a new "height" parameter for how big the underyling solid block should be (shift + scroll)
+

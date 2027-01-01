@@ -838,8 +838,8 @@ namespace BlockmapFramework
             {
                 doRender = true;
                 LastSeenInfo lastSeenInfo = World.ActiveVisionActor.Memory.GetLastSeenInfo(this);
-                position = lastSeenInfo.Position;
-                rotation = lastSeenInfo.Rotation;
+                position = lastSeenInfo.WorldPosition;
+                rotation = lastSeenInfo.WorldRotation;
             }
 
             // Don't render if visibility is hidden
@@ -945,14 +945,14 @@ namespace BlockmapFramework
         public virtual float VisionRange => Def.VisionRange;
         public virtual bool SeesInvisible => Def.SeesInvisible;
         public virtual bool BlocksVision() => Def.BlocksVision;
-        public bool BlocksVision(WorldObjectCollider collider) => BlocksVision() && collider.State == StateIndex;
         public virtual bool RequiresFlatTerrain => Def.RequiresFlatTerrain;
         public virtual Vector3Int Dimensions => Def.VariableHeight ? new Vector3Int(Def.Dimensions.x, overrideHeight, Def.Dimensions.z) : Def.Dimensions;
         public Vector2Int Dimensions2d => new Vector2Int(Dimensions.x, Dimensions.z);
 
         public int MinAltitude => GetMinAltitude(OriginNode);
         private int GetMinAltitude(BlockmapNode originNode) => Mathf.FloorToInt(GetWorldPosition(originNode, Rotation, Height, IsMirrored).y / World.NodeHeight); // Rounded down to y-position of its center
-        public int MaxAltitude => Mathf.CeilToInt((GetWorldPosition(OriginNode, Rotation, Height, IsMirrored).y / World.NodeHeight) + (Height - 1)); // Rounded up to y-position of its center + height
+        public int MaxAltitude => GetMaxAltitude(OriginNode);
+        public int GetMaxAltitude(BlockmapNode originNode) => Mathf.CeilToInt((GetWorldPosition(originNode, Rotation, Height, IsMirrored).y / World.NodeHeight) + (Height - 1)); // Rounded up to y-position of its center + height
         public int Height => Dimensions.y;
         public float WorldHeight => World.GetWorldY(Height);
 
@@ -969,9 +969,9 @@ namespace BlockmapFramework
         /// </summary>
         public int StateIndex => States == null ? 0 : States.StateIndex;
         /// <summary>
-        /// The vision colliders of the state the entity is in right now. Empty if its visibility is node-based.
+        /// Returns the vision colliders for the given state. Empty if the visibility of the entity is node-based.
         /// </summary>
-        public List<Collider> VisionColliders => VisionCollidersByState[StateIndex];
+        public List<Collider> GetVisionColliders(int state) => VisionCollidersByState[state];
         public bool CanSee => IsInWorld && VisionRange > 0 && VisionMode != VisionMode.Off;
         public virtual bool CanBeHeldByOtherEntities => Def.CanBeHeldByOtherEntities;
         public bool IsInInventory => Holder != null;
@@ -1446,16 +1446,34 @@ namespace BlockmapFramework
         /// <summary>
         /// Updates the position of all vision colliders according to the current OriginNode and rotation of this entity.
         /// </summary>
-        public void UpdateVisionColliderPosition()
+        public void UpdateVisionColliderPosition() => SetVisionColliderPosition(OriginNode, Rotation);
+        private void SetVisionColliderPosition(BlockmapNode originNode, Direction rotation)
         {
-            VisionColliderObject.transform.position = BaseWorldPosition;
+            VisionColliderObject.transform.position = GetWorldPosition(originNode, rotation, Height, IsMirrored);
             if (States != null)
             {
-                for (int i = 0; i < States.Props.States.Count; i++) VisionColliderObject.transform.GetChild(i).localPosition = States.GetOffset(i); // Can depend on the node
+                for (int i = 0; i < States.Props.States.Count; i++) VisionColliderObject.transform.GetChild(i).localPosition = States.GetOffset(i, originNode, rotation); // Can depend on the node
             }
 
             if (States == null && Dimensions.x == 1 && Dimensions.z == 1 && Def.VisionColliderType != VisionColliderType.MeshCollider) VisionColliderObject.transform.rotation = Quaternion.Euler(Vector3.zero);
-            else VisionColliderObject.transform.rotation = BaseWorldRotation;
+            else VisionColliderObject.transform.rotation = HelperFunctions.Get2dRotationByDirection(rotation);
+        }
+
+        /// <summary>
+        /// Moves the vision colliders to where the entity has last been seen, even if it doesn't exist anymore. Has to be undone with ResetVisionColliders() right afterwards.
+        /// </summary>
+        public void MoveVisionCollidersTo(LastSeenInfo lastSeenInfo)
+        {
+            VisionColliderObject.SetActive(true);
+            SetVisionColliderPosition(lastSeenInfo.OriginNode, lastSeenInfo.Rotation);
+        }
+        /// <summary>
+        /// Puts the vision colliders back to where the entity really is.
+        /// </summary>
+        public void ResetVisionColliders()
+        {
+            VisionColliderObject.SetActive(IsInWorld);
+            if (IsInWorld) UpdateVisionColliderPosition();
         }
 
         /// <summary>

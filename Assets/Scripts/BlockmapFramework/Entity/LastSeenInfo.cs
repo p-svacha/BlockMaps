@@ -12,11 +12,16 @@ namespace BlockmapFramework
         /// <summary>
         /// Exact world position at which the entity has last been seen.
         /// </summary>
-        public Vector3 Position { get; private set; }
+        public Vector3 WorldPosition { get; private set; }
         /// <summary>
         /// Exact world rotation at which the entity has last been seen.
         /// </summary>
-        public Quaternion Rotation { get; private set; }
+        public Quaternion WorldRotation { get; private set; }
+
+        /// <summary>
+        /// Direction the entity was facing when it has last been seen.
+        /// </summary>
+        public Direction Rotation { get; private set; }
 
         /// <summary>
         /// Origin node at which the entity has last been seen.
@@ -48,14 +53,20 @@ namespace BlockmapFramework
         /// </summary>
         public LastSeenInfo(Entity entity)
         {
-            Position = entity.WorldPosition;
-            Rotation = entity.WorldRotation;
+            WorldPosition = entity.WorldPosition;
+            WorldRotation = entity.WorldRotation;
+            Rotation = entity.Rotation;
             OriginNode = entity.OriginNode;
             OccupiedNodes = new HashSet<BlockmapNode>(entity.OccupiedNodes);
             StateIndex = entity.StateIndex;
             Attachments = new List<Attachment>(entity.Attachments);
             Tick = entity.World.CurrentTick;
         }
+
+        /// <summary>
+        /// Returns if the given entity is still at the same place and in the same state.
+        /// </summary>
+        public bool IsUpToDate(Entity entity) => entity.IsInWorld && entity.OriginNode == OriginNode && entity.Rotation == Rotation && entity.StateIndex == StateIndex;
 
         /// <summary>
         /// Sets when the entity has last been seen, without changing where and in what state.
