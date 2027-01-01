@@ -66,6 +66,7 @@ Everything pathfinding needs to know about an entity is a virtual getter on `Mov
 
 ## Navmesh and pathfinding
 
+- `World.Navmesh` (`Pathfinding/Navmesh.cs`) decides which transitions exist and creates them, update it with `World.UpdateNavmesh()`. New transition types are created there. Passability and headspace belong to the node.
 - Each node holds `Transitions` to other nodes: `AdjacentWalkTransition`, `InteractTransition` (an interactable entity like a closed door is in the way and gets changed first, if `MovingEntity.InteractionSkill` is enough; not in `WalkTransitions`), `HopTransition`, `SingleClimbTransition`, `DoubleClimbTransition`. Each implements passability, cost and the per-tick entity movement.
 - What an entity blocks: everything (`EntityDef.Impassable`) or only some parts of its nodes (`EntityDef.Shape.BlockedParts`: center, sides, corners, defined for rotation N). Always ask with `Entity.Blocks(node, part)`, don't check for special entity types.
 - Transitions are recreated on navmesh updates, so never keep references to them long-term.

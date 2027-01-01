@@ -22,7 +22,7 @@ namespace BlockmapFramework
 
         /// <summary>
         /// Each element of this list represents one tile of climbing on that climbing surface.
-        /// <br/> Always ordered so the lowest comes first.
+        /// <br/> Ordered as they are climbed, so the lowest comes first when climbing up and the highest when climbing down.
         /// </summary>
         public List<IClimbable> Climb { get; private set; }
 

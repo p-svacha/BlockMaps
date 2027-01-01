@@ -60,7 +60,7 @@ namespace BlockmapFramework
             Chunk.SortDynamicNodes(LocalCoordinates); // Order of nodes on this coordinate may have changed
         }
 
-        protected override bool ShouldConnectToNodeDirectly(BlockmapNode adjNode, Direction dir)
+        public override bool ShouldConnectToNodeDirectly(BlockmapNode adjNode, Direction dir)
         {
             // Always connect to water if this is a diagonal shore
             if (IsShore && adjNode.Type == NodeType.Water) return true;

@@ -206,6 +206,11 @@ namespace BlockmapFramework
 
         public event System.Action OnWorldContentChanged; // Fired whenever something gets added to or removed from the world. Changes to existing content doesn't fire event.
 
+        /// <summary>
+        /// The network of all nodes and the transitions between them. Update it with UpdateNavmesh().
+        /// </summary>
+        public Navmesh Navmesh { get; private set; }
+
         // Cache
         private static readonly List<BlockmapNode> EmptyNodeList = new List<BlockmapNode>();
 
@@ -281,6 +286,9 @@ namespace BlockmapFramework
         {
             // Create display settings
             DisplaySettings = new WorldDisplaySettings();
+
+            // Create navmesh
+            Navmesh = new Navmesh(this);
 
             // Set layers
             Layer_NodeMesh = LayerMask.NameToLayer("Terrain");
@@ -939,27 +947,12 @@ namespace BlockmapFramework
             if (WorldUpdateFrame == 2)
             {
                 Profiler.Begin("Recalculate Node Mesh Center");
-                if (CurrentWorldSystemUpdate.Area == null)
-                {
-                    foreach (BlockmapNode n in GetAllNodes()) n.RecalculateMeshCenter();
-                }
-                else
-                {
-                    for (int x = CurrentWorldSystemUpdate.Area.Position.x - 1; x < CurrentWorldSystemUpdate.Area.Position.x + CurrentWorldSystemUpdate.Area.Dimensions.x + 1; x++)
-                    {
-                        for (int y = CurrentWorldSystemUpdate.Area.Position.y - 1; y < CurrentWorldSystemUpdate.Area.Position.y + CurrentWorldSystemUpdate.Area.Dimensions.y + 1; y++)
-                        {
-                            if (!IsInWorld(new Vector2Int(x, y))) continue;
-                            foreach (BlockmapNode n in GetNodes(new Vector2Int(x, y))) n.RecalculateMeshCenter();
-                        }
-                    }
-                }
+                foreach (BlockmapNode n in GetNodesInUpdateArea(CurrentWorldSystemUpdate.Area)) n.RecalculateMeshCenter();
                 Profiler.End("Recalculate Node Mesh Center");
 
                 // Step 3: Generate navmesh
                 Profiler.Begin("Generate Navmesh");
-                if (CurrentWorldSystemUpdate.Area == null) GenerateFullNavmesh();
-                else UpdateNavmesh(CurrentWorldSystemUpdate.Area);
+                UpdateNavmesh(CurrentWorldSystemUpdate.Area);
                 Profiler.End("Generate Navmesh");
 
                 // Step 4: Reposition standalone entities
@@ -988,25 +981,32 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Returns all nodes on or directly next to the given area. If area is null, all nodes are returned.
+        /// </summary>
+        private List<BlockmapNode> GetNodesInUpdateArea(Parcel area)
+        {
+            if (area == null) return GetAllNodes();
+
+            List<BlockmapNode> nodes = new List<BlockmapNode>();
+            for (int x = area.Position.x - 1; x < area.Position.x + area.Dimensions.x + 1; x++)
+            {
+                for (int y = area.Position.y - 1; y < area.Position.y + area.Dimensions.y + 1; y++)
+                {
+                    if (!IsInWorld(new Vector2Int(x, y))) continue;
+                    nodes.AddRange(GetNodes(new Vector2Int(x, y)));
+                }
+            }
+            return nodes;
+        }
+
+        /// <summary>
         /// Returns all entities on or directly next to the given area. If area is null, all entities are returned.
         /// </summary>
         private HashSet<Entity> GetEntitiesInUpdateArea(Parcel area)
         {
             if (area == null) return Entities.Values.Where(e => e.IsInWorld).ToHashSet();
 
-            HashSet<Entity> entities = new HashSet<Entity>();
-            for (int x = area.Position.x - 1; x < area.Position.x + area.Dimensions.x + 1; x++)
-            {
-                for (int y = area.Position.y - 1; y < area.Position.y + area.Dimensions.y + 1; y++)
-                {
-                    if (!IsInWorld(new Vector2Int(x, y))) continue;
-                    foreach (BlockmapNode n in GetNodes(new Vector2Int(x, y)))
-                    {
-                        foreach (Entity e in n.Entities) entities.Add(e);
-                    }
-                }
-            }
-            return entities;
+            return GetNodesInUpdateArea(area).SelectMany(n => n.Entities).ToHashSet();
         }
 
         /// <summary>
@@ -1045,47 +1045,11 @@ namespace BlockmapFramework
         #region Navmesh
 
         /// <summary>
-        /// Updates the navmesh for the given area by recalculating all transitions originating from them.
+        /// Updates the navmesh on and directly next to the given area. If area is null, the full navmesh is updated.
         /// </summary>
         public void UpdateNavmesh(Parcel area)
         {
-            // Get nodes to update
-            List<BlockmapNode> navmeshUpdateNodes = new List<BlockmapNode>();
-            if (area == null) navmeshUpdateNodes = GetAllNodes();
-            else
-            {
-                for (int x = area.Position.x - 1; x < area.Position.x + area.Dimensions.x + 1; x++)
-                {
-                    for (int y = area.Position.y - 1; y < area.Position.y + area.Dimensions.y + 1; y++)
-                    {
-                        if (!IsInWorld(new Vector2Int(x, y))) continue;
-                        navmeshUpdateNodes.AddRange(GetNodes(new Vector2Int(x, y)));
-                    }
-                }
-            }
-
-            Profiler.Begin("Recalculate Passability");
-            foreach (BlockmapNode node in navmeshUpdateNodes) node.RecalculatePassability();
-            Profiler.End("Recalculate Passability");
-
-            foreach (BlockmapNode node in navmeshUpdateNodes) node.ResetTransitions();
-
-            Profiler.Begin("Straight Transitions");
-            foreach (BlockmapNode node in navmeshUpdateNodes) node.SetStraightAdjacentTransitions();
-            Profiler.End("Straight Transitions");
-
-            Profiler.Begin("Diagonal Transitions");
-            foreach (BlockmapNode node in navmeshUpdateNodes) node.SetDiagonalAdjacentTransitions();
-            Profiler.End("Diagonal Transitions");
-
-            Profiler.Begin("Hop Transitions");
-            foreach (BlockmapNode node in navmeshUpdateNodes) node.SetHopTransitions();
-            Profiler.End("Hop Transitions");
-
-            Profiler.Begin("Climb Transitions");
-            foreach (BlockmapNode node in navmeshUpdateNodes) node.SetClimbTransitions();
-            Profiler.End("Climb Transitions");
-
+            Navmesh.Update(GetNodesInUpdateArea(area));
             UpdateNavmeshDisplay();
         }
         /// <summary>
@@ -1096,7 +1060,6 @@ namespace BlockmapFramework
             Vector3Int dimensions = entity.GetTranslatedDimensions();
             UpdateNavmesh(new Parcel(entity.OriginNode.WorldCoordinates, new Vector2Int(dimensions.x, dimensions.z)));
         }
-        public void GenerateFullNavmesh() => UpdateNavmesh(area: null);
 
         #endregion
 

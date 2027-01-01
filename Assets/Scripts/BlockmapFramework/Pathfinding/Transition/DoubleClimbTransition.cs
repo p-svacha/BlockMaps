@@ -10,6 +10,7 @@ namespace BlockmapFramework
     /// </summary>
     public class DoubleClimbTransition : Transition
     {
+        // Both ordered so the lowest comes first
         public List<IClimbable> ClimbUp { get; private set; }
         public List<IClimbable> ClimbDown { get; private set; }
 

@@ -128,10 +128,6 @@ namespace BlockmapFramework
         /// </summary>
         public ChunkMesh Mesh { get; private set; }
 
-        // Cache
-        private Dictionary<Direction, List<IClimbable>> ClimbUpCache = new Dictionary<Direction, List<IClimbable>>();
-
-
         #region Initialize
 
         /// <summary>
@@ -220,19 +216,7 @@ namespace BlockmapFramework
 
         #endregion
 
-        #region Navmesh Transitions
-        //
-        // ************* TRANSITIONS *************
-        // 
-        // When the navmesh of an area gets updated, a specific order needs to be followed.
-        // Each step needs to be executed for ALL affected nodes before the next step can be executed for ALL affected nodes:
-        // 1. RecalcuatePassability()
-        // 2. ResetTransitions()
-        // 3. SetStraightAdjacentTransitions()
-        // 4. SetDiagonalAdjacentTransitions()
-        // 5. SetClimbTransitions()
-
-
+        #region Navmesh
 
         /// <summary>
         /// Returns the cheapest transition for the given entity to get from this node to the specified target node.
@@ -255,20 +239,19 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Clears all transitions of this node.
+        /// Clears all transitions of this node. Only called by the navmesh.
         /// </summary>
         public void ResetTransitions()
         {
             Transitions.Clear();
             TransitionsByTarget.Clear();
             WalkTransitions.Clear();
-            ClimbUpCache.Clear();
         }
 
         /// <summary>
-        /// All transitions should be added through this function.
+        /// Adds a transition starting on this node. Only called by the navmesh.
         /// </summary>
-        private void AddTransition(Transition t, bool isWalkTransition)
+        public void AddTransition(Transition t, bool isWalkTransition)
         {
             Transitions.Add(t);
             if (TransitionsByTarget.ContainsKey(t.To)) TransitionsByTarget[t.To].Add(t);
@@ -406,358 +389,9 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Updates the straight neighbours by applying the general rule:
-        /// If there is an adjacent passable node in the direction with matching heights, connect it as a neighbour.
-        /// </summary>
-        public void SetStraightAdjacentTransitions()
-        {
-            if (!IsPassable()) return;
-            SetStraightAdjacentTransition(Direction.N);
-            SetStraightAdjacentTransition(Direction.E);
-            SetStraightAdjacentTransition(Direction.S);
-            SetStraightAdjacentTransition(Direction.W);
-        }
-        /// <summary>
-        /// Sets transitions to nodes that are adjacent in the directions N,E,S,W by checking if they connect seamlessly.
-        /// </summary>
-        private void SetStraightAdjacentTransition(Direction dir)
-        {
-            Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
-            List<BlockmapNode> adjNodes = World.GetAdjacentNodes(WorldCoordinates, dir);
-            foreach (BlockmapNode adjNode in adjNodes)
-            {
-                if (!adjNode.IsPassable()) continue;
-
-                // If the way is blocked, the only way through is an interactable entity that can free it
-                Comp_Interactable interactable = null;
-                int neededState = -1;
-                if (!IsPassable(dir) || !adjNode.IsPassable(oppositeDir))
-                {
-                    interactable = GetBlockingInteractable(adjNode, dir, out neededState);
-                    if (interactable == null) continue;
-                }
-
-                if (ShouldConnectToNodeDirectly(adjNode, dir)) // Connect to node directly
-                {
-                    int maxHeight = Mathf.Min(FreeHeadSpace[dir], adjNode.FreeHeadSpace[oppositeDir]);
-                    if (maxHeight <= 0) continue; // Something else is in the way too
-
-                    if (interactable != null) AddTransition(new InteractTransition(this, adjNode, dir, maxHeight, interactable, neededState), isWalkTransition: false);
-                    else AddTransition(new AdjacentWalkTransition(this, adjNode, dir, maxHeight), isWalkTransition: true);
-                }
-            }
-        }
-        /// <summary>
-        /// Returns the interactable entity (like a closed door) that is the only thing blocking the way to the given node (that is adjacent in the given direction), and the state it needs to be in so that the way is free.
-        /// <br/>Null if there is none or if something else blocks the way too.
-        /// </summary>
-        private Comp_Interactable GetBlockingInteractable(BlockmapNode adjNode, Direction dir, out int neededState)
-        {
-            Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
-            foreach (Entity e in Entities.Concat(adjNode.Entities))
-            {
-                if (e.Interactable == null) continue;
-
-                neededState = e.States.GetStateWithFreeWay(this, adjNode, dir);
-                if (neededState == -1) continue;
-                if (IsSideBlocked(dir, ignoredEntity: e) || adjNode.IsSideBlocked(oppositeDir, ignoredEntity: e)) continue;
-
-                return e.Interactable;
-            }
-
-            neededState = -1;
-            return null;
-        }
-        /// <summary>
         /// Returns if this node should be directly connected to the given node (that is adjacent in the given direction)
         /// </summary>
-        protected virtual bool ShouldConnectToNodeDirectly(BlockmapNode adjNode, Direction dir)
-        {
-            if (!World.DoAdjacentHeightsMatch(this, adjNode, dir)) return false;
-            return true;
-        }
-
-        /// <summary>
-        /// Updates diagonal neighbours by applying the genereal rule:
-        /// If the path N>E results in the same node as E>N, then connect NE to that node
-        /// </summary>
-        public void SetDiagonalAdjacentTransitions()
-        {
-            if (!IsPassable()) return;
-            SetDiagonalAdjacentTransition(Direction.NE);
-            SetDiagonalAdjacentTransition(Direction.NW);
-            SetDiagonalAdjacentTransition(Direction.SE);
-            SetDiagonalAdjacentTransition(Direction.SW);
-        }
-        private void SetDiagonalAdjacentTransition(Direction dir)
-        {
-            if (!IsPassable(dir)) return;
-
-            Direction preDirection = HelperFunctions.GetPreviousDirection8(dir);
-            Direction postDirection = HelperFunctions.GetNextDirection8(dir);
-            BlockmapNode sideConnectedNodePre = WalkTransitions.ContainsKey(preDirection) ? WalkTransitions[preDirection].To : null;
-            BlockmapNode sideConnectedNodePost = WalkTransitions.ContainsKey(postDirection) ? WalkTransitions[postDirection].To : null;
-
-            if (sideConnectedNodePre == null) return;
-            if (sideConnectedNodePost == null) return;
-            Direction sideConnectedNodePreDir = HelperFunctions.GetMirroredCorner(dir, preDirection);
-            Direction sideConnectedNodeostDir = HelperFunctions.GetMirroredCorner(dir, postDirection);
-            if (!sideConnectedNodePre.IsPassable(sideConnectedNodePreDir)) return;
-            if (!sideConnectedNodePost.IsPassable(sideConnectedNodeostDir)) return;
-
-            // Check if the path N>E results in the same node as E>N - prerequisite to connect diagonal nodes (N & E are examples)
-            if (sideConnectedNodePre.WalkTransitions.ContainsKey(postDirection) && sideConnectedNodePost.WalkTransitions.ContainsKey(preDirection) &&
-                sideConnectedNodePre.WalkTransitions[postDirection].To == sideConnectedNodePost.WalkTransitions[preDirection].To)
-            {
-                // We have a target node
-                BlockmapNode targetNode = sideConnectedNodePre.WalkTransitions[postDirection].To;
-                bool canConnect = true;
-
-                // Check if the target node is passable in all relevant directions
-                if (!targetNode.IsPassable(HelperFunctions.GetOppositeDirection(preDirection))) canConnect = false;
-                if (!targetNode.IsPassable(HelperFunctions.GetOppositeDirection(postDirection))) canConnect = false;
-                if (!targetNode.IsPassable(HelperFunctions.GetOppositeDirection(dir))) canConnect = false;
-
-                // Check maximum headspace on the 2 adjacent cells between From and To
-                int sideConnectedNodePreHeadspace = sideConnectedNodePre.FreeHeadSpace[sideConnectedNodePreDir];
-                int sideConnectedNodePostHeadspace = sideConnectedNodePost.FreeHeadSpace[sideConnectedNodeostDir];
-
-                int maxAllowedHeight = Mathf.Min(FreeHeadSpace[dir], targetNode.FreeHeadSpace[HelperFunctions.GetOppositeDirection(dir)], sideConnectedNodePreHeadspace, sideConnectedNodePostHeadspace);
-
-                if (canConnect)
-                {
-                    AdjacentWalkTransition t = new AdjacentWalkTransition(this, targetNode, dir, maxAllowedHeight);
-                    AddTransition(t, isWalkTransition: true);
-                }
-            }
-        }
-
-        public void SetHopTransitions()
-        {
-            if (!IsPassable()) return;
-            SetHopTransition(Direction.N);
-            SetHopTransition(Direction.E);
-            SetHopTransition(Direction.S);
-            SetHopTransition(Direction.W);
-        }
-        private void SetHopTransition(Direction dir)
-        {
-            Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
-            List<BlockmapNode> adjNodes = World.GetAdjacentNodes(WorldCoordinates, dir);
-            foreach (BlockmapNode adjNode in adjNodes)
-            {
-                if (!adjNode.IsPassable()) continue;
-
-                for (int i = 1; i < Comp_Movement.MaxEntityHeight; i++)
-                {
-                    if (ShouldCreateHopTransition(adjNode, dir, i, out HopTransition t))
-                    {
-                        AddTransition(t, isWalkTransition: false);
-                    }
-                }
-            }
-        }
-        private bool ShouldCreateHopTransition(BlockmapNode to, Direction dir, int entityHeight, out HopTransition t)
-        {
-            t = null;
-            if (WalkTransitions.Any(x => x.Value.To == to)) return false; // Can already walk there
-
-            Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
-            int hopStartAltitude = GetMinAltitude(dir); // The altitude where the character takes off
-            int hopEndAltitude = to.GetMinAltitude(oppositeDir); // The altitude where character lands
-
-            // Calculate the altitude the entity needs to reach to hop over all obstacles between the nodes for the given entity height
-            int baseHopTopAltitudeThis = GetMaxAltitude(dir);
-            int baseHopTopAltitudeAdj = to.GetMaxAltitude(oppositeDir);
-            int hopTopAltitude = Mathf.Max(baseHopTopAltitudeThis, baseHopTopAltitudeAdj);
-
-            bool checkIfAltitudeBlocked = true;
-            while(checkIfAltitudeBlocked)
-            {
-                bool isBlocked = false;
-                for(int i = 0; i < entityHeight; i++)
-                {
-                    int altitudeToCheck = hopTopAltitude + i;
-                    bool isAltitudeBlocked = World.IsBlocked(new Vector3Int(WorldCoordinates.x, altitudeToCheck, WorldCoordinates.y), dir) || World.IsBlocked(new Vector3Int(to.WorldCoordinates.x, altitudeToCheck, to.WorldCoordinates.y), oppositeDir);
-                    if(isAltitudeBlocked)
-                    {
-                        isBlocked = true;
-                        break;
-                    }
-                }
-
-                if (isBlocked)
-                {
-                    hopTopAltitude++;
-
-                    if (hopTopAltitude - hopStartAltitude > HopTransition.MaxHopUpDistance) return false; // Hop up would be greater than the max allowed height
-                    if (hopTopAltitude - hopEndAltitude > HopTransition.MaxHopDownDistance) return false; // Hop down would be greater than the max allowed height
-                }
-                else checkIfAltitudeBlocked = false;
-            }
-
-            // Calculate the max height an entity can have to take this transition
-            int maxAllowedEntityHeight = Comp_Movement.MaxEntityHeight;
-            for(int i = 1; i < Comp_Movement.MaxEntityHeight + 1; i++)
-            {
-                int altitudeToCheck = hopTopAltitude + i;
-                bool isBlocked = World.IsBlocked(new Vector3Int(WorldCoordinates.x, altitudeToCheck, WorldCoordinates.y), dir) || World.IsBlocked(new Vector3Int(to.WorldCoordinates.x, altitudeToCheck, to.WorldCoordinates.y), oppositeDir);
-                if(isBlocked)
-                {
-                    maxAllowedEntityHeight = i;
-                    break;
-                }
-            }
-
-            // Calculate up and down distances of the transition
-            int hopUpDistance = hopTopAltitude - hopStartAltitude;
-            int hopDownDistance = hopTopAltitude - hopEndAltitude;
-
-            if (hopUpDistance > HopTransition.MaxHopUpDistance) return false; // Hop up would be greater than the max allowed height
-            if (hopDownDistance > HopTransition.MaxHopDownDistance) return false; // Hop down would be greater than the max allowed height
-
-            // Nodes above also limit the height, since the entity is above both nodes at the top of the hop
-            maxAllowedEntityHeight = Mathf.Min(maxAllowedEntityHeight, FreeHeadSpace[Direction.None] - hopUpDistance, to.FreeHeadSpace[Direction.None] - hopDownDistance);
-            if (maxAllowedEntityHeight < entityHeight) return false; // not enough space for the hop
-
-            t = new HopTransition(this, to, dir, maxAllowedEntityHeight, hopUpDistance, hopDownDistance);
-            return true;
-        }
-
-        public void SetClimbTransitions()
-        {
-            if (!IsPassable()) return;
-            SetClimbTransition(Direction.N);
-            SetClimbTransition(Direction.E);
-            SetClimbTransition(Direction.S);
-            SetClimbTransition(Direction.W);
-        }
-        private void SetClimbTransition(Direction dir)
-        {
-            if (!IsFlat(dir)) return;
-
-            List<BlockmapNode> adjNodes = World.GetAdjacentNodes(WorldCoordinates, dir);
-            foreach (BlockmapNode adjNode in adjNodes)
-            {
-                if (!adjNode.IsPassable()) continue;
-                if (!adjNode.IsFlat(HelperFunctions.GetOppositeDirection(dir))) continue;
-
-                if (ShouldCreateSingleClimbTransition(adjNode, dir, out List<IClimbable> climbList, out int maxHeightSingle))
-                {
-                    SingleClimbTransition t = new SingleClimbTransition(this, adjNode, dir, climbList, maxHeightSingle);
-                    AddTransition(t, isWalkTransition: false);
-                }
-                else if(ShouldCreateDoubleClimbTransition(adjNode, dir, out List<IClimbable> climpUp, out List<IClimbable> climbDown, out int maxHeightDouble))
-                {
-                    DoubleClimbTransition t = new DoubleClimbTransition(this, adjNode, dir, climpUp, climbDown, maxHeightDouble);
-                    AddTransition(t, isWalkTransition: false);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Returns if SingleClimbTransition should be created between a particular node and another node that is adjacent and higher.
-        /// </summary>
-        private bool ShouldCreateSingleClimbTransition(BlockmapNode to, Direction dir, out List<IClimbable> climb, out int maxTransitionHeight)
-        {
-            climb = new List<IClimbable>();
-            maxTransitionHeight = 0;
-
-            // Calculate some important values
-            Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
-            int fromAltitude = GetMinAltitude(dir);
-            int toAltitude = to.GetMaxAltitude(oppositeDir);
-            int climbHeight = toAltitude - fromAltitude;
-
-            if (climbHeight > 0)
-            {
-                if (FreeHeadSpace[Direction.None] <= climbHeight) return false; // A node above is blocking the climb
-
-                climb = GetClimbUp(dir);
-
-                int climbTopAltitude = toAltitude;
-                int freeHeadspaceFrom = World.GetFreeHeadspace(new Vector3Int(WorldCoordinates.x, climbTopAltitude, WorldCoordinates.y)).Where(x => x.Key == Direction.None || x.Key == dir).Min(x => x.Value);
-                int freeHeadSpaceTo = to.FreeHeadSpace[oppositeDir];
-                maxTransitionHeight = Mathf.Min(freeHeadspaceFrom, freeHeadSpaceTo);
-
-                return climb.Count == Mathf.Abs(climbHeight);
-            }
-            if (climbHeight < 0)
-            {
-                if (to.FreeHeadSpace[Direction.None] <= Mathf.Abs(climbHeight)) return false; // A node above is blocking the climb
-
-                climb = to.GetClimbUp(oppositeDir);
-                climb.Reverse();
-
-                int climbTopAltitude = fromAltitude;
-                int freeHeadspaceFrom = FreeHeadSpace[dir];
-                int freeHeadSpaceTo = World.GetFreeHeadspace(new Vector3Int(to.WorldCoordinates.x, climbTopAltitude, to.WorldCoordinates.y)).Where(x => x.Key == Direction.None || x.Key == oppositeDir).Min(x => x.Value);
-                maxTransitionHeight = Mathf.Min(freeHeadspaceFrom, freeHeadSpaceTo);
-
-                return climb.Count == Mathf.Abs(climbHeight);
-            }
-            return false;
-        }
-
-        private bool ShouldCreateDoubleClimbTransition(BlockmapNode to, Direction dir, out List<IClimbable> climbUp, out List<IClimbable> climbDown, out int maxTransitionHeight)
-        {
-            climbUp = new List<IClimbable>();
-            climbDown = new List<IClimbable>();
-            maxTransitionHeight = 0;
-
-            // Calculate some important values
-            Direction oppositeDir = HelperFunctions.GetOppositeDirection(dir);
-            int fromAltitude = GetMinAltitude(dir);
-            int toAltitude = to.GetMaxAltitude(oppositeDir);
-
-            climbUp = GetClimbUp(dir);
-            climbDown = to.GetClimbUp(oppositeDir);
-            climbDown.Reverse();
-
-            int climbTopAltitude = fromAltitude + climbUp.Count;
-            int freeHeadSpaceClimbUp = World.GetFreeHeadspace(new Vector3Int(WorldCoordinates.x, climbTopAltitude, WorldCoordinates.y))[dir];
-            int freeHeadSpaceClimbDown = World.GetFreeHeadspace(new Vector3Int(to.WorldCoordinates.x, climbTopAltitude, to.WorldCoordinates.y))[oppositeDir];
-            maxTransitionHeight = Mathf.Min(freeHeadSpaceClimbUp, freeHeadSpaceClimbDown);
-
-            if (climbUp.Count == 0 || climbDown.Count == 0) return false; // climb up and down doesn't match up
-            if (maxTransitionHeight < 1) return false; // not enough headspace
-
-            return (fromAltitude + climbUp.Count - climbDown.Count) == toAltitude;
-        }
-
-        /// <summary>
-        /// Returns the whole climb when trying to climb up from this node in a given side direction as an IClimbable-List, where each element represents the climbable for one altitude level.
-        /// </summary>
-        private List<IClimbable> GetClimbUp(Direction dir)
-        {
-            // Cache
-            if (ClimbUpCache.TryGetValue(dir, out List<IClimbable> cachedClimb)) return cachedClimb;
-
-            // Validation
-            if (!HelperFunctions.GetSides().Contains(dir)) throw new System.Exception("A climb can only happen in a side direction (N/E/S/W)");
-
-            // Set some important values
-            List<IClimbable> climb = new List<IClimbable>();
-            int currentAltitude = GetMinAltitude(dir);
-
-            IClimbable nextClimbingPiece = World.GetClimbable(new Vector3Int(WorldCoordinates.x, currentAltitude, WorldCoordinates.y), dir);
-            while(nextClimbingPiece != null)
-            {
-                if (!nextClimbingPiece.IsClimbable)
-                {
-                    climb = new List<IClimbable>();
-                    ClimbUpCache.Add(dir, climb);
-                    return climb; // No climb possible because of unclimbable piece
-                }
-                climb.Add(nextClimbingPiece);
-                currentAltitude++;
-
-                nextClimbingPiece = World.GetClimbable(new Vector3Int(WorldCoordinates.x, currentAltitude, WorldCoordinates.y), dir);
-            }
-
-            ClimbUpCache.Add(dir, climb);
-            return climb;
-        }
+        public virtual bool ShouldConnectToNodeDirectly(BlockmapNode adjNode, Direction dir) => World.DoAdjacentHeightsMatch(this, adjNode, dir);
 
         #endregion
 
@@ -1177,7 +811,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns if there is an entity, fence or wall directly blocking this side of the node.
         /// </summary>
-        private bool IsSideBlocked(Direction side, Entity ignoredEntity = null)
+        public bool IsSideBlocked(Direction side, Entity ignoredEntity = null)
         {
             // Entities
             if (IsBlockedByEntity(side, ignoredEntity)) return true;
