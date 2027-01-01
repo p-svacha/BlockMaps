@@ -19,19 +19,19 @@ namespace CaptureTheFlag
         public Entity Target { get; private set; }
 
         /// <summary>
-        /// The node the player chose for this ability. Needs to be set before performing it if NeedsChosenNode is true. The cost can depend on it.
+        /// The node, entity or wall the player chose for this ability. Needs to be set before performing it if NeedsChoice is true. The cost can depend on it.
         /// </summary>
-        public BlockmapNode ChosenNode
+        public IVisionTarget Choice
         {
-            get => chosenNode;
+            get => choice;
             set
             {
-                chosenNode = value;
+                choice = value;
                 UpdateCost();
             }
         }
-        private BlockmapNode chosenNode;
-        public bool NeedsChosenNode => Def.Ability.GetChoosableNodes(Character, Target, onlyVisible: true) != null;
+        private IVisionTarget choice;
+        public bool NeedsChoice => GetChoices(onlyVisible: true) != null;
 
         public string Label { get; private set; }
         public string Description { get; private set; }
@@ -43,7 +43,7 @@ namespace CaptureTheFlag
         private BlockmapNode targetNode;
         public override BlockmapNode TargetNode => targetNode;
 
-        public Action_UseAbility(CtfCharacter c, AbilityDef def, Entity target) : base(c, def.Ability.GetCost(c, target, chosenNode: null))
+        public Action_UseAbility(CtfCharacter c, AbilityDef def, Entity target) : base(c, def.Ability.GetCost(c, target, choice: null))
         {
             Def = def;
             Target = target;
@@ -56,9 +56,14 @@ namespace CaptureTheFlag
 
         private void UpdateCost()
         {
-            Cost = Def.Ability.GetCost(Character, Target, ChosenNode);
-            energyCost = Def.Ability.GetEnergyCost(Character, Target, ChosenNode);
+            Cost = Def.Ability.GetCost(Character, Target, Choice);
+            energyCost = Def.Ability.GetEnergyCost(Character, Target, Choice);
         }
+
+        /// <summary>
+        /// Returns everything that can be chosen right now, see Ability.GetChoices().
+        /// </summary>
+        public HashSet<IVisionTarget> GetChoices(bool onlyVisible) => Def.Ability.GetChoices(Character, Target, onlyVisible);
 
         public override string GetUnavailableReason()
         {
@@ -83,7 +88,7 @@ namespace CaptureTheFlag
         protected override void OnStartPerform()
         {
             Character.StartCooldown(Def);
-            Def.Ability.Perform(Character, Target, ChosenNode, callback: EndAction);
+            Def.Ability.Perform(Character, Target, Choice, callback: EndAction);
         }
 
         public override void DoPause() => Def.Ability.Pause(Character);

@@ -64,7 +64,7 @@ namespace CaptureTheFlag
         private CtfCharacter LastNodePreviewCharacter; // Set while the shown preview is the one from a hovered node
         private bool IsVisionPreviewEnabled; // With the button
         public bool IsPreviewingVision => IsVisionPreviewEnabled || Input.GetKey(KeyCode.LeftAlt);
-        private AbilityTargeting Targeting; // Only set while the player is choosing a node for an ability
+        private AbilityTargeting Targeting; // Only set while the player is choosing something for an ability
         public Action_UseAbility TargetingAction => Targeting?.Action;
         private HashSet<BlockmapNode> HighlightedNodes = new();
 
@@ -559,7 +559,7 @@ namespace CaptureTheFlag
             foreach (CtfCharacter c in player.Characters.Where(c => c.NeedsToRespawn))
             {
                 BlockmapNode node = ChooseRandomly(c, () => player.GetRespawnNodes(c).RandomElement());
-                new Action_UseAbility(c, AbilityDefOf.Respawn, target: null) { ChosenNode = node }.Perform();
+                new Action_UseAbility(c, AbilityDefOf.Respawn, target: null) { Choice = node }.Perform();
             }
         }
 
@@ -1067,7 +1067,7 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Gets called every frame instead of the default inputs while the player is choosing a node for an ability.
+        /// Gets called every frame instead of the default inputs while the player is choosing something for an ability.
         /// </summary>
         private void UpdateTargeting()
         {
@@ -1247,13 +1247,13 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Performs an ability of the local player. If it needs a node, the player has to choose one first.
+        /// Performs an ability of the local player. If something in the world needs to be chosen for it, the player has to do that first.
         /// </summary>
         public void UseAbility(Action_UseAbility action)
         {
             if (Targeting != null) CancelTargeting();
 
-            if (action.NeedsChosenNode) StartTargeting(action);
+            if (action.NeedsChoice) StartTargeting(action);
             else PerformPlayerAction(action);
         }
 
@@ -1274,15 +1274,16 @@ namespace CaptureTheFlag
             HoveredPath = null;
             PathPreview.gameObject.SetActive(false);
             UnhighlightNodes();
-            HighlightNodes(new HashSet<BlockmapNode>(Targeting.ChoosableNodes), MultiOverlayColor.Yellow);
+            HighlightNodes(Targeting.Choices.OfType<BlockmapNode>().ToHashSet(), MultiOverlayColor.Yellow);
 
             // Without a position of the character, the nodes can be anywhere, so show the closest one
-            if (!action.Character.IsInWorld) World.Camera.PanTo(0.5f, Targeting.ChoosableNodes.Select(n => n.MeshCenterWorldPosition).OrderBy(p => Vector3.Distance(p, World.Camera.CurrentPosition)).First());
+            if (!action.Character.IsInWorld) World.Camera.PanTo(0.5f, Targeting.Choices.OfType<BlockmapNode>().Select(n => n.MeshCenterWorldPosition).OrderBy(p => Vector3.Distance(p, World.Camera.CurrentPosition)).First());
         }
         private void ConfirmTargeting()
         {
             Action_UseAbility action = Targeting.Action;
             if (!action.CanPerformNow()) return;
+            if (!action.GetChoices(onlyVisible: true).Contains(action.Choice)) return; // Another character can have changed something in the meantime
 
             StopTargeting();
             UnhighlightNodes();
@@ -1290,7 +1291,7 @@ namespace CaptureTheFlag
         }
         private void CancelTargeting()
         {
-            Targeting.Action.ChosenNode = null;
+            Targeting.Action.Choice = null;
             StopTargeting();
             HighlightPossibleMoves();
         }

@@ -13,11 +13,11 @@ namespace CaptureTheFlag
     {
         public override List<Entity> GetTargets(CtfCharacter character) => new List<Entity>() { null };
 
-        public override HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target, bool onlyVisible) => character.Owner.GetRespawnNodes(character).ToHashSet();
+        public override HashSet<IVisionTarget> GetChoices(CtfCharacter character, Entity target, bool onlyVisible) => character.Owner.GetRespawnNodes(character).ToHashSet<IVisionTarget>();
 
-        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
-            character.Respawn(chosenNode);
+            character.Respawn((BlockmapNode)choice);
             callback();
         }
     }

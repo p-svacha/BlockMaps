@@ -301,7 +301,7 @@ namespace CaptureTheFlag.AI
             const int NUM_CANDIDATES = 5;
             Action_UseAbility action = Character.GetAbility(AbilityDefOf.Respawn);
             List<BlockmapNode> respawnNodes = Player.GetRespawnNodes(Character);
-            action.ChosenNode = GetNodeFurthestFromOthers(Enumerable.Range(0, NUM_CANDIDATES).Select(x => respawnNodes.RandomElement()).ToList());
+            action.Choice = GetNodeFurthestFromOthers(Enumerable.Range(0, NUM_CANDIDATES).Select(x => respawnNodes.RandomElement()).ToList());
             return action;
         }
 

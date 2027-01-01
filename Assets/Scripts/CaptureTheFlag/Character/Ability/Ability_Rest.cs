@@ -14,10 +14,10 @@ namespace CaptureTheFlag
 
         public override string GetUnavailableReason(CtfCharacter character, Entity target) => character.Energy >= character.MaxEnergy ? "Energy is already full" : null;
 
-        public override float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => character.MaxActionPoints;
-        public override float GetEnergyCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => -Mathf.Min(character.EnergyRegeneration, character.MaxEnergy - character.Energy);
+        public override float GetCost(CtfCharacter character, Entity target, IVisionTarget choice) => character.MaxActionPoints;
+        public override float GetEnergyCost(CtfCharacter character, Entity target, IVisionTarget choice) => -Mathf.Min(character.EnergyRegeneration, character.MaxEnergy - character.Energy);
 
-        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
             callback(); // Everything happens through the cost
         }

@@ -10,6 +10,11 @@ namespace BlockmapFramework
     public interface IVisionTarget
     {
         /// <summary>
+        /// Unique among all objects of the same type (nodes, entities or walls).
+        /// </summary>
+        public int Id { get; }
+
+        /// <summary>
         /// True if this object doesn't exist anymore. Some actors may not know that yet.
         /// </summary>
         public bool IsRemoved { get; }

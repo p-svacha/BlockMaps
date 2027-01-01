@@ -1,3 +1,4 @@
+using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,7 +66,7 @@ namespace CaptureTheFlag.UI
             else if (ability.Match.HoveredAction == ability) ability.Match.HoveredAction = null;
 
             if (ability.Target == null || (isHovered && !ability.Target.IsInWorld)) return; // Held items are not in the world
-            ability.Target.World.SetHighlighted(ability.Target, isHovered);
+            ability.Target.World.SetHighlighted(ability.Target, isHovered ? HighlightType.Strong : HighlightType.None);
         }
     }
 }

@@ -35,19 +35,22 @@ namespace CaptureTheFlag
             return $"Use {target.LabelCapWord}";
         }
         public override Sprite GetIcon(CtfCharacter character, Entity target) => IsConsumable(target) ? Def.UiSprite : target.UiSprite;
-        public override float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode) => ((CtfItem)target).ItemComp.UseCost / character.InteractionAptitude;
+        public override float GetCost(CtfCharacter character, Entity target, IVisionTarget choice) => ((CtfItem)target).ItemComp.UseCost / character.InteractionAptitude;
         public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => ((CtfItem)target).Category.RequiredInteraction;
 
         private bool IsConsumable(Entity item) => ((CtfItem)item).Category == ItemCategoryDefOf.Consumable;
         private EntityDef GetPlacedEntity(Entity item) => ((CtfItem)item).ItemComp.PlacedEntity;
 
+        public override HashSet<IVisionTarget> GetChoices(CtfCharacter character, Entity target, bool onlyVisible)
+        {
+            return GetPlacedEntity(target) == null ? null : GetNodesInPlaceRange(character, onlyVisible).ToHashSet<IVisionTarget>();
+        }
+
         /// <summary>
         /// Returns all nodes close to the character.
         /// </summary>
-        public override HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target, bool onlyVisible)
+        private HashSet<BlockmapNode> GetNodesInPlaceRange(CtfCharacter character, bool onlyVisible)
         {
-            if (GetPlacedEntity(target) == null) return null;
-
             HashSet<BlockmapNode> nodes = new HashSet<BlockmapNode>();
             for (int x = -PLACE_RANGE; x <= PLACE_RANGE; x++)
             {
@@ -72,16 +75,16 @@ namespace CaptureTheFlag
                 Def = GetPlacedEntity(target),
                 Actor = character.Actor,
                 PositionProperties = position,
-                AllowedNodes = GetChoosableNodes(character, target, onlyVisible),
+                AllowedNodes = GetNodesInPlaceRange(character, onlyVisible),
             };
         }
 
-        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
             ((CtfItem)target).TriggerUseEffect(character);
             character.World.RemoveEntity(target, updateWorld: true);
 
-            if (GetPlacedEntity(target) != null) PlaceEntity(character, target, chosenNode);
+            if (GetPlacedEntity(target) != null) PlaceEntity(character, target, (BlockmapNode)choice);
             callback();
         }
 

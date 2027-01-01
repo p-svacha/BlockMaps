@@ -9,7 +9,7 @@ namespace CaptureTheFlag
     {
         public override List<Entity> GetTargets(CtfCharacter character) => new List<Entity>() { null };
 
-        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
             character.AddModifier(ModifierDefOf.Jailed, CtfMatch.JAIL_TIME);
             callback();

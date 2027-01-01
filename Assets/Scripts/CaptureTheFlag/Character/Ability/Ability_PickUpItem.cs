@@ -16,7 +16,7 @@ namespace CaptureTheFlag
         public override string GetLabel(CtfCharacter character, Entity target) => $"Pick up {target.LabelCapWord}";
         public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => SkillValues.INTERACTION_ITEM_SLOT[((CtfItem)target).Slot];
 
-        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
             character.World.AddToInventory(target, character, updateWorld: false);
             callback();

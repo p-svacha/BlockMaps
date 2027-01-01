@@ -25,11 +25,11 @@ namespace CaptureTheFlag
 
         public override string GetLabel(CtfCharacter character, Entity target) => $"Throw {target.LabelCapWord}";
 
-        public override float GetCost(CtfCharacter character, Entity target, BlockmapNode chosenNode)
+        public override float GetCost(CtfCharacter character, Entity target, IVisionTarget choice)
         {
-            if (chosenNode == null) return COST_PER_TILE * MIN_COST_RATIO / character.ThrowingAptitude;
+            if (choice == null) return COST_PER_TILE * MIN_COST_RATIO / character.ThrowingAptitude;
 
-            Vector3 offset = chosenNode.MeshCenterWorldPosition - character.OriginNode.MeshCenterWorldPosition;
+            Vector3 offset = ((BlockmapNode)choice).MeshCenterWorldPosition - character.OriginNode.MeshCenterWorldPosition;
             float flatCost = new Vector2(offset.x, offset.z).magnitude * COST_PER_TILE;
             float altitudeCost = offset.y / World.NodeHeight * (offset.y > 0f ? COST_PER_ALTITUDE_UP : COST_PER_ALTITUDE_DOWN);
             return Mathf.Max(flatCost + altitudeCost, flatCost * MIN_COST_RATIO) / character.ThrowingAptitude;
@@ -38,12 +38,12 @@ namespace CaptureTheFlag
         /// <summary>
         /// Returns all nodes that the character can throw to with what they have left, and where the item can be picked up again.
         /// </summary>
-        public override HashSet<BlockmapNode> GetChoosableNodes(CtfCharacter character, Entity target, bool onlyVisible)
+        public override HashSet<IVisionTarget> GetChoices(CtfCharacter character, Entity target, bool onlyVisible)
         {
             float maxCost = Mathf.Min(character.ActionPoints, character.Energy);
             int maxRange = Mathf.FloorToInt(maxCost * character.ThrowingAptitude / (COST_PER_TILE * MIN_COST_RATIO));
 
-            HashSet<BlockmapNode> nodes = new HashSet<BlockmapNode>();
+            HashSet<IVisionTarget> nodes = new HashSet<IVisionTarget>();
             for (int x = -maxRange; x <= maxRange; x++)
             {
                 for (int y = -maxRange; y <= maxRange; y++)
@@ -59,10 +59,10 @@ namespace CaptureTheFlag
             return nodes;
         }
 
-        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
             Vector3 startPosition = character.WorldPosition + new Vector3(0f, character.WorldHeight, 0f);
-            character.DropItem((CtfItem)target, chosenNode);
+            character.DropItem((CtfItem)target, (BlockmapNode)choice);
             ((CtfItem)target).ShowThrow(startPosition);
             callback();
         }

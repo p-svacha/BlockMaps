@@ -187,8 +187,9 @@ namespace BlockmapFramework
         /// <summary>
         /// All entities and walls that are highlighted right now. Purely visual.
         /// </summary>
-        private HashSet<IVisionTarget> HighlightedObjects = new();
-        private ObjectModel HighlightModel = new();
+        private Dictionary<IVisionTarget, HighlightType> HighlightedObjects = new();
+        private ObjectModel WeakHighlightModel = new();
+        private ObjectModel StrongHighlightModel = new();
 
         /// <summary>
         /// The pieces of everything that was destroyed just now. Purely visual.
@@ -275,7 +276,8 @@ namespace BlockmapFramework
             BlockmapCamera.Instance.OnFacingDirectionChanged -= OnCameraFacingDirectionChanged;
             WorldObject.SetActive(false); // Destroy only takes effect at the end of the frame, but the colliders must not be hit anymore from now on
             GameObject.Destroy(WorldObject);
-            HighlightModel.Clear();
+            WeakHighlightModel.Clear();
+            StrongHighlightModel.Clear();
             foreach (ShatterEffect effect in ShatterEffects) effect.Clear();
             ShatterEffects.Clear();
         }
@@ -407,9 +409,11 @@ namespace BlockmapFramework
         /// </summary>
         private void DrawHighlight()
         {
-            HighlightModel.Clear();
-            foreach (IVisionTarget target in HighlightedObjects) HighlightModel.Add(target);
-            HighlightModel.Draw(MaterialManager.HighlightMaterial);
+            WeakHighlightModel.Clear();
+            StrongHighlightModel.Clear();
+            foreach (KeyValuePair<IVisionTarget, HighlightType> target in HighlightedObjects) (target.Value == HighlightType.Weak ? WeakHighlightModel : StrongHighlightModel).Add(target.Key);
+            WeakHighlightModel.Draw(MaterialManager.WeakHighlightMaterial);
+            StrongHighlightModel.Draw(MaterialManager.HighlightMaterial);
         }
 
         public void Tick()
@@ -2158,12 +2162,12 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Starts or stops highlighting an entity or wall, so that it stands out. Only visible while the active vision actor sees or remembers it.
+        /// Sets how much an entity or wall is highlighted, so that it stands out. Only visible while the active vision actor sees or remembers it.
         /// </summary>
-        public void SetHighlighted(IVisionTarget target, bool value)
+        public void SetHighlighted(IVisionTarget target, HighlightType type)
         {
-            if (value) HighlightedObjects.Add(target);
-            else HighlightedObjects.Remove(target);
+            if (type == HighlightType.None) HighlightedObjects.Remove(target);
+            else HighlightedObjects[target] = type;
         }
 
         /// <summary>

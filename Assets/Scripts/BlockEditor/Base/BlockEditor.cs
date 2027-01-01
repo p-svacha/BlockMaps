@@ -220,9 +220,9 @@ namespace WorldEditor
         {
             if (World == null) return;
 
-            foreach (IVisionTarget target in HighlightedObjects) World.SetHighlighted(target, false);
+            foreach (IVisionTarget target in HighlightedObjects) World.SetHighlighted(target, HighlightType.None);
             HighlightedObjects = HelperFunctions.IsMouseOverUi() ? new List<IVisionTarget>() : CurrentTool.GetHighlightedObjects();
-            foreach (IVisionTarget target in HighlightedObjects) World.SetHighlighted(target, true);
+            foreach (IVisionTarget target in HighlightedObjects) World.SetHighlighted(target, HighlightType.Strong);
         }
 
         private void UpdateHoverInfoText()

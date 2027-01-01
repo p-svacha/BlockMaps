@@ -66,6 +66,7 @@ namespace BlockmapFramework
         public static Material BlendbaleSurfaceMaterial => LoadMaterial("Materials/Special/SurfaceMaterial");
         public static Material BuildPreviewMaterial => LoadMaterial("Materials/Special/BuildPreviewMaterial");
         public static Material HighlightMaterial => LoadMaterial("Materials/Special/HighlightMaterial");
+        public static Material WeakHighlightMaterial => LoadMaterial("Materials/Special/WeakHighlightMaterial"); // Is drawn after the strong one, which wins where both overlap
 
         #region Textures
 

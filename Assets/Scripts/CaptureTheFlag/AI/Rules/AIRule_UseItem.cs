@@ -42,15 +42,15 @@ namespace CaptureTheFlag.AI
             Comp_CtfItem item = ((CtfItem)action.Target).ItemComp;
             if (item.PlacedEntity != null && item.PlacedEntity.VisionRange > 0f)
             {
-                action.ChosenNode = GetNodeForCamera(c, action);
-                reason = action.ChosenNode == null ? "there is no good place for it here" : $"we want to know who comes past {action.ChosenNode}";
-                if (action.ChosenNode == null) return false;
+                action.Choice = GetNodeForCamera(c, action);
+                reason = action.Choice == null ? "there is no good place for it here" : $"we want to know who comes past {action.Choice}";
+                if (action.Choice == null) return false;
             }
             else if (item.PlacedEntity != null)
             {
-                action.ChosenNode = GetNodeForTrap(c, action);
-                reason = action.ChosenNode == null ? "no place here is on the way of an opponent" : $"an opponent could walk over {action.ChosenNode}";
-                if (action.ChosenNode == null) return false;
+                action.Choice = GetNodeForTrap(c, action);
+                reason = action.Choice == null ? "no place here is on the way of an opponent" : $"an opponent could walk over {action.Choice}";
+                if (action.Choice == null) return false;
             }
             else if (item.GivenModifier != null && item.GivenModifier.VisibilityMode == VisibilityMode.Invisible)
             {
@@ -107,8 +107,8 @@ namespace CaptureTheFlag.AI
             NavigationPath path = isAttacker ? Pathfinder.GetPath(opponent, from, c.Character.OriginNode, knownBy: c.Player.Actor) : c.Player.GuessPath(opponent, from, goesHome: false);
             if (path == null) return null;
 
-            HashSet<BlockmapNode> choosableNodes = action.Def.Ability.GetChoosableNodes(c.Character, action.Target, onlyVisible: true);
-            List<BlockmapNode> candidates = path.Nodes.Where(n => n != from && n != path.Target && choosableNodes.Contains(n) && CanPlaceOn(c, action, n)).ToList();
+            HashSet<IVisionTarget> choices = action.GetChoices(onlyVisible: true);
+            List<BlockmapNode> candidates = path.Nodes.Where(n => n != from && n != path.Target && choices.Contains(n) && CanPlaceOn(c, action, n)).ToList();
             return candidates.Count == 0 ? null : candidates.RandomElement();
         }
 
@@ -118,7 +118,7 @@ namespace CaptureTheFlag.AI
         /// </summary>
         private BlockmapNode GetNodeForCamera(AICharacter c, Action_UseAbility action)
         {
-            HashSet<BlockmapNode> choosableNodes = action.Def.Ability.GetChoosableNodes(c.Character, action.Target, onlyVisible: true);
+            IEnumerable<BlockmapNode> choosableNodes = action.GetChoices(onlyVisible: true).Cast<BlockmapNode>();
             List<BlockmapNode> candidates = choosableNodes.Where(n => !c.Player.Territory.ContainsNode(n) || c.Player.FrontNodes.Contains(n)).ToList();
             candidates = candidates.Where(n => n.WalkTransitions.Count >= MIN_FREE_DIRECTIONS_AROUND_CAMERA && CanPlaceOn(c, action, n)).ToList();
             return candidates.Count == 0 ? null : candidates.RandomElement();

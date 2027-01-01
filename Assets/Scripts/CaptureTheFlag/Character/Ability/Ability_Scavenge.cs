@@ -19,7 +19,7 @@ namespace CaptureTheFlag
             return null;
         }
 
-        public override void Perform(CtfCharacter character, Entity target, BlockmapNode chosenNode, System.Action callback)
+        public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
             EntityDef itemDef = character.Match.ChooseRandomly(character, () => ItemDefs.GetRandomItem(ItemSlot.Carry));
             character.Match.GiveNewItem(character, itemDef);

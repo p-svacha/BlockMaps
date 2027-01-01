@@ -80,7 +80,7 @@ What works now: [[Entity Shape]]. Still open:
 - Climbability per side, or even per cell (first version: an entity can be climbed on every side it blocks)
 
 ## Procedural Entities
-- Clearly define what a procedural entity is
+- Clearly define what a procedural entity is and change implementation accordingly if needed
 	- Currently there is just the hedge
 	- I think it means any entity that with the following criteria:
 		- Has it's mesh generated at runtime
@@ -93,8 +93,6 @@ What works now: [[Entity Shape]]. Still open:
 		- The shipping container would then probably have StandaloneGenerated
 
 ## Batch-Rendered entities
-- Clean up batch rendered entities
-- They already work pretty well in general
 - Maybe one mesh per altitude level is no longer needed and we can make the same system like the wall meshes with vertex visibility for visibility and fog of war.
 	- Then we could have one mesh per chunk.
 

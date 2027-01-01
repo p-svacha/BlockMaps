@@ -10,7 +10,7 @@ An ability is something a character in [[Capture The Flag]] can do by button, li
 - Hovering a button highlights what it is used on in the world.
 - **Shared buttons**: if the same ability with the same icon can be used on several things, there is one button for all of them, like for dropping one of two items. Clicking it opens a menu to choose. Options that are not possible are grey and say why.
 - An [[Interactable]] next to the character has a button with its own name and icon, like "Open Door". It is only needed to close things, or to open one without walking through. When walking, characters open doors on their way for the same cost.
-- For some a [[Node]] has to be chosen first, like for placing an [[Item]]: the possible nodes are yellow and the hovered one is marked. Left click confirms, right click or Esc cancels.
+- For some, something in the world has to be chosen first: a [[Node]] (like for placing an [[Item]]), an [[Entity]] or a [[Wall Column]]. Everything possible is yellow and the hovered one is marked or pulses. Only what the player sees right now can be chosen. Left click confirms, right click or Esc cancels.
 - Characters that are in jail or trapped can't do anything. After jail, they can only respawn.
 
-Code: `Defs/AbilityDefs.cs` (all abilities), `Character/Ability` (what they do), `AbilityTargeting.cs` (choosing a node)
+Code: `Defs/AbilityDefs.cs` (all abilities), `Character/Ability` (what they do), `AbilityTargeting.cs` (choosing something in the world)
