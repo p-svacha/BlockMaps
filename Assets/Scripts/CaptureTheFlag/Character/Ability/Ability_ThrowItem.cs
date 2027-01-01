@@ -16,6 +16,8 @@ namespace CaptureTheFlag
         private const float COST_PER_ALTITUDE_DOWN = 0.8f; // Gets subtracted when throwing down
         private const float MIN_COST_RATIO = 0.5f; // Throwing down never costs less than this part of what it would on flat ground
 
+        private const float THROW_SPEED = 12f; // Tiles per second
+
         public override List<Entity> GetTargets(CtfCharacter character)
         {
             if (character.CarriedItem == null || character.IsHoldingOwnFlag) return new List<Entity>(); // The own flag can only be placed
@@ -61,9 +63,8 @@ namespace CaptureTheFlag
 
         public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
-            Vector3 startPosition = character.WorldPosition + new Vector3(0f, character.WorldHeight, 0f);
             character.DropItem((CtfItem)target, (BlockmapNode)choice);
-            ((CtfItem)target).ShowThrow(startPosition);
+            character.ShowThrow(target, THROW_SPEED);
             callback();
         }
     }

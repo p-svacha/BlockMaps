@@ -12,6 +12,7 @@ namespace CaptureTheFlag
     public class ItemEffect_Place : ItemEffect
     {
         private const int RANGE = 4; // Amount of tiles in all directions, also diagonally
+        private const float THROW_SPEED = 7f; // Tiles per second
 
         /// <summary>
         /// Must have CompProperties_Placeable, and can't block vision.
@@ -73,6 +74,7 @@ namespace CaptureTheFlag
             Entity entity = EntitySpawner.TrySpawnEntity(GetPlacement(character, new EntitySpawnPositionProperties_ExactlyOnNode(originNode), onlyVisible: false), inWorldGen: false, updateWorld: true);
             if (entity == null) throw new System.Exception($"{PlacedEntity.LabelCap} can't be placed on {originNode}.");
 
+            character.ShowThrow(entity, THROW_SPEED, isGrowing: true);
             callback();
         }
     }

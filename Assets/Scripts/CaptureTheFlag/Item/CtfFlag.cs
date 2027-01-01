@@ -79,7 +79,7 @@ namespace CaptureTheFlag
 
         protected override void SetMeshObjectTransform(Vector3 position, Quaternion rotation) // Stands still
         {
-            MeshObject.transform.position = GetPositionInThrow(position);
+            MeshObject.transform.position = position;
             MeshObject.transform.rotation = rotation;
         }
 

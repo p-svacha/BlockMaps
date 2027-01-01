@@ -33,6 +33,7 @@ namespace CaptureTheFlag
 
         private const int MAX_PREVIEW_TURNS = 99;
         private const int MAX_NODES_TO_MOVE_AWAY = 200; // How many nodes are searched for a free one
+        private const float THROW_ARC_HEIGHT = 0.3f; // Relative to the distance
 
         // Movement speed (only affects how fast it looks, not the cost)
         private const float MOVEMENT_SPEED = 2f;
@@ -376,6 +377,14 @@ namespace CaptureTheFlag
         public void DropItem(CtfItem item, BlockmapNode node)
         {
             World.DropFromInventory(item, node, updateWorld: true);
+        }
+
+        /// <summary>
+        /// Lets an entity that this character has just put somewhere fly there from their head. Only visual.
+        /// </summary>
+        public void ShowThrow(Entity entity, float speed, bool isGrowing = false)
+        {
+            entity.ShowFlight(OriginNode, WorldPosition + new Vector3(0f, WorldHeight, 0f), speed, THROW_ARC_HEIGHT, isGrowing);
         }
 
         #endregion

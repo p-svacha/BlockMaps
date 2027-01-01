@@ -89,6 +89,12 @@ namespace BlockmapFramework
         public List<Attachment> Attachments { get; private set; } = new();
 
         /// <summary>
+        /// Where this entity is flying at the moment. Null if it's not. Only a visual effect and not saved, start with ShowFlight().
+        /// </summary>
+        private Flight Flight;
+        private Vector3 MeshObjectScale; // Normal size of the mesh object
+
+        /// <summary>
         /// The exact world position this entity is at the moment.
         /// <br/> Equals transform.position when the entity is visible (in vision system).
         /// </summary>
@@ -385,6 +391,8 @@ namespace BlockmapFramework
                 // Reference entity in its collider
                 WorldObjectCollider ec = MeshObject.AddComponent<WorldObjectCollider>();
                 ec.Object = this;
+
+                MeshObjectScale = MeshObject.transform.localScale;
             }
 
             // Subclass hook
@@ -525,7 +533,10 @@ namespace BlockmapFramework
         /// <summary>
         /// Gets called every frame. Used to set the actual transform.position and transform.rotation of the Entity based on its WorldPosition, WorldRotation (if visible) or LastKnowPosition, LastKnownRotation (if explored).
         /// </summary>
-        public virtual void Render(float alpha) { }
+        public virtual void Render(float alpha)
+        {
+            if (Flight != null) UpdateMeshObjectTransform();
+        }
 
         /// <summary>
         /// Sets OccupiedNodes according to the current OriginNode and Dimensions of the entity. 
@@ -842,6 +853,7 @@ namespace BlockmapFramework
             if (doRender)
             {
                 MeshRenderer.enabled = true;
+                if (Flight != null) position = UpdateFlight((Vector3)position);
                 SetMeshObjectTransform((Vector3)position, (Quaternion)rotation);
             }
             else
@@ -858,6 +870,33 @@ namespace BlockmapFramework
         {
             MeshObject.transform.position = position;
             MeshObject.transform.rotation = rotation;
+        }
+
+        /// <summary>
+        /// Lets this entity fly in an arc from the given position to where it is now. Only visual, it already is there. Not for entities that can move.
+        /// <br/>Is only shown if the active vision actor sees both the node where it starts and the one where it lands, so that nobody gets to know where it came from.
+        /// </summary>
+        /// <param name="speed">In tiles per second.</param>
+        /// <param name="arcHeight">Height of the arc relative to the distance.</param>
+        /// <param name="isGrowing">If true, the entity starts small and gets to its normal size while flying.</param>
+        public void ShowFlight(BlockmapNode startNode, Vector3 startPosition, float speed, float arcHeight, bool isGrowing = false)
+        {
+            if (!IsStandaloneEntity) throw new System.Exception($"Can't show the flight of an entity that's not drawn as a standalone object. ({Label} / DefName = {Def.DefName})");
+            if (!startNode.IsVisibleBy(World.ActiveVisionActor) || !OriginNode.IsVisibleBy(World.ActiveVisionActor)) return;
+
+            Flight = new Flight(startPosition, speed, arcHeight, isGrowing);
+            UpdateMeshObjectTransform(); // So that it is never drawn at the target first
+        }
+
+        /// <summary>
+        /// Returns where this entity is on its flight to the given position, and sets its size. Ends the flight when it has arrived.
+        /// </summary>
+        private Vector3 UpdateFlight(Vector3 targetPosition)
+        {
+            Vector3 position = Flight.GetCurrentPosition(targetPosition, out float scale, out bool isFinished);
+            MeshObject.transform.localScale = MeshObjectScale * scale;
+            if (isFinished) Flight = null;
+            return position;
         }
 
         /// <summary>

@@ -39,7 +39,7 @@ namespace BlockmapFramework
         private bool IsStopRequested;
         public ClimbPhase ClimbPhase { get; set; }
         public int ClimbIndex { get; set; }
-        public int TransitionPathIndex { get; set; }
+        public float HopDistance { get; set; } // How far along the arc of the current hop
 
         // Path
         private Queue<PathStep> RemainingSteps = new(); // Without the one that the entity is currently doing

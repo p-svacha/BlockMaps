@@ -19,8 +19,8 @@ namespace BlockmapFramework
         private const float CostPerHopDownAltitude = 0.2f;
 
         // Hop path
-        private List<Vector3> HopArc;
-        private const float HopSpeedModifier = 3f; // Hopping speed along the arc, relative to the movement speed of the entity
+        private Arc HopArc;
+        private const float HopSpeedModifier = 2.5f; // Hopping speed along the arc, relative to the movement speed of the entity
 
         /// <summary>
         /// The required distance an entity must be able to hop up to use this transition.
@@ -38,7 +38,7 @@ namespace BlockmapFramework
             HopDownDistance = hopDownDistance;
 
             float arcHeight = (Mathf.Max(hopUpDistance, hopDownDistance) * World.NodeHeight);
-            HopArc = HelperFunctions.CreateArc(from.MeshCenterWorldPosition, to.MeshCenterWorldPosition, arcHeight, segments: 12);
+            HopArc = new Arc(from.MeshCenterWorldPosition, to.MeshCenterWorldPosition, arcHeight);
         }
 
         public override bool CanPass(MovingEntity entity)
@@ -60,7 +60,7 @@ namespace BlockmapFramework
 
         public override List<Vector3> GetPreviewPath()
         {
-            return HopArc;
+            return HopArc.GetPoints();
         }
 
         public override void OnTransitionStart(MovingEntity entity)
@@ -68,35 +68,22 @@ namespace BlockmapFramework
             Comp_Movement moveComp = entity.GetComponent<Comp_Movement>();
 
             entity.SetRotation(Direction);
-            moveComp.TransitionPathIndex = 0;
+            moveComp.HopDistance = 0f;
         }
 
         public override void EntityMovementTick(MovingEntity entity, out bool finishedTransition, out BlockmapNode currentNode)
         {
-            finishedTransition = false;
             Comp_Movement moveComp = entity.GetComponent<Comp_Movement>();
 
-            // Move the entity along the arc based on the current speed, which can be over several segments in one tick
-            Vector3 newPosition = entity.WorldPosition;
-            float remainingDistance = entity.MovementSpeed * HopSpeedModifier * GameLoop.TickDeltaTime;
-            while (remainingDistance > 0f && !finishedTransition)
-            {
-                Vector3 segmentEnd = HopArc[moveComp.TransitionPathIndex + 1];
-                if (moveComp.TransitionPathIndex + 1 == HopArc.Count - 1) segmentEnd = To.MeshCenterWorldPosition + Vector3.down * entity.GetWaterDepth(To);
-                float segmentDistance = Vector3.Distance(newPosition, segmentEnd);
+            // Move the entity along the arc based on the current speed
+            moveComp.HopDistance += entity.MovementSpeed * HopSpeedModifier * GameLoop.TickDeltaTime;
+            float progress = HopArc.GetProgress(moveComp.HopDistance);
+            finishedTransition = progress >= 1f;
+            currentNode = progress > 0.5f ? To : From;
 
-                if (segmentDistance > remainingDistance) newPosition = Vector3.MoveTowards(newPosition, segmentEnd, remainingDistance);
-                else // reached segment end point
-                {
-                    newPosition = segmentEnd;
-                    moveComp.TransitionPathIndex++;
-                    if (moveComp.TransitionPathIndex == HopArc.Count - 1) finishedTransition = true;
-                }
-                remainingDistance -= segmentDistance;
-            }
-            currentNode = moveComp.TransitionPathIndex > HopArc.Count / 2 ? To : From;
-
-            entity.SetWorldPosition(newPosition);
+            // Entities that swim are lower than the arc at the start and end
+            float waterDepth = Mathf.Lerp(entity.GetWaterDepth(From), entity.GetWaterDepth(To), progress);
+            entity.SetWorldPosition(HopArc.GetPosition(progress) + Vector3.down * waterDepth);
         }
     }
 }

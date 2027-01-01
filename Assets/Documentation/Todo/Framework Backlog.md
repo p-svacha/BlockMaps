@@ -68,6 +68,7 @@
 - Allow static entities to be able to allow having moving entities on them
 	- requires jumping update
 	- add container
+- A logical extension that would come with entity nodes, would be that entities can be stacked on top of each other. That needs handling too.
 
 ## Entity shape
 What works now: [[Entity Shape]]. Still open:
