@@ -10,7 +10,5 @@ namespace BlockmapFramework
     public class WorldObjectCollider : MonoBehaviour
     {
         public WorldDatabaseObject Object;
-
-        public int State; // The index of the state this collider is for, for vision colliders of entities with states (i.e. door)
     }
 }

@@ -195,7 +195,10 @@ namespace BlockmapFramework
         /// The object holding the vision collider(s) that are used for the vision sytem.
         /// </summary>
         public GameObject VisionColliderObject { get; protected set; }
-        private Dictionary<int, List<Collider>> VisionCollidersByState = new();
+        /// <summary>
+        /// The colliders on the VisionColliderObject. Empty if the visibility of the entity is node-based.
+        /// </summary>
+        public List<Collider> VisionColliders { get; private set; } = new();
 
         /// <summary>
         /// Object that gets activated when this entity is selected. Created the first time it is needed.
@@ -404,51 +407,25 @@ namespace BlockmapFramework
             VisionColliderObject.layer = World.Layer_EntityVisionCollider;
             VisionColliderObject.transform.SetParent(Wrapper.transform);
 
-            if (States == null)
-            {
-                AddVisionColliders(VisionColliderObject, state: 0);
-                return;
-            }
-
-            // Entities with states have non-moving colliders in place for each of them. Because if you see one of those, you know the state for sure.
-            for (int i = 0; i < States.Props.States.Count; i++)
-            {
-                GameObject stateColliderObject = new GameObject($"visionCollider_state{i}");
-                stateColliderObject.layer = World.Layer_EntityVisionCollider;
-                stateColliderObject.transform.SetParent(VisionColliderObject.transform);
-                stateColliderObject.transform.localRotation = States.GetRotation(i);
-                AddVisionColliders(stateColliderObject, i);
-            }
-        }
-
-        /// <summary>
-        /// Adds the vision collider(s) for one state of this entity to the given object, according to the VisionColliderType.
-        /// </summary>
-        private void AddVisionColliders(GameObject colliderObject, int state)
-        {
-            VisionCollidersByState[state] = new List<Collider>();
-
             if (Def.VisionColliderType == VisionColliderType.FullBox || (Def.VisionColliderType == VisionColliderType.EntityShape && Def.Shape.OverrideHeights.Count == 0)) // Create a single box collider with the bounds of the whole entity
             {
-                BoxCollider collider = colliderObject.AddComponent<BoxCollider>();
+                BoxCollider collider = VisionColliderObject.AddComponent<BoxCollider>();
                 collider.size = new Vector3(Dimensions.x, (Dimensions.y * World.NodeHeight), Dimensions.z);
                 collider.center = new Vector3(0f, collider.size.y / 2, 0f);
-                VisionCollidersByState[state].Add(collider);
+                VisionColliders.Add(collider);
 
-                WorldObjectCollider evc = colliderObject.AddComponent<WorldObjectCollider>();
+                WorldObjectCollider evc = VisionColliderObject.AddComponent<WorldObjectCollider>();
                 evc.Object = this;
-                evc.State = state;
             }
             else if (Def.VisionColliderType == VisionColliderType.MeshCollider) // Create a vision collider that is the same as the entitys mesh collider
             {
-                if (MeshObject != null) colliderObject.transform.localScale = MeshObject.transform.localScale;
-                MeshCollider collider = colliderObject.AddComponent<MeshCollider>();
+                if (MeshObject != null) VisionColliderObject.transform.localScale = MeshObject.transform.localScale;
+                MeshCollider collider = VisionColliderObject.AddComponent<MeshCollider>();
                 collider.sharedMesh = MeshCollider.sharedMesh;
-                VisionCollidersByState[state].Add(collider);
+                VisionColliders.Add(collider);
 
-                WorldObjectCollider evc = colliderObject.AddComponent<WorldObjectCollider>();
+                WorldObjectCollider evc = VisionColliderObject.AddComponent<WorldObjectCollider>();
                 evc.Object = this;
-                evc.State = state;
             }
             else if(Def.VisionColliderType == VisionColliderType.EntityShape) // Create a box collider per node, each one with its own height, according the entity shape
             {
@@ -463,17 +440,16 @@ namespace BlockmapFramework
 
                         GameObject perNodeColliderObject = new GameObject("visionCollider_" + x + "_" + y);
                         perNodeColliderObject.layer = World.Layer_EntityVisionCollider;
-                        perNodeColliderObject.transform.SetParent(colliderObject.transform);
+                        perNodeColliderObject.transform.SetParent(VisionColliderObject.transform);
                         BoxCollider collider = perNodeColliderObject.AddComponent<BoxCollider>();
 
                         if (MeshObject != null) collider.size = new Vector3(1f, height * World.NodeHeight, 1f);
                         collider.center = new Vector3((Dimensions.x / 2f) - x - 0.5f, collider.size.y / 2, (Dimensions.z / 2f) - y - 0.5f);
                         if (IsMirrored) collider.center = new Vector3(collider.center.x * -1f, collider.center.y, collider.center.z);
-                        VisionCollidersByState[state].Add(collider);
+                        VisionColliders.Add(collider);
 
                         WorldObjectCollider evc = perNodeColliderObject.AddComponent<WorldObjectCollider>();
                         evc.Object = this;
-                        evc.State = state;
                     }
                 }
             }
@@ -968,10 +944,6 @@ namespace BlockmapFramework
         /// The index of the state the entity is in right now. Always 0 for entities without states.
         /// </summary>
         public int StateIndex => States == null ? 0 : States.StateIndex;
-        /// <summary>
-        /// Returns the vision colliders for the given state. Empty if the visibility of the entity is node-based.
-        /// </summary>
-        public List<Collider> GetVisionColliders(int state) => VisionCollidersByState[state];
         public bool CanSee => IsInWorld && VisionRange > 0 && VisionMode != VisionMode.Off;
         public virtual bool CanBeHeldByOtherEntities => Def.CanBeHeldByOtherEntities;
         public bool IsInInventory => Holder != null;
@@ -1444,28 +1416,31 @@ namespace BlockmapFramework
         protected virtual void OnEntityRemovedFromInventory(Entity entity) { }
 
         /// <summary>
-        /// Updates the position of all vision colliders according to the current OriginNode and rotation of this entity.
+        /// Updates the position of all vision colliders according to the current OriginNode, rotation and state of this entity.
         /// </summary>
-        public void UpdateVisionColliderPosition() => SetVisionColliderPosition(OriginNode, Rotation);
-        private void SetVisionColliderPosition(BlockmapNode originNode, Direction rotation)
+        public void UpdateVisionColliderPosition() => SetVisionColliderPosition(OriginNode, Rotation, StateIndex);
+        private void SetVisionColliderPosition(BlockmapNode originNode, Direction rotation, int state)
         {
-            VisionColliderObject.transform.position = GetWorldPosition(originNode, rotation, Height, IsMirrored);
+            Vector3 position = GetWorldPosition(originNode, rotation, Height, IsMirrored);
+            Quaternion worldRotation = HelperFunctions.Get2dRotationByDirection(rotation);
+
             if (States != null)
             {
-                for (int i = 0; i < States.Props.States.Count; i++) VisionColliderObject.transform.GetChild(i).localPosition = States.GetOffset(i, originNode, rotation); // Can depend on the node
+                position += worldRotation * States.GetOffset(state, originNode, rotation);
+                worldRotation *= States.GetRotation(state);
             }
+            else if (Dimensions.x == 1 && Dimensions.z == 1 && Def.VisionColliderType != VisionColliderType.MeshCollider) worldRotation = Quaternion.identity;
 
-            if (States == null && Dimensions.x == 1 && Dimensions.z == 1 && Def.VisionColliderType != VisionColliderType.MeshCollider) VisionColliderObject.transform.rotation = Quaternion.Euler(Vector3.zero);
-            else VisionColliderObject.transform.rotation = HelperFunctions.Get2dRotationByDirection(rotation);
+            VisionColliderObject.transform.SetPositionAndRotation(position, worldRotation);
         }
 
         /// <summary>
-        /// Moves the vision colliders to where the entity has last been seen, even if it doesn't exist anymore. Has to be undone with ResetVisionColliders() right afterwards.
+        /// Moves the vision colliders to where and in what state the entity has last been seen, even if it doesn't exist anymore. Has to be undone with ResetVisionColliders() right afterwards.
         /// </summary>
         public void MoveVisionCollidersTo(LastSeenInfo lastSeenInfo)
         {
             VisionColliderObject.SetActive(true);
-            SetVisionColliderPosition(lastSeenInfo.OriginNode, lastSeenInfo.Rotation);
+            SetVisionColliderPosition(lastSeenInfo.OriginNode, lastSeenInfo.Rotation, lastSeenInfo.StateIndex);
         }
         /// <summary>
         /// Puts the vision colliders back to where the entity really is.

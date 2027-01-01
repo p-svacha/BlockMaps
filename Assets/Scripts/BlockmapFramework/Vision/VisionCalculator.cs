@@ -329,7 +329,7 @@ namespace BlockmapFramework
             Vector3 toTop = new Vector3(0f, bounds.size.y * OUTER_POINT_DISTANCE, 0f);
 
             List<Vector3> points = new List<Vector3>() { bounds.center + toTop, bounds.center - toTop };
-            if (GetVisionColliders(entity).Count > 1) points.AddRange(GetVisionColliders(entity).Select(c => c.bounds.center));
+            if (entity.VisionColliders.Count > 1) points.AddRange(entity.VisionColliders.Select(c => c.bounds.center));
             if (entity is not MovingEntity) points.AddRange(HelperFunctions.GetSides().Select(s => bounds.center + Vector3.Scale(GetDirectionVector(s), bounds.size) * OUTER_POINT_DISTANCE).OrderBy(p => (p - EyePosition).sqrMagnitude).Take(3));
             return points;
         }
@@ -508,9 +508,8 @@ namespace BlockmapFramework
             if (layer == World.Layer_WallVisionCollider) return World.GetWallColumnFromRaycastHit(hit).BlocksVision;
             if (layer == World.Layer_EntityVisionCollider)
             {
-                WorldObjectCollider collider = hit.transform.GetComponent<WorldObjectCollider>();
-                Entity entity = (Entity)collider.Object;
-                return entity != Entity && entity.BlocksVision() && collider.State == GetStateIndex(entity); // Look through ourselves
+                Entity entity = (Entity)hit.transform.GetComponent<WorldObjectCollider>().Object;
+                return entity != Entity && entity.BlocksVision(); // Look through ourselves
             }
             if (layer == World.Layer_FenceMesh)
             {
@@ -570,9 +569,7 @@ namespace BlockmapFramework
             return entities;
         }
         private HashSet<BlockmapNode> GetOccupiedNodes(Entity entity) => OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.OccupiedNodes : entity.OccupiedNodes;
-        private int GetStateIndex(Entity entity) => OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.StateIndex : entity.StateIndex;
         private int GetMaxAltitude(Entity entity) => entity.GetMaxAltitude(OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.OriginNode : entity.OriginNode);
-        private List<Collider> GetVisionColliders(Entity entity) => entity.GetVisionColliders(GetStateIndex(entity));
 
         /// <summary>
         /// Returns all world coordinates that could possibly be within vision range.
@@ -597,12 +594,11 @@ namespace BlockmapFramework
         /// </summary>
         private Collider GetCentralCollider(Entity entity)
         {
-            List<Collider> colliders = GetVisionColliders(entity);
-            if (colliders.Count == 1) return colliders[0];
+            if (entity.VisionColliders.Count == 1) return entity.VisionColliders[0];
 
-            Bounds bounds = colliders[0].bounds;
-            foreach (Collider collider in colliders) bounds.Encapsulate(collider.bounds);
-            return colliders.OrderBy(c => (c.bounds.center - bounds.center).sqrMagnitude).First();
+            Bounds bounds = entity.VisionColliders[0].bounds;
+            foreach (Collider collider in entity.VisionColliders) bounds.Encapsulate(collider.bounds);
+            return entity.VisionColliders.OrderBy(c => (c.bounds.center - bounds.center).sqrMagnitude).First();
         }
 
         private bool IsInRange(Vector3 position) => (position - EyePosition).sqrMagnitude <= VisionRange * VisionRange;

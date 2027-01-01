@@ -86,6 +86,8 @@ namespace BlockmapFramework
             if (!entity.IsInWorld) return;
 
             entity.ResetWorldPositonAndRotation();
+            entity.UpdateVisionColliderPosition();
+            Physics.SyncTransforms(); // So that everyone sees the new state from now on, not only after the next physics update
             entity.UpdateVisibility();
 
             if (changesShape) World.UpdateNavmesh(entity);
