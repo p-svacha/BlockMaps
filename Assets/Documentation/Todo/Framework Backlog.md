@@ -33,16 +33,6 @@
 	- Would maybe need diagonal climbing, else it would feel lacking probably
 	- Would probably also need to allow diagonal walls (also inside and outside, both sides)
 
-## World update
-- Look at the whole [[World Update]]: why it needs FixedUpdate and several steps, and if there is a simpler way
-	- A lot of time was already invested in this, it never worked without FixedUpdate and the steps
-	- It is a long chain where each step needs the one before: meshes change, new colliders get created from them, entities get moved on top of the new colliders, then vision rays need all colliders to be up to date
-	- First write down the full chain (what needs what), then decide
-	- Goal would be an update that is done within one tick. Then the match in [[Multiplayer]] would no longer have to pause for doors and traps
-- In the framework rework regarding ActorMemory and everything along with it we already implemented temporarily moving vision colliders to the last seen position to have an memory-acccurate vision preview
-	- The code there might be relevant, because there we have to move colliders and shoot rays at the new colliders at the same time too
-	- It works within one tick there with `Physics.SyncTransforms()`. Check first if the steps are only needed because Unity destroys the old meshes at the end of the frame, so their colliders are still there
-
 ## Performance
 - Increase performance of detecting climb transitions on empty perlin map
 	- maybe also other steps

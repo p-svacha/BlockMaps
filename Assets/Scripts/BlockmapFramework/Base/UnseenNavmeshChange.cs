@@ -11,9 +11,9 @@ namespace BlockmapFramework
     public class UnseenNavmeshChange
     {
         /// <summary>
-        /// The entity that caused the change, or null if it was something else. Can also be one that doesn't exist anymore.
+        /// The entity or wall that caused the change, or null if it was the terrain. Can also be one that doesn't exist anymore.
         /// </summary>
-        public Entity Entity { get; private set; }
+        public IVisionTarget Cause { get; private set; }
 
         /// <summary>
         /// The nodes where something has changed.
@@ -25,21 +25,21 @@ namespace BlockmapFramework
         /// </summary>
         public HashSet<BlockmapNode> AffectedNodes { get; private set; }
 
-        public UnseenNavmeshChange(HashSet<BlockmapNode> changedNodes, Entity entity, HashSet<BlockmapNode> affectedNodes)
+        public UnseenNavmeshChange(HashSet<BlockmapNode> changedNodes, IVisionTarget cause, HashSet<BlockmapNode> affectedNodes)
         {
             ChangedNodes = changedNodes;
-            Entity = entity;
+            Cause = cause;
             AffectedNodes = affectedNodes;
         }
 
         /// <summary>
-        /// Returns if the given actor knows about the change by now. For entities, that's at the same time as they know about the entity itself.
+        /// Returns if the given actor knows about the change by now. That's at the same time as they know about what caused it.
         /// </summary>
         public bool IsNoticedBy(Actor actor)
         {
-            if (Entity == null) return ChangedNodes.Any(n => n.IsVisibleBy(actor));
-            if (Entity.IsRemoved) return !actor.Memory.Remembers(Entity);
-            return Entity.IsVisibleBy(actor);
+            if (Cause == null) return ChangedNodes.Any(n => n.IsVisibleBy(actor));
+            if (Cause.IsRemoved) return !Cause.IsExploredBy(actor);
+            return Cause.IsVisibleBy(actor);
         }
     }
 }

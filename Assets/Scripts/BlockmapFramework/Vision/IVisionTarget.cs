@@ -8,7 +8,12 @@ namespace BlockmapFramework
     /// Interface that should be implemented by world objects that are part of the vision system, meaning that can be explored and/or seen by entities/actors.
     /// </summary>
     public interface IVisionTarget
-    {      
+    {
+        /// <summary>
+        /// True if this object doesn't exist anymore. Some actors may not know that yet.
+        /// </summary>
+        public bool IsRemoved { get; }
+
         /// <summary>
         /// Returns if this object is currently visible for the specified actor.
         /// </summary>

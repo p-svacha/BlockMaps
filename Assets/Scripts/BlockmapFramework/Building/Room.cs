@@ -44,6 +44,16 @@ namespace BlockmapFramework
             foreach (Wall wall in InteriorWalls) wall.SetInteriorRoom(this);
         }
 
+        /// <summary>
+        /// Gets called when a node of this room doesn't exist anymore.
+        /// </summary>
+        public void OnNodeRemoved(BlockmapNode node) => FloorNodes.Remove(node);
+
+        /// <summary>
+        /// Gets called when a wall of this room doesn't exist anymore.
+        /// </summary>
+        public void OnWallRemoved(Wall wall) => InteriorWalls.Remove(wall);
+
         #region Save / Load
 
         public virtual void ExposeDataForSaveAndLoad()

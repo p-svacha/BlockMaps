@@ -86,13 +86,6 @@ namespace BlockmapFramework
             Render(alpha);
         }
 
-        private void FixedUpdate()
-        {
-            OnFixedUpdate();
-        }
-
-        protected abstract void OnFixedUpdate();
-
         // ------------------------------------------------------------
         // Simulation + Rendering
         // ------------------------------------------------------------

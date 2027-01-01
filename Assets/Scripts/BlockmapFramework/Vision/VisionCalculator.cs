@@ -95,6 +95,8 @@ namespace BlockmapFramework
         /// </summary>
         public VisionData GetVision()
         {
+            Physics.SyncTransforms(); // So that rays hit everything where it is right now
+
             if (OutdatedInfos.Count == 0) return CalculateVision();
 
             // Put everything where the actor last saw it, but only while calculating

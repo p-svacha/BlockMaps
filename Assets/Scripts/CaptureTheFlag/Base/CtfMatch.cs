@@ -182,14 +182,8 @@ namespace CaptureTheFlag
             // Start world initialization
             World = WorldGenerator.World;
             World.SetVisionMode(VisionMode.MultiRay);
-            World.Initialize(OnWorldInitializationDone);
+            World.Initialize();
 
-            State = MatchState.Loading_InitializingWorld;
-        }
-
-
-        private void OnWorldInitializationDone()
-        {
             State = MatchState.Loading_CreatingCtfObjects;
             CreateCtfObjects(onDoneCallback: OnCreatingCtfObjectsDone);
         }
@@ -695,7 +689,7 @@ namespace CaptureTheFlag
             IsWaitingForServer = true;
             for (int i = 0; i < numTicks && IsMatchRunning; i++)
             {
-                if (CurrentTick >= ServerTick || World.IsUpdating) break;
+                if (CurrentTick >= ServerTick) break;
                 IsWaitingForServer = false;
                 SimulateTick();
             }
@@ -746,10 +740,6 @@ namespace CaptureTheFlag
             {
                 case MatchState.Loading_GeneratingWorld:
                     WorldGenerator.UpdateGeneration();
-                    break;
-
-                case MatchState.Loading_InitializingWorld:
-                    // Handled in World.Tick()
                     break;
 
                 case MatchState.CountdownBeforePlayerTurn: // Multiplayer only
@@ -958,11 +948,6 @@ namespace CaptureTheFlag
                     if (!Opponent.TurnEnded && !UI.IsShowingTimedCenterNotification) UI.ShowCenterNotification($"You ended your {(CurrentPhase == TurnPhase.All ? "turn" : $"{CurrentPhase} phase")}, waiting for the other player", Color.cyan);
                     break;
             }
-        }
-
-        public void FixedUpdate()
-        {
-            World?.FixedUpdate();
         }
 
         private void UpdateCountdownBeforePlayerTurn()

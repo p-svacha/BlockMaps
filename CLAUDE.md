@@ -26,7 +26,7 @@ Owner's docs: `README.md` (public overview) and the Obsidian vault `Assets/Docum
 
 - **Dependency direction**: games and editor use the framework, never the reverse. (The editor also uses both games.)
 - **Plain C# simulation**: `World`, nodes, entities, comps are not MonoBehaviours. MonoBehaviours are only for the `GameLoop` subclass per project, UI, editor tools, camera, chunk meshes/renderers, network.
-- **GameLoop**: `Tick()` (fixed 60 TPS) holds all simulation and state. `HandleInputs()`, `OnFrame()`, `Render(alpha)` run per frame. World system updates run in `FixedUpdate` on purpose, do not move them.
+- **GameLoop**: `Tick()` (fixed 60 TPS) holds all simulation and state. `HandleInputs()`, `OnFrame()`, `Render(alpha)` run per frame.
 - **Defs** (inspired by RimWorld): all content is defined in C# as `Def` subclasses, no ScriptableObjects. Look up with `XDefOf.Name` or `DefDatabase<T>`. `XDefs` and `XDefOf` share the file `XDefs.cs`. If `XDef` itself is small (a few attributes, no real logic), all three are in `XDef.cs`. The order is always Def, Defs, DefOf. If the defs of a type are split over several files, `XDef` has its own file and each file ends with the DefOf of its defs (own class like `RetroSurfaceDefOf`, or `partial` like `EntityDefOf`, with `[DefOf]` only on the main part).
 - **Entities are composed**: `EntityDef.Components` (`CompProperties_X`) creates `Comp_X : EntityComp`. Subclass `Entity`/`MovingEntity` only for behaviour that doesn't fit a comp.
 - **All world changes go through `World`** (`CanBuildX` / `BuildX` / `RemoveX`, documented in `IWorld`), with `updateWorld: true` at runtime and `false` in world generation.

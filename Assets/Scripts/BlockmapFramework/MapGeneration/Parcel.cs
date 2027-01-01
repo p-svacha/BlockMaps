@@ -50,6 +50,16 @@ namespace BlockmapFramework
             return new Parcel(min, max - min + Vector2Int.one);
         }
 
+        /// <summary>
+        /// Returns the smallest parcel that contains all given parcels.
+        /// </summary>
+        public static Parcel GetBounds(List<Parcel> parcels)
+        {
+            Vector2Int min = new Vector2Int(parcels.Min(p => p.MinX), parcels.Min(p => p.MinY));
+            Vector2Int max = new Vector2Int(parcels.Max(p => p.MaxX), parcels.Max(p => p.MaxY));
+            return new Parcel(min, max - min);
+        }
+
         #region Getters
 
         /// <summary>

@@ -8,7 +8,6 @@ namespace TheThoriumChallenge
     {
         StartingGame,
         LoadingLevel_GeneratingWorld,
-        LoadingLevel_InitializingWorld,
         Running
     }
 }

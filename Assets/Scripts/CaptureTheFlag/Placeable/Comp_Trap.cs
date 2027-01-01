@@ -34,7 +34,7 @@ namespace CaptureTheFlag
             }
 
             victim.Actor.Memory.Forget(entity); // If they knew about the trap, they know that it is gone now
-            World.MarkEntityToBeRemovedThisTick(entity, updateWorld: false); // Nothing around it depends on a trap
+            World.MarkEntityToBeRemovedThisTick(entity, updateWorld: true);
         }
     }
 }

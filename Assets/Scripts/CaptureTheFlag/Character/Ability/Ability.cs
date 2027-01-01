@@ -20,7 +20,7 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// Returns everything the character could use this ability on right now. The ability is shown once for each target, even if it is not available.
-        /// <br/>Abilities that don't need a target return a list with one null entry.
+        /// <br/>Abilities that don't need a target return a list with one null entry. Targets that the actor doesn't know are not shown, so that doesn't need to be checked here.
         /// </summary>
         public abstract List<Entity> GetTargets(CtfCharacter character);
 

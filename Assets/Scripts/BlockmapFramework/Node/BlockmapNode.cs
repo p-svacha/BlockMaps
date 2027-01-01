@@ -60,6 +60,8 @@ namespace BlockmapFramework
         /// </summary>
         public Room Room { get; private set; }
 
+        public bool IsRemoved => World.GetNode(Id) != this;
+
         /// <summary>
         /// What tags this node has. Can be anything and be used for anything. Often set by world generators to mark specific nodes/areas.
         /// </summary>

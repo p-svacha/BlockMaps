@@ -1,9 +1,8 @@
-Refreshes everything after the [[World]] changed, only around the change. Spread over 3 fixed updates:
+Refreshes everything after the [[World]] changed, only around the change. Only what the change can affect gets updated:
 
-1. Remove [[Entity|entities]] that lost their footing, rebuild [[Block Wall|block walls]] and [[Wall Column|wall columns]], redraw the [[Chunk|chunks]].
-2. Update [[Navmesh]] and entity positions.
-3. Update [[Vision]].
+- **Terrain**: remove [[Entity|entities]] that lost their footing, rebuild [[Block Wall|block walls]] and [[Wall Column|wall columns]], redraw the [[Chunk|chunks]], update [[Navmesh]] and entity positions.
+- **Entity or [[Wall]]**: only the [[Navmesh]] and what is drawn.
 
-The result is therefore not there immediately. Use the callback to react to it.
+All of this is done immediately. Only the [[Vision]] is collected and updated once at the end of the tick.
 
 Code: `World.UpdateWorldSystems()`

@@ -231,6 +231,7 @@ namespace BlockmapFramework
             while (NodeMeshes.Count < numLayers) AddNodeMesh();
             while (NodeMeshes.Count > numLayers)
             {
+                NodeMeshes[NodeMeshes.Count - 1].gameObject.SetActive(false); // Destroy only takes effect at the end of the frame, but the collider must not be hit anymore from now on
                 GameObject.Destroy(NodeMeshes[NodeMeshes.Count - 1].gameObject);
                 NodeMeshes.RemoveAt(NodeMeshes.Count - 1);
             }

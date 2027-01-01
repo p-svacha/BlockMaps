@@ -7,7 +7,6 @@ namespace CaptureTheFlag
     public enum MatchState
     {
         Loading_GeneratingWorld,
-        Loading_InitializingWorld,
         Loading_CreatingCtfObjects,
         MatchReadyToStart, // only used in multiplayer
         CountdownBeforePlayerTurn, // only used in multiplayer

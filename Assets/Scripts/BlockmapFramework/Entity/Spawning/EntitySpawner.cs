@@ -187,7 +187,7 @@ namespace BlockmapFramework
                 if (spawnedEntity == null) throw new System.Exception("All checks successfully passed through but entity still did not get spawned in world.SpawnEntity. This should never happen.");
 
                 // Update world
-                if (updateWorld) spawnProps.World.UpdateWorldSystems(spawnedEntity.OccupiedArea);
+                if (updateWorld) spawnProps.World.UpdateWorldSystems(spawnedEntity);
 
                 // Return
                 return spawnedEntity;

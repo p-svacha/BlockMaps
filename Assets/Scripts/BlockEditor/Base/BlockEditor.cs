@@ -137,7 +137,7 @@ namespace WorldEditor
         /// Sets a world object as the new world of this game.
         /// <br/>Also starts the initialization of that world (drawing, navmesh, vision etc.).
         /// </summary>
-        public virtual void SetAndInitializeWorld(World world, System.Action callback = null)
+        public virtual void SetAndInitializeWorld(World world)
         {
             // Destroy GameObject of previous world
             if (World != null) World.Destroy();
@@ -151,7 +151,8 @@ namespace WorldEditor
             World.DisplaySettings.SetVisionCutoffPerspectiveHeight(4);
 
             // Start world initialization
-            World.Initialize(() => { callback?.Invoke(); DisplayOptions.OnNewWorld(); });
+            World.Initialize();
+            DisplayOptions.OnNewWorld();
 
             // Init hooks
             World.OnHoveredGroundNodeChanged += OnHoveredSurfaceNodeChanged;
@@ -203,10 +204,6 @@ namespace WorldEditor
             UpdateHoverInfoText();
 
             World?.Render(alpha);
-        }
-        protected override void OnFixedUpdate()
-        {
-            World?.FixedUpdate();
         }
 
         #region Controls

@@ -100,12 +100,8 @@ namespace TheThoriumChallenge
             CurrentStage = ActiveStageGenerator.GetLevel(this);
 
             // Start world initialization
-            CurrentStage.World.Initialize(OnWorldInitializationDone);
-            GameState = GameState.LoadingLevel_InitializingWorld;
-        }
+            CurrentStage.World.Initialize();
 
-        private void OnWorldInitializationDone()
-        {
             UI.OnGameStarting(this);
             CurrentStage.Start();
 
@@ -115,7 +111,6 @@ namespace TheThoriumChallenge
 
         #region Udate Loop
 
-        protected override void OnFixedUpdate() => CurrentStage?.World?.FixedUpdate();
         protected override void Render(float alpha) => CurrentStage?.World?.Render(alpha);
         
         protected override void OnFrame() { }

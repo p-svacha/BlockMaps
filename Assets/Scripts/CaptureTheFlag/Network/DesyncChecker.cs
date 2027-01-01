@@ -84,7 +84,7 @@ namespace CaptureTheFlag.Network
                 if (e is CtfItem) summary.Add($"{e.Def.DefName} {e.Id}: node {GetNodeText(e)}");
                 if (e.HasComponent<Comp_Placeable>()) summary.Add($"{e.Def.DefName} {e.Id}: node {GetNodeText(e)}, turns left {e.GetComponent<Comp_Placeable>().TurnsLeft}");
             }
-            summary.Add($"{Match.World.GetAllEntities().Count} entities");
+            summary.Add($"{Match.World.GetAllEntities().Count} entities, {Match.World.GetAllWalls().Count} walls");
 
             return summary;
         }

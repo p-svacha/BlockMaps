@@ -41,7 +41,7 @@ namespace BlockmapFramework
         {
             // Change the state and wait for it. Also if someone changes it again before we are through
             bool isBlocked = Interactable.States.BlocksWay(From, To, Direction, Interactable.Entity.StateIndex);
-            if (entity.OriginNode == From && Interactable.Entity.IsInWorld && (isBlocked || Interactable.States.IsChanging))
+            if (entity.OriginNode == From && (isBlocked || Interactable.States.IsChanging))
             {
                 Interactable.States.ChangeState(NeededState);
                 finishedTransition = false;

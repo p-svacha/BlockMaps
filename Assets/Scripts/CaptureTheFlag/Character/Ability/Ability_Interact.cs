@@ -15,7 +15,7 @@ namespace CaptureTheFlag
 
         public override List<Entity> GetTargets(CtfCharacter character)
         {
-            return character.World.GetNearbyEntities(character.WorldPosition, MAX_DISTANCE).Where(e => e.Interactable != null && e.IsExploredBy(character.Actor)).ToList();
+            return character.World.GetNearbyEntities(character.WorldPosition, MAX_DISTANCE).Where(e => e.Interactable != null).ToList();
         }
 
         public override string GetUnavailableReason(CtfCharacter character, Entity target)

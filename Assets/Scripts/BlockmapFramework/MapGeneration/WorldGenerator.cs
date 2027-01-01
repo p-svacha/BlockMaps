@@ -95,7 +95,7 @@ namespace BlockmapFramework
         protected virtual void OnGenerationStart() { }
 
         /// <summary>
-        /// Call this in FixedUpdate.
+        /// Call this every tick.
         /// </summary>
         public void UpdateGeneration()
         {

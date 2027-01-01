@@ -82,8 +82,8 @@ namespace BlockmapFramework
         /// Gets called right before the navmesh changes on the given nodes. Remembers the current one if the actor doesn't notice it.
         /// </summary>
         /// <param name="changedNodes">The nodes where something has changed.</param>
-        /// <param name="changedEntity">The entity that caused the change, if there is one.</param>
-        public void OnNavmeshChanging(List<BlockmapNode> affectedNodes, HashSet<BlockmapNode> changedNodes, Entity changedEntity)
+        /// <param name="cause">The entity or wall that caused the change, or null if it was the terrain.</param>
+        public void OnNavmeshChanging(List<BlockmapNode> affectedNodes, HashSet<BlockmapNode> changedNodes, IVisionTarget cause)
         {
             if (World.SeesEverything(Actor)) return;
 
@@ -91,16 +91,16 @@ namespace BlockmapFramework
             HashSet<BlockmapNode> knownNodes = affectedNodes.Where(n => n.IsExploredBy(Actor) || n.Transitions.Any(t => t.IsExploredBy(Actor))).ToHashSet();
             if (knownNodes.Count == 0) return;
 
-            UnseenNavmeshChange change = new UnseenNavmeshChange(changedNodes, changedEntity, knownNodes);
+            UnseenNavmeshChange change = new UnseenNavmeshChange(changedNodes, cause, knownNodes);
             if (change.IsNoticedBy(Actor)) return;
 
             foreach (BlockmapNode node in knownNodes)
             {
                 if (OldNavmesh.ContainsKey(node)) continue; // Already changed before
-                OldNavmesh.Add(node, (node.Transitions.Where(t => World.GetNode(t.To.Id) == t.To).ToList(), node.MovementSlowdown));
+                OldNavmesh.Add(node, (node.Transitions.Where(t => !t.To.IsRemoved).ToList(), node.MovementSlowdown));
             }
 
-            if (changedEntity != null) UnseenNavmeshChanges.RemoveAll(c => c.Entity == changedEntity); // Only the last change of an entity matters
+            if (cause != null) UnseenNavmeshChanges.RemoveAll(c => c.Cause == cause); // Only the last change of an entity or wall matters
             UnseenNavmeshChanges.Add(change);
         }
 
@@ -139,7 +139,7 @@ namespace BlockmapFramework
             if (nodes.Count == 0) return;
 
             foreach (Entity entity in LastSeenInfos.Where(x => IsForgottenWhenSeen(x.Key, x.Value) && x.Value.OccupiedNodes.Any(n => nodes.Contains(n))).Select(x => x.Key).ToList()) Forget(entity);
-            ForgetUnseenNavmeshChanges(c => c.IsNoticedBy(Actor)); // After the entities, since it depends on them
+            ForgetUnseenNavmeshChanges(c => c.IsNoticedBy(Actor)); // After the entities, since it depends on them (walls are already forgotten when seen)
         }
 
         #endregion

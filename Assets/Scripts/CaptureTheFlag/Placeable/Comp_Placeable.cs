@@ -31,11 +31,7 @@ namespace CaptureTheFlag
             if (TurnsLeft == null) return;
 
             TurnsLeft--;
-            if (TurnsLeft > 0) return;
-
-            HashSet<BlockmapNode> occupiedNodes = entity.OccupiedNodes; // Afterwards, it has none
-            World.RemoveEntity(entity, updateWorld: false);
-            if (entity.Impassable) World.UpdateNavmesh(entity, occupiedNodes);
+            if (TurnsLeft <= 0) World.RemoveEntity(entity, updateWorld: true);
         }
     }
 }

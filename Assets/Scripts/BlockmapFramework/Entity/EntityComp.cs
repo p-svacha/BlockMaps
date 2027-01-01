@@ -39,6 +39,11 @@ namespace BlockmapFramework
         public virtual void OnEntityEntered(MovingEntity enteringEntity) { }
 
         /// <summary>
+        /// Gets called when the parent entity was removed and doesn't exist anymore.
+        /// </summary>
+        public virtual void OnRemoved() { }
+
+        /// <summary>
         /// Checks if this comp is valid on the parent entity and throws an exception if not.
         /// </summary>
         public virtual void Validate() { }

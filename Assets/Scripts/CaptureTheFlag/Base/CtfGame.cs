@@ -83,10 +83,6 @@ namespace CaptureTheFlag
         {
             ActiveMatch?.Render(alpha);
         }
-        protected override void OnFixedUpdate()
-        {
-            ActiveMatch?.FixedUpdate();
-        }
 
         public void StartSingleplayerLobby()
         {

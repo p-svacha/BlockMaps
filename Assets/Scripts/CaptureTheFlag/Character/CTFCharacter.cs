@@ -337,8 +337,7 @@ namespace CaptureTheFlag
         /// </summary>
         public void DropItem(CtfItem item, BlockmapNode node)
         {
-            World.DropFromInventory(item, node, updateWorld: false);
-            World.UpdateVisionOfNearbyEntitiesDelayed(node.MeshCenterWorldPosition, callback: item.UpdateVisibility);
+            World.DropFromInventory(item, node, updateWorld: true);
         }
 
         #endregion
@@ -526,7 +525,11 @@ namespace CaptureTheFlag
             List<Action_UseAbility> abilities = new List<Action_UseAbility>();
             foreach (AbilityDef def in DefDatabase<AbilityDef>.AllDefs)
             {
-                foreach (Entity target in GetAbilityTargets(def)) abilities.Add(new Action_UseAbility(this, def, target));
+                foreach (Entity target in GetAbilityTargets(def))
+                {
+                    if (target != null && target.IsInWorld && !target.IsExploredBy(Actor)) continue; // Nobody knows that it's there
+                    abilities.Add(new Action_UseAbility(this, def, target));
+                }
             }
             return abilities;
         }

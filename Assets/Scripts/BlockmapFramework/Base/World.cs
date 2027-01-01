@@ -81,7 +81,6 @@ namespace BlockmapFramework
 
         public bool IsInitialized { get; private set; }
         public int CurrentTick { get; private set; }
-        private System.Action OnInitializationDoneCallback;
 
         /// <summary>
         /// The amount of nodes on each side on a chunk.
@@ -93,20 +92,9 @@ namespace BlockmapFramework
         /// </summary>
         public int MinX, MaxX, MinY, MaxY;
 
-        // World updates
-        private WorldSystemUpdateInfo CurrentWorldSystemUpdate;
-        private Queue<WorldSystemUpdateInfo> PendingWorldUpdates = new Queue<WorldSystemUpdateInfo>();
-        private int WorldUpdateFrame;
-
-        private int UpdateEntityVisionIn;
+        // Vision updates at the end of the tick
         private HashSet<Entity> VisionUpdateEntities = new();
         private System.Action EntityVisionUpdateCallback;
-
-        /// <summary>
-        /// If there are world system updates running or waiting, which take several frames.
-        /// <br/>Their duration differs, so if the simulation has to be exactly the same on several computers, it must not tick meanwhile.
-        /// </summary>
-        public bool IsUpdating => CurrentWorldSystemUpdate != null || PendingWorldUpdates.Count > 0;
 
         public HashSet<Entity> RemovedEntities { get; private set; } = new HashSet<Entity>(); // Entities that don't exist anymore, but that some actors still remember
         private Dictionary<Entity, bool> EntitiesToRemoveThisTick = new(); // Value is if the world gets updated
@@ -274,6 +262,7 @@ namespace BlockmapFramework
         public void Destroy()
         {
             BlockmapCamera.Instance.OnFacingDirectionChanged -= OnCameraFacingDirectionChanged;
+            WorldObject.SetActive(false); // Destroy only takes effect at the end of the frame, but the colliders must not be hit anymore from now on
             GameObject.Destroy(WorldObject);
         }
 
@@ -331,13 +320,10 @@ namespace BlockmapFramework
         /// Starts world initialization which redraws the full world, updates the vision of all entities and generates the full navmesh.
         /// <br/>Gets executed once after creating or loading a world.
         /// </summary>
-        public void Initialize(System.Action callback)
+        public void Initialize()
         {
             IsInitialized = false;
-            OnInitializationDoneCallback = callback;
-
             Profiler.Begin("Initialize World");
-            UpdateFullWorld(callback: OnInitializationDone);
 
             // Gaia
             Gaia = Actors[0];
@@ -360,6 +346,15 @@ namespace BlockmapFramework
             ZoneIdCounter = Zones.Count == 0 ? 0 : Zones.Max(x => x.Key) + 1;
             WallIdCounter = Walls.Count == 0 ? 0 : Walls.Max(x => x.Key) + 1;
             RoomIdCounter = Rooms.Count == 0 ? 0 : Rooms.Max(x => x.Key) + 1;
+
+            // Draw everything, generate the navmesh and calculate the vision
+            UpdateFullWorld();
+            UpdateVisionNow();
+
+            IsInitialized = true;
+            CurrentTick = 0;
+            Profiler.End("Initialize World");
+            Profiler.LogAndClearResults();
         }
 
         private void RecalculateWorldBounds()
@@ -368,16 +363,6 @@ namespace BlockmapFramework
             MaxX = Chunks.Values.Max(x => x.Coordinates.x) * ChunkSize + (ChunkSize - 1);
             MinY = Chunks.Values.Min(x => x.Coordinates.y) * ChunkSize;
             MaxY = Chunks.Values.Max(x => x.Coordinates.y) * ChunkSize + (ChunkSize - 1);
-        }
-
-        private void OnInitializationDone()
-        {
-            IsInitialized = true;
-            Profiler.End("Initialize World");
-            Profiler.LogAndClearResults();
-
-            CurrentTick = 0;
-            OnInitializationDoneCallback?.Invoke();
         }
 
         #endregion
@@ -406,31 +391,27 @@ namespace BlockmapFramework
             // Remove entities that are marked to be removed
             foreach (KeyValuePair<Entity, bool> e in EntitiesToRemoveThisTick) RemoveEntity(e.Key, updateWorld: e.Value);
             EntitiesToRemoveThisTick.Clear();
+
+            UpdateVisionNow();
         }
 
         /// <summary>
-        /// World system updates need to be performed in fixed update to ensure the physics enginge updates come through between the different update steps.
+        /// Does all vision updates that have been collected since the last time.
         /// </summary>
-        public void FixedUpdate()
+        private void UpdateVisionNow()
         {
-            // Update world systems (DO NOT REMOVE THIS FROM FixedUpdate - I've tried it multiple times and it needs to be here)
-            WorldSystemUpdate();
+            if (VisionUpdateEntities.Count == 0 && EntityVisionUpdateCallback == null) return;
 
-            if (UpdateEntityVisionIn > 0)
-            {
-                UpdateEntityVisionIn--;
-                if (UpdateEntityVisionIn == 0)
-                {
-                    // Reset first, because the callback may already queue the next update
-                    List<Entity> entities = VisionUpdateEntities.ToList();
-                    System.Action callback = EntityVisionUpdateCallback;
-                    VisionUpdateEntities.Clear();
-                    EntityVisionUpdateCallback = null;
+            // Reset first, because the callback may already queue the next update
+            List<Entity> entities = VisionUpdateEntities.ToList();
+            System.Action callback = EntityVisionUpdateCallback;
+            VisionUpdateEntities.Clear();
+            EntityVisionUpdateCallback = null;
 
-                    UpdateEntityVision(entities);
-                    callback?.Invoke();
-                }
-            }
+            Profiler.Begin("Update Entity Vision");
+            foreach (Entity e in entities) e.UpdateVision();
+            Profiler.End("Update Entity Vision");
+            callback?.Invoke();
         }
 
         /// <summary>
@@ -816,83 +797,89 @@ namespace BlockmapFramework
 
         #region Systems Update (Navmesh / Draw / Vision)
 
-        public void UpdateFullWorld(System.Action callback = null) => UpdateWorldSystems(null, callback);
-        public void UpdateWorldSystems(Vector2Int worldCoordinates) => UpdateWorldSystems(new Parcel(worldCoordinates, Vector2Int.one));
+        public void UpdateFullWorld() => UpdateWorldSystems(area: null);
+        private void UpdateWorldSystems(Vector2Int worldCoordinates) => UpdateWorldSystems(new Parcel(worldCoordinates, Vector2Int.one));
 
         /// <summary>
-        /// Updates all systems of the world for the given area over the course of the next few frames.
-        /// <br/>If area is null, the full world will be updated.
+        /// Updates all systems of the world after the terrain on the given area has changed. If area is null, the full world will be updated.
+        /// <br/>Everything is up to date afterwards, except for the vision, which is updated at the end of the tick.
         /// </summary>
-        public void UpdateWorldSystems(Parcel area, System.Action callback = null)
+        public void UpdateWorldSystems(Parcel area)
         {
-            PendingWorldUpdates.Enqueue(new WorldSystemUpdateInfo(area, callback));
+            RemoveEntitiesOnDisconnectedTerrain(ref area);
+
+            // Step 1: Draw meshes
+            Profiler.Begin("Rebuild Wall Columns");
+            RebuildWallColumns(area);
+            Profiler.End("Rebuild Wall Columns");
+
+            Profiler.Begin("Draw Meshes");
+            if (area == null) RedrawFullWorld();
+            else RedrawNodes(area);
+            Physics.SyncTransforms(); // So that rays hit the new colliders from now on
+            Profiler.End("Draw Meshes");
+
+            // Step 2: Calculate node center world positions
+            Profiler.Begin("Recalculate Node Mesh Center");
+            foreach (BlockmapNode n in GetNodesInUpdateArea(area)) n.RecalculateMeshCenter();
+            Profiler.End("Recalculate Node Mesh Center");
+
+            // Step 3: Generate navmesh
+            Profiler.Begin("Generate Navmesh");
+            UpdateNavmesh(area);
+            Profiler.End("Generate Navmesh");
+
+            // Step 4: Reposition entities
+            Profiler.Begin("Reposition Entities");
+            foreach (Entity e in GetEntitiesInUpdateArea(area))
+            {
+                if (e is MovingEntity movingEntity && movingEntity.MovementComp.IsMoving) continue; // Is between two nodes
+
+                e.ResetWorldPositonAndRotation();
+                e.UpdateVisionColliderPosition();
+                e.UpdateVisibility();
+            }
+            Profiler.End("Reposition Entities");
+
+            // Step 5: Update entity vision
+            UpdateEntityVisionDelayed(area == null ? Entities.Values.ToList() : GetEntitiesThatCanSeeParcel(area));
         }
 
         /// <summary>
-        /// Gets executed each fixed update while the world is being updated
+        /// Updates everything that depends on the given entity after it was placed or has changed.
         /// </summary>
-        private void WorldSystemUpdate()
+        public void UpdateWorldSystems(Entity entity) => UpdateWorldSystems(entity, entity.OccupiedNodes);
+        /// <summary>
+        /// Updates everything that depends on the given entity after it was placed, changed or removed on the given nodes. The terrain stays the same, so this is much less than updating an area.
+        /// </summary>
+        private void UpdateWorldSystems(Entity entity, HashSet<BlockmapNode> changedNodes)
         {
-            if (CurrentWorldSystemUpdate == null && PendingWorldUpdates.Count > 0) // Moving to next pending update
+            Parcel area = Parcel.GetBounds(changedNodes.Select(n => n.WorldCoordinates).ToList());
+
+            if (entity.AffectsNavmesh) UpdateNavmesh(area, changedNodes, cause: entity);
+
+            // Draw
+            if (entity.Def.RenderProperties.RenderType == EntityRenderType.Batch)
             {
-                CurrentWorldSystemUpdate = PendingWorldUpdates.Dequeue();
-                WorldUpdateFrame = 0;
+                foreach (Chunk chunk in changedNodes.Select(n => n.Chunk).Distinct()) UpdateVisibility(chunk);
             }
+            else if (entity.IsInWorld) entity.UpdateVisibility();
 
-            if (CurrentWorldSystemUpdate == null) return; // nothing to update
+            // Vision (if something disappears that doesn't block it, nothing changes for anyone)
+            if (entity.IsInWorld || entity.BlocksVision()) UpdateEntityVisionDelayed(GetEntitiesThatCanSeeParcel(area));
+        }
 
-            WorldUpdateFrame++;
+        /// <summary>
+        /// Updates everything that depends on the given wall after it was built or removed. The terrain stays the same, so this is much less than updating an area.
+        /// </summary>
+        private void UpdateWorldSystems(Wall wall)
+        {
+            Parcel area = new Parcel(wall.WorldCoordinates, Vector2Int.one);
 
-            // Step 1: Draw meshes
-            if (WorldUpdateFrame == 1)
-            {
-                RemoveEntitiesOnDisconnectedTerrain(CurrentWorldSystemUpdate.Area);
-
-                Profiler.Begin("Rebuild Wall Columns");
-                RebuildWallColumns(CurrentWorldSystemUpdate.Area);
-                Profiler.End("Rebuild Wall Columns");
-
-                Profiler.Begin("Draw Meshes");
-                if (CurrentWorldSystemUpdate.Area == null) RedrawFullWorld();
-                else RedrawNodes(CurrentWorldSystemUpdate.Area);
-                Profiler.End("Draw Meshes");
-            }
-
-            // Step 2: Calculate node center world positions
-            if (WorldUpdateFrame == 2)
-            {
-                Profiler.Begin("Recalculate Node Mesh Center");
-                foreach (BlockmapNode n in GetNodesInUpdateArea(CurrentWorldSystemUpdate.Area)) n.RecalculateMeshCenter();
-                Profiler.End("Recalculate Node Mesh Center");
-
-                // Step 3: Generate navmesh
-                Profiler.Begin("Generate Navmesh");
-                UpdateNavmesh(CurrentWorldSystemUpdate.Area);
-                Profiler.End("Generate Navmesh");
-
-                // Step 4: Reposition standalone entities
-                Profiler.Begin("Reposition Entities");
-                foreach (Entity e in GetEntitiesInUpdateArea(CurrentWorldSystemUpdate.Area))
-                {
-                    e.ResetWorldPositonAndRotation();
-                    e.UpdateVisionColliderPosition();
-                    e.UpdateVisibility();
-                }
-                Profiler.End("Reposition Entities");
-            }
-
-            if (WorldUpdateFrame == 3)
-            {
-                // Step 5: Update entity vision
-                Profiler.Begin("Update Entity Vision");
-                if (CurrentWorldSystemUpdate.Area == null) UpdateVisionOfAllEntities();
-                else UpdateVisionOfNearbyEntities(CurrentWorldSystemUpdate.Area);
-                Profiler.End("Update Entity Vision");
-
-                // Step 6: Done and callback
-                CurrentWorldSystemUpdate.Callback?.Invoke();
-                CurrentWorldSystemUpdate = null;
-            }
+            wall.Chunk.RebuildWallColumns(wall.Chunk.GetLocalCoordinates(wall.WorldCoordinates));
+            UpdateNavmesh(area, GetNodes(wall.WorldCoordinates).ToHashSet(), cause: wall);
+            UpdateVisibility(wall.Chunk);
+            UpdateEntityVisionDelayed(GetEntitiesThatCanSeeParcel(area));
         }
 
         /// <summary>
@@ -926,18 +913,23 @@ namespace BlockmapFramework
 
         /// <summary>
         /// Removes all entities whose footprint is no longer fully connected because the terrain below them has changed.
-        /// <br/>They could not be placed like this, and a world containing them could not be loaded again.
+        /// <br/>They could not be placed like this, and a world containing them could not be loaded again. The area gets expanded, so that it contains everything that was below them.
         /// </summary>
-        private void RemoveEntitiesOnDisconnectedTerrain(Parcel area)
+        private void RemoveEntitiesOnDisconnectedTerrain(ref Parcel area)
         {
             foreach (Entity e in GetEntitiesInUpdateArea(area))
             {
                 if (e.PlacementType != EntityPlacementType.AttachedToNode) continue;
-                if (e.GetOccupiedNodes() == null) RemoveEntity(e, updateWorld: false);
+                if (e.GetOccupiedNodes() != null) continue;
+
+                if (area != null) area = Parcel.GetBounds(new List<Parcel>() { area, e.OccupiedArea });
+                RemoveEntity(e, updateWorld: false);
             }
         }
 
-
+        /// <summary>
+        /// Updates the vision of all entities that can see the given position at the end of the tick.
+        /// </summary>
         public void UpdateVisionOfNearbyEntitiesDelayed(Vector3 position, int rangeEast = 1, int rangeNorth = 1, Actor excludeActor = null, System.Action callback = null)
         {
             List<Entity> entities = GetNearbyEntities(position, rangeEast, rangeNorth);
@@ -946,11 +938,10 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Queues a vision update for the given entities. If another one is already queued, they get combined and done together.
+        /// Updates the vision of the given entities at the end of the tick, together with all other ones that are needed until then.
         /// </summary>
-        public void UpdateEntityVisionDelayed(List<Entity> entities, System.Action callback)
+        public void UpdateEntityVisionDelayed(List<Entity> entities, System.Action callback = null)
         {
-            UpdateEntityVisionIn = 2;
             VisionUpdateEntities.UnionWith(entities);
             EntityVisionUpdateCallback += callback;
         }
@@ -964,26 +955,17 @@ namespace BlockmapFramework
         /// </summary>
         public void UpdateNavmesh(Parcel area)
         {
-            List<BlockmapNode> nodes = GetNodesInUpdateArea(area);
             if (area == null) foreach (Actor actor in Actors.Values) actor.Memory.ForgetOldNavmesh();
-            UpdateNavmesh(nodes, nodes.Where(n => area != null && area.Contains(n.WorldCoordinates)).ToHashSet(), changedEntity: null);
+            UpdateNavmesh(area, GetNodesInUpdateArea(area).Where(n => area != null && area.Contains(n.WorldCoordinates)).ToHashSet(), cause: null);
         }
         /// <summary>
-        /// Updates the navmesh around the given entity right away. Useful if it only changes where others can move, so that nothing else needs to be updated.
+        /// Updates the navmesh on and directly next to the given area, because something has changed on the given nodes. The cause is the entity or wall that has changed, or null if it was the terrain.
         /// </summary>
-        public void UpdateNavmesh(Entity entity) => UpdateNavmesh(entity, entity.OccupiedNodes);
-        /// <summary>
-        /// Updates the navmesh around the given nodes right away, because the given entity has changed or was removed there.
-        /// </summary>
-        public void UpdateNavmesh(Entity entity, HashSet<BlockmapNode> changedNodes)
+        private void UpdateNavmesh(Parcel area, HashSet<BlockmapNode> changedNodes, IVisionTarget cause)
         {
-            Parcel area = Parcel.GetBounds(changedNodes.Select(n => n.WorldCoordinates).ToList());
-            UpdateNavmesh(GetNodesInUpdateArea(area), changedNodes.ToHashSet(), entity);
-        }
-        private void UpdateNavmesh(List<BlockmapNode> nodes, HashSet<BlockmapNode> changedNodes, Entity changedEntity)
-        {
+            List<BlockmapNode> nodes = GetNodesInUpdateArea(area);
             if (changedNodes.Count > 0)
-                foreach (Actor actor in Actors.Values) actor.Memory.OnNavmeshChanging(nodes, changedNodes, changedEntity);
+                foreach (Actor actor in Actors.Values) actor.Memory.OnNavmeshChanging(nodes, changedNodes, cause);
 
             Navmesh.Update(nodes);
             UpdateNavmeshDisplay();
@@ -1012,6 +994,7 @@ namespace BlockmapFramework
 
             // Node
             Nodes.Remove(node.Id); // Global registry
+            if (node.Room != null) node.Room.OnNodeRemoved(node);
             foreach (Actor actor in Actors.Values) actor.Memory.OnNodeRemoved(node);
 
             // Chunk registry
@@ -1051,11 +1034,7 @@ namespace BlockmapFramework
             RecalculateWorldBounds();
 
             // Update world around chunk
-            if (updateWorld)
-            {
-                RedrawChunk(newChunk); // Draw instantly because display functions affecting all chunks need the meshes to exist
-                UpdateWorldSystems(new Parcel(newChunk.GetWorldCoordinates(Vector2Int.zero), new Vector2Int(ChunkSize, ChunkSize)));
-            }
+            if (updateWorld) UpdateWorldSystems(new Parcel(newChunk.GetWorldCoordinates(Vector2Int.zero), new Vector2Int(ChunkSize, ChunkSize)));
 
             OnWorldContentChanged?.Invoke();
 
@@ -1434,16 +1413,17 @@ namespace BlockmapFramework
             DeregisterEntity(entityToRemove);
 
             // Take it out of the world
-            Parcel area = entityToRemove.IsInWorld ? entityToRemove.OccupiedArea : null;
+            HashSet<BlockmapNode> previousNodes = entityToRemove.OccupiedNodes; // Afterwards, it has none
             entityToRemove.OnRemoved();
-            if (updateWorld && area != null) UpdateWorldSystems(area);
-
-            // Fire content change event
-            OnWorldContentChanged?.Invoke();
 
             // Keep it as long as someone doesn't know that it's gone
             RemovedEntities.Add(entityToRemove);
             OnRemovedEntityForgotten(entityToRemove);
+
+            if (updateWorld && previousNodes != null) UpdateWorldSystems(entityToRemove, previousNodes);
+
+            // Fire content change event
+            OnWorldContentChanged?.Invoke();
         }
         /// <summary>
         /// Gets called when an actor knows that an entity doesn't exist anymore. Destroys it as soon as nobody remembers it.
@@ -1464,11 +1444,9 @@ namespace BlockmapFramework
             // Register in various registries
             if (registerInWorld) Entities.Add(entity.Id, entity);
             entity.Actor.Entities.Add(entity);
-
-            // Update world around coordinates
-            if (updateWorld) UpdateWorldSystems(entity.OccupiedArea);
-
             entity.OnRegister();
+
+            if (updateWorld) UpdateWorldSystems(entity);
         }
         public void DeregisterEntity(Entity entity)
         {
@@ -1677,7 +1655,7 @@ namespace BlockmapFramework
                 if (builtWall != null) builtWalls.Add(builtWall);
             }
 
-            if (updateWorld) UpdateWorldSystems(new Vector2Int(globalSourceCellCoordinates.x, globalSourceCellCoordinates.z));
+            if (updateWorld) foreach (Wall wall in builtWalls) UpdateWorldSystems(wall);
 
             return builtWalls;
         }
@@ -1693,7 +1671,7 @@ namespace BlockmapFramework
             OnWorldContentChanged?.Invoke();
 
             // Update world around cell
-            if (updateWorld) UpdateWorldSystems(newWall.WorldCoordinates);
+            if (updateWorld) UpdateWorldSystems(newWall);
 
             return newWall;
         }
@@ -1730,7 +1708,7 @@ namespace BlockmapFramework
             OnWorldContentChanged?.Invoke();
 
             // Update world around cell
-            if (updateWorld) UpdateWorldSystems(wall.WorldCoordinates);
+            if (updateWorld) UpdateWorldSystems(wall);
         }
         public void SetBlockWallMaterial(Wall wall, WallMaterialDef material, bool updateWorld)
         {
@@ -1748,6 +1726,7 @@ namespace BlockmapFramework
         {
             Walls.Remove(wall.Id);
             wall.Chunk.DeregisterWall(wall);
+            if (wall.InteriorRoom != null) wall.InteriorRoom.OnWallRemoved(wall);
             WallsByWorldCoordinates2D[wall.WorldCoordinates].Remove(wall);
             if(wall.OppositeWall != null)
             {
@@ -1843,30 +1822,30 @@ namespace BlockmapFramework
         {
             if (!item.CanBeHeldByOtherEntities) throw new System.Exception($"Can't add {item.LabelCap} to the inventory of {holder.LabelCap} because it can't be held by other entities.");
 
-            BlockmapNode node = item.OriginNode;
+            HashSet<BlockmapNode> previousNodes = item.OccupiedNodes;
             item.AddToInventory(holder);
 
-            if (updateWorld) UpdateWorldSystems(node.WorldCoordinates);
+            if (updateWorld) UpdateWorldSystems(item, previousNodes);
         }
         public void DropFromInventory(Entity item, BlockmapNode newOriginNode, bool updateWorld)
         {
             item.DropFromInventory(newOriginNode);
 
-            if (updateWorld) UpdateWorldSystems(newOriginNode.WorldCoordinates);
+            if (updateWorld) UpdateWorldSystems(item);
         }
 
         public void TakeOutOfWorld(Entity entity, bool updateWorld)
         {
-            BlockmapNode node = entity.OriginNode;
+            HashSet<BlockmapNode> previousNodes = entity.OccupiedNodes;
             entity.TakeOutOfWorld();
 
-            if (updateWorld) UpdateWorldSystems(node.WorldCoordinates);
+            if (updateWorld) UpdateWorldSystems(entity, previousNodes);
         }
         public void PutIntoWorld(Entity entity, BlockmapNode newOriginNode, bool updateWorld)
         {
             entity.PutIntoWorld(newOriginNode);
 
-            if (updateWorld) UpdateWorldSystems(newOriginNode.WorldCoordinates);
+            if (updateWorld) UpdateWorldSystems(entity);
         }
 
         // Helpers
@@ -2002,7 +1981,7 @@ namespace BlockmapFramework
         /// </summary>
         public void UpdateVisionOfAllEntities()
         {
-            UpdateEntityVision(Entities.Values.ToList());
+            foreach (Entity e in Entities.Values.ToList()) e.UpdateVision();
         }
 
         /// <summary>
@@ -2017,21 +1996,6 @@ namespace BlockmapFramework
 
             UpdateVisionOfAllEntities();
             UpdateVisibility();
-        }
-
-        /// <summary>
-        /// Updates the vision of all entities that have the given area within their vision range.
-        /// </summary>
-        public void UpdateVisionOfNearbyEntities(Parcel area, Actor excludeActor = null)
-        {
-            List<Entity> entities = GetEntitiesThatCanSeeParcel(area);
-            if (excludeActor != null) entities = entities.Where(x => x.Actor != excludeActor).ToList();
-            UpdateEntityVision(entities);
-        }
-
-        private void UpdateEntityVision(List<Entity> visionUpdateEntities)
-        {
-            foreach (Entity e in visionUpdateEntities) e.UpdateVision();
         }
 
         public void ToggleGridOverlay()

@@ -103,9 +103,15 @@ namespace BlockmapFramework
             if (applyMaterials) meshRenderer.materials = Materials.ToArray(); // Set the material for each submesh
             if (!castShadows) meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            // Update collider
-            GameObject.Destroy(MeshObject.GetComponent<MeshCollider>());
-            if (addCollider && SubmeshTriangles.Count > 0 && SubmeshTriangles.Any(x => x.Count > 0)) MeshObject.AddComponent<MeshCollider>();
+            // Update collider. Never replace it with a new one, because rays would still hit the old one until the end of the frame
+            bool needsCollider = addCollider && SubmeshTriangles.Any(x => x.Count > 0);
+            MeshCollider meshCollider = MeshObject.GetComponent<MeshCollider>();
+            if (meshCollider != null)
+            {
+                meshCollider.sharedMesh = needsCollider ? meshFilter.sharedMesh : null;
+                meshCollider.enabled = needsCollider;
+            }
+            else if (needsCollider) MeshObject.AddComponent<MeshCollider>(); // Takes the mesh from the mesh filter
 
             return MeshObject;
         }

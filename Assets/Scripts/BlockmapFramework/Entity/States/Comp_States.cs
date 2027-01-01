@@ -12,8 +12,6 @@ namespace BlockmapFramework
     /// </summary>
     public class Comp_States : EntityComp
     {
-        private const float VISION_UPDATE_DURATION = 0.15f; // Always wait this long after a change, so that the duration doesn't depend on the computer
-
         public CompProperties_States Props => (CompProperties_States)props;
 
         /// <summary>
@@ -61,17 +59,24 @@ namespace BlockmapFramework
             }
 
             // New state is reached
-            else if (StateIndex != TargetStateIndex)
-            {
-                SetState(TargetStateIndex);
-            }
+            else if (StateIndex != TargetStateIndex) SetState(TargetStateIndex);
 
-            // Vision is updated too
-            else if (ElapsedTime >= Props.Duration + VISION_UPDATE_DURATION)
-            {
-                IsChanging = false;
-                ChangeCallback?.Invoke();
-            }
+            // Vision is updated too, which happened at the end of the last tick
+            else EndChange();
+        }
+
+        /// <summary>
+        /// If the entity is removed while its state is changing, whoever waits for it can go on.
+        /// </summary>
+        public override void OnRemoved()
+        {
+            if (IsChanging) EndChange();
+        }
+
+        private void EndChange()
+        {
+            IsChanging = false;
+            ChangeCallback?.Invoke();
         }
 
         /// <summary>
@@ -81,19 +86,12 @@ namespace BlockmapFramework
         {
             if (newStateIndex == StateIndex) return;
 
-            bool changesShape = GetShape(newStateIndex) != GetShape(StateIndex);
             stateIndex = newStateIndex;
             if (!entity.IsInWorld) return;
 
             entity.ResetWorldPositonAndRotation();
             entity.UpdateVisionColliderPosition();
-            Physics.SyncTransforms(); // So that everyone sees the new state from now on, not only after the next physics update
-            entity.UpdateVisibility();
-
-            if (changesShape) World.UpdateNavmesh(entity);
-
-            Vector3Int dimensions = entity.GetTranslatedDimensions();
-            World.UpdateVisionOfNearbyEntitiesDelayed(entity.GetWorldCenter(), dimensions.x, dimensions.z);
+            World.UpdateWorldSystems(entity);
         }
 
         #endregion
@@ -135,7 +133,7 @@ namespace BlockmapFramework
         public bool BlocksWay(BlockmapNode from, BlockmapNode to, Direction dir, int state) => BlocksEdge(from, dir, state) || BlocksEdge(to, HelperFunctions.GetOppositeDirection(dir), state);
         private bool BlocksEdge(BlockmapNode node, Direction dir, int state)
         {
-            if (!entity.OccupiedNodes.Contains(node)) return false;
+            if (!entity.IsInWorld || !entity.OccupiedNodes.Contains(node)) return false; // Someone can still remember it
             if (entity.Blocks(node, dir, GetShape(state))) return true;
             return HelperFunctions.IsCorner(dir) && HelperFunctions.GetAffectedSides(dir).Any(side => entity.Blocks(node, side, GetShape(state))); // Sides include their corners
         }

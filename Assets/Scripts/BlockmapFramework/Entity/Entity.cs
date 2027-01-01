@@ -898,6 +898,11 @@ namespace BlockmapFramework
         public virtual bool Impassable => Def.Impassable;
         public virtual float MovementSlowdown => Def.MovementSlowdown;
 
+        /// <summary>
+        /// If this entity changes where others can move or how much it costs, in any of its states.
+        /// </summary>
+        public bool AffectsNavmesh => Impassable || MovementSlowdown > 0f || Def.Shape.BlockedParts.Count > 0 || (States != null && States.Props.States.Any(s => s.Shape != null));
+
         public virtual float VisionRange => Def.VisionRange;
         public virtual bool SeesInvisible => Def.SeesInvisible;
         public virtual bool BlocksVision() => Def.BlocksVision;
@@ -1330,12 +1335,20 @@ namespace BlockmapFramework
             ForgetForActorsSeeingThis();
             IsRemoved = true;
 
+            // Drop everything it holds
+            if (IsInWorld)
+            {
+                foreach (Entity item in Inventory.ToList()) World.DropFromInventory(item, OriginNode, updateWorld: true);
+            }
+
             if (IsInInventory)
             {
                 Holder.RemoveFromInventory(this);
                 Holder = null;
             }
             if (IsInWorld) LeaveWorld();
+
+            foreach (EntityComp comp in Components) comp.OnRemoved();
         }
 
         /// <summary>
