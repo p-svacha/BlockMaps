@@ -331,6 +331,31 @@ namespace CaptureTheFlag.AI
         }
 
         /// <summary>
+        /// Returns if consuming something with the given properties makes sense right now, so that nothing of it is wasted.
+        /// </summary>
+        public bool ShouldConsume(CompProperties_CtfItem item, float cost, out string reason)
+        {
+            reason = "the effect of the last one is still active";
+            if (item.GivenModifiers.Any(m => Character.HasModifier(m))) return false;
+
+            // Energy, after paying the cost
+            float energy = Character.Energy - cost;
+            float missingEnergy = Character.MaxEnergy - energy;
+            reason = $"{missingEnergy:0.#} energy is missing";
+            if (missingEnergy < item.EnergyRestored) return false;
+
+            // Same for action points, and they are only useful with enough energy
+            if (item.ActionPointsRestored > 0f)
+            {
+                float missingActionPoints = Character.MaxActionPoints - Character.ActionPoints + cost;
+                reason = $"{missingActionPoints:0.#} action points are missing and we have {energy:0.#} energy";
+                if (missingActionPoints < item.ActionPointsRestored || energy < item.ActionPointsRestored) return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
         /// Returns the cheapest move with which this character can tag an opponent right now, or null if they can't. The one with our flag always goes first.
         /// </summary>
         public Action_Movement GetTagMove(out CtfCharacter target)

@@ -86,7 +86,6 @@ Things in the world that are part of map generation, but can be interact with in
 	- Cooldown of 5 turns.
 	- small chance to spawn next to walls inside or outside shack in forest
 		- Chance applied per shack
-- Bots pick and eat berries from a [[Mysberry Bush]]
 
 ## UI / UX
 - Note for a missing skill also when it's needed on the way there, like climbing up a cliff (now only for the hovered node itself)

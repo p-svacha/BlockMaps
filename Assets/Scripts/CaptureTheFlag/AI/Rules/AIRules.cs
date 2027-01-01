@@ -36,6 +36,7 @@ namespace CaptureTheFlag.AI
 
             // Not urgent
             new AIRule_PickUpItem(),
+            new AIRule_TakeGrownItem(),
             new AIRule_Rest(),
             new AIRule_Scavenge(),
             new AIRule_LingerInNeutral(),

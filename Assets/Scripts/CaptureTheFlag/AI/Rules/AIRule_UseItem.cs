@@ -62,21 +62,7 @@ namespace CaptureTheFlag.AI
             {
                 if (!CanSneakUp(c, out reason)) return false;
             }
-            else
-            {
-                // Don't waste any energy
-                float missingEnergy = c.Character.MaxEnergy - c.Character.Energy;
-                reason = $"{missingEnergy:0.#} energy is missing";
-                if (missingEnergy < item.EnergyRestored) return false;
-
-                // Same for action points, and they are only useful with enough energy
-                if (item.ActionPointsRestored > 0f)
-                {
-                    float missingActionPoints = c.Character.MaxActionPoints - c.Character.ActionPoints;
-                    reason = $"{missingActionPoints:0.#} action points are missing and we have {c.Character.Energy:0.#} energy";
-                    if (missingActionPoints < item.ActionPointsRestored || c.Character.Energy < item.ActionPointsRestored) return false;
-                }
-            }
+            else if (!c.ShouldConsume(action.Target.Def.GetCompProperties<CompProperties_CtfItem>(), action.Cost, out reason)) return false;
 
             return true;
         }

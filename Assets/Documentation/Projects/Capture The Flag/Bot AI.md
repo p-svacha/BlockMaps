@@ -21,6 +21,8 @@ When going to a random place, characters prefer places away from their teammates
 - Traps on the way of an opponent: to them, to their flag or home with it. If they see nobody, defenders guess a way
 - The [[Sledgehammer]] to break a wall, fence or door if the way to where they are going gets about one turn shorter, or to destroy an enemy camera or trap next to them
 
+If a [[Mysberry Bush]] with berries is close, they go there too. They eat a berry directly if they want to use items this turn, else they pick one for later. They only eat the next one when the effect of the last one is over.
+
 **Patrolling**: defenders mostly walk around between their flag and neutral, because everyone who steals the flag has to come through there. Sometimes they go anywhere else around the flag, or explore their territory.
 
 **Defending**: one character chases an intruder. Up to two others cut them off: they wait on the way they guess, at the first [[Node]] they reach earlier. Usually that's the way to the flag, sometimes the one back home. If they can't get ahead, or just don't want to this turn, they chase too, but never more than three per intruder. If an intruder disappears, one searches and the others still guess their way for one turn.

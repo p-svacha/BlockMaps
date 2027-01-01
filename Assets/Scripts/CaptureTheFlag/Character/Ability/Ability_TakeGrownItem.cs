@@ -18,6 +18,25 @@ namespace CaptureTheFlag
             return character.World.GetNearbyEntities(character.WorldPosition, MAX_DISTANCE).Where(e => e.HasComponent<Comp_GrowsItems>()).ToList();
         }
 
+        /// <summary>
+        /// Returns all nodes from which the character could take something from an entity that is on the given nodes.
+        /// </summary>
+        public static HashSet<BlockmapNode> GetNodesInReach(CtfCharacter character, HashSet<BlockmapNode> entityNodes)
+        {
+            HashSet<BlockmapNode> nodes = new HashSet<BlockmapNode>();
+            foreach (BlockmapNode entityNode in entityNodes)
+            {
+                for (int x = -1; x <= 1; x++)
+                {
+                    for (int y = -1; y <= 1; y++)
+                    {
+                        nodes.UnionWith(character.World.GetNodes(entityNode.WorldCoordinates + new Vector2Int(x, y)).Where(n => Vector3.Distance(character.GetWorldPosition(n, character.Rotation, character.Height, character.IsMirrored), entityNode.MeshCenterWorldPosition) <= MAX_DISTANCE));
+                    }
+                }
+            }
+            return nodes;
+        }
+
         public override string GetUnavailableReason(CtfCharacter character, Entity target)
         {
             return GetPlant(target).NextItem == null ? "Nothing has grown yet" : null;
