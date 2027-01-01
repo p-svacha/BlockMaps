@@ -33,7 +33,11 @@ namespace BlockmapFramework
             ClimbUpCache.Clear();
 
             Profiler.Begin("Recalculate Passability");
-            foreach (BlockmapNode node in nodes) node.RecalculatePassability();
+            foreach (BlockmapNode node in nodes)
+            {
+                node.RecalculatePassability();
+                node.RecalculateMovementSlowdown();
+            }
             Profiler.End("Recalculate Passability");
 
             foreach (BlockmapNode node in nodes) node.ResetTransitions();

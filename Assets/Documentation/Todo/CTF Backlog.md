@@ -11,8 +11,8 @@ Todo's for [[Capture The Flag]].
 	- **Consumables**: Foods/Drinks for instant energy & AP regeneration, maybe other lasting effect, free to use
 	- **Utility**: Items with a unique effect, cost AP to use
 		- **Whistle**: (rare) Usable only by humans. Choose any friendly dog to move 20 AP worth towards you without stopping (fixed path) and without spending energy.
-		- **Sledgehammer**: (legendary) Destroy any (non-character) adjacent entity, wall column, fence piece (maybe also air node or block)
-			- Needs a more general framework addition for destroying objects (with generic animation shattering model, see destruction in framework backlog)have
+		- **Sledgehammer**: (legendary) Destroy any (non-character) adjacent entity, wall column, fence piece (no air nodes or blocks)
+			- Needs a more general framework addition for destroying objects (with generic animation shattering model, see destruction in framework backlog)
 	- **Guns**: An item tape with a shared base logic. For 2 AP, can apply the guns effect to anyone in the users vision.
 		- **Slime Gun:** (epic) Applies "Slimed" for 3 turns
 	- **Throwables**: Apply their effect on/around the nodes they got thrown an, using the standard throw ability. Throwing these is 50% the cost compared to throwing other items.

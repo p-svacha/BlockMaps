@@ -80,7 +80,7 @@ namespace CaptureTheFlag.AI
             float opponentCost = 0f;
             foreach (Transition transition in path.Transitions)
             {
-                opponentCost += transition.GetMovementCost(opponent);
+                opponentCost += transition.GetMovementCost(opponent, path.KnownBy);
                 BlockmapNode node = transition.To;
 
                 if (!search.HasPathTo(node) || search.GetCost(node) + MIN_LEAD > opponentCost) continue;

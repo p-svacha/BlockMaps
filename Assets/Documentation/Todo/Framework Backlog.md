@@ -11,7 +11,7 @@
 - Camera MSAA Anti-Aliasing is causing black pixel artifacts on air node mesh seams that use the surface shader
 	- so MSAA is turned off for now
 - Surface blending in SurfaceShader isn't perfect (but good enough so it's usually not noticable)
-- Entities that slow down movement (shrubs) always count how they really are, also if they changed unseen
+- Vision flips between seeing and not seeing single things after a world update, if the rays go exactly between two diagonal hedges or walls (probably because both are hit at the same distance)
 
 ## Misc
 - find better solution for z fighting (instead of offset)
@@ -41,6 +41,7 @@
 	- Goal would be an update that is done within one tick. Then the match in [[Multiplayer]] would no longer have to pause for doors and traps
 - In the framework rework regarding ActorMemory and everything along with it we already implemented temporarily moving vision colliders to the last seen position to have an memory-acccurate vision preview
 	- The code there might be relevant, because there we have to move colliders and shoot rays at the new colliders at the same time too
+	- It works within one tick there with `Physics.SyncTransforms()`. Check first if the steps are only needed because Unity destroys the old meshes at the end of the frame, so their colliders are still there
 
 ## Performance
 - Increase performance of detecting climb transitions on empty perlin map
@@ -49,8 +50,9 @@
 
 ## Nodes and walls
 - Fences should be entities - climbability should be an inherent part of entities
-	- Do it after the interactable entities. [[Entity Shape]] is the preparation for it, hedges already show how to draw them
-	- Climbing should then ask entities too, instead of checking fences and ladders separately
+	- Make any entity climbable on its sides (also for crates, containers and so on), fences are then the first to use it
+	- Climbing should then ask entities, instead of checking fences and ladders separately
+	- [[Entity Shape]] is the preparation for it, hedges already show how to draw them and how they work with [[Actor Memory]]
 	- First measure how much slower many entities are than fences. Fences also follow slopes, and there can be several on one node
 - 45° angles for walls and surfaces, would be make round shapes and corners way nicer
 - stairs should have more steps when steeper (narrower therefore), step height should be constant
@@ -67,6 +69,12 @@
 - Maybe this can also be solved by simply finally using the EntityPlacementType.FreeFloating, where entities float in 3D space and pathfinding impact gets resolved from there. Needs some analysis for sure how to best tackle this issue.
 
 ## Entity nodes
+- So that entities are not always just blocking: crates, containers, logs and cars to walk on
+- Do it right after climbable entities (see fences in nodes and walls), since most of them need climbable sides too
+- Order: things that stand still, then elevators and platforms that stop at fixed places, then things that move freely
+- [[Actor Memory]]: who remembers the entity also remembers its nodes. Transitions to removed nodes have to stay until the actor notices it
+- If the entity gets removed or moved, characters and items on top fall onto the node below
+- Nodes only have whole altitude steps, so things in between (car roofs, logs) need a small offset for how high characters stand
 - make it possible to define invisible EntityNodes per entity
 	- `List<EntityNodeData>`, where key is the local cell and value is the node altitudes
 	- Can be defined up to 1 higher than entity height (like a crate has height 2, but a node could be defined at (0/2/0) with altitude (0,0,0,0) to make it walkable on top)
@@ -116,8 +124,14 @@ What works now: [[Entity Shape]]. Still open:
 		- Entity vision hitboxes per cell
 		- Entities can be climbable per cell wall
 - They already work pretty well in general
-- Need a solution of how they work with memory and when removed out of sight
 - Need a solution for highlighting (i.e. in CTF later how is it displayed nicely in ability targeting when hovering an entity that is part of a batch render)
+- Maybe one mesh per altitude level is no longer needed and we can make the same system like the wall meshes with vertex visibility.
+	- Then we could have one mesh per chunk.
+
+## Air Nodes
+- Maybe one mesh per altitude level is no longer needed and we can make the same system like the wall meshes with vertex visibility.
+	- Then we could have one mesh per chunk.
+
 
 ## Interactable entities
 One general system for everything that a [[Moving Entity]] can use to change its state. What works now: [[Interactable]]. Planned next steps:
@@ -172,9 +186,10 @@ One general system for everything that a [[Moving Entity]] can use to change its
 	- entity gets removed completely and world systems are updated (navmesh, vision, etc.)
 	- basically just a version of existing entity removal with an animation
 - Removed things need to stay drawn for an actor that explored them, until they see the node again. Else you instantly notice when something gets destroyed far away
-	- Has to be consistent across all static entities. Now it only works for the ones with their own model (see [[Actor Memory]]), hedges disappear right away
-	- Hedges could just stay in the mesh
-	- Fences and walls have the same problem
+	- Works for all entities, including hedges (see [[Actor Memory]])
+	- Missing for walls: [[Actor Memory]] should remember removed ones too, with a vision collider that is only active in the vision preview
+	- Missing for fences: solved once they are entities
+	- Not planned for nodes of the terrain (air nodes, blocks), so they shouldn't be destroyable during a game
 
 ## Water
 - Water shader (very small transparency, moving, foam when hitting terrain)

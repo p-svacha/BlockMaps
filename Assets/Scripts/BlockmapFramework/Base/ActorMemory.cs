@@ -20,12 +20,12 @@ namespace BlockmapFramework
         private Dictionary<Entity, LastSeenInfo> LastSeenInfos = new();
 
         /// <summary>
-        /// The transitions that the actor still knows for each node where they have changed unnoticed.
+        /// The transitions and the movement slowdown that the actor still knows for each node where the navmesh has changed unnoticed.
         /// </summary>
-        private Dictionary<BlockmapNode, List<Transition>> OldTransitions = new();
+        private Dictionary<BlockmapNode, (List<Transition> Transitions, float MovementSlowdown)> OldNavmesh = new();
 
         /// <summary>
-        /// The reasons for the old transitions. If a node has several, its old transitions stay until the actor has noticed all of them.
+        /// The reasons for the old navmesh. If a node has several, it stays until the actor has noticed all of them.
         /// </summary>
         private List<UnseenNavmeshChange> UnseenNavmeshChanges = new();
 
@@ -66,20 +66,20 @@ namespace BlockmapFramework
         public void Clear()
         {
             foreach (Entity entity in LastSeenInfos.Keys.ToList()) Forget(entity);
-            ForgetOldTransitions();
+            ForgetOldNavmesh();
         }
 
         /// <summary>
-        /// Forgets all old transitions, so that the actor knows how the navmesh really is.
+        /// Makes the actor know how the navmesh really is.
         /// </summary>
-        public void ForgetOldTransitions()
+        public void ForgetOldNavmesh()
         {
-            OldTransitions.Clear();
+            OldNavmesh.Clear();
             UnseenNavmeshChanges.Clear();
         }
 
         /// <summary>
-        /// Gets called right before the transitions of the given nodes change. Remembers the current ones if the actor doesn't notice it.
+        /// Gets called right before the navmesh changes on the given nodes. Remembers the current one if the actor doesn't notice it.
         /// </summary>
         /// <param name="changedNodes">The nodes where something has changed.</param>
         /// <param name="changedEntity">The entity that caused the change, if there is one.</param>
@@ -96,8 +96,8 @@ namespace BlockmapFramework
 
             foreach (BlockmapNode node in knownNodes)
             {
-                if (OldTransitions.ContainsKey(node)) continue; // Already changed before
-                OldTransitions.Add(node, node.Transitions.Where(t => World.GetNode(t.To.Id) == t.To).ToList());
+                if (OldNavmesh.ContainsKey(node)) continue; // Already changed before
+                OldNavmesh.Add(node, (node.Transitions.Where(t => World.GetNode(t.To.Id) == t.To).ToList(), node.MovementSlowdown));
             }
 
             if (changedEntity != null) UnseenNavmeshChanges.RemoveAll(c => c.Entity == changedEntity); // Only the last change of an entity matters
@@ -109,10 +109,10 @@ namespace BlockmapFramework
         /// </summary>
         public void OnNodeRemoved(BlockmapNode node)
         {
-            if (OldTransitions.Count == 0) return;
+            if (OldNavmesh.Count == 0) return;
 
-            OldTransitions.Remove(node);
-            foreach (List<Transition> transitions in OldTransitions.Values) transitions.RemoveAll(t => t.To == node);
+            OldNavmesh.Remove(node);
+            foreach ((List<Transition> Transitions, float MovementSlowdown) old in OldNavmesh.Values) old.Transitions.RemoveAll(t => t.To == node);
         }
 
         /// <summary>
@@ -125,7 +125,7 @@ namespace BlockmapFramework
             if (UnseenNavmeshChanges.RemoveAll(predicate) == 0) return;
 
             HashSet<BlockmapNode> remainingNodes = UnseenNavmeshChanges.SelectMany(c => c.AffectedNodes).ToHashSet();
-            foreach (BlockmapNode node in OldTransitions.Keys.Where(n => !remainingNodes.Contains(n)).ToList()) OldTransitions.Remove(node);
+            foreach (BlockmapNode node in OldNavmesh.Keys.Where(n => !remainingNodes.Contains(n)).ToList()) OldNavmesh.Remove(node);
         }
 
         /// <summary>
@@ -163,8 +163,17 @@ namespace BlockmapFramework
         /// </summary>
         public List<Transition> GetTransitions(BlockmapNode node)
         {
-            if (OldTransitions.Count == 0 || World.SeesEverything(Actor)) return node.Transitions;
-            return OldTransitions.TryGetValue(node, out List<Transition> transitions) ? transitions : node.Transitions;
+            if (OldNavmesh.Count == 0 || World.SeesEverything(Actor)) return node.Transitions;
+            return OldNavmesh.TryGetValue(node, out (List<Transition> Transitions, float MovementSlowdown) old) ? old.Transitions : node.Transitions;
+        }
+
+        /// <summary>
+        /// Returns how much the entities on the given node slow down movement as far as the actor knows.
+        /// </summary>
+        public float GetMovementSlowdown(BlockmapNode node)
+        {
+            if (OldNavmesh.Count == 0 || World.SeesEverything(Actor)) return node.MovementSlowdown;
+            return OldNavmesh.TryGetValue(node, out (List<Transition> Transitions, float MovementSlowdown) old) ? old.MovementSlowdown : node.MovementSlowdown;
         }
 
         /// <summary>
@@ -172,7 +181,7 @@ namespace BlockmapFramework
         /// </summary>
         public bool IsImpassable(BlockmapNode node)
         {
-            if (!OldTransitions.ContainsKey(node)) return node.IsImpassable();
+            if (!OldNavmesh.ContainsKey(node)) return node.IsImpassable();
             return GetTransitions(node).Count == 0; // Impassable nodes never have any
         }
 

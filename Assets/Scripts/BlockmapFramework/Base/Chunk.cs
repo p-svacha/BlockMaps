@@ -42,11 +42,6 @@ namespace BlockmapFramework
         public Dictionary<Vector2Int, List<WallColumn>> WallColumns = new Dictionary<Vector2Int, List<WallColumn>>();
 
         /// <summary>
-        /// All batch-rendered entities present in this chunk, grouped by local coordinates
-        /// </summary>
-        public Dictionary<Vector2Int, List<Entity>> BatchEntities = new Dictionary<Vector2Int, List<Entity>>();
-
-        /// <summary>
         /// All entities that currently occupy at least one node on this chunk.
         /// </summary>
         private HashSet<Entity> Entities = new HashSet<Entity>();
@@ -61,14 +56,15 @@ namespace BlockmapFramework
         public WaterMesh WaterMesh;
         public Dictionary<int, FenceMesh> FenceMeshes;
         public WallMesh WallMesh;
-        public Dictionary<int, BatchEntityMesh> ProceduralEntityMeshes;
+        public Dictionary<int, BatchEntityMesh> BatchEntityMeshes;
+        private Dictionary<Entity, BlockmapNode> DrawnBatchEntities = new Dictionary<Entity, BlockmapNode>(); // All entities in the BatchEntityMeshes and the node they are drawn on
 
         // Performance Profilers
         static readonly ProfilerMarker pm_GenerateNodeMeshes = new ProfilerMarker("GenerateNodeMeshes");
         static readonly ProfilerMarker pm_GenerateWaterMesh = new ProfilerMarker("GenerateWaterMesh");
         static readonly ProfilerMarker pm_GenerateFenceMeshes = new ProfilerMarker("GenerateFenceMeshes");
         static readonly ProfilerMarker pm_GenerateWallMeshes = new ProfilerMarker("GenerateWallMeshes");
-        static readonly ProfilerMarker pm_GenerateProcEntityMeshes = new ProfilerMarker("GenerateProcEntityMeshes");
+        static readonly ProfilerMarker pm_GenerateBatchEntityMeshes = new ProfilerMarker("GenerateBatchEntityMeshes");
 
         public Chunk(World world, Vector2Int coordinates)
         {
@@ -108,7 +104,7 @@ namespace BlockmapFramework
             WallMesh.Init(this);
 
             FenceMeshes = new Dictionary<int, FenceMesh>();
-            ProceduralEntityMeshes = new Dictionary<int, BatchEntityMesh>();
+            BatchEntityMeshes = new Dictionary<int, BatchEntityMesh>();
         }
 
         #region Actions
@@ -209,16 +205,6 @@ namespace BlockmapFramework
             WallColumns.Add(localCoordinates, WallColumn.CreateColumns(this, walls, nodes));
         }
 
-        public void RegisterBatchEntity(Entity e)
-        {
-            if (BatchEntities.ContainsKey(e.OriginNode.LocalCoordinates)) BatchEntities[e.OriginNode.LocalCoordinates].Add(e);
-            else BatchEntities.Add(e.OriginNode.LocalCoordinates, new List<Entity>() { e });
-        }
-        public void DeregisterBatchEntity(Entity e)
-        {
-            BatchEntities[e.OriginNode.LocalCoordinates].Remove(e);
-        }
-
         #endregion
 
         #region Draw
@@ -244,10 +230,7 @@ namespace BlockmapFramework
             FenceMeshes = FenceMeshGenerator.GenerateMeshes(this);
             pm_GenerateFenceMeshes.End();
 
-            pm_GenerateProcEntityMeshes.Begin();
-            foreach (BatchEntityMesh mesh in ProceduralEntityMeshes.Values) GameObject.Destroy(mesh.gameObject);
-            ProceduralEntityMeshes = BatchEntityMeshGenerator.GenerateMeshes(this);
-            pm_GenerateProcEntityMeshes.End();
+            DrawBatchEntities(World.ActiveVisionActor);
 
             // Chunk position
             ChunkObject.transform.position = new Vector3(Coordinates.x * Size, 0f, Coordinates.y * Size);
@@ -284,6 +267,43 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Draws one mesh per altitude with all batch entities where the given actor sees or remembers them.
+        /// </summary>
+        private void DrawBatchEntities(Actor actor)
+        {
+            pm_GenerateBatchEntityMeshes.Begin();
+            foreach (BatchEntityMesh mesh in BatchEntityMeshes.Values) GameObject.Destroy(mesh.gameObject);
+            DrawnBatchEntities = GetBatchEntitiesKnownBy(actor);
+            BatchEntityMeshes = BatchEntityMeshGenerator.GenerateMeshes(this, DrawnBatchEntities);
+            foreach (BatchEntityMesh mesh in BatchEntityMeshes.Values)
+            {
+                mesh.ShowTextures(World.DisplaySettings.IsShowingTextures);
+                mesh.SetVisibility(actor);
+            }
+            pm_GenerateBatchEntityMeshes.End();
+        }
+
+        /// <summary>
+        /// Draws the batch entities again if the given actor knows other ones than the ones that are drawn.
+        /// </summary>
+        private void UpdateBatchEntities(Actor actor)
+        {
+            Dictionary<Entity, BlockmapNode> knownEntities = GetBatchEntitiesKnownBy(actor);
+            List<BlockmapNode> changedNodes = GetDifferentNodes(knownEntities, DrawnBatchEntities).Concat(GetDifferentNodes(DrawnBatchEntities, knownEntities)).ToList();
+            if (changedNodes.Count == 0) return;
+
+            DrawBatchEntities(actor);
+
+            // They connect to the ones next to them, which can also be on another chunk
+            HashSet<Chunk> adjacentChunks = changedNodes.SelectMany(n => HelperFunctions.GetAllDirections8().Select(dir => World.GetChunk(HelperFunctions.GetCoordinatesInDirection(n.WorldCoordinates, dir)))).ToHashSet();
+            foreach (Chunk chunk in adjacentChunks) if (chunk != null && chunk != this) chunk.DrawBatchEntities(actor);
+
+            // The nodes of all entities that are not on the same node in the other dictionary
+            IEnumerable<BlockmapNode> GetDifferentNodes(Dictionary<Entity, BlockmapNode> entities, Dictionary<Entity, BlockmapNode> otherEntities)
+                => entities.Where(x => !otherEntities.TryGetValue(x.Key, out BlockmapNode otherNode) || otherNode != x.Value).Select(x => x.Value);
+        }
+
+        /// <summary>
         /// Shows or hides all nodes, walls, fences and entities according to the vision of the specified actor.
         /// <br/> Also moves or tints entities according to their last known position of the specified actor.
         /// <br/> Does not change the vision values (SeenBy, ExploredBy) of the nodes, only accesses them.
@@ -294,7 +314,8 @@ namespace BlockmapFramework
             WaterMesh.SetVisibility(actor);
             foreach (NodeMesh mesh in NodeMeshes) mesh.SetVisibility(actor);
             foreach (FenceMesh mesh in FenceMeshes.Values) mesh.SetVisibility(actor);
-            foreach (BatchEntityMesh mesh in ProceduralEntityMeshes.Values) mesh.SetVisibility(actor);
+            UpdateBatchEntities(actor);
+            foreach (BatchEntityMesh mesh in BatchEntityMeshes.Values) mesh.SetVisibility(actor);
 
             // Walls
             pm_GenerateWallMeshes.Begin();
@@ -314,7 +335,7 @@ namespace BlockmapFramework
         {
             foreach (NodeMesh mesh in NodeMeshes) mesh.ShowTextures(show);
             foreach (FenceMesh mesh in FenceMeshes.Values) mesh.ShowTextures(show);
-            foreach (BatchEntityMesh mesh in ProceduralEntityMeshes.Values) mesh.ShowTextures(show);
+            foreach (BatchEntityMesh mesh in BatchEntityMeshes.Values) mesh.ShowTextures(show);
             foreach (Entity entity in Entities.Where(x => x.IsStandaloneEntity)) entity.ShowTextures(show);
             WaterMesh.ShowTextures(show);
             WallMesh.ShowTextures(show);
@@ -504,9 +525,20 @@ namespace BlockmapFramework
             return Fences.Select(x => x.Value).SelectMany(x => x).Where(x => x.Node.BaseAltitude == altitude).ToList();
         }
         public HashSet<Entity> GetAllEntities() => Entities;
-        public List<Entity> GetBatchEntities(int altitude)
+        /// <summary>
+        /// Returns all batch entities that the given actor sees or remembers on this chunk and the node they are on as far as the actor knows. Also includes ones that don't exist anymore.
+        /// </summary>
+        private Dictionary<Entity, BlockmapNode> GetBatchEntitiesKnownBy(Actor actor)
         {
-            return BatchEntities.Select(x => x.Value).SelectMany(x => x).Where(x => x.OriginNode.BaseAltitude == altitude).ToList();
+            Dictionary<Entity, BlockmapNode> entities = new Dictionary<Entity, BlockmapNode>();
+            foreach (Entity e in Entities.Concat(World.RemovedEntities))
+            {
+                if (e.Def.RenderProperties.RenderType != EntityRenderType.Batch) continue;
+
+                BlockmapNode node = e.GetLastSeenNode(actor);
+                if (node != null && node.Chunk == this) entities.Add(e, node);
+            }
+            return entities;
         }
 
         public Vector2Int GetLocalCoordinates(Vector2Int worldCoordinates)

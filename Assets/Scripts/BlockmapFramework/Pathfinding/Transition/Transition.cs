@@ -71,7 +71,8 @@ namespace BlockmapFramework
         /// Returns the amount of energy is required for the given entity to use this transition.
         /// <br/>Walking to one adjacent tile has a cost of about 1 - 4 depending on surface. (1.1 for tarmac, 2 for grass, 3.3 for sand).
         /// </summary>
-        public abstract float GetMovementCost(MovingEntity entity);
+        /// <param name="knownBy">The cost is only based on what this actor knows. If null, it's what it really costs.</param>
+        public abstract float GetMovementCost(MovingEntity entity, Actor knownBy = null);
 
         /// <summary>
         /// Gets executed when the given entity starts using this transition.

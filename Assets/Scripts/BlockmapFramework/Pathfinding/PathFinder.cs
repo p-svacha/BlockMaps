@@ -57,7 +57,7 @@ namespace BlockmapFramework
                 // If we've reached the goal
                 if (currentNode == to)
                 {
-                    return GetFinalPath(to, transitionToNodes, transitionToTransitions);
+                    return GetFinalPath(to, transitionToNodes, transitionToTransitions, knownBy);
                 }
 
                 closedSet.Add(currentNode);
@@ -73,7 +73,7 @@ namespace BlockmapFramework
                     if (!transition.CanPass(entity)) continue;
                     if (lastTransition != null && lastTransition.BlocksNext(transition)) continue;
 
-                    float tentativeGCost = gCosts[currentNode] + GetCCost(transition, entity);
+                    float tentativeGCost = gCosts[currentNode] + GetCCost(transition, entity, knownBy);
 
                     // If this neighbor has never been visited or we found a cheaper path
                     if (!gCosts.ContainsKey(neighbour) || tentativeGCost < gCosts[neighbour])
@@ -134,17 +134,17 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Real cost of going from one node to another.
+        /// Cost of going from one node to another, as far as the given actor knows.
         /// </summary>
-        private static float GetCCost(Transition t, MovingEntity e)
+        private static float GetCCost(Transition t, MovingEntity e, Actor knownBy)
         {
-            return t.GetMovementCost(e);
+            return t.GetMovementCost(e, knownBy);
         }
 
         /// <summary>
         /// Returns the final path to the given target node with all the intermediary steps that have been cached.
         /// </summary>
-        private static NavigationPath GetFinalPath(BlockmapNode to, Dictionary<BlockmapNode, Transition> transitionToNodes, Dictionary<Transition, Transition> transitionToTransitions)
+        private static NavigationPath GetFinalPath(BlockmapNode to, Dictionary<BlockmapNode, Transition> transitionToNodes, Dictionary<Transition, Transition> transitionToTransitions, Actor knownBy)
         {
             List<BlockmapNode> nodes = new List<BlockmapNode>(); // reversed list of traversed nodes
             List<Transition> transitions = new List<Transition>(); // reversed list of traversed transitions
@@ -164,7 +164,7 @@ namespace BlockmapFramework
             nodes.Reverse();
             transitions.Reverse();
 
-            return new NavigationPath(nodes, transitions);
+            return new NavigationPath(nodes, transitions, knownBy);
         }
 
         #endregion

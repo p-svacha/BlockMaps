@@ -23,9 +23,9 @@ namespace BlockmapFramework
             NeededState = neededState;
         }
 
-        public override float GetMovementCost(MovingEntity entity)
+        public override float GetMovementCost(MovingEntity entity, Actor knownBy = null)
         {
-            return base.GetMovementCost(entity) + Interactable.GetCost(entity);
+            return base.GetMovementCost(entity, knownBy) + Interactable.GetCost(entity);
         }
 
         public override bool CanPass(MovingEntity entity) => Interactable.CanBeUsedBy(entity) && base.CanPass(entity);

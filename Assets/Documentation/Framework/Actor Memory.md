@@ -10,9 +10,9 @@ What happens if the old place is seen and the entity isn't there anymore is set 
 - **KeepLastSeen**: still remembered there, for characters. Only forgotten if it doesn't exist anymore.
 - **None**: never remembered at all.
 
-A removed entity stays drawn until everyone who remembers it knows that it's gone. Only hedges disappear right away, because they are drawn together with the [[Chunk]].
+A removed entity stays drawn until everyone who remembers it knows that it's gone. This also works for hedges, which are drawn together with their [[Chunk]].
 
-It also remembers the old [[Transition|transitions]] around everything that changed unseen (moved doors, placed or removed things), until the actor notices the change. That's why [[Pathfinding]] never gives away what the actor hasn't seen.
+It also remembers the old [[Transition|transitions]] around everything that changed unseen (moved doors, placed or removed things) and how much entities like shrubs slowed down movement there, until the actor notices the change. That's why [[Pathfinding]] never gives away what the actor hasn't seen.
 
 The real [[Vision]] never uses the memory, only the vision preview does.
 

@@ -84,7 +84,7 @@ namespace BlockmapFramework
                 if (Entity != null && !transition.CanPass(Entity)) continue;
                 if (lastTransition != null && lastTransition.BlocksNext(transition)) continue;
 
-                float transitionCost = transition.GetMovementCost(Entity);
+                float transitionCost = transition.GetMovementCost(Entity, KnownBy);
                 if (transitionCost > MaxTransitionCost) continue;
 
                 float cost = Costs[node] + transitionCost;
@@ -131,7 +131,7 @@ namespace BlockmapFramework
             List<BlockmapNode> nodes = new List<BlockmapNode>() { Source };
             nodes.AddRange(transitions.Select(t => t.To));
 
-            return new NavigationPath(nodes, transitions);
+            return new NavigationPath(nodes, transitions, KnownBy);
         }
 
         #endregion

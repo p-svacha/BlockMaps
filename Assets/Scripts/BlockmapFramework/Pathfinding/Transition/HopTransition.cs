@@ -49,7 +49,7 @@ namespace BlockmapFramework
             return base.CanPass(entity);
         }
 
-        public override float GetMovementCost(MovingEntity entity)
+        public override float GetMovementCost(MovingEntity entity, Actor knownBy = null)
         {
             float value = BASE_COST;
             float costFromDistance = (HopUpDistance * CostPerHopUpAltitude) + (HopDownDistance * CostPerHopDownAltitude);

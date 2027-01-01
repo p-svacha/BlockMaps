@@ -499,7 +499,7 @@ namespace CaptureTheFlag
             float energy = Energy;
             foreach (Transition transition in path.Transitions)
             {
-                float cost = transition.GetMovementCost(this);
+                float cost = transition.GetMovementCost(this, path.KnownBy);
 
                 // Wait for next turn
                 while (cost > Mathf.Min(actionPoints, energy))

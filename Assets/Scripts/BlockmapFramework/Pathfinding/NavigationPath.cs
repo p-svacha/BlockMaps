@@ -23,6 +23,11 @@ namespace BlockmapFramework
         public List<Transition> Transitions { get; private set; }
 
         /// <summary>
+        /// The actor whose knowledge of the world this path is based on. If null, it's how the world really is.
+        /// </summary>
+        public Actor KnownBy { get; private set; }
+
+        /// <summary>
         /// The final destination node of this path.
         /// </summary>
         public BlockmapNode Target => Nodes.Last();
@@ -48,10 +53,11 @@ namespace BlockmapFramework
         /// <summary>
         /// Creates a complete path with all the given nodes and transitions.
         /// </summary>
-        public NavigationPath(List<BlockmapNode> nodes, List<Transition> transitions)
+        public NavigationPath(List<BlockmapNode> nodes, List<Transition> transitions, Actor knownBy)
         {
             Nodes = nodes;
             Transitions = transitions;
+            KnownBy = knownBy;
         }
 
         #region Change Path
@@ -75,18 +81,18 @@ namespace BlockmapFramework
         #region Getters
 
         /// <summary>
-        /// Returns the cost for a specified entity to complete this path.
+        /// Returns the cost for a specified entity to complete this path, as far as the actor knows that it's based on.
         /// <br/>This function assumes that the entity is allowed and capable of taking this path, it won't check that.
         /// </summary>
         public float GetCost(MovingEntity entity)
         {
-            return Transitions.Sum(t => t.GetMovementCost(entity));
+            return Transitions.Sum(t => t.GetMovementCost(entity, KnownBy));
         }
 
         /// <summary>
         /// Returns everything that the given entity needs to walk this path.
         /// </summary>
-        public List<PathStep> GetSteps(MovingEntity entity) => Transitions.Select(t => new PathStep(t.To, t.GetMovementCost(entity))).ToList();
+        public List<PathStep> GetSteps(MovingEntity entity) => Transitions.Select(t => new PathStep(t.To, t.GetMovementCost(entity, KnownBy))).ToList();
 
         /// <summary>
         /// Returns if the given entity can still use this path, as far as its actor knows.

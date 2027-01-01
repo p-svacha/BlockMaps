@@ -7,31 +7,30 @@ namespace BlockmapFramework
 {
     public static class BatchEntityMeshGenerator
     {
-        public static Dictionary<int, BatchEntityMesh> GenerateMeshes(Chunk chunk)
+        /// <summary>
+        /// Creates one mesh per altitude level with all given entities, each drawn on the given node.
+        /// </summary>
+        public static Dictionary<int, BatchEntityMesh> GenerateMeshes(Chunk chunk, Dictionary<Entity, BlockmapNode> entities)
         {
             Dictionary<int, BatchEntityMesh> meshes = new Dictionary<int, BatchEntityMesh>();
 
-            for (int altitude = 0; altitude < World.MAX_ALTITUDE; altitude++)
+            foreach (IGrouping<int, KeyValuePair<Entity, BlockmapNode>> entitiesOnAltitude in entities.GroupBy(x => x.Value.BaseAltitude))
             {
-                // Get procedural entities for altitude level
-                List<Entity> entitiesToDraw = chunk.GetBatchEntities(altitude);
-                if (entitiesToDraw.Count == 0) continue;
-
                 // Generate mesh
-                GameObject meshObject = new GameObject("ProceduralEntityMesh_" + altitude);
+                GameObject meshObject = new GameObject("BatchEntityMesh_" + entitiesOnAltitude.Key);
                 BatchEntityMesh mesh = meshObject.AddComponent<BatchEntityMesh>();
-                mesh.Init(chunk, altitude);
+                mesh.Init(chunk, entitiesOnAltitude.Key);
 
                 MeshBuilder meshBuilder = new MeshBuilder(meshObject);
-                foreach (Entity e in entitiesToDraw)
+                foreach ((Entity e, BlockmapNode node) in entitiesOnAltitude)
                 {
-                    e.Def.RenderProperties.BatchRenderFunction(meshBuilder, e.OriginNode, e.Height, false);
-                    e.SetBatchEntityMesh(mesh);
+                    e.Def.RenderProperties.BatchRenderFunction(meshBuilder, node, e.Height, false);
+                    mesh.AddEntity(e, node);
                 }
                 meshBuilder.ApplyMesh();
                 mesh.OnMeshApplied();
 
-                meshes.Add(altitude, mesh);
+                meshes.Add(entitiesOnAltitude.Key, mesh);
             }
 
             return meshes;

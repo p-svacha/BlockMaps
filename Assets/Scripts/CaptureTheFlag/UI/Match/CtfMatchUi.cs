@@ -266,8 +266,8 @@ namespace CaptureTheFlag.UI
         /// </summary>
         private string GetSpeedText(BlockmapNode node)
         {
-            float normalSpeed = node.GetMovementSpeedModifier(entity: null);
-            float speed = node.GetMovementSpeedModifier(Match.SelectedCharacter);
+            float normalSpeed = node.GetMovementSpeedModifier(entity: null, knownBy: Match.LocalPlayer.Actor);
+            float speed = node.GetMovementSpeedModifier(Match.SelectedCharacter, knownBy: Match.LocalPlayer.Actor);
             string text = $"{speed.ToString("P0")} speed";
             return speed > normalSpeed ? UiColors.SetColor(text, UiColors.GOOD) : text;
         }

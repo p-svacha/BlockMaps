@@ -109,6 +109,11 @@ namespace BlockmapFramework
         /// </summary>
         public Dictionary<Direction, int> FreeHeadSpace { get; private set; }
 
+        /// <summary>
+        /// How much all entities on this node together add to the movement cost. Part of the navmesh, so it only changes together with it.
+        /// </summary>
+        public float MovementSlowdown { get; private set; }
+
         // Things on this node
         public HashSet<Entity> Entities = new HashSet<Entity>();
         public Dictionary<Direction, Fence> Fences = new Dictionary<Direction, Fence>();
@@ -243,6 +248,14 @@ namespace BlockmapFramework
             else TransitionsByTarget.Add(t.To, new List<Transition>() { t });
 
             if (isWalkTransition) WalkTransitions.Add(t.Direction, t);
+        }
+
+        /// <summary>
+        /// Recalculates how much the entities on this node slow down movement.
+        /// </summary>
+        public void RecalculateMovementSlowdown()
+        {
+            MovementSlowdown = Entities.Sum(e => e.MovementSlowdown);
         }
 
         /// <summary>
@@ -604,13 +617,13 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Checks and returns if an adjacent node in the given direction with a seamless connection has an entity with the given def and height.
+        /// Checks and returns if an adjacent node in the given direction with a seamless connection has an entity with the given def and height, as far as the given actor knows.
         /// </summary>
-        public bool HasEntityConnection(Direction dir, EntityDef def, int entityHeight)
+        public bool HasEntityConnection(Direction dir, EntityDef def, int entityHeight, Actor knownBy)
         {
             List<BlockmapNode> adjNodes = World.GetAdjacentNodes(WorldCoordinates, dir);
             foreach (BlockmapNode adjNode in adjNodes)
-                if (World.DoAdjacentHeightsMatch(this, adjNode, dir) && adjNode.Entities.Any(x => x.Def == def && x.Height == entityHeight))
+                if (World.DoAdjacentHeightsMatch(this, adjNode, dir) && adjNode.Entities.Concat(World.RemovedEntities).Any(x => x.Def == def && x.Height == entityHeight && x.GetLastSeenNode(knownBy) == adjNode))
                     return true;
             return false;
         }
@@ -877,10 +890,11 @@ namespace BlockmapFramework
         /// Returns how fast the given entity can move on this node because of its surface and the entities on it, where 1 is the normal speed. If the entity is null, it is the speed without any aptitudes.
         /// <br/>Doesn't include slopes and how fast the entity is in general.
         /// </summary>
-        public float GetMovementSpeedModifier(MovingEntity entity)
+        /// <param name="knownBy">Only what this actor knows about the entities on the node counts. If null, it's how it really is.</param>
+        public float GetMovementSpeedModifier(MovingEntity entity, Actor knownBy = null)
         {
             float cost = 1f / SurfaceDef.MovementSpeedModifier;
-            foreach (Entity entityOnNode in Entities) cost += entityOnNode.MovementSlowdown;
+            cost += knownBy == null ? MovementSlowdown : knownBy.Memory.GetMovementSlowdown(this);
 
             // Only what is added to the normal cost gets lower, so it never gets faster than normal
             if (entity != null && cost > 1f && SurfaceDef != SurfaceDefOf.Water) cost = 1f + (cost - 1f) / entity.RoughGroundAptitude;
@@ -892,10 +906,10 @@ namespace BlockmapFramework
         /// Returns the movement cost for walking from the given point to the given point on this node.
         /// <br/>Either from or to must be the center of the node.
         /// </summary>
-        public float GetMovementCost(MovingEntity entity, Direction from, Direction to)
+        public float GetMovementCost(MovingEntity entity, Direction from, Direction to, Actor knownBy = null)
         {
             // Base cost from surface and entities on the node
-            float value = 1f / GetMovementSpeedModifier(entity);
+            float value = 1f / GetMovementSpeedModifier(entity, knownBy);
 
             // Modifiers from slope (multiplicative)
             if (from != Direction.None && to != Direction.None) throw new System.Exception($"Either from or to must be the center of the node (Direction.None). from = {from}, to = {to}.");

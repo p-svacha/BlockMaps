@@ -11,9 +11,9 @@ namespace BlockmapFramework
     {
         public AdjacentWalkTransition(BlockmapNode from, BlockmapNode to, Direction dir, int maxHeight) : base(from, to, dir, maxHeight) { }
 
-        public override float GetMovementCost(MovingEntity entity)
+        public override float GetMovementCost(MovingEntity entity, Actor knownBy = null)
         {
-            float value = (0.5f * From.GetMovementCost(entity, from: Direction.None, to: Direction)) + (0.5f * To.GetMovementCost(entity, from: OppositeDirection, to: Direction.None));
+            float value = (0.5f * From.GetMovementCost(entity, from: Direction.None, to: Direction, knownBy)) + (0.5f * To.GetMovementCost(entity, from: OppositeDirection, to: Direction.None, knownBy));
             if(HelperFunctions.IsCorner(Direction)) value *= 1.4142f; // Because diagonal
             return value;
         }

@@ -34,9 +34,9 @@ namespace BlockmapFramework
             ClimbSkillRequirement = (ClimbingCategory)(climbUp.Concat(climbDown).Max(x => (int)x.ClimbSkillRequirement));
         }
 
-        public override float GetMovementCost(MovingEntity entity)
+        public override float GetMovementCost(MovingEntity entity, Actor knownBy = null)
         {
-            float value = (0.5f * From.GetMovementCost(entity, from: Direction.None, to: Direction)) + (0.5f * To.GetMovementCost(entity, from: OppositeDirection, to: Direction.None)); // Cost of moving between start and end tile
+            float value = (0.5f * From.GetMovementCost(entity, from: Direction.None, to: Direction, knownBy)) + (0.5f * To.GetMovementCost(entity, from: OppositeDirection, to: Direction.None, knownBy)); // Cost of moving between start and end tile
 
             // Add cost of climbing
             foreach (IClimbable climb in ClimbUp) value += climb.GetClimbCostUp(entity);

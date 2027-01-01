@@ -180,12 +180,6 @@ namespace BlockmapFramework
         private Dictionary<Attachment, MeshRenderer> AttachmentRenderers = new();
 
         /// <summary>
-        /// The BatchEntityMesh that this entity belongs to.
-        /// <br/>Null for entities that are not batch entities.
-        /// </summary>
-        public BatchEntityMesh BatchEntityMesh { get; private set; }
-
-        /// <summary>
         /// The collider that is used for hovering and selecting the entity with the cursor.
         /// <br/>Null for entities that are not standalone. Detection there is handled with custom logic in World.UpdateHoveredObjects.
         /// </summary>
@@ -664,23 +658,14 @@ namespace BlockmapFramework
             // Recursively also set the visibility for entities in this entitys inventory
             foreach (Entity e in Inventory) e.SetVisibility(player);
 
-            if (Def.RenderProperties.RenderType == EntityRenderType.NoRender) return; // Entities doesn't need to be rendered
-            if (Def.RenderProperties.RenderType == EntityRenderType.Batch) return; // Visibility of batch entities is handled through chunk mesh shader
+            // It can only block the view if it has a position in the world
+            if (VisionColliderObject != null) VisionColliderObject.SetActive(IsInWorld); // Only applies if entity is properly initialized
 
-            // Enable / Disable colliders based on if this entity currently has a position in the world
-            if (MeshCollider != null) // Only applies if entity is properly initialized 
-            {
-                if (!IsInWorld)
-                {
-                    MeshCollider.enabled = IsExploredBy(player); // Still drawn where the actor has last seen it, so it must also still be possible to hover it there
-                    VisionColliderObject.SetActive(false);
-                }
-                else
-                {
-                    MeshCollider.enabled = true;
-                    VisionColliderObject.SetActive(true);
-                }
-            }
+            if (Def.RenderProperties.RenderType == EntityRenderType.NoRender) return; // Entities doesn't need to be rendered
+            if (Def.RenderProperties.RenderType == EntityRenderType.Batch) return; // Batch entities are drawn by the chunk they are on
+
+            // Without a position, it is still drawn where the actor has last seen it, so it must also still be possible to hover it there
+            if (MeshCollider != null) MeshCollider.enabled = IsInWorld || IsExploredBy(player);
 
             if (IsStandaloneEntity)
             {
@@ -854,7 +839,7 @@ namespace BlockmapFramework
         {
             if (!World.DisplaySettings.IsVisionCutoffEnabled) return false;
 
-            BlockmapNode lastSeenNode = GetLastSeenInfo(activeVisionActor).OriginNode; // Entities in an inventory have no origin node themselves
+            BlockmapNode lastSeenNode = GetLastSeenNode(activeVisionActor); // Entities in an inventory have no origin node themselves
             if (GetMinAltitude(lastSeenNode) <= World.DisplaySettings.VisionCutoffAltitude) return false;
             if (lastSeenNode is WaterNode waterNode && !waterNode.IsHiddenByVisionCutoff) return false; // same for entities in water
             if (lastSeenNode is DynamicNode dynamicNode && dynamicNode.HasBody && !dynamicNode.IsHiddenByVisionCutoff) return false; // we always render entities attached to solid bodies that are drawn
@@ -898,11 +883,6 @@ namespace BlockmapFramework
 
             foreach (MeshRenderer renderer in AttachmentRenderers.Values.Prepend(MeshRenderer))
                 foreach (Material material in renderer.materials) material.SetFloat("_UseTextures", show ? 1 : 0);
-        }
-
-        public void SetBatchEntityMesh(BatchEntityMesh mesh)
-        {
-            BatchEntityMesh = mesh;
         }
 
         #endregion
@@ -1069,6 +1049,15 @@ namespace BlockmapFramework
             if (IsVisibleBy(actor)) return new LastSeenInfo(this);
             if (World.SeesEverything(actor)) return null; // It has no position at the moment
             return actor.Memory.GetLastSeenInfo(this);
+        }
+        /// <summary>
+        /// Returns the origin node where this entity has last been seen by the given actor. Null if they don't know it.
+        /// </summary>
+        public BlockmapNode GetLastSeenNode(Actor actor)
+        {
+            if (IsVisibleBy(actor)) return OriginNode;
+            if (World.SeesEverything(actor)) return null; // It has no position at the moment
+            return actor.Memory.GetLastSeenInfo(this)?.OriginNode;
         }
 
         /// <summary>

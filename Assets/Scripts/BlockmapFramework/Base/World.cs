@@ -108,7 +108,7 @@ namespace BlockmapFramework
         /// </summary>
         public bool IsUpdating => CurrentWorldSystemUpdate != null || PendingWorldUpdates.Count > 0;
 
-        private HashSet<Entity> RemovedEntities = new HashSet<Entity>(); // Entities that don't exist anymore, but that some actors still remember
+        public HashSet<Entity> RemovedEntities { get; private set; } = new HashSet<Entity>(); // Entities that don't exist anymore, but that some actors still remember
         private Dictionary<Entity, bool> EntitiesToRemoveThisTick = new(); // Value is if the world gets updated
 
         // Database
@@ -587,7 +587,7 @@ namespace BlockmapFramework
                 // Hit batch entity
                 else if (hit.transform.gameObject.layer == Layer_ProceduralEntityMesh)
                 {
-                    Entity hitEntity = GetBatchEntityFromRaycastHit(hit);
+                    Entity hitEntity = hit.transform.GetComponent<BatchEntityMesh>().GetEntity(HoveredWorldCoordinates);
 
                     if (hitEntity != null && hitEntity.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
                     {
@@ -769,17 +769,6 @@ namespace BlockmapFramework
             int hitAltitude = Mathf.Clamp(Mathf.FloorToInt(hit.point.y / NodeHeight), hitColumn.MinAltitude, hitColumn.MaxAltitude);
             if (hitColumn.Walls[0].IsBlockWall) return hitColumn.Walls.First(x => x.MinAltitude <= hitAltitude && x.MaxAltitude >= hitAltitude);
             return GetWall(new Vector3Int(hitColumn.WorldCoordinates.x, hitAltitude, hitColumn.WorldCoordinates.y), hitColumn.Side);
-        }
-        private Entity GetBatchEntityFromRaycastHit(RaycastHit hit)
-        {
-            BatchEntityMesh hitMesh = hit.transform.GetComponent<BatchEntityMesh>();
-            List<BlockmapNode> hitNodes = GetNodes(HoveredWorldCoordinates, hitMesh.Altitude);
-
-            // If the exact node we hit has a procedural entity, return that
-            BlockmapNode targetNode = hitNodes.FirstOrDefault(x => x.Entities.Any(e => e.Def.RenderProperties.RenderType == EntityRenderType.Batch));
-            if (targetNode != null) return targetNode.Entities.First(x => x.Def.RenderProperties.RenderType == EntityRenderType.Batch);
-
-            return null;
         }
 
         /// <summary>
@@ -1046,7 +1035,7 @@ namespace BlockmapFramework
         public void UpdateNavmesh(Parcel area)
         {
             List<BlockmapNode> nodes = GetNodesInUpdateArea(area);
-            if (area == null) foreach (Actor actor in Actors.Values) actor.Memory.ForgetOldTransitions();
+            if (area == null) foreach (Actor actor in Actors.Values) actor.Memory.ForgetOldNavmesh();
             UpdateNavmesh(nodes, nodes.Where(n => area != null && area.Contains(n.WorldCoordinates)).ToHashSet(), changedEntity: null);
         }
         /// <summary>
@@ -1168,7 +1157,7 @@ namespace BlockmapFramework
         {
             foreach (BlockmapNode node in Nodes.Values) node.AddExploredBy(actor);
             foreach (Entity entity in Entities.Values.Where(x => x.IsInWorld)) actor.Memory.Remember(entity);
-            actor.Memory.ForgetOldTransitions();
+            actor.Memory.ForgetOldNavmesh();
             foreach (Wall wall in Walls.Values) wall.AddExploredBy(actor);
             foreach (Wall wall in GetAllBlockWalls()) wall.AddExploredBy(actor);
 
@@ -1522,10 +1511,6 @@ namespace BlockmapFramework
 
             DeregisterEntity(entityToRemove);
 
-            // Batch entities are part of the chunk mesh and disappear right away for everyone, so nobody can remember them
-            if (!entityToRemove.IsStandaloneEntity)
-                foreach (Actor actor in GetAllActors()) actor.Memory.Forget(entityToRemove);
-
             // Take it out of the world
             Parcel area = entityToRemove.IsInWorld ? entityToRemove.OccupiedArea : null;
             entityToRemove.OnRemoved();
@@ -1557,7 +1542,6 @@ namespace BlockmapFramework
             // Register in various registries
             if (registerInWorld) Entities.Add(entity.Id, entity);
             entity.Actor.Entities.Add(entity);
-            if (entity.Def.RenderProperties.RenderType == EntityRenderType.Batch) entity.Chunk.RegisterBatchEntity(entity);
 
             // Update world around coordinates
             if (updateWorld) UpdateWorldSystems(entity.OccupiedArea);
@@ -1569,7 +1553,6 @@ namespace BlockmapFramework
             Entities.Remove(entity.Id);
             entity.Actor.Entities.Remove(entity);
             VisionUpdateEntities.Remove(entity);
-            if (entity.Def.RenderProperties.RenderType == EntityRenderType.Batch) entity.Chunk.DeregisterBatchEntity(entity);
 
             entity.OnDeregister();
         }
