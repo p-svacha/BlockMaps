@@ -207,6 +207,16 @@ namespace CaptureTheFlag
 
                 new NotificationDef()
                 {
+                    DefName = "PlaceableDestroyed",
+                    Label = "placeable destroyed",
+                    Description = "An opponent destroyed something the player placed.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Destroyed"),
+                    Sentiment = Sentiment.Bad,
+                    Text = "Your {0} was destroyed",
+                },
+
+                new NotificationDef()
+                {
                     DefName = "ReleasedFromJail",
                     Label = "character released from jail",
                     Description = "An own character is no longer in jail.",
@@ -249,6 +259,7 @@ namespace CaptureTheFlag
         public static NotificationDef TrapSpotted;
         public static NotificationDef OpponentTrapped;
         public static NotificationDef OwnCharacterTrapped;
+        public static NotificationDef PlaceableDestroyed;
         public static NotificationDef ReleasedFromJail;
         public static NotificationDef Desync;
     }

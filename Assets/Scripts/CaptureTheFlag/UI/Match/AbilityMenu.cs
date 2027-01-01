@@ -26,7 +26,7 @@ namespace CaptureTheFlag.UI
         /// </summary>
         public static void Click(Action_UseAbility ability)
         {
-            if (!ability.CanPerformNow()) return;
+            if (!ability.CanPlayerStartNow()) return;
 
             if (ability.Def.NeedsConfirmation) AskForConfirmation(ability);
             else Use(ability);
@@ -43,17 +43,17 @@ namespace CaptureTheFlag.UI
 
         private static void Use(Action_UseAbility ability)
         {
-            if (ability.CanPerformNow()) ability.Match.UseAbility(ability);
+            if (ability.CanPlayerStartNow()) ability.Match.UseAbility(ability);
         }
 
         private static ContextMenuOption GetOption(Action_UseAbility ability, string label, System.Action action)
         {
-            return new ContextMenuOption(label, action, isEnabled: ability.CanPerformNow(), onHover: isHovered => SetHovered(ability, isHovered));
+            return new ContextMenuOption(label, action, isEnabled: ability.CanPlayerStartNow(), onHover: isHovered => SetHovered(ability, isHovered));
         }
 
         private static string GetLabel(Action_UseAbility ability)
         {
-            string unavailableReason = ability.GetUnavailableReason();
+            string unavailableReason = ability.GetUnavailableReasonForPlayer();
             return unavailableReason == null ? ability.Label : UiColors.SetColor($"{ability.Label}  <size=80%>{unavailableReason}</size>", UiColors.NOT_INTERACTABLE);
         }
 

@@ -51,6 +51,11 @@ namespace CaptureTheFlag.AI
         public virtual void OnCharacterStartsTurn() { }
 
         /// <summary>
+        /// Gets called when the character continues this job after doing something else, because there can be a better way to the target now.
+        /// </summary>
+        public virtual void UpdatePath() { }
+
+        /// <summary>
         /// Returns if this job is done or no longer possible. Gets checked before each action.
         /// </summary>
         public abstract bool IsFinished(out string reason);

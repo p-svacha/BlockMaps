@@ -47,6 +47,8 @@ namespace CaptureTheFlag.AI
             return Path == null || !Path.CanPass(Character);
         }
 
+        public override void UpdatePath() => Path = AICharacter.GetPath(TargetNode) ?? Path;
+
         public override CharacterAction GetNextAction()
         {
             // Detour is done => go to flag

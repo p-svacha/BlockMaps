@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/Framework Backlog.md",
+                "file": "Todo/CTF Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Framework Backlog"
+              "title": "CTF Backlog"
             }
           }
         ]
@@ -193,12 +193,15 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
+    "Projects/Capture The Flag/Items/Sledgehammer.md.meta",
+    "Projects/Capture The Flag/Items/Sledgehammer.md",
+    "Projects/Capture The Flag/Item.md",
     "Todo/CTF Backlog.md",
+    "Todo/Project Ideas.md",
+    "Todo/Block Editor Backlog.md",
     "Todo/Framework Backlog.md",
     "Framework/Destruction.md.meta",
     "Framework/Destruction.md",
-    "Todo/Project Ideas.md",
-    "Todo/Block Editor Backlog.md",
     "Framework/Object Model.md.meta",
     "Framework/Object Model.md",
     "Framework/Entity/Fence.md.meta",
@@ -210,7 +213,6 @@
     "Projects/Capture The Flag/Items/Banana.md",
     "Projects/Capture The Flag/Items/Apple.md",
     "Untitled.md",
-    "Projects/Capture The Flag/Item.md",
     "Untitled.md.meta",
     "Projects/Capture The Flag/Capture The Flag.md",
     "Home.md",
@@ -227,7 +229,6 @@
     "Projects/Capture The Flag/Items/Slime Trap.md.meta",
     "Projects/Capture The Flag/Items/Slime Trap.md",
     "Projects/Capture The Flag/Items/Jelly Baby.md.meta",
-    "Projects/Capture The Flag/Items/Running Shoes.md",
     "Attachments/bug01.png",
     "bug01.png"
   ]

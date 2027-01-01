@@ -170,7 +170,11 @@ namespace CaptureTheFlag.AI
         public CharacterAction GetNextAction()
         {
             if (!Character.IsInWorld) return GetRespawnAction();
-            if (Job is AIJob_SingleAction singleAction) Job = singleAction.InterruptedJob; // Continue what we did before
+            if (Job is AIJob_SingleAction singleAction) // Continue what we did before
+            {
+                Job = singleAction.InterruptedJob;
+                if (Job != null) Job.UpdatePath();
+            }
             if (!HasStartedTurn) OnCharacterStartsTurn();
             if (Character.PossibleMoves.Count == 0 && !Character.IsHoldingOwnFlag) return GetPickUpAction() ?? GetUseItemAction() ?? GetRestAction();
 

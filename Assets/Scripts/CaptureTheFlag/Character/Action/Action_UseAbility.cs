@@ -85,6 +85,12 @@ namespace CaptureTheFlag
             return base.GetUnavailableReason();
         }
 
+        /// <summary>
+        /// Returns the reason why the player can't start this action, or null if they can. Includes what depends on what they see, see Ability.GetUnavailableReasonForPlayer().
+        /// </summary>
+        public string GetUnavailableReasonForPlayer() => GetUnavailableReason() ?? Def.Ability.GetUnavailableReasonForPlayer(Character, Target);
+        public bool CanPlayerStartNow() => GetUnavailableReasonForPlayer() == null;
+
         protected override void OnStartPerform()
         {
             Character.StartCooldown(Def);

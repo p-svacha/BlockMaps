@@ -12,6 +12,7 @@ namespace CaptureTheFlag.AI
     public class AIRule_UseItem : AIRule
     {
         private const int MIN_FREE_DIRECTIONS_AROUND_CAMERA = 7; // Out of 8
+        private const float MIN_COST_SAVED_BY_DESTROYING = 10; // Path cost, about one turn
 
         public override string Label => "Use item";
 
@@ -36,17 +37,22 @@ namespace CaptureTheFlag.AI
         /// </summary>
         private bool ShouldUse(AICharacter c, Action_UseAbility action, out string reason)
         {
-            reason = action.GetUnavailableReason();
+            reason = action.GetUnavailableReasonForPlayer();
             if (reason != null) return false;
 
             Comp_CtfItem item = ((CtfItem)action.Target).ItemComp;
-            if (item.PlacedEntity != null && item.PlacedEntity.VisionRange > 0f)
+            if (item.Effect is ItemEffect_Destroy)
+            {
+                action.Choice = GetObjectToDestroy(c, action, out reason);
+                if (action.Choice == null) return false;
+            }
+            else if (item.Effect is ItemEffect_Place camera && camera.PlacedEntity.VisionRange > 0f)
             {
                 action.Choice = GetNodeForCamera(c, action);
                 reason = action.Choice == null ? "there is no good place for it here" : $"we want to know who comes past {action.Choice}";
                 if (action.Choice == null) return false;
             }
-            else if (item.PlacedEntity != null)
+            else if (item.Effect is ItemEffect_Place)
             {
                 action.Choice = GetNodeForTrap(c, action);
                 reason = action.Choice == null ? "no place here is on the way of an opponent" : $"an opponent could walk over {action.Choice}";
@@ -122,6 +128,71 @@ namespace CaptureTheFlag.AI
             List<BlockmapNode> candidates = choosableNodes.Where(n => !c.Player.Territory.ContainsNode(n) || c.Player.FrontNodes.Contains(n)).ToList();
             candidates = candidates.Where(n => n.WalkTransitions.Count >= MIN_FREE_DIRECTIONS_AROUND_CAMERA && CanPlaceOn(c, action, n)).ToList();
             return candidates.Count == 0 ? null : candidates.RandomElement();
+        }
+
+        /// <summary>
+        /// Returns something next to the character that is worth to be destroyed, or null if there is nothing: what blocks a much shorter way to where we are going, or else something the opponent placed.
+        /// </summary>
+        private IVisionTarget GetObjectToDestroy(AICharacter c, Action_UseAbility action, out string reason)
+        {
+            HashSet<IVisionTarget> choices = action.GetChoices(onlyVisible: true);
+
+            IVisionTarget obstacle = GetObstacleOnShortcut(c, choices, out float savedCost);
+            reason = $"the way to {c.Destination} gets shorter by {savedCost:0.#}";
+            if (obstacle != null) return obstacle;
+
+            Entity placeable = choices.OfType<Entity>().FirstOrDefault(e => e.Actor == c.Opponent.Actor && e.HasComponent<Comp_Placeable>());
+            reason = placeable == null ? "nothing here is in our way or from the opponent" : $"the {placeable.Label} is from the opponent";
+            return placeable;
+        }
+
+        /// <summary>
+        /// Returns the wall or entity between the character and a node next to them that makes their way longer the most, or null if none is worth it.
+        /// <br/>Only things on the edge between two nodes count, like walls, fences and doors.
+        /// </summary>
+        private IVisionTarget GetObstacleOnShortcut(AICharacter c, HashSet<IVisionTarget> choices, out float savedCost)
+        {
+            savedCost = 0f;
+            BlockmapNode node = c.Character.OriginNode;
+            if (c.Destination == node) return null;
+
+            IVisionTarget bestObstacle = null;
+            float currentCost = -1f; // Only searched if needed
+            foreach (Direction side in HelperFunctions.GetSides())
+            {
+                foreach (BlockmapNode nodeBehind in c.Character.World.GetAdjacentNodes(node.WorldCoordinates, side))
+                {
+                    if (!node.ShouldConnectToNodeDirectly(nodeBehind, side)) continue;
+                    if (!nodeBehind.IsExploredBy(c.Player.Actor) || !nodeBehind.IsPassable(c.Character, c.Player.Actor)) continue;
+
+                    List<IVisionTarget> obstacles = choices.Where(o => IsBetween(o, node, nodeBehind, side, c.Character.Height)).ToList();
+                    if (obstacles.Count != 1) continue; // We can only destroy one
+
+                    float costFromBehind = nodeBehind == c.Destination ? 0f : Pathfinder.GetPathCost(c.Character, nodeBehind, c.Destination);
+                    if (costFromBehind == float.MaxValue) continue;
+
+                    if (currentCost < 0f) currentCost = Pathfinder.GetPathCost(c.Character, node, c.Destination);
+                    if (currentCost - costFromBehind < Mathf.Max(savedCost, MIN_COST_SAVED_BY_DESTROYING)) continue;
+
+                    savedCost = currentCost - costFromBehind;
+                    bestObstacle = obstacles[0];
+                }
+            }
+
+            return bestObstacle;
+        }
+
+        /// <summary>
+        /// Returns if the given wall or entity blocks the edge between two adjacent nodes for someone with the given height.
+        /// </summary>
+        private bool IsBetween(IVisionTarget obstacle, BlockmapNode node, BlockmapNode nodeBehind, Direction side, int height)
+        {
+            Direction oppositeSide = HelperFunctions.GetOppositeDirection(side);
+            if (obstacle is Entity entity) return (entity.OccupiedNodes.Contains(node) && entity.Blocks(node, side)) || (entity.OccupiedNodes.Contains(nodeBehind) && entity.Blocks(nodeBehind, oppositeSide));
+
+            WallColumn column = ((Wall)obstacle).Column;
+            bool isOnEdge = (column.WorldCoordinates == node.WorldCoordinates && column.Side == side) || (column.WorldCoordinates == nodeBehind.WorldCoordinates && column.Side == oppositeSide);
+            return isOnEdge && column.MinAltitude < node.GetMaxAltitude(side) + height && column.MaxAltitude >= node.GetMinAltitude(side);
         }
 
         private bool CanPlaceOn(AICharacter c, Action_UseAbility action, BlockmapNode node)

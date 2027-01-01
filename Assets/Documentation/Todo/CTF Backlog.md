@@ -12,8 +12,6 @@ Todo's for [[Capture The Flag]].
 	- **Consumables**: Foods/Drinks for instant energy & AP regeneration, maybe other lasting effect, free to use
 	- **Utility**: Items with a unique effect, cost AP to use
 		- **Whistle**: (rare) Usable only by humans. Choose any friendly dog to move 20 AP worth towards you without stopping (fixed path) and without spending energy.
-		- **Sledgehammer**: (legendary) Destroy any (non-character) adjacent entity, wall column, fence piece (no air nodes or blocks)
-			- [[Destruction]] and choosing an entity or wall for an [[Ability]] already exist, only the item is missing
 	- **Guns**: An item tape with a shared base logic. For 2 AP, can apply the guns effect to anyone in the users vision.
 		- **Slime Gun:** (epic) Applies "Slimed" for 3 turns
 	- **Throwables**: Apply their effect on/around the nodes they got thrown an, using the standard throw ability. Throwing these is 50% the cost compared to throwing other items.
@@ -98,13 +96,14 @@ Things in the world that are part of map generation, but can be interact with in
 ## UI / UX
 - Hovering over an item in the world should spawn a tooltip (after standard tooltip hover duration) showing all information about the item (same tooltip as when hovering item slot in UI)
 - Item item tooltip, "Common" rarity should be a bit more grayish, so it's visibly different than the effect text.
-- Small note next to the mouse when hovering a node that can't be reached because of a missing skill, like "Can't swim" or "Too steep"
+- Small note next to the mouse when hovering a node that can't be reached because of a missing skill, like "Can't swim" or "Too steep", maybe with a mention of the missing skill (like "requires Hiking 2")
 	- Reuse the one that shows "Not flat" when placing a trap
 - Click a door (or any [[Interactable]]) directly in the world to use it. Needs clear rules together with selecting and moving
 - Tooltip jumps on first frame after being shown sometimes
 
 ## Movement & Skills
 - Jump over gaps (needs new jumping transition type in framework, pathfinding support)
+	- With that, the Jumping skill could also be re-added
 - Maybe remove "Hiking" skill alltogether and generalize slope to max 2, 3 stairs and remove rough terrian modifier
 	- see how it currently plays first, maybe it's actually fun enough to stay
 	- reasons

@@ -229,7 +229,7 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Utility,
                             Rarity = ItemRarityDefOf.Epic,
                             UseCost = 2f,
-                            PlacedEntity = EntityDefOf.Camera,
+                            Effect = new ItemEffect_Place() { PlacedEntity = EntityDefOf.Camera },
                         },
                     },
                 },
@@ -247,7 +247,7 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Utility,
                             Rarity = ItemRarityDefOf.Rare,
                             UseCost = 2f,
-                            PlacedEntity = EntityDefOf.ColorTrap,
+                            Effect = new ItemEffect_Place() { PlacedEntity = EntityDefOf.ColorTrap },
                         },
                     },
                 },
@@ -265,7 +265,7 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Utility,
                             Rarity = ItemRarityDefOf.Rare,
                             UseCost = 2f,
-                            PlacedEntity = EntityDefOf.SlimeTrap,
+                            Effect = new ItemEffect_Place() { PlacedEntity = EntityDefOf.SlimeTrap },
                         },
                     },
                 },
@@ -283,7 +283,7 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Utility,
                             Rarity = ItemRarityDefOf.Epic,
                             UseCost = 2f,
-                            PlacedEntity = EntityDefOf.BearTrap,
+                            Effect = new ItemEffect_Place() { PlacedEntity = EntityDefOf.BearTrap },
                         },
                     },
                 },
@@ -301,7 +301,25 @@ namespace CaptureTheFlag
                             Category = ItemCategoryDefOf.Utility,
                             Rarity = ItemRarityDefOf.Legendary,
                             UseCost = 2f,
-                            PlacedEntity = EntityDefOf.JailTrap,
+                            Effect = new ItemEffect_Place() { PlacedEntity = EntityDefOf.JailTrap },
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_Sledgehammer",
+                    Label = "Sledgehammer",
+                    Description = "Destroys an object or wall next to you.",
+                    UiSprite = HelperFunctions.TextureToSprite(ItemTexturePath + "Sledgehammer"),
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Utility,
+                            Rarity = ItemRarityDefOf.Legendary,
+                            UseCost = 4f,
+                            Effect = new ItemEffect_Destroy() { Tool = Resources.Load<GameObject>("CaptureTheFlag/Models/Equipment/Sledgehammer") },
                         },
                     },
                 },
@@ -374,6 +392,7 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_SlimeTrap;
         public static EntityDef CtfItem_BearTrap;
         public static EntityDef CtfItem_JailTrap;
+        public static EntityDef CtfItem_Sledgehammer;
         public static EntityDef Flag;
     }
 }

@@ -32,6 +32,8 @@ namespace CaptureTheFlag.AI
             return !Path.CanPass(Character);
         }
 
+        public override void UpdatePath() => Path = AICharacter.GetPath(TargetNode) ?? Path;
+
         public override CharacterAction GetNextAction() => AICharacter.GetStepTowards(TargetNode, Path);
     }
 }

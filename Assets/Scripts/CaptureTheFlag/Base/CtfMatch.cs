@@ -451,6 +451,15 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// Gets called right before a character destroys an entity or wall. The opponent only gets to know it if it was something they placed, but not who it was.
+        /// </summary>
+        public void OnObjectDestroyed(IVisionTarget target, CtfCharacter destroyer)
+        {
+            if (destroyer.Owner == LocalPlayer) return;
+            if (target is Entity entity && entity.Actor == LocalPlayer.Actor) AddNotification(NotificationDefOf.PlaceableDestroyed, entity.WorldPosition, entity.LabelCapWord);
+        }
+
+        /// <summary>
         /// Gets called when the modifiers of any character change.
         /// </summary>
         public void OnModifiersChanged(CtfCharacter character)
@@ -720,6 +729,7 @@ namespace CaptureTheFlag
             if (IsMatchRunning)
             {
                 CurrentTick++;
+                foreach (CtfCharacter c in Characters) c.TickToolSwing(); // After the world, because it can remove things from it
 
                 if (MatchType == CtfMatchType.Multiplayer)
                 {
@@ -1265,7 +1275,7 @@ namespace CaptureTheFlag
             if (SelectedCharacter != character) return;
 
             Action_UseAbility action = character.ShownAbilities.FirstOrDefault(a => a.Def == def);
-            if (action != null && action.CanPerformNow()) UseAbility(action);
+            if (action != null && action.CanPlayerStartNow()) UseAbility(action);
         }
 
         private void StartTargeting(Action_UseAbility action)

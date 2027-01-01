@@ -68,7 +68,7 @@ namespace CaptureTheFlag
             CooldownTab.SetActive(cooldown > 0);
             CooldownText.text = cooldown.ToString();
 
-            List<string> unavailableReasons = Actions.Select(a => a.GetUnavailableReason()).ToList();
+            List<string> unavailableReasons = Actions.Select(a => a.GetUnavailableReasonForPlayer()).ToList();
             bool isAvailable = unavailableReasons.Contains(null);
 
             Button.interactable = isAvailable;
@@ -87,7 +87,7 @@ namespace CaptureTheFlag
 
         private void OnClick()
         {
-            if (!Actions.Any(a => a.CanPerformNow())) return;
+            if (!Actions.Any(a => a.CanPlayerStartNow())) return;
 
             GetComponent<TooltipTarget>().HideTooltip();
 

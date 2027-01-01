@@ -17,6 +17,6 @@ namespace CaptureTheFlag
         public float ActionPointsRestored => Props.ActionPointsRestored;
         public ModifierDef GivenModifier => Props.GivenModifier;
         public int ModifierTurns => Props.ModifierTurns;
-        public EntityDef PlacedEntity => Props.PlacedEntity;
+        public ItemEffect Effect => Props.Effect;
     }
 }

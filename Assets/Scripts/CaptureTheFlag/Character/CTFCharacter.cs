@@ -42,6 +42,8 @@ namespace CaptureTheFlag
         private const float HOPPING_APTITUDE = 1.5f;
         private bool IsFastForwarded;
 
+        private ToolSwing ToolSwing; // Null if no tool is being swung
+
         // Items
         public CtfItem CarriedItem => GetItem(ItemSlot.Carry);
         public bool IsCarryingOpponentFlag => CarriedItem == Opponent.Flag;
@@ -166,6 +168,42 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// Lets this character swing a tool towards the given position. onHit gets called when it hits, and onEnd at the end, also if the character gets stopped before.
+        /// </summary>
+        public void SwingTool(GameObject tool, Vector3 position, System.Action onHit, System.Action onEnd)
+        {
+            SetRotation(HelperFunctions.GetDirection8FromAngle(Mathf.Atan2(position.x - WorldPosition.x, position.z - WorldPosition.z) * Mathf.Rad2Deg));
+            ToolSwing = new ToolSwing(this, tool, onHit, onEnd);
+        }
+
+        /// <summary>
+        /// Gets called every tick of the match.
+        /// </summary>
+        public void TickToolSwing()
+        {
+            if (ToolSwing == null || CurrentAction.IsPaused) return;
+
+            ToolSwing.Tick();
+            if (ToolSwing.IsDone) EndToolSwing();
+        }
+
+        private void EndToolSwing()
+        {
+            ToolSwing swing = ToolSwing;
+            ToolSwing = null;
+            swing.End();
+        }
+
+        /// <summary>
+        /// Ends whatever this character is doing right now, because they don't stay where they are.
+        /// </summary>
+        private void StopCurrentAction()
+        {
+            if (MovementComp.IsMoving) MovementComp.Stop();
+            if (ToolSwing != null) EndToolSwing();
+        }
+
+        /// <summary>
         /// The immediate effect of the jailed modifier. To send a character to jail, add that modifier instead of calling this.
         /// <br/>Jail is not a place, the character is just not on the map anymore.
         /// </summary>
@@ -173,7 +211,7 @@ namespace CaptureTheFlag
         {
             if (!IsInWorld) return; // Already in jail, only the time starts again
 
-            if (MovementComp.IsMoving) MovementComp.Stop(); // Can get tagged while walking past an opponent
+            StopCurrentAction(); // Can get tagged while walking past an opponent
             SetActionPointsToZero();
 
             // Leave all held items behind
@@ -220,7 +258,7 @@ namespace CaptureTheFlag
         /// </summary>
         public void MoveAwayFrom(BlockmapNode node)
         {
-            if (MovementComp.IsMoving) MovementComp.Stop(); // Can also be on the way to the node or away from it
+            StopCurrentAction(); // Can also be on the way to the node or away from it
 
             PathSearch search = new PathSearch(OriginNode, this, useRealWorld: true);
             search.Continue(maxNodes: MAX_NODES_TO_MOVE_AWAY);
@@ -338,6 +376,16 @@ namespace CaptureTheFlag
         public void DropItem(CtfItem item, BlockmapNode node)
         {
             World.DropFromInventory(item, node, updateWorld: true);
+        }
+
+        #endregion
+
+        #region Render
+
+        public override void Render(float alpha)
+        {
+            base.Render(alpha);
+            if (ToolSwing != null && IsVisibleBy(World.ActiveVisionActor)) ToolSwing.Render(CurrentAction.IsPaused ? 0f : alpha);
         }
 
         #endregion

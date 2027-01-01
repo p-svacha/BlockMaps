@@ -19,6 +19,7 @@ When going to a random place, characters prefer places away from their teammates
 - The cloak to sneak into opponent territory, or up on opponents in their own
 - A [[Camera]] in front of their flag, in neutral or in opponent territory, but never in narrow places
 - Traps on the way of an opponent: to them, to their flag or home with it. If they see nobody, defenders guess a way
+- The [[Sledgehammer]] to break a wall, fence or door if the way to where they are going gets about one turn shorter, or to destroy an enemy camera or trap next to them
 
 **Patrolling**: defenders mostly walk around between their flag and neutral, because everyone who steals the flag has to come through there. Sometimes they go anywhere else around the flag, or explore their territory.
 

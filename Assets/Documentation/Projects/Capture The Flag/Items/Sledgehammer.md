@@ -1,0 +1,10 @@
+---
+Rarity: Legendary
+Type: Utility
+---
+Destroys one object or wall next to the character: a tree, a rock, a fence, a door, a [[Ladder]], a [[Camera]], a [[Wall Column]]... Costs 4. See [[Destruction]].
+
+- Reaches the own tile and the 8 around it, if the object is between the feet and the head. One step lower also works.
+- Doesn't work on characters, items, flags, the ground and [[Solid Body|blocks]].
+- Only things the player sees can be chosen. A hidden trap close by is not given away.
+- If it was something the opponent placed, they get a notification that it is gone, but not who did it. Anything else they only notice when they see the place.

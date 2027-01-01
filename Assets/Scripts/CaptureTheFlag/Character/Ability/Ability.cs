@@ -30,6 +30,12 @@ namespace CaptureTheFlag
         /// </summary>
         public virtual string GetUnavailableReason(CtfCharacter character, Entity target) => null;
 
+        /// <summary>
+        /// Returns the reason why there is no point in using this ability right now as far as the player knows, or null if there is none. For example if there is nothing to choose.
+        /// <br/>In contrast to GetUnavailableReason(), this can depend on what the player sees. It only limits what they can start, never an action from the network.
+        /// </summary>
+        public virtual string GetUnavailableReasonForPlayer(CtfCharacter character, Entity target) => null;
+
         public virtual string GetLabel(CtfCharacter character, Entity target) => Def.LabelCap;
         public virtual string GetDescription(CtfCharacter character, Entity target) => Def.Description;
         public virtual Sprite GetIcon(CtfCharacter character, Entity target) => Def.UiSprite;

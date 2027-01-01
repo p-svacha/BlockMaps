@@ -46,10 +46,9 @@ namespace CaptureTheFlag
         public int ModifierTurns { get; init; } = Modifier.NO_LIMIT;
 
         /// <summary>
-        /// The entity that gets placed in the world when using this item. It belongs to the actor of the holder.
-        /// <br/>Must have CompProperties_Placeable, and can't block vision.
+        /// What using this item does in the world, or null if it only changes the character.
         /// </summary>
-        public EntityDef PlacedEntity { get; init; } = null;
+        public ItemEffect Effect { get; init; } = null;
 
         public override bool Validate(EntityDef parent)
         {
@@ -58,9 +57,8 @@ namespace CaptureTheFlag
             if (!Category.WorksWhileHeld && GivenModifier != null && ModifierTurns <= 0) parent.ThrowValidationError("Items with a GivenModifier must have ModifierTurns, unless they work while held.");
             if (Category.WorksWhileHeld && ModifierTurns != Modifier.NO_LIMIT) parent.ThrowValidationError("Items that work while held can't have ModifierTurns because their modifier lasts as long as they are held.");
             if (Category.WorksWhileHeld && UsableBy != null) parent.ThrowValidationError("Items that work while held can't have UsableBy because they work for everyone who holds them.");
-            if (PlacedEntity != null && !PlacedEntity.HasCompProperties<CompProperties_Placeable>()) parent.ThrowValidationError("The PlacedEntity of an item must have CompProperties_Placeable.");
-            if (PlacedEntity != null && PlacedEntity.BlocksVision) parent.ThrowValidationError("The PlacedEntity of an item can't block vision.");
-            if (Category.WorksWhileHeld && PlacedEntity != null) parent.ThrowValidationError("Items that work while held can't have a PlacedEntity because they can't be used.");
+            if (Category.WorksWhileHeld && Effect != null) parent.ThrowValidationError("Items that work while held can't have an Effect because they can't be used.");
+            if (Effect != null) Effect.Validate(parent);
 
             return base.Validate(parent);
         }
@@ -78,7 +76,7 @@ namespace CaptureTheFlag
                 ActionPointsRestored = this.ActionPointsRestored,
                 GivenModifier = this.GivenModifier,
                 ModifierTurns = this.ModifierTurns,
-                PlacedEntity = this.PlacedEntity,
+                Effect = this.Effect,
             };
         }
     }

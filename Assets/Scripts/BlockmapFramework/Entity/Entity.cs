@@ -952,6 +952,7 @@ namespace BlockmapFramework
         /// </summary>
         public int GetHeightAt(BlockmapNode node)
         {
+            if (Dimensions2d == Vector2Int.one) return Def.Shape.GetHeight(Vector2Int.zero, defaultHeight: Height); // Moving entities can be rotated diagonally and are also on the node they are walking to
             if (!OccupiedNodes.Contains(node)) throw new System.Exception("Can't return height for a node that is entity is not on.");
             Vector2Int localCoordinates = node.WorldCoordinates - OriginNode.WorldCoordinates;
             localCoordinates = EntityManager.GetTranslatedPosition(localCoordinates, Dimensions2d, Rotation, IsMirrored);

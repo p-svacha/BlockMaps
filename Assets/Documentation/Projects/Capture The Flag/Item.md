@@ -115,7 +115,7 @@ The type decides in which slot an item goes, how it is used and which level of t
 - **Passive** (1): gives a [[Modifier]] while being held (the [[Flag]]).
 - **Equipment** (2): same, but goes in the equipment slot (Running Shoes, Trekking Poles, X-Ray Glasses).
 - **Consumable** (1): consumed once, by the holder or directly from the ground without picking it up, for energy, action points and/or a [[Modifier]]. Never more than the maximum.
-- **Utility** (2): used once for any effect (Camouflage Cloak, Camera, traps).
+- **Utility** (2): used once for any effect (Camouflage Cloak, Camera, traps, [[Sledgehammer]]).
 
 ## Placeables
 Some items place an [[Entity]] in the world when used, up to 4 nodes away and only on visible ground. It belongs to the player who placed it and can disappear after some turns.
