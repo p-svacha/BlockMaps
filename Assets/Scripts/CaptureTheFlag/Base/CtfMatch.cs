@@ -248,10 +248,12 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// Creates a new item during the match that the character then holds. The slot for it must be empty.
+        /// <br/>If there are several variants of it, a random one is chosen.
         /// </summary>
         public void GiveNewItem(CtfCharacter character, EntityDef itemDef)
         {
-            CtfItem item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false);
+            int variantIndex = ChooseRandomly(() => Random.Range(0, itemDef.RenderProperties.Variants.Count));
+            CtfItem item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false, variantIndex: variantIndex);
             RegisterItem(item);
             item.OnMatchReady(this);
             World.AddToInventory(item, character, updateWorld: false);

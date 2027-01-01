@@ -1,6 +1,7 @@
 using BlockmapFramework;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CaptureTheFlag
@@ -19,8 +20,32 @@ namespace CaptureTheFlag
         /// How likely it is that a spawned item has this rarity, relative to the other rarities. Rarer ones are also more valuable for bots.
         /// </summary>
         public float Commonness { get; init; } = 1f;
+
+        /// <summary>
+        /// The amount of different items with this rarity that spawn randomly.
+        /// </summary>
+        private int NumItems => ItemDefs.GetRandomlySpawningItems().Count(d => d.GetCompProperties<CompProperties_CtfItem>().Rarity == this);
+
+        /// <summary>
+        /// Checks that each single item of this rarity spawns more often than each single item of the next rarer one. Without this, a rarity with many items could have rarer items than the one above.
+        /// </summary>
+        public override void OnLoadingDefsDone()
+        {
+            if (NumItems == 0) return;
+
+            List<ItemRarityDef> rarities = DefDatabase<ItemRarityDef>.AllDefs;
+            ItemRarityDef nextRarity = rarities.Skip(rarities.IndexOf(this) + 1).FirstOrDefault(r => r.NumItems > 0);
+            if (nextRarity == null) return;
+
+            float commonnessPerItem = Commonness / NumItems;
+            float nextCommonnessPerItem = nextRarity.Commonness / nextRarity.NumItems;
+            if (commonnessPerItem <= nextCommonnessPerItem) ThrowValidationError($"Each {Label} item must spawn more often than each {nextRarity.Label} one, but the commonness per item is {commonnessPerItem:0.##} ({Commonness} / {NumItems} items) and {nextCommonnessPerItem:0.##} ({nextRarity.Commonness} / {nextRarity.NumItems} items). Change the commonness or the amount of items.");
+        }
     }
 
+    /// <summary>
+    /// Ordered from most common to rarest.
+    /// </summary>
     public static class ItemRarityDefs
     {
         public static List<ItemRarityDef> GetDefs()

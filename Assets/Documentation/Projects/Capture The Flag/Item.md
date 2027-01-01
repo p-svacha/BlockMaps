@@ -134,7 +134,7 @@ Placeable items put an [[Entity]] in the world when used, up to 4 nodes away and
 The owner of the trap then knows where the victim is, except if they go to jail.
 
 ## Rarity
-The rarity decides how often an item spawns and the color of its frame: common (40%), rare (30%), epic (20%), legendary (10%). Items also spawn on [[Water|water]]. The item frequency in the game setup decides how many there are. The Scavenger can find new ones during the match (see [[Ability]]). The [[Flag]] is unique and never spawns randomly.
+The rarity decides how often an item spawns and the color of its frame: common (40%), rare (30%), epic (20%), legendary (10%). Within a rarity, every item has the same chance. Each single item must always be more likely than each item of the next rarer one, else the game throws an error at the start. So with more rare items, some commonness may have to change too. Items also spawn on [[Water|water]]. The item frequency in the game setup decides how many there are. The Scavenger can find new ones during the match (see [[Ability]]). The [[Flag]] is unique and never spawns randomly, and a [[Mysberry]] has to be found in another way.
 
 A character that goes to jail drops all their items where they were, or on the closest tiles without an item.
 

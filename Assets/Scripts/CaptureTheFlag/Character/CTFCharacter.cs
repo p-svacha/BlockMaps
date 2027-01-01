@@ -160,12 +160,9 @@ namespace CaptureTheFlag
 
         public void AddActionPoints(float amount)
         {
-            ActionPoints = Mathf.Clamp(ActionPoints + amount, 0f, MaxActionPoints);
-        }
+            if (!CanAct) return;
 
-        public void SetActionPointsToZero()
-        {
-            ActionPoints = 0;
+            ActionPoints = Mathf.Clamp(ActionPoints + amount, 0f, MaxActionPoints);
         }
 
         /// <summary>
@@ -213,7 +210,6 @@ namespace CaptureTheFlag
             if (!IsInWorld) return; // Already in jail, only the time starts again
 
             StopCurrentAction(); // Can get tagged while walking past an opponent
-            SetActionPointsToZero();
 
             // Leave all held items behind
             if (IsHoldingOwnFlag) Match.PlaceOwnFlagAutomatically(Owner);
@@ -288,6 +284,7 @@ namespace CaptureTheFlag
             if (HasModifier(def)) GetModifier(def).SetTurnsLeft(turns);
             else Modifiers.Add(new Modifier(def, turns));
 
+            if (def.PreventsActing) ActionPoints = 0;
             def.ImmediateEffect?.Invoke(this);
 
             OnModifiersChanged(previousVisionRange);

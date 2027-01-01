@@ -13,6 +13,7 @@ namespace CaptureTheFlag
     public static class ItemDefs
     {
         private const string ItemTexturePath = "CaptureTheFlag/Items/";
+        private const string BerryTexturePath = "CaptureTheFlag/Berries/";
 
         private static EntityDef ItemBaseDef = new EntityDef()
         {
@@ -104,6 +105,53 @@ namespace CaptureTheFlag
                             EnergyRestored = 10f,
                             GivenModifiers = new List<ModifierDef>() { ModifierDefOf.JellyBaby },
                             ModifierTurns = 5,
+                        },
+                    },
+                },
+
+                new EntityDef(ItemBaseDef)
+                {
+                    DefName = "CtfItem_Mysberry",
+                    Label = "Mysberry",
+                    Description = "+2 Action Points\nRandom effect for 2 turns",
+                    UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryRed"),
+                    RenderProperties = new EntityRenderProperties(ItemBaseDef.RenderProperties)
+                    {
+                        // The color is random and says nothing about the effect
+                        Variants = new List<EntityVariant>()
+                        {
+                            new EntityVariant() { VariantName = "Red", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryRed") },
+                            new EntityVariant() { VariantName = "Orange", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryOrange") },
+                            new EntityVariant() { VariantName = "Yellow", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryYellow") },
+                            new EntityVariant() { VariantName = "Green", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryGreen") },
+                            new EntityVariant() { VariantName = "Blue", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryBlue") },
+                            new EntityVariant() { VariantName = "Pink", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryPink") },
+                        },
+                    },
+                    Components = new List<CompProperties>()
+                    {
+                        new CompProperties_CtfItem()
+                        {
+                            Category = ItemCategoryDefOf.Consumable,
+                            Rarity = ItemRarityDefOf.Common,
+                            ActionPointsRestored = 2f,
+                            GivenModifiers = new List<ModifierDef>()
+                            {
+                                ModifierDefOf.SpeedBerry,
+                                ModifierDefOf.VisionBerry,
+                                ModifierDefOf.EnduranceBerry,
+                                ModifierDefOf.MagicBerry,
+                                ModifierDefOf.EnergyBerry,
+                                ModifierDefOf.InvisibilityBerry,
+                                ModifierDefOf.XRayBerry,
+                                ModifierDefOf.TastelessBerry,
+                                ModifierDefOf.SlowBerry,
+                                ModifierDefOf.BlurryBerry,
+                                ModifierDefOf.SlimeBerry,
+                                ModifierDefOf.StunBerry,
+                            },
+                            ModifierTurns = 2,
+                            SpawnsRandomly = false,
                         },
                     },
                 },
@@ -362,13 +410,19 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// Returns all items that can be found on the map or by scavenging.
+        /// </summary>
+        public static List<EntityDef> GetRandomlySpawningItems()
+        {
+            return DefDatabase<EntityDef>.AllDefs.Where(d => d.HasCompProperties<CompProperties_CtfItem>() && d.GetCompProperties<CompProperties_CtfItem>().SpawnsRandomly).ToList();
+        }
+
+        /// <summary>
         /// Returns a random item out of all that spawn randomly, optionally only one for the given slot. The rarity is chosen first, so that the amount of items per rarity doesn't matter.
         /// </summary>
         public static EntityDef GetRandomItem(ItemSlot? slot = null)
         {
-            Dictionary<ItemRarityDef, List<EntityDef>> itemsByRarity = DefDatabase<EntityDef>.AllDefs
-                .Where(d => d.HasCompProperties<CompProperties_CtfItem>())
-                .Where(d => d.GetCompProperties<CompProperties_CtfItem>().SpawnsRandomly)
+            Dictionary<ItemRarityDef, List<EntityDef>> itemsByRarity = GetRandomlySpawningItems()
                 .Where(d => slot == null || d.GetCompProperties<CompProperties_CtfItem>().Category.Slot == slot)
                 .GroupBy(d => d.GetCompProperties<CompProperties_CtfItem>().Rarity)
                 .ToDictionary(g => g.Key, g => g.ToList());
@@ -383,6 +437,7 @@ namespace CaptureTheFlag
         public static EntityDef CtfItem_Carrot;
         public static EntityDef CtfItem_Banana;
         public static EntityDef CtfItem_JellyBaby;
+        public static EntityDef CtfItem_Mysberry;
         public static EntityDef CtfItem_EnergyDrink;
         public static EntityDef CtfItem_DogTreat;
         public static EntityDef CtfItem_RunningShoes;

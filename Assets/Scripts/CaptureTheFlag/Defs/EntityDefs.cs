@@ -72,6 +72,7 @@ namespace CaptureTheFlag
                     {
                         { AttachmentPointType.Carry, new AttachmentPoint() { Position = new Vector3(0.38f, 0.39f, -0.42f), Rotation = new Vector3(0f, 0f, 90f), Scale = new Vector3(0.6f, 0.6f, 0.6f) } }, // Sideways in the mouth
                         { AttachmentPointType.Feet, new AttachmentPoint() { Scale = new Vector3(0.6f, 0.6f, 0.6f) } },
+                        { AttachmentPointType.Head, new AttachmentPoint() { Position = new Vector3(0f, 0.44f, -0.265f), Scale = new Vector3(0.45f, 0.45f, 0.45f) } },
                     },
                 },
                 Components = new List<CompProperties>()
