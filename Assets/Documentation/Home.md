@@ -14,7 +14,7 @@ Mini-wiki for the BlockMaps framework and the projects using it. One page per te
 - [[Pathfinding]] · [[Navmesh]] · [[Transition]] · [[Climbing]]
 
 ## Systems
-- [[Def]] · [[Game Loop]] · [[World Update]] · [[Rendering]] · [[Object Model]] · [[Save and Load]]
+- [[Def]] · [[Game Loop]] · [[World Update]] · [[Rendering]] · [[Object Model]] · [[Destruction]] · [[Save and Load]]
 - [[Vision]] · [[Actor Memory]] · [[Vision Cutoff]]
 - [[World Generation]] · [[Shack]] · [[Walkway]]
 

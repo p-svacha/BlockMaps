@@ -224,6 +224,21 @@ namespace BlockmapFramework
         void RemoveEntity(Entity entityToRemove, bool updateWorld);
 
         /// <summary>
+        /// Removes an entity or wall immediately, see RemoveEntity() and RemoveWall().
+        /// </summary>
+        /// <param name="target">Entity or wall to remove.</param>
+        /// <param name="updateWorld">If true, updates nearby world systems.</param>
+        void RemoveObject(IVisionTarget target, bool updateWorld);
+
+        /// <summary>
+        /// Removes entities or walls immediately and lets them shatter into pieces together. Only meant for runtime, so world systems are always updated.
+        /// <br/>The pieces are purely visual and only appear for what the active vision actor sees right now. For everyone else it's the same as removing.
+        /// </summary>
+        /// <param name="targets">Entities and walls to destroy, for example all walls of a WallColumn.</param>
+        /// <param name="hitFrom">Position they were hit from, the pieces fly away from there. If null, they just fall apart.</param>
+        void DestroyObjects(List<IVisionTarget> targets, Vector3? hitFrom = null);
+
+        /// <summary>
         /// Removes all entities placed on a node.
         /// </summary>
         /// <param name="node">Node whose entities will be removed.</param>

@@ -162,15 +162,6 @@ Which entities can share a [[Node|node]], see [[Entity]]. Now there is room for 
 	- Currently it feels like the biggest weakness of the navmesh system that you can't jump over tile gaps (i.e. from roof to roof if there is a 1 tile gap in between)
 	- You can only jump to nodes you actively see
 
-## Destruction
-- Add generic destruction animation that can be applied to all entities based on their model
-	- entity model shatters, the debris then disappears
-	- entity gets removed completely and world systems are updated (navmesh, vision, etc.)
-	- basically just a version of existing entity removal with an animation
-- Removed things need to stay drawn for an actor that explored them, until they see the node again. Else you instantly notice when something gets destroyed far away
-	- Works for all entities, including hedges, and for walls (see [[Actor Memory]])
-	- Not planned for nodes of the terrain (air nodes, blocks), so they shouldn't be destroyable during a game
-
 ## Water
 - Water shader (very small transparency, moving, foam when hitting terrain)
 - Water flowing in one direction

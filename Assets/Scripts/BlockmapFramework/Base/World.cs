@@ -190,6 +190,11 @@ namespace BlockmapFramework
         private HashSet<IVisionTarget> HighlightedObjects = new();
         private ObjectModel HighlightModel = new();
 
+        /// <summary>
+        /// The pieces of everything that was destroyed just now. Purely visual.
+        /// </summary>
+        private List<ShatterEffect> ShatterEffects = new();
+
         // Events
         public event System.Action<BlockmapNode, BlockmapNode> OnHoveredNodeChanged;
         public event System.Action<DynamicNode, DynamicNode> OnHoveredGroundNodeChanged;
@@ -271,6 +276,8 @@ namespace BlockmapFramework
             WorldObject.SetActive(false); // Destroy only takes effect at the end of the frame, but the colliders must not be hit anymore from now on
             GameObject.Destroy(WorldObject);
             HighlightModel.Clear();
+            foreach (ShatterEffect effect in ShatterEffects) effect.Clear();
+            ShatterEffects.Clear();
         }
 
         /// <summary>
@@ -389,6 +396,10 @@ namespace BlockmapFramework
 
             // Highlight (after the entities, because it has to be at the same position)
             DrawHighlight();
+
+            // Pieces of destroyed objects
+            foreach (ShatterEffect effect in ShatterEffects) effect.Render(Time.deltaTime);
+            ShatterEffects.RemoveAll(e => e.IsDone);
         }
 
         /// <summary>
@@ -1454,6 +1465,22 @@ namespace BlockmapFramework
 
             RemovedEntities.Remove(entity);
             entity.DestroyGameObject();
+        }
+        public void RemoveObject(IVisionTarget target, bool updateWorld)
+        {
+            if (target is Entity entity) RemoveEntity(entity, updateWorld);
+            else if (target is Wall wall) RemoveWall(wall, updateWorld);
+            else throw new System.Exception($"{target} can't be removed.");
+        }
+        public void DestroyObjects(List<IVisionTarget> targets, Vector3? hitFrom = null)
+        {
+            // Create the pieces first, because the models are gone afterwards
+            ObjectModel model = new ObjectModel();
+            foreach (IVisionTarget target in targets.Where(t => t.IsVisibleBy(ActiveVisionActor))) model.Add(target);
+            ShatterEffects.Add(new ShatterEffect(this, model, hitFrom));
+            model.Clear();
+
+            foreach (IVisionTarget target in targets) RemoveObject(target, updateWorld: true);
         }
         public void RemoveEntities(BlockmapNode node, bool updateWorld)
         {

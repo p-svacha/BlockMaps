@@ -16,6 +16,7 @@ Tool to generate, build, change and test [[World|worlds]]. New framework feature
 | Build Walls | [[Wall]]. Middle click changes the material, also of [[Block Wall\|block walls]] |
 | Place Interactables | everything [[Interactable]], like doors. Middle click changes the state |
 | Build Ladder | [[Ladder]] |
+| Destroy Objects | [[Destruction]] of any entity or [[Wall Column]] with a left click |
 | Spawn Object, Spawn Character | [[Entity]] |
 | Place Procedural Object | hedges and [[Fence\|fences]]. Fences are placed on the hovered side or corner |
 | Select & Move | [[Moving Entity]] |

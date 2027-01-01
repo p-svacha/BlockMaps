@@ -13,7 +13,7 @@ Todo's for [[Capture The Flag]].
 	- **Utility**: Items with a unique effect, cost AP to use
 		- **Whistle**: (rare) Usable only by humans. Choose any friendly dog to move 20 AP worth towards you without stopping (fixed path) and without spending energy.
 		- **Sledgehammer**: (legendary) Destroy any (non-character) adjacent entity, wall column, fence piece (no air nodes or blocks)
-			- Needs a more general framework addition for destroying objects (with generic animation shattering model, see destruction in framework backlog)
+			- [[Destruction]] already exists, needs choosing an entity or wall as the target of an ability
 	- **Guns**: An item tape with a shared base logic. For 2 AP, can apply the guns effect to anyone in the users vision.
 		- **Slime Gun:** (epic) Applies "Slimed" for 3 turns
 	- **Throwables**: Apply their effect on/around the nodes they got thrown an, using the standard throw ability. Throwing these is 50% the cost compared to throwing other items.
@@ -113,17 +113,11 @@ Things in the world that are part of map generation, but can be interact with in
 		- it would avoid those with hiking 1 getting stuck in maps
 		- removing it would lead to a nice 3 utility skills + 3 movement skills
 
-## Map Generator
-- Forest: add some shrubs, sparingly. Several on the same node make a thicket
-- In all spawn types, as a general rule, try to spread them out a little
-	- not sure what best way to implement is
-		- ensure minimum distance? could lead to more errors
-		- check different nodes per try and take the one furthest away from everyone so far? could work
-
 ## Dev Mode
 - Add option to apply any modifier to a character
 
-## Maps
+
+# Maps
 - Forest map is in a really good place and should act as an example of how other maps should be
 - Generally note down some points/rules/philosophy regarding map design:
 	- Each map should have at least some opportunities for each specialist (water, climbables, fast surfaces and slow surfaces, interactables, etc.)
@@ -131,7 +125,29 @@ Things in the world that are part of map generation, but can be interact with in
 	- Verticality is very fun, but also makes things less readable. A nice balance should be struck here too.
 	- Assymetry is allowed and even in encouraged. To me, exploration, discovery and variety is more important than full fairness or "competitiveness", it's a game for fun.
 	- All the above points are just guidelines, not strict rules! Everything is allowed, each map should still have its own quirks and identity, the points above are just things that were confirmed to be fun on the forest map, but that doesn't mean other designs can't work too. Always experiment with different approaches and ideas.
-- Then settle for 1 new map type and try to make 2nd really good generator. Some ideas for new maps:
+## Map Generator General
+- In all spawn types, as a general rule, try to spread them out a little
+	- not sure what best way to implement is
+		- ensure minimum distance? could lead to more errors
+		- check different nodes per try and take the one furthest away from everyone so far? could work
+
+## Forest
+- add some shrubs, sparingly. Several on the same node make a thicket
+- Add a new step, which adds tunnels between shacks (should be rare! avg 0-2 on standard  map size, but no enforced limits)
+	- Tunnel floors is decided and the tunnel is then flat at this height
+	- Both shacks get a stairs leading down to a cellar with that tunnel
+	- The tunnel is then a straight connection between those cellars
+	- Tunnel has a fixed height of 4
+	- Tunnel walls and ceiling are solid blocks
+	- Ceiling is just a solid block up until the terrain above
+	- If tunnel intersects with terrain (because terrain gets low), that's fine, then there is just no ceiling
+		- Acts as additional interesting path on the map
+		- Maybe even add a chance to add a ladder at these points up to the terrain
+
+## New Maps
+- Settle for 1 new map type and try to make 2nd really good generator. Some ideas for new maps:
+	- Quartier
+		- Take some photos around my neighbourhood, and check what would be needed to make map in this style
 	- Port
 		- many containers
 		- water part

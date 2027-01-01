@@ -24,5 +24,6 @@ namespace WorldEditor
         MapGenFeature,
         WorldModifier,
         Block,
+        Destroy,
     }
 }

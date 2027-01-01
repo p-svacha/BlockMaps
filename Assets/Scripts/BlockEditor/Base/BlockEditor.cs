@@ -47,6 +47,7 @@ namespace WorldEditor
         [FormerlySerializedAs("DoorTool")] public InteractableTool InteractableTool;
         public MapGenFeatureTool MapGenFeatureTool;
         public WorldModifierTool WorldModifierTool;
+        public DestroyTool DestroyTool;
 
         // Editor
         private bool isInitialized = false;
@@ -60,7 +61,7 @@ namespace WorldEditor
         public static Color ButtonUnselectedColor = new Color(0.27f, 0.27f, 0.27f);
 
         public World World { get; private set; }
-        private IVisionTarget HighlightedObject;
+        private List<IVisionTarget> HighlightedObjects = new();
 
         void Start()
         {
@@ -106,6 +107,7 @@ namespace WorldEditor
                 { EditorToolId.Wall, WallTool },
                 { EditorToolId.Interactable, InteractableTool },
                 { EditorToolId.Ladder, LadderTool },
+                { EditorToolId.Destroy, DestroyTool },
                 { EditorToolId.Water, WaterTool },
                 { EditorToolId.MapGenFeature, MapGenFeatureTool },
                 { EditorToolId.WorldModifier, WorldModifierTool },
@@ -145,7 +147,7 @@ namespace WorldEditor
 
             // Set new world
             World = world;
-            HighlightedObject = null;
+            HighlightedObjects.Clear();
 
             // Set initial display settings
             World.DisplaySettings.ShowTextures(true);
@@ -199,7 +201,7 @@ namespace WorldEditor
         protected override void OnFrame()
         {
             CurrentTool.UpdateTool();
-            UpdateHighlightedObject();
+            UpdateHighlightedObjects();
         }
         protected override void Render(float alpha)
         {
@@ -212,18 +214,15 @@ namespace WorldEditor
         #region Controls
 
         /// <summary>
-        /// Highlights what a right click with the current tool would remove.
+        /// Highlights what a click with the current tool would remove or destroy.
         /// </summary>
-        private void UpdateHighlightedObject()
+        private void UpdateHighlightedObjects()
         {
             if (World == null) return;
 
-            IVisionTarget target = HelperFunctions.IsMouseOverUi() ? null : CurrentTool.GetRemovableObject();
-            if (target == HighlightedObject) return;
-
-            if (HighlightedObject != null) World.SetHighlighted(HighlightedObject, false);
-            if (target != null) World.SetHighlighted(target, true);
-            HighlightedObject = target;
+            foreach (IVisionTarget target in HighlightedObjects) World.SetHighlighted(target, false);
+            HighlightedObjects = HelperFunctions.IsMouseOverUi() ? new List<IVisionTarget>() : CurrentTool.GetHighlightedObjects();
+            foreach (IVisionTarget target in HighlightedObjects) World.SetHighlighted(target, true);
         }
 
         private void UpdateHoverInfoText()

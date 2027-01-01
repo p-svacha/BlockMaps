@@ -13,8 +13,6 @@
 
 Editor improvements:
 - pipette: press a button when hovering a wall/air node/fence etc. to instantly switch selection to that type
-- wall height
-- wall tool: click on existing wall to change shape/material (as long as side is valid for selected shape)
 - air node drag
 - proc entity drag
 - fence drag (same side along direction, i.e. if placed east you can drag along x axis and always place east)
@@ -36,4 +34,8 @@ Editor improvements:
 - Merge "Build Air Node" and "Build Blocks" into one tool, since the UI is exactly the same. (even though underlying technical stuff differs quit a bit)
 	- Simply have a checkbox if it should be solid, and if checked, also show selection for wall types for the solid part
 	- If checked, also add a new "height" parameter for how big the underyling solid block should be (shift + scroll)
+
+## Wall Tool
+- Fix icons for ShapeDefs, currently just white squares
+- Add option to create multi-height wall at once (just more walls above with same attributes)
 

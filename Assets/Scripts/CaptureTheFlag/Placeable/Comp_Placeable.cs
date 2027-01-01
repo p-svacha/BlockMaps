@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CaptureTheFlag
 {
     /// <summary>
-    /// For all entities that get placed by items. Can remove them after some turns.
+    /// For all entities that get placed by items. Can let them fall apart after some turns.
     /// </summary>
     public class Comp_Placeable : EntityComp
     {
@@ -31,7 +31,7 @@ namespace CaptureTheFlag
             if (TurnsLeft == null) return;
 
             TurnsLeft--;
-            if (TurnsLeft <= 0) World.RemoveEntity(entity, updateWorld: true);
+            if (TurnsLeft <= 0) World.DestroyObjects(new List<IVisionTarget>() { entity });
         }
     }
 }
