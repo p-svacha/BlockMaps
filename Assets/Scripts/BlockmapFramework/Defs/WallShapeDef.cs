@@ -48,7 +48,7 @@ namespace BlockmapFramework
             new WallShapeDef()
             {
                 DefName = "Solid",
-                Label = "solid",
+                Label = "wall",
                 Description = "A solid wall side piece",
                 UiSprite = Resources.Load<Sprite>(PreviewSpriteBasePath + "solid"),
                 RenderFunction = (world, meshBuilder, globalCellPosition, localCellPosition, side, material, isMirrored, height) => WallMeshGenerator.DrawSolidWall(meshBuilder, localCellPosition, side, material, height),

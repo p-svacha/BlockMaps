@@ -46,6 +46,17 @@ public static class StringExtensions
         return string.Join(" ", str.Split(' ').Select(word => word.CapitalizeFirst()));
     }
 
+    /// <summary>
+    /// Returns the string with "a" or "an" in front of it.
+    /// </summary>
+    public static string WithArticle(this string str)
+    {
+        if (string.IsNullOrEmpty(str)) return str;
+
+        bool startsWithVowel = "aeiou".Contains(char.ToLower(str[str.FirstLetterBetweenTags()]));
+        return (startsWithVowel ? "an " : "a ") + str;
+    }
+
     public static int FirstLetterBetweenTags(this string str)
     {
         int num = 0;

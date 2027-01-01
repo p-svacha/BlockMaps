@@ -24,14 +24,14 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Gets called at the start of each turn of the owner.
+        /// Gets called at the start of each turn of the owner. Returns if the entity falls apart now.
         /// </summary>
-        public void CountDown()
+        public bool CountDown()
         {
-            if (TurnsLeft == null) return;
+            if (TurnsLeft == null) return false;
 
             TurnsLeft--;
-            if (TurnsLeft <= 0) World.DestroyObjects(new List<IVisionTarget>() { entity });
+            return TurnsLeft <= 0;
         }
     }
 }

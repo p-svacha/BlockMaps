@@ -231,7 +231,8 @@ namespace BlockmapFramework
 
         #region Getters
 
-        public virtual string Label => Material.LabelCap + " " + Shape.LabelCap;
+        public virtual string Label => Material.Label + " " + Shape.Label;
+        public string LabelCapWord => Label.CapitalizeEachWord();
         public virtual string Description => Shape.Description;
 
         public Vector3 GetCenterWorldPosition()

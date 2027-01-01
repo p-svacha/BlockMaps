@@ -451,12 +451,27 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Gets called right before a character destroys an entity or wall. The opponent only gets to know it if it was something they placed, but not who it was.
+        /// Destroys an entity or a whole wall column. The destroyer is null if it falls apart by itself.
+        /// <br/>The local player gets to know it if it belongs to them or they see it, but not who it was.
         /// </summary>
-        public void OnObjectDestroyed(IVisionTarget target, CtfCharacter destroyer)
+        public void DestroyObject(IVisionTarget target, CtfCharacter destroyer = null)
         {
-            if (destroyer.Owner == LocalPlayer) return;
-            if (target is Entity entity && entity.Actor == LocalPlayer.Actor) AddNotification(NotificationDefOf.PlaceableDestroyed, entity.WorldPosition, entity.LabelCapWord);
+            Entity entity = target as Entity;
+            Wall wall = target as Wall;
+            List<IVisionTarget> targets = wall != null ? wall.Column.Walls.ToList<IVisionTarget>() : new List<IVisionTarget>() { target };
+
+            // Notification
+            bool isOwn = entity != null && entity.Actor == LocalPlayer.Actor;
+            bool isDestroyedByLocalPlayer = destroyer != null && destroyer.Owner == LocalPlayer;
+            if (!isDestroyedByLocalPlayer && (isOwn || targets.Any(t => t.IsVisibleBy(LocalPlayer.Actor))))
+            {
+                NotificationDef def = destroyer == null ? NotificationDefOf.ObjectFellApart : isOwn ? NotificationDefOf.PlaceableDestroyed : NotificationDefOf.ObjectDestroyed;
+                string label = wall != null ? wall.LabelCapWord : entity.LabelCapWord;
+                Vector3 position = wall != null ? wall.GetCenterWorldPosition() : entity.WorldPosition;
+                AddNotification(def, position, isOwn ? $"Your {label}" : label.WithArticle().CapitalizeFirst());
+            }
+
+            World.DestroyObjects(targets, hitFrom: destroyer?.WorldPosition);
         }
 
         /// <summary>

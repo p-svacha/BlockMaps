@@ -19,6 +19,7 @@ namespace BlockmapFramework
         private const float CostPerHopDownAltitude = 0.2f;
 
         // Hop path
+        private const float ARC_CLEARANCE = 0.1f; // How far above the highest point of the way the middle of the arc is
         private Arc HopArc;
         private const float HopSpeedModifier = 2.5f; // Hopping speed along the arc, relative to the movement speed of the entity
 
@@ -37,8 +38,12 @@ namespace BlockmapFramework
             HopUpDistance = hopUpDistance;
             HopDownDistance = hopDownDistance;
 
-            float arcHeight = (Mathf.Max(hopUpDistance, hopDownDistance) * World.NodeHeight);
-            HopArc = new Arc(from.MeshCenterWorldPosition, to.MeshCenterWorldPosition, arcHeight);
+            // The arc is just high enough to get over everything between the nodes
+            Vector3 start = from.MeshCenterWorldPosition;
+            Vector3 end = to.MeshCenterWorldPosition;
+            float topPosition = (from.GetMinAltitude(dir) + hopUpDistance) * World.NodeHeight;
+            float arcHeight = Mathf.Max(topPosition - (start.y + end.y) / 2f, 0f) + ARC_CLEARANCE;
+            HopArc = new Arc(start, end, arcHeight);
         }
 
         public override bool CanPass(MovingEntity entity)

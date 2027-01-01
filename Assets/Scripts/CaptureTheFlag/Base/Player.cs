@@ -67,7 +67,10 @@ namespace CaptureTheFlag
                 foreach (Modifier modifier in endedModifiers[c]) modifier.Def.EndEffect?.Invoke(c);
             }
 
-            foreach (Entity e in Actor.Entities.Where(e => e.HasComponent<Comp_Placeable>()).ToList()) e.GetComponent<Comp_Placeable>().CountDown();
+            foreach (Entity e in Actor.Entities.Where(e => e.HasComponent<Comp_Placeable>()).ToList())
+            {
+                if (e.GetComponent<Comp_Placeable>().CountDown()) Match.DestroyObject(e);
+            }
 
             if (Flag.CountDown()) Match.PlaceOwnFlagAutomatically(this);
 

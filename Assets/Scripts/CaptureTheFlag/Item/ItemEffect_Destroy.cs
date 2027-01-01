@@ -83,9 +83,7 @@ namespace CaptureTheFlag
         {
             if (choice.IsRemoved) return; // Something else was faster
 
-            List<IVisionTarget> targets = choice is Wall wall ? wall.Column.Walls.ToList<IVisionTarget>() : new List<IVisionTarget>() { choice };
-            character.Match.OnObjectDestroyed(choice, character);
-            character.World.DestroyObjects(targets, hitFrom: character.WorldPosition);
+            character.Match.DestroyObject(choice, destroyer: character);
         }
     }
 }

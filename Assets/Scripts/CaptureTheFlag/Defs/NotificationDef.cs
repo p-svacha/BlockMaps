@@ -63,7 +63,7 @@ namespace CaptureTheFlag
                     Label = "opponent spotted",
                     Description = "An opponent became visible.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "Vision"),
-                    Text = "Enemy {0} spotted",
+                    Text = "Enemy {0} spotted.",
                     ReplaceGroup = "OpponentSpotted",
                 },
 
@@ -73,7 +73,7 @@ namespace CaptureTheFlag
                     Label = "spotted by opponent",
                     Description = "A visible opponent sees an own character.",
                     UiSprite = ResourceManager.LoadSprite(IconPath + "DoubleVision"),
-                    Text = "Enemy {0} has spotted {1}",
+                    Text = "Enemy {0} has spotted {1}.",
                     ReplaceGroup = "OpponentSpotted",
                 },
 
@@ -84,7 +84,7 @@ namespace CaptureTheFlag
                     Description = "A visible opponent entered the own flag zone.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "FlagVision"),
                     Sentiment = Sentiment.Bad,
-                    Text = "Enemy {0} entered your flag zone",
+                    Text = "Enemy {0} entered your flag zone.",
                     ReplaceGroup = "OpponentInFlagZone",
                 },
 
@@ -94,7 +94,7 @@ namespace CaptureTheFlag
                     Label = "opponent turned invisible",
                     Description = "A visible opponent became invisible.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Hidden"),
-                    Text = "Enemy {0} turned invisible",
+                    Text = "Enemy {0} turned invisible.",
                 },
 
                 new NotificationDef()
@@ -104,7 +104,7 @@ namespace CaptureTheFlag
                     Description = "The placed flag of the opponent became visible for the first time at this place.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "FlagFound"),
                     Sentiment = Sentiment.Good,
-                    Text = "You found the enemy Flag",
+                    Text = "You found the enemy Flag.",
                 },
 
                 new NotificationDef()
@@ -114,7 +114,7 @@ namespace CaptureTheFlag
                     Description = "An opponent picked up the own flag.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
                     Sentiment = Sentiment.Bad,
-                    Text = "The enemy took your Flag",
+                    Text = "The enemy took your Flag.",
                     ReplaceGroup = "FlagTaken",
                 },
 
@@ -125,7 +125,7 @@ namespace CaptureTheFlag
                     Description = "An own character was tagged while carrying the flag of the opponent.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "FlagLost"),
                     Sentiment = Sentiment.Bad,
-                    Text = "You lost the enemy Flag, {0} was tagged by enemy {1}",
+                    Text = "You lost the enemy Flag, {0} was tagged by enemy {1}.",
                 },
 
                 new NotificationDef()
@@ -135,7 +135,7 @@ namespace CaptureTheFlag
                     Description = "An own character got the own flag back.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
                     Sentiment = Sentiment.Good,
-                    Text = "{0} got your Flag back",
+                    Text = "{0} got your Flag back.",
                 },
 
                 new NotificationDef()
@@ -144,7 +144,7 @@ namespace CaptureTheFlag
                     Label = "flag placed",
                     Description = "The own flag was placed without the player choosing where.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
-                    Text = "Your Flag was placed automatically",
+                    Text = "Your Flag was placed automatically.",
                 },
 
                 new NotificationDef()
@@ -153,7 +153,7 @@ namespace CaptureTheFlag
                     Label = "enemy flag placed",
                     Description = "The opponent gave their flag a new place after getting it back.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Flag"),
-                    Text = "The enemy placed their Flag again",
+                    Text = "The enemy placed their Flag again.",
                 },
 
                 new NotificationDef()
@@ -163,7 +163,7 @@ namespace CaptureTheFlag
                     Description = "An opponent was tagged.",
                     UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
                     Sentiment = Sentiment.Good,
-                    Text = "{0} tagged enemy {1}",
+                    Text = "{0} tagged enemy {1}.",
                 },
 
                 new NotificationDef()
@@ -173,7 +173,7 @@ namespace CaptureTheFlag
                     Description = "An own character was tagged.",
                     UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Jail"),
                     Sentiment = Sentiment.Bad,
-                    Text = "{0} was tagged by enemy {1}",
+                    Text = "{0} was tagged by enemy {1}.",
                 },
 
                 new NotificationDef()
@@ -182,7 +182,7 @@ namespace CaptureTheFlag
                     Label = "trap spotted",
                     Description = "A trap of the opponent became visible.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Trap"),
-                    Text = "Enemy {0} spotted",
+                    Text = "Enemy {0} spotted.",
                 },
 
                 new NotificationDef()
@@ -192,7 +192,7 @@ namespace CaptureTheFlag
                     Description = "An opponent stepped on an own trap.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Trap"),
                     Sentiment = Sentiment.Good,
-                    Text = "Enemy {0} stepped on your {1}",
+                    Text = "Enemy {0} stepped on your {1}.",
                 },
 
                 new NotificationDef()
@@ -202,7 +202,7 @@ namespace CaptureTheFlag
                     Description = "An own character stepped on a trap of the opponent.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Trap"),
                     Sentiment = Sentiment.Bad,
-                    Text = "{0} stepped on an {1}",
+                    Text = "{0} stepped on an {1}.",
                 },
 
                 new NotificationDef()
@@ -212,7 +212,25 @@ namespace CaptureTheFlag
                     Description = "An opponent destroyed something the player placed.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Destroyed"),
                     Sentiment = Sentiment.Bad,
-                    Text = "Your {0} was destroyed",
+                    Text = "{0} was destroyed.",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "ObjectDestroyed",
+                    Label = "object destroyed",
+                    Description = "The player saw how an opponent destroyed something that doesn't belong to the player.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Destroyed"),
+                    Text = "{0} was destroyed.",
+                },
+
+                new NotificationDef()
+                {
+                    DefName = "ObjectFellApart",
+                    Label = "object fell apart",
+                    Description = "The time of something the player placed or sees has run out.",
+                    UiSprite = HelperFunctions.TextureToSprite(IconPath + "Destroyed"),
+                    Text = "{0} fell apart.",
                 },
 
                 new NotificationDef()
@@ -222,7 +240,7 @@ namespace CaptureTheFlag
                     Description = "An own character is no longer in jail.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Unlocked"),
                     Sentiment = Sentiment.Good,
-                    Text = "{0} is out of jail, choose where to respawn",
+                    Text = "{0} is out of jail, choose where to respawn.",
                     ShowsArrow = false,
                     StartedAbility = AbilityDefOf.Respawn,
                     IsOutdated = entity => entity.IsInWorld,
@@ -235,7 +253,7 @@ namespace CaptureTheFlag
                     Description = "The games of the players are no longer the same in multiplayer.",
                     UiSprite = HelperFunctions.TextureToSprite(IconPath + "Cross"),
                     Sentiment = Sentiment.Bad,
-                    Text = "The games are out of sync",
+                    Text = "The games are out of sync.",
                 },
             };
         }
@@ -260,6 +278,8 @@ namespace CaptureTheFlag
         public static NotificationDef OpponentTrapped;
         public static NotificationDef OwnCharacterTrapped;
         public static NotificationDef PlaceableDestroyed;
+        public static NotificationDef ObjectDestroyed;
+        public static NotificationDef ObjectFellApart;
         public static NotificationDef ReleasedFromJail;
         public static NotificationDef Desync;
     }

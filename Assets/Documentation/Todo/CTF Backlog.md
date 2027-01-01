@@ -8,8 +8,7 @@ Todo's for [[Capture The Flag]].
 
 ## List of planned items
 - Note: The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.
-- **Active**: Items that can be activated any time
-	- **Consumables**: Foods/Drinks for instant energy & AP regeneration, maybe other lasting effect, free to use
+- **Active**: 
 	- **Utility**: Items with a unique effect, cost AP to use
 		- **Whistle**: (rare) Usable only by humans. Choose any friendly dog to move 20 AP worth towards you without stopping (fixed path) and without spending energy.
 	- **Guns**: An item tape with a shared base logic. For 2 AP, can apply the guns effect to anyone in the users vision.
@@ -49,10 +48,12 @@ Todo's for [[Capture The Flag]].
 			- Requires flat ground
 			- Immune to tagging and more rest while inside, but no vision except the tent itself for the person outside
 			- from outside it has the color of the occupier (gaia when none)
+			- if placed, can be packed up as seperate ability to gain item back
 
 ## Items
 - give items a visual effect
 	- general consumable effect (maybe throw item in air and then back on to character)
+		- opponent would see that too, maybe with notification if seen?
 	- use effects based on item (camouflage cloak could need one for example, maybe just simple particle thingy)
 - Node tag support
 	- Map generator can tag nodes as CTF_ITEMSPAWN_{groupid}
@@ -68,7 +69,7 @@ Todo's for [[Capture The Flag]].
 - Add visual effects to most modifiers, so that they are visible by looking at character (also for opponent), not just by small icon in selected character panel
 - New modifiers:
 	- "Converted": Controlled by opponent (fully changes actor in framework)
-- Check if "colored" and "slimed" modifier could look better, maybe with color/slime spashes across body rather than at feet
+- Check if "colored" and "slimed" modifier could look better, maybe with color/slime splashes across body rather than at feet
 
 ## Abilities
 - Sort ability buttons on bottom into groups with slightly less margin between buttons of the same group, and slightly bigger margin between groups.
