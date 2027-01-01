@@ -377,7 +377,13 @@ namespace BlockmapFramework.WorldGeneration
                 if (!nodes.TryGetValue(adjacentCoordinates, out DynamicNode adjacentNode) && walkway.Grounds.Any(g => g.Coordinates.Contains(adjacentCoordinates))) adjacentNode = world.GetGroundNode(adjacentCoordinates);
                 if (adjacentNode != null && world.DoAdjacentHeightsMatch(node, adjacentNode, side)) continue;
 
-                world.SpawnEntity(style.Fence, node, rotation: side, isMirrored: false, world.Gaia, updateWorld: false, height: walkway.FenceHeight);
+                EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(world)
+                {
+                    Def = style.Fence,
+                    PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(node),
+                    Rotation = side,
+                    CustomHeight = walkway.FenceHeight,
+                });
             }
         }
 

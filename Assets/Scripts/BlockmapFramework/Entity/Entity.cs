@@ -978,7 +978,7 @@ namespace BlockmapFramework
         public List<Direction> GetCornersOn(BlockmapNode node)
         {
             if (!Def.IsOnNodeSides) return HelperFunctions.GetCorners();
-            return HelperFunctions.GetCorners().Where(c => HelperFunctions.GetAffectedDirections(c).Any(dir => IsBuiltOn(node, dir))).ToList();
+            return HelperFunctions.GetCorners().Where(c => HelperFunctions.GetAffectedDirections(c).Any(dir => TakesUp(node, dir))).ToList();
         }
 
         /// <summary>
@@ -992,15 +992,14 @@ namespace BlockmapFramework
         public bool Blocks(BlockmapNode node, Direction part, EntityShape shape)
         {
             if (Impassable) return true;
-            if (shape.BlockedParts.Count == 0) return false;
 
             return EntityManager.IsBlockedByShape(shape, Dimensions2d, OriginNode, Rotation, IsMirrored, node, part);
         }
 
         /// <summary>
-        /// Returns if this entity was built on the given side or corner of a node, no matter in which state it currently is.
+        /// Returns if this entity takes up the given part (None = center, side or corner) of a node it is on, no matter in which state it currently is. No other entity or wall can be placed there.
         /// </summary>
-        public bool IsBuiltOn(BlockmapNode node, Direction side) => !Impassable && Blocks(node, side, Def.Shape);
+        public bool TakesUp(BlockmapNode node, Direction part) => EntityManager.TakesUp(Def, OriginNode, Rotation, IsMirrored, OccupiedNodes, node, part);
 
         /// <summary>
         /// Returns the dimensions of this object taking into account its current rotation.

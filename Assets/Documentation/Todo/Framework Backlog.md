@@ -125,14 +125,14 @@ One general system for everything that a [[Moving Entity]] can use to change its
 - Climbing it is already general (`ClimbProperties`). Special is only that it knows the node it leads to (`Target`), which decides its height and removes it when that node disappears
 - Goal: only the bottom node, a side and a height, like a [[Fence]]. Then the `Ladder` class, `SourceLadders` and `TargetLadders` aren't needed anymore
 - To decide: what happens when the upper node disappears (probably the ladder just stays and leads nowhere)
+- Ladders should also be allowed on water
 - "Use Ladder" in CTF would then look for climbs over an entity like that, instead of for ladders
 
 ## Entity collision
-Which entities can share a [[Node|node]]. Now: only entities that all stand on node sides can, everything else can't.
-- Next topic, before destruction
+Which entities can share a [[Node|node]], see [[Entity]]. Now there is room for one entity in the center, and bushes ignore collisions.
 - Static entities types: Like high grass, maize, foliage, debris, puddle
 	- multiple static entities per node: one per type
-- Entities on node sides (fences, doors, ladders) should probably be able to share a node with things in the middle, like items, traps and cameras
+	- Would replace "ignores collisions"
 
 ## Entities
 - More static entities (see following for inspiration):

@@ -36,6 +36,7 @@ namespace BlockmapFramework
                     Description = "A climbable ladder.",
                     EntityClass = typeof(Ladder),
                     VariableHeight = true,
+                    WaterBehaviour = WaterBehaviour.AboveWater,
                     Impassable = false,
                     ClimbProperties = new EntityClimbProperties()
                     {

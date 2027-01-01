@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Todo/Block Editor Backlog.md",
+                "file": "Todo/Framework Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Block Editor Backlog"
+              "title": "Framework Backlog"
             }
           }
         ]
@@ -193,11 +193,11 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
-    "Framework/Entity/Fence.md.meta",
-    "Framework/Entity/Fence.md",
     "Todo/CTF Backlog.md",
     "Todo/Framework Backlog.md",
     "Todo/Block Editor Backlog.md",
+    "Framework/Entity/Fence.md.meta",
+    "Framework/Entity/Fence.md",
     "Todo/Project Ideas.md",
     "Projects/The Thorium Challenge/The Thorium Challenge.md",
     "Projects/Capture The Flag/Items/Carrot.md",
@@ -227,7 +227,6 @@
     "Projects/Capture The Flag/Items/Running Shoes.md.meta",
     "Projects/Capture The Flag/Items/Jelly Baby.md",
     "Projects/Capture The Flag/Items/Jail Trap.md.meta",
-    "Projects/Capture The Flag/Items/Flag.md.meta",
     "Projects/Capture The Flag/Items/Jail Trap.md",
     "Attachments/bug01.png",
     "bug01.png"

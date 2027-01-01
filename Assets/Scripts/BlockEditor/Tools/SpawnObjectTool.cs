@@ -25,7 +25,6 @@ namespace WorldEditor
         public TMP_Dropdown PlayerDropdown;
         public UI_SelectionPanel EntitySelection;
         public Toggle MirrorToggle;
-        public Toggle AllowCollisionsToggle;
         public TMP_Dropdown VariantDropdown;
 
         public override void Init(BlockEditor editor)
@@ -76,7 +75,6 @@ namespace WorldEditor
                     Rotation = CurrentRotation,
                     Mirrored = MirrorToggle.isOn,
                     VariantName = VariantDropdown.options[VariantDropdown.value].text,
-                    AllowCollisionWithOtherEntities = AllowCollisionsToggle.isOn,
                 };
                 SpawnProperties.Validate(inWorldGen: false, out _);
                 SpawnProperties.Resolve();
@@ -99,18 +97,11 @@ namespace WorldEditor
 
             // M: Toggle mirrored
             if (Input.GetKeyDown(KeyCode.M)) SetMirrored(!MirrorToggle.isOn);
-
-            // C: Allow collisions
-            if (Input.GetKeyDown(KeyCode.C)) SetAllowCollisions(!AllowCollisionsToggle.isOn);
         }
 
         private void SetMirrored(bool show)
         {
             MirrorToggle.isOn = show;
-        }
-        private void SetAllowCollisions(bool value)
-        {
-            AllowCollisionsToggle.isOn = value;
         }
 
         public override void HandleLeftClick()

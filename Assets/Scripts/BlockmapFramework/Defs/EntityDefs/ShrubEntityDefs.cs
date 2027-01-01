@@ -16,6 +16,7 @@ namespace BlockmapFramework
                 Label = "shrub",
                 Impassable = false,
                 MovementSlowdown = 1f,
+                IgnoresCollisions = true,
                 BlocksVision = false,
                 RenderProperties = new EntityRenderProperties()
                 {

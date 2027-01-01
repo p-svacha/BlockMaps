@@ -1650,19 +1650,10 @@ namespace BlockmapFramework
 
             foreach (BlockmapNode nodeOnCoordinate in nodesOnCoordinate)
             {
-                // Check if we would overlap a ladder
-                foreach (Ladder ladder in nodeOnCoordinate.SourceLadders.Values)
-                {
-                    if (HelperFunctions.DoAffectedCornersOverlap(side, ladder.Side))
-                    {
-                        if (ladder.LadderStartAltitude <= altitude && ladder.LadderEndAltitude >= altitude) return false;
-                    }
-                }
-
-                // Check if we would overlap another entity on that side (i.e. a door or fence)
+                // Check if we would overlap an entity (i.e. a door, a fence or the inside of a big entity)
                 foreach (Entity e in nodeOnCoordinate.Entities)
                 {
-                    if (affectedSides.Any(s => e.IsBuiltOn(nodeOnCoordinate, s) && e.GetMinAltitude(nodeOnCoordinate, s) <= altitude && e.GetMaxAltitude(nodeOnCoordinate, s) >= altitude)) return false;
+                    if (affectedSides.Any(s => e.TakesUp(nodeOnCoordinate, s) && e.GetMinAltitude(nodeOnCoordinate, s) <= altitude && e.GetMaxAltitude(nodeOnCoordinate, s) >= altitude)) return false;
                 }
             }
 
@@ -1682,9 +1673,8 @@ namespace BlockmapFramework
             for (int y = 0; y < height; y++)
             {
                 Vector3Int coords = new Vector3Int(globalSourceCellCoordinates.x, globalSourceCellCoordinates.y + y, globalSourceCellCoordinates.z);
-                if (!CanBuildWall(coords, side)) continue;
                 Wall builtWall = BuildWall(coords, side, shape, material, updateWorld: false, mirrored);
-                builtWalls.Add(builtWall);
+                if (builtWall != null) builtWalls.Add(builtWall);
             }
 
             if (updateWorld) UpdateWorldSystems(new Vector2Int(globalSourceCellCoordinates.x, globalSourceCellCoordinates.z));
@@ -1693,6 +1683,8 @@ namespace BlockmapFramework
         }
         public Wall BuildWall(Vector3Int globalCellCoordinates, Direction side, WallShapeDef shape, WallMaterialDef material, bool updateWorld, bool mirrored = false)
         {
+            if (!CanBuildWall(globalCellCoordinates, side)) return null;
+
             // Create and register new wall
             Wall newWall = new Wall(this, WallIdCounter++, globalCellCoordinates, side, shape, material, mirrored);
             RegisterWall(newWall);
@@ -1769,7 +1761,6 @@ namespace BlockmapFramework
 
             // Check if source node is viable for a ladder
             if (!source.IsFlat(side)) return possibleTargetNodes;
-            if (source.Entities.Any(e => e.IsBuiltOn(source, side))) return possibleTargetNodes; // i.e. another ladder, a door or a fence
 
             // Get target node (need to be adjacent, higher up and flat on the target direction)
             int sourceAltitude = source.GetMinAltitude(side);
@@ -1789,18 +1780,8 @@ namespace BlockmapFramework
                 int headspace = source.FreeHeadSpace[side];
                 if (headspace <= ladderHeight) continue; // a node is blocking the climb
 
-                // Check if a wall would block the ladder
-                bool isBlockedByWall = false;
-                for (int i = sourceAltitude; i <= targetAltitude; i++)
-                {
-                    Vector3Int globalCellCoordinates = new Vector3Int(source.WorldCoordinates.x, i, source.WorldCoordinates.y);
-                    List<Wall> walls = GetWalls(globalCellCoordinates);
-                    foreach (Wall w in walls)
-                    {
-                        if (HelperFunctions.DoAffectedCornersOverlap(side, w.Side)) isBlockedByWall = true;
-                    }
-                }
-                if (isBlockedByWall) continue;
+                // Check if something is already there, including right above the ladder where the climb ends
+                if (!IsNodePartFree(source, side, ladderHeight + 1)) continue;
 
                 // Add as possible target
                 possibleTargetNodes.Add(adjNode);
@@ -1811,6 +1792,8 @@ namespace BlockmapFramework
         public bool CanBuildLadder(BlockmapNode from, Direction side, BlockmapNode to) => GetPossibleLadderTargetNodes(from, side).Contains(to);
         public void BuildLadder(BlockmapNode from, BlockmapNode to, Direction side, bool updateWorld)
         {
+            if (!CanBuildLadder(from, side, to)) return;
+
             SpawnEntity(EntityDefOf.Ladder, from, side, isMirrored: false, Gaia, preInit: e => ((Ladder)e).PreInit(to), updateWorld: updateWorld);
         }
 
@@ -1887,40 +1870,22 @@ namespace BlockmapFramework
         }
 
         // Helpers
-        public bool CanBuildOnNodeSide(BlockmapNode node, Direction side, int height, bool allowSlopes)
+        public bool IsNodePartFree(BlockmapNode node, Direction part, int height, Actor actor = null)
         {
-            List<Direction> affectedSides = HelperFunctions.GetAffectedDirections(side);
+            List<Direction> affectedParts = part == Direction.None ? new List<Direction>() { Direction.None } : HelperFunctions.GetAffectedDirections(part);
 
-            // Check if an entity (ladder, door or fence) is already there
-            if (node.Entities.Any(e => affectedSides.Any(dir => e.IsBuiltOn(node, dir)))) return false;
-
-            // Check if we are on a slope without being allowed
-            if (!allowSlopes && !node.IsFlat(side)) return false;
-
-            // Check for each affected corner if enough space is above node
-            foreach (Direction corner in HelperFunctions.GetAffectedCorners(side))
+            // Check if an entity is already there. Invisible ones are ignored, else the actor would find out about them. Also if they are seen anyway, because this must be the same for all clients in multiplayer
+            foreach (Entity e in node.Entities)
             {
-                int freeHeadSpace = node.FreeHeadSpace[corner];
-                if (freeHeadSpace < height) return false;
+                if (actor != null && e.IsInvisibleFor(actor)) continue;
+                if (affectedParts.Any(p => e.TakesUp(node, p))) return false;
             }
 
-            // Check if we would overlap a wall
-            int minAltitude = node.GetMinAltitude(side);
-            int maxAltitude = node.GetMaxAltitude(side) + height - 1;
-            for (int i = minAltitude; i <= maxAltitude; i++)
-            {
-                Vector3Int globalCellCoordinates = new Vector3Int(node.WorldCoordinates.x, i, node.WorldCoordinates.y);
-                List<Wall> walls = GetWalls(globalCellCoordinates);
-                foreach (Wall w in walls)
-                {
-                    foreach (Direction dir in affectedSides)
-                    {
-                        if (w.Side == dir) return false;
-                    }
-                }
-            }
-
-            return true;
+            // Check if a wall is already there
+            if (part == Direction.None) return true;
+            int minAltitude = node.GetMinAltitude(part);
+            int maxAltitude = node.GetMaxAltitude(part) + height - 1;
+            return !GetWalls(node.WorldCoordinates).Any(w => affectedParts.Contains(w.Side) && w.MinAltitude <= maxAltitude && w.MaxAltitude >= minAltitude);
         }
 
         #endregion

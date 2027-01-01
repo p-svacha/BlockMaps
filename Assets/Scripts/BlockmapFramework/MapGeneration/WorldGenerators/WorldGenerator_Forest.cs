@@ -275,7 +275,13 @@ namespace BlockmapFramework.WorldGeneration
                         
 
                         // Build
-                        World.SpawnEntity(EntityDefOf.WoodenFence, node, rotation: side, isMirrored: false, World.Gaia, updateWorld: false, height: 1);
+                        EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
+                        {
+                            Def = EntityDefOf.WoodenFence,
+                            PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(node),
+                            Rotation = side,
+                            CustomHeight = 1,
+                        });
                     }
                 }
             }

@@ -63,6 +63,11 @@ namespace BlockmapFramework
         public float MovementSlowdown { get; init; } = 0f;
 
         /// <summary>
+        /// If true, the entity doesn't take up any space, so others can be placed inside of it and the other way around (like bushes). Only entities that both ignore collisions can't be inside of each other.
+        /// </summary>
+        public bool IgnoresCollisions { get; init; } = false;
+
+        /// <summary>
         /// How the entity can be climbed, on every side that it blocks. Null means that it can't be climbed.
         /// </summary>
         public EntityClimbProperties ClimbProperties { get; init; } = null;
@@ -137,6 +142,7 @@ namespace BlockmapFramework
             Shape = new EntityShape(orig.Shape);
             Impassable = orig.Impassable;
             MovementSlowdown = orig.MovementSlowdown;
+            IgnoresCollisions = orig.IgnoresCollisions;
             ClimbProperties = orig.ClimbProperties == null ? null : new EntityClimbProperties(orig.ClimbProperties);
             RequiresFlatTerrain = orig.RequiresFlatTerrain;
             VariableHeight = orig.VariableHeight;
@@ -149,7 +155,7 @@ namespace BlockmapFramework
 
 
         /// <summary>
-        /// If true, the entity only stands on some sides of its nodes (like a door), so there can be several such entities on the same node.
+        /// If true, the entity only stands on some sides of its nodes (like a door), so it only takes up these and other entities can be next to it on the same node.
         /// </summary>
         public bool IsOnNodeSides => Shape.BlockedParts.Count > 0 && Shape.BlockedParts.Values.All(parts => !parts.Contains(Direction.None));
 
@@ -188,6 +194,7 @@ namespace BlockmapFramework
             if (VisionColliderType == VisionColliderType.EntityShape && Shape.OverrideHeights.Any(x => x.Value > Dimensions.y)) ThrowValidationError("The height of a vision collider cannot be higher than the height of the entity.");
             if (Impassable && MovementSlowdown > 0f) ThrowValidationError("An EntityDef can not have a MovementSlowdown when it is impassable. It's either or.");
             if (Impassable && Shape.BlockedParts.Count > 0) ThrowValidationError("An EntityDef can not have blocked parts when it is impassable, since it already blocks everything. It's either or.");
+            if (IgnoresCollisions && (Impassable || Shape.BlockedParts.Count > 0)) ThrowValidationError("An EntityDef can not ignore collisions when it blocks something.");
             if (!Shape.FitsInto(Dimensions)) ThrowValidationError("The Shape can not define anything outside of the dimensions of the entity.");
             if (VisionColliderType == VisionColliderType.NodeBased && BlocksVision) ThrowValidationError("Can not block vision when the visibility is node-based.");
 

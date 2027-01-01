@@ -249,8 +249,26 @@ namespace BlockmapFramework
         /// </summary>
         public static bool IsBlockedByShape(EntityShape shape, Vector2Int dimensions, BlockmapNode originNode, Direction rotation, bool isMirrored, BlockmapNode node, Direction part)
         {
+            if (shape.BlockedParts.Count == 0) return false;
+
             Vector2Int localCoordinates = GetTranslatedPosition(node.WorldCoordinates - originNode.WorldCoordinates, dimensions, rotation, isMirrored);
             return shape.Blocks(localCoordinates, GetTranslatedDirection(part, rotation, isMirrored));
+        }
+
+        /// <summary>
+        /// Returns if an entity takes up the given part (None = center, side or corner) of a node when placed on the given originNode. No other entity or wall can be there then.
+        /// <br/>Entities on node sides only take up what they block. All others take up the center of their nodes and the sides between them, or nothing if they ignore collisions.
+        /// </summary>
+        public static bool TakesUp(EntityDef def, BlockmapNode originNode, Direction rotation, bool isMirrored, HashSet<BlockmapNode> occupiedNodes, BlockmapNode node, Direction part)
+        {
+            if (def.IgnoresCollisions) return false;
+            if (IsBlockedByShape(def.Shape, new Vector2Int(def.Dimensions.x, def.Dimensions.z), originNode, rotation, isMirrored, node, part)) return true;
+            if (def.IsOnNodeSides) return false;
+            if (part == Direction.None) return true;
+            if (HelperFunctions.IsCorner(part)) return false; // Always covered by the sides next to it
+
+            Vector2Int adjacentCoordinates = HelperFunctions.GetCoordinatesInDirection(node.WorldCoordinates, part);
+            return occupiedNodes.Any(n => n.WorldCoordinates == adjacentCoordinates);
         }
     }
 }

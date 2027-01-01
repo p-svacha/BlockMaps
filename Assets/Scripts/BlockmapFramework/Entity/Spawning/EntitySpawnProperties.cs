@@ -94,11 +94,6 @@ namespace BlockmapFramework
         public int ResolvedVariantIndex { get; private set; }
 
         /// <summary>
-        /// Flag if the entity is allowed to be spawned on nodes that already contain other entities.
-        /// </summary>
-        public bool AllowCollisionWithOtherEntities { get; init; } = false;
-
-        /// <summary>
         /// If set, all nodes the entity would occupy need to be in this collection.
         /// </summary>
         public HashSet<BlockmapNode> AllowedNodes { get; init; } = null;

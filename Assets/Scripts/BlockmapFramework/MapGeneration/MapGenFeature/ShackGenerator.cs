@@ -90,8 +90,8 @@ namespace BlockmapFramework.WorldGeneration
             // Building
             Dictionary<Vector2Int, BlockmapNode> floorNodes = BuildFloor(isClosed);
             Dictionary<Vector2Int, BlockmapNode> roofNodes = BuildRoof();
-            BuildRooms(floorNodes, roofNodes, hasWindows: !isClosed);
             BuildPillars();
+            BuildRooms(floorNodes, roofNodes, hasWindows: !isClosed);
 
             if (updateWorld) world.UpdateWorldSystems(parcel.GetExpanded(world, 2 * WalkwayGenerator.MAX_STAIRS_LENGTH)); // Stairs and smoothed terrain can be outside of the parcel;
 
@@ -424,7 +424,17 @@ namespace BlockmapFramework.WorldGeneration
         /// </summary>
         private static List<Wall> BuildWall(BlockmapNode floorNode, Direction side, WallMaterialDef baseMaterial, ShackOpening opening, bool hasWindow)
         {
-            if (opening != null && opening.HasDoor) World.SpawnEntity(EntityDefOf.Door, floorNode, side, isMirrored: Random.value < 0.5f, World.Gaia, updateWorld: false, height: DOOR_HEIGHT);
+            if (opening != null && opening.HasDoor)
+            {
+                EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
+                {
+                    Def = EntityDefOf.Door,
+                    PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(floorNode),
+                    Rotation = side,
+                    RandomMirrored = true,
+                    CustomHeight = DOOR_HEIGHT,
+                });
+            }
 
             List<Wall> walls = new List<Wall>();
             for (int height = 0; height < HEIGHT; height++)
@@ -434,7 +444,8 @@ namespace BlockmapFramework.WorldGeneration
                 bool isWindow = hasWindow && opening == null && height >= WINDOW_LOWER_MARGIN && height < WINDOW_LOWER_MARGIN + WINDOW_HEIGHT;
                 WallShapeDef shape = isWindow ? WallShapeDefOf.Window : WallShapeDefOf.Solid;
                 WallMaterialDef material = height == 0 ? baseMaterial : WallMaterial;
-                walls.Add(World.BuildWall(new Vector3Int(floorNode.WorldCoordinates.x, FloorAltitude + height, floorNode.WorldCoordinates.y), side, shape, material, updateWorld: false));
+                Wall wall = World.BuildWall(new Vector3Int(floorNode.WorldCoordinates.x, FloorAltitude + height, floorNode.WorldCoordinates.y), side, shape, material, updateWorld: false);
+                if (wall != null) walls.Add(wall);
             }
             return walls;
         }
@@ -442,8 +453,9 @@ namespace BlockmapFramework.WorldGeneration
         private static void TryBuildLadder(Vector2Int coordinates, Direction side, BlockmapNode roofNode)
         {
             DynamicNode groundNode = World.GetGroundNode(coordinates);
-            if (groundNode == null || groundNode.IsImpassable()) return;
-            if (BigPillars.Contains(coordinates)) return;
+            if (groundNode == null) return;
+            groundNode.RecalculatePassability(); // Not done yet in world generation
+            if (groundNode.IsImpassable()) return;
             if (OutsideDoors.Any(d => d.Stairs.Coordinates.Contains(coordinates))) return;
             if (!World.CanBuildLadder(groundNode, side, roofNode)) return;
 

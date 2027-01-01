@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace WorldEditor
 {
@@ -24,7 +23,6 @@ namespace WorldEditor
         public TMP_Dropdown PlayerDropdown;
         public TMP_InputField HeightInput;
         public UI_SelectionPanel EntitySelection;
-        public Toggle AllowCollisionsToggle;
 
         public override void Init(BlockEditor editor)
         {
@@ -70,7 +68,6 @@ namespace WorldEditor
                     PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(World.HoveredNode),
                     Rotation = GetRotation(),
                     CustomHeight = height,
-                    AllowCollisionWithOtherEntities = AllowCollisionsToggle.isOn,
                 };
                 SpawnProperties.Validate(inWorldGen: false, out _);
                 SpawnProperties.Resolve();
@@ -122,14 +119,6 @@ namespace WorldEditor
                     HeightInput.text = height.ToString();
                 }
             }
-
-            // C: Allow collisions
-            if (Input.GetKeyDown(KeyCode.C)) SetAllowCollisions(!AllowCollisionsToggle.isOn);
-        }
-
-        private void SetAllowCollisions(bool value)
-        {
-            AllowCollisionsToggle.isOn = value;
         }
 
         public override void HandleLeftClick()

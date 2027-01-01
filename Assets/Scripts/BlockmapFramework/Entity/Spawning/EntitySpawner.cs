@@ -34,6 +34,8 @@ namespace BlockmapFramework
                 return false;
             }
 
+            EntityDef def = spawnProps.ResolvedDef;
+
             // Get which nodes would be occupied when spawning the entity
             HashSet<BlockmapNode> occupiedNodes = spawnProps.ResolvedTargetNode == null ? null : EntityManager.GetOccupiedNodes(spawnProps);
 
@@ -43,13 +45,6 @@ namespace BlockmapFramework
                 failReason = "Ground is not connected";
                 return false;
             }
-
-            // Get exact world space position where the entity wrapper GameObject would be placed
-            Vector3 placePos = spawnProps.ResolvedDef.RenderProperties.GetWorldPositionFunction(spawnProps.ResolvedDef, spawnProps.World, spawnProps.ResolvedTargetNode, spawnProps.ResolvedRotation, spawnProps.ResolvedHeight, spawnProps.ResolvedMirrored);
-
-            // Get min and max altitude this entity would cover when placed
-            int minAltitude = Mathf.FloorToInt(placePos.y);
-            int maxAltitude = minAltitude + spawnProps.ResolvedHeight - 1;
 
             // Perform some checks for all nodes that would be occupied when placing the entity on the given node
             foreach (BlockmapNode occupiedNode in occupiedNodes)
@@ -65,41 +60,48 @@ namespace BlockmapFramework
                 }
 
                 // Check if the place position is on water
-                if (occupiedNode is WaterNode && spawnProps.ResolvedDef.WaterBehaviour == WaterBehaviour.Forbidden)
+                if (occupiedNode is WaterNode && def.WaterBehaviour == WaterBehaviour.Forbidden)
                 {
                     failReason = "Can't be placed on water";
                     return false;
                 }
 
                 // Check if entity can stand here
-                int headSpace = occupiedNode.MaxPassableHeight[Direction.None];
-                if (minAltitude + headSpace <= maxAltitude)
+                if (occupiedNode.MaxPassableHeight[Direction.None] < spawnProps.ResolvedHeight)
                 {
                     failReason = "Not enough headspace";
                     return false;
                 }
 
-                // Check if node already has an entity. Invisible ones are ignored else the actor would find out about them. Also if they are seen anyway, because this must be the same for all clients in multiplayer. Entities that only stand on sides can share a node
-                if (!spawnProps.AllowCollisionWithOtherEntities && occupiedNode.Entities.Any(e => !(e.Def.IsOnNodeSides && spawnProps.ResolvedDef.IsOnNodeSides) && !e.IsInvisibleFor(spawnProps.ResolvedActor)))
-                {
-                    failReason = "Something is in the way";
-                    return false;
-                }
-
                 // Check if flat
-                if (spawnProps.ResolvedDef.RequiresFlatTerrain && !occupiedNode.IsFlat())
+                if (def.RequiresFlatTerrain && !occupiedNode.IsFlat())
                 {
                     failReason = "Not flat";
                     return false;
                 }
 
-                // Check if the sides and corners that the entity blocks are free
-                foreach (Direction side in HelperFunctions.GetAllDirections8())
+                // Entities that ignore collisions still can't be inside of each other
+                if (def.IgnoresCollisions && occupiedNode.Entities.Any(e => e.Def.IgnoresCollisions))
                 {
-                    if (!EntityManager.IsBlockedByShape(spawnProps.ResolvedDef.Shape, new Vector2Int(spawnProps.ResolvedDef.Dimensions.x, spawnProps.ResolvedDef.Dimensions.z), spawnProps.ResolvedTargetNode, spawnProps.ResolvedRotation, spawnProps.ResolvedMirrored, occupiedNode, side)) continue;
-                    if (!spawnProps.World.CanBuildOnNodeSide(occupiedNode, side, spawnProps.ResolvedHeight, allowSlopes: spawnProps.ResolvedDef.FollowsGround))
+                    failReason = "Something is in the way";
+                    return false;
+                }
+
+                // Check if all parts of the node that the entity takes up are free
+                foreach (Direction part in HelperFunctions.GetAllDirections9())
+                {
+                    if (!EntityManager.TakesUp(def, spawnProps.ResolvedTargetNode, spawnProps.ResolvedRotation, spawnProps.ResolvedMirrored, occupiedNodes, occupiedNode, part)) continue;
+
+                    if (!spawnProps.World.IsNodePartFree(occupiedNode, part, spawnProps.ResolvedHeight, spawnProps.ResolvedActor))
                     {
-                        failReason = "Side is not free";
+                        failReason = "Something is in the way";
+                        return false;
+                    }
+
+                    // Entities on node sides need flat ground there
+                    if (def.IsOnNodeSides && !def.FollowsGround && !occupiedNode.IsFlat(part))
+                    {
+                        failReason = "Not flat";
                         return false;
                     }
                 }

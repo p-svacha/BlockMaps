@@ -252,10 +252,6 @@ namespace CaptureTheFlag
             {
                 if(Random.value < chancePerNode)
                 {
-                    if (node.IsImpassable()) continue;
-                    if (node.Entities.Any(e => e is CtfCharacter)) continue;
-                    if (node.Entities.Any(e => e.Def == EntityDefOf.Flag)) continue;
-
                     SpawnRandomItem(node);
                 }
             }

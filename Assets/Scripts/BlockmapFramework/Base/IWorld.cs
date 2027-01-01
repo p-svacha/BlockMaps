@@ -308,7 +308,7 @@ namespace BlockmapFramework
         /// <param name="material">Wall material definition.</param>
         /// <param name="updateWorld">If true, updates world systems around the cell.</param>
         /// <param name="mirrored">If true, mirror geometry along side.</param>
-        /// <returns>The created wall.</returns>
+        /// <returns>The created wall, or null if it can't be built there.</returns>
         Wall BuildWall(Vector3Int globalCellCoordinates, Direction side, WallShapeDef shape, WallMaterialDef material, bool updateWorld, bool mirrored = false);
 
         /// <summary>
@@ -359,7 +359,7 @@ namespace BlockmapFramework
         bool CanBuildLadder(BlockmapNode from, Direction side, BlockmapNode to);
 
         /// <summary>
-        /// Builds a ladder entity between nodes and optionally updates nearby systems.
+        /// Builds a ladder entity between nodes, if that's possible, and optionally updates nearby systems.
         /// </summary>
         /// <param name="from">Source node.</param>
         /// <param name="to">Target node.</param>
@@ -367,17 +367,17 @@ namespace BlockmapFramework
         /// <param name="updateWorld">If true, updates world systems around affected area.</param>
         void BuildLadder(BlockmapNode from, BlockmapNode to, Direction side, bool updateWorld);
 
-        // --- Node sides ---
+        // --- Node parts ---
 
         /// <summary>
-        /// Checks whether something that stands on a node side (like a fence, ladder or door) can be built there with a given height.
+        /// Checks whether a part of a node is not taken up by any entity or wall yet, so that something with a given height can be placed there.
         /// </summary>
         /// <param name="node">Target node.</param>
-        /// <param name="side">Node side.</param>
+        /// <param name="part">Part of the node (None = center, side or corner). Sides include their corners and the other way around.</param>
         /// <param name="height">Height in altitude levels.</param>
-        /// <param name="allowSlopes">If false, the side needs to be flat.</param>
-        /// <returns>True if build is valid.</returns>
-        bool CanBuildOnNodeSide(BlockmapNode node, Direction side, int height, bool allowSlopes);
+        /// <param name="actor">If set, entities that are invisible for this actor are ignored.</param>
+        /// <returns>True if nothing is there.</returns>
+        bool IsNodePartFree(BlockmapNode node, Direction part, int height, Actor actor = null);
 
         // --- Zones & Rooms ---
 
