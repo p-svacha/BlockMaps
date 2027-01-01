@@ -21,7 +21,7 @@ namespace CaptureTheFlag
                     DefName = "MysberryBush",
                     Label = "Mysberry Bush",
                     Description = "Grows up to 3 Mysberries over time.",
-                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Berries/MysberryBush"),
+                    UiSprite = HelperFunctions.GetAssetPreviewSprite(PlantModelPath + "MysberryBush"),
                     Dimensions = new Vector3Int(2, 2, 2), // Hides dogs, but humans can look over it
                     Impassable = true,
                     BlocksVision = true,

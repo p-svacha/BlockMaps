@@ -32,7 +32,7 @@ namespace CaptureTheFlag
             if (IsConsumable(target)) return $"Consume {target.LabelCapWord}{(target.IsInInventory ? "" : " from Ground")}";
             return $"{(GetEffect(target) == null ? "Use" : GetEffect(target).Verb)} {target.LabelCapWord}";
         }
-        public override Sprite GetIcon(CtfCharacter character, Entity target) => ((CtfItem)target).Category.UiSprite;
+        public override Sprite GetIcon(CtfCharacter character, Entity target) => target.IsInInventory ? ((CtfItem)target).Category.UiSprite : ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/ConsumeFromGround");
         public override float GetCost(CtfCharacter character, Entity target, IVisionTarget choice) => ((CtfItem)target).ItemComp.UseCost / character.InteractionAptitude;
         public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => ((CtfItem)target).Category.RequiredInteraction;
 

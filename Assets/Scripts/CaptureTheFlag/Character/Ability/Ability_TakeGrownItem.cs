@@ -23,8 +23,6 @@ namespace CaptureTheFlag
             return GetPlant(target).NextItem == null ? "Nothing has grown yet" : null;
         }
 
-        public override List<Entity> GetShownEntities(CtfCharacter character, Entity target) => new List<Entity>() { target };
-
         public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
             Comp_GrowsItems plant = GetPlant(target);

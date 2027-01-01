@@ -16,7 +16,7 @@ namespace CaptureTheFlag
 
     /// <summary>
     /// Defines in which slot an item is held, how it is used and how much interaction skill is needed for it.
-    /// <br/>The UiSprite is the icon for using it.
+    /// <br/>The UiSprite is the icon for using a held item.
     /// </summary>
     public class ItemCategoryDef : Def
     {
@@ -83,7 +83,7 @@ namespace CaptureTheFlag
                     DefName = "SingleUse",
                     Label = "single-use",
                     Description = "Can be used once for a unique effect.",
-                    UiSprite = ResourceManager.LoadSprite(IconPath + "Hand"),
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Use"),
                     RequiredInteraction = InteractionCategory.Intermediate,
                 },
             };

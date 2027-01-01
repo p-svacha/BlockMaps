@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 51c16eacfb194922b915022516db5213
+guid: 81ef970e42c8451bb37f2c9652339528
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: 4713229242370633517
-    second: Hand_0
+    second: PickGrownItem_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -128,7 +128,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Hand_0
+      name: PickGrownItem_0
       rect:
         serializedVersion: 2
         x: 0

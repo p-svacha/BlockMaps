@@ -1,4 +1,3 @@
-using BlockmapFramework;
 using CaptureTheFlag.UI;
 using System.Collections;
 using System.Collections.Generic;
@@ -16,11 +15,6 @@ namespace CaptureTheFlag
     /// </summary>
     public class UI_CharacterAction : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        private const float SMALL_ICON_SIZE = 42f; // Icon of the ability when entities are shown next to it
-        private const float ENTITY_SIZE = 34f;
-        private const float ENTITY_SIZE_SHARED = 28f; // When there are several
-        private const float ENTITY_FRAME_WIDTH = 2f;
-
         private List<Action_UseAbility> Actions;
         private bool IsShared => Actions.Count > 1;
         private Image Background;
@@ -49,75 +43,10 @@ namespace CaptureTheFlag
             string label = GetSharedText(Actions.Select(a => a.Label), Actions[0].Def.LabelCap);
             TitleText.text = label;
             Icon.sprite = Actions[0].Icon;
-            ShowEntities();
 
             GetComponent<TooltipTarget>().Type = Tooltip.TooltipType.TitleAndText;
             GetComponent<TooltipTarget>().Title = label;
             Refresh();
-        }
-
-        /// <summary>
-        /// Shows what the ability is about in the lower right corner, and makes the icon of the ability smaller for that.
-        /// </summary>
-        private void ShowEntities()
-        {
-            // Things that look the same are only shown once
-            List<Entity> entities = Actions.SelectMany(a => a.ShownEntities).GroupBy(e => (e.UiSprite, e.IsInInventory)).Select(g => g.First()).ToList();
-            if (entities.Count == 0) return;
-
-            SetCorner(Icon.rectTransform, new Vector2(0f, 1f), new Vector2(2f, -2f), SMALL_ICON_SIZE);
-
-            float size = entities.Count == 1 ? ENTITY_SIZE : ENTITY_SIZE_SHARED;
-            for (int i = 0; i < entities.Count; i++) ShowEntity(entities[i], new Vector2(-1f, 11f + (i * (size + 1f))), size);
-        }
-
-        /// <summary>
-        /// Held items have the same frame as in the item slots, so that they are easy to tell apart from things in the world.
-        /// </summary>
-        private void ShowEntity(Entity entity, Vector2 position, float size)
-        {
-            Transform parent = Icon.transform.parent;
-            if (entity is CtfItem item && item.IsInInventory)
-            {
-                Image frame = CreateImage("frame", parent, item.Rarity.Color);
-                SetCorner(frame.rectTransform, new Vector2(1f, 0f), position, size);
-                Image background = CreateImage("background", frame.transform, GetComponent<Image>().color);
-                Stretch(background.rectTransform, ENTITY_FRAME_WIDTH);
-                parent = background.transform;
-            }
-
-            Image image = CreateImage("entity", parent, Color.white);
-            image.sprite = entity.UiSprite;
-            if (parent == Icon.transform.parent) SetCorner(image.rectTransform, new Vector2(1f, 0f), position, size);
-            else Stretch(image.rectTransform, 1f);
-        }
-
-        private Image CreateImage(string name, Transform parent, Color color)
-        {
-            Image image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
-            image.transform.SetParent(parent, worldPositionStays: false);
-            image.color = color;
-            image.raycastTarget = false;
-            return image;
-        }
-
-        private void SetCorner(RectTransform rect, Vector2 corner, Vector2 position, float size)
-        {
-            rect.anchorMin = corner;
-            rect.anchorMax = corner;
-            rect.pivot = corner;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(size, size);
-        }
-
-        /// <summary>
-        /// Makes the element as big as its parent, except for the margin on all sides.
-        /// </summary>
-        private void Stretch(RectTransform rect, float margin)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.sizeDelta = new Vector2(-2f * margin, -2f * margin);
         }
 
         private void Update()
