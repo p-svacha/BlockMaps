@@ -186,7 +186,7 @@ namespace BlockmapFramework
         /// <param name="updateWorld">If true, updates world systems around the block.</param>
         void RemoveBlock(Vector2Int worldCoordinates, int altitude, SurfaceDef newSurface, bool updateWorld);
 
-        // --- Entities (spawn/register/remove/ghosts) ---
+        // --- Entities (spawn/register/remove) ---
 
         /// <summary>
         /// Spawns an entity using resolved spawn properties.
@@ -217,7 +217,7 @@ namespace BlockmapFramework
         void MarkEntityToBeRemovedThisTick(Entity e, bool updateWorld);
 
         /// <summary>
-        /// Removes an entity immediately, updates visibility/ghosts, and optionally updates nearby systems.
+        /// Removes an entity immediately, updates visibility (actors that don't see it still remember it), and optionally updates nearby systems.
         /// </summary>
         /// <param name="entityToRemove">Entity to remove.</param>
         /// <param name="updateWorld">If true, updates world systems around occupied area.</param>
@@ -243,21 +243,6 @@ namespace BlockmapFramework
         /// </summary>
         /// <param name="entity">Entity to deregister.</param>
         void DeregisterEntity(Entity entity);
-
-        /// <summary>
-        /// Creates a ghost marker representing a removed entity's last known info for an actor.
-        /// </summary>
-        /// <param name="removedEntity">Original entity.</param>
-        /// <param name="actor">Actor to receive the ghost marker.</param>
-        /// <param name="lastSeenInfo">Last seen data.</param>
-        void CreateGhostMarker(Entity removedEntity, Actor actor, LastSeenInfo lastSeenInfo);
-
-        /// <summary>
-        /// Removes all ghost markers for an actor that touch any of the given nodes.
-        /// </summary>
-        /// <param name="actor">Actor whose ghost markers are pruned.</param>
-        /// <param name="nodes">Nodes to test for overlap.</param>
-        void RemoveGhostMarkers(Actor actor, HashSet<BlockmapNode> nodes);
 
         // --- Water ---
 

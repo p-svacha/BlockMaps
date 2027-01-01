@@ -138,8 +138,8 @@ One general system for everything that a [[Moving Entity]] can use to change its
 	- entity gets removed completely and world systems are updated (navmesh, vision, etc.)
 	- basically just a version of existing entity removal with an animation
 - Removed things need to stay drawn for an actor that explored them, until they see the node again. Else you instantly notice when something gets destroyed far away
-	- Has to be consistent across all static entities. Now it only works for the ones with their own model (ghost markers, see [[Vision]]), hedges disappear right away
-	- Doesn't need to be ghost markers, hedges could also just stay in the mesh
+	- Has to be consistent across all static entities. Now it only works for the ones with their own model (see [[Actor Memory]]), hedges disappear right away
+	- Hedges could just stay in the mesh
 	- Fences and walls have the same problem
 
 ## Water

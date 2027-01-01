@@ -32,11 +32,9 @@ namespace BlockmapFramework
         public List<EntityComp> Components;
 
         /// <summary>
-        /// If this flag is true, then this entity does not actually exist, but rather marks the position of where a now destroyed entity has last been seen.
-        /// <br/>If true, this entity will only be rendered for its owner, and always in the Explored state, until one of the nodes it is attached (OccupiedNodes) to is visible again. At that point, it will be destroyed.
-        /// <br/>Ghost markers are not registered anywhere except for the actors that see them.
+        /// If this entity doesn't exist anymore. It only stays drawn for actors that don't know that yet, until they see the place where they last saw it.
         /// </summary>
-        public bool IsGhostMarker { get; private set; }
+        public bool IsRemoved { get; private set; }
 
         /// <summary>
         /// How this entity is positioned in the world.
@@ -274,8 +272,6 @@ namespace BlockmapFramework
             Inventory = new List<Entity>();
             OccupiedNodes = new HashSet<BlockmapNode>();
             CurrentVision = new VisionData();
-            LastSeenInfo = new Dictionary<Actor, LastSeenInfo>();
-            foreach (Actor p in World.GetAllActors()) LastSeenInfo.Add(p, null);
 
             // Set position and rotation
             ResetWorldPositonAndRotation();
@@ -291,35 +287,6 @@ namespace BlockmapFramework
 
             // Subclass hook
             OnInitialized();
-        }
-
-        /// <summary>
-        /// Initializes this entity as a ghost marker.
-        /// <br/>See IsGhostMarker attribute for more info.
-        /// <br/>It looks like the removed entity and is only known by the given actor, where they have last seen it.
-        /// </summary>
-        public void InitAsGhostMarker(World world, Entity removedEntity, Actor seenBy, LastSeenInfo lastSeenInfo)
-        {
-            IsGhostMarker = true;
-
-            World = world;
-            Def = removedEntity.Def;
-            Actor = removedEntity.Actor;
-            overrideHeight = removedEntity.overrideHeight;
-            Rotation = removedEntity.Rotation;
-            IsMirrored = removedEntity.IsMirrored;
-            Variant = removedEntity.Variant;
-
-            OriginNode = lastSeenInfo.OriginNode;
-            OccupiedNodes = new HashSet<BlockmapNode>(lastSeenInfo.OccupiedNodes);
-            LastSeenInfo = new Dictionary<Actor, LastSeenInfo>();
-            foreach (Actor a in World.GetAllActors()) LastSeenInfo.Add(a, a == seenBy ? lastSeenInfo : null);
-
-            InitializeGameObject();
-            Wrapper.name = $"{Label}_ghost-marker";
-            UpdateMeshObjectTransform();
-            DrawAttachments(lastSeenInfo.Attachments);
-            SetTintAndTransparency(isInFogOfWar: true);
         }
 
         /// <summary>
@@ -548,7 +515,6 @@ namespace BlockmapFramework
 
         /// <summary>
         /// Gets called when the mesh of this entity has been created, so that subtypes can change how it looks.
-        /// <br/>Also gets called for ghost markers, which have no components.
         /// </summary>
         protected virtual void OnGameObjectInitialized() { }
 
@@ -593,15 +559,6 @@ namespace BlockmapFramework
         public virtual void Render(float alpha) { }
 
         /// <summary>
-        /// Called every frame for ghost markers.
-        /// </summary>
-        public void RenderGhostMarker()
-        {
-            if (!IsGhostMarker) throw new System.Exception("Only call for ghost markers");
-            UpdateMeshObjectTransform();
-        }
-
-        /// <summary>
         /// Sets OccupiedNodes according to the current OriginNode and Dimensions of the entity. 
         /// </summary>
         private void UpdateOccupiedNodes()
@@ -636,19 +593,14 @@ namespace BlockmapFramework
         /// </summary>
         public HashSet<Entity> SeenBy = new HashSet<Entity>();
 
-        /// <summary>
-        /// Stores all information about where and in what state this entity has last been seen by each actor.
-        /// </summary>
-        private Dictionary<Actor, LastSeenInfo> LastSeenInfo;
-
         public void AddVisionBy(Entity e)
         {
             SeenBy.Add(e);
-            UpdateLastSeenInformationFor(e.Actor);
+            e.Actor.Memory.Remember(this);
         }
         public void RemoveVisionBy(Entity e)
         {
-            if (IsVisibleBy(e)) LastSeenInfo[e.Actor]?.SetTick(World.CurrentTick); // Only the time, because the entity can already be somewhere else
+            if (IsVisibleBy(e)) e.Actor.Memory.GetLastSeenInfo(this)?.SetTick(World.CurrentTick); // Only the time, because the entity can already be somewhere else
             SeenBy.Remove(e);
         }
 
@@ -659,7 +611,6 @@ namespace BlockmapFramework
         public bool IsVisibleBy(Actor actor)
         {
             if (!IsInWorld) return false; // An entity without a position can never be visible
-            if (IsGhostMarker) return false; // Doesn't exist anymore
 
             if (World.SeesEverything(actor)) return true;
             if (Actor == actor) return true; // This entity belongs to the given actor
@@ -716,7 +667,7 @@ namespace BlockmapFramework
             if (IsVisibleBy(actor)) return true; // Is currently visible by the given actor
             if (World.SeesEverything(actor)) return false; // Everything that has a position is already visible, so nothing is in the explored state
 
-            return LastSeenInfo[actor] != null; // There is a last known position for the given actor meaning they have discovered this entity
+            return actor.Memory.Remembers(this);
         }
 
         #endregion
@@ -770,7 +721,7 @@ namespace BlockmapFramework
                 // Entity was explored before but not currently visible => tinted, and transparent if it can move
                 else if (IsExploredBy(player))
                 {
-                    DrawAttachments(LastSeenInfo[player].Attachments);
+                    DrawAttachments(player.Memory.GetLastSeenInfo(this).Attachments);
                     SetTintAndTransparency(isInFogOfWar: true);
                 }
 
@@ -791,7 +742,7 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Only entities that can move are drawn transparent, because they may already be somewhere else. Checks the def because ghost markers have no components.
+        /// Only entities that can move are drawn transparent, because they may already be somewhere else.
         /// </summary>
         private bool CanBeTransparent => Def.HasCompProperties<CompProperties_Movement>();
 
@@ -886,8 +837,9 @@ namespace BlockmapFramework
             else if(visibility == VisibilityType.FogOfWar)
             {
                 doRender = true;
-                position = LastSeenInfo[World.ActiveVisionActor].Position;
-                rotation = LastSeenInfo[World.ActiveVisionActor].Rotation;
+                LastSeenInfo lastSeenInfo = World.ActiveVisionActor.Memory.GetLastSeenInfo(this);
+                position = lastSeenInfo.Position;
+                rotation = lastSeenInfo.Rotation;
             }
 
             // Don't render if visibility is hidden
@@ -1142,9 +1094,21 @@ namespace BlockmapFramework
         /// </summary>
         public LastSeenInfo GetLastSeenInfo(Actor actor)
         {
-            if (IsVisibleBy(actor)) return new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, StateIndex, Attachments, World.CurrentTick);
+            if (IsVisibleBy(actor)) return new LastSeenInfo(this);
             if (World.SeesEverything(actor)) return null; // It has no position at the moment
-            return LastSeenInfo[actor];
+            return actor.Memory.GetLastSeenInfo(this);
+        }
+
+        /// <summary>
+        /// The area in the world that this entity is on right now.
+        /// </summary>
+        public Parcel OccupiedArea
+        {
+            get
+            {
+                Vector3Int dimensions = GetTranslatedDimensions();
+                return new Parcel(OriginNode.WorldCoordinates, new Vector2Int(dimensions.x, dimensions.z));
+            }
         }
 
         /// <summary>
@@ -1183,7 +1147,8 @@ namespace BlockmapFramework
 
         public override string ToString()
         {
-            return $"{Label} ({Def.DefName}) alt: {MinAltitude} - {MaxAltitude} {Rotation} mir?{IsMirrored}";
+            string altitude = IsInWorld ? $"alt: {MinAltitude} - {MaxAltitude}" : "not in world";
+            return $"{Label} ({Def.DefName}) {altitude} {Rotation} mir?{IsMirrored}";
         }
 
         #endregion
@@ -1220,8 +1185,7 @@ namespace BlockmapFramework
             foreach (BlockmapNode n in CurrentVision.ExploredNodes) n.AddExploredBy(Actor);
 
             // Forget everything that is not where we last saw it anymore
-            foreach (Entity e in World.GetAllEntities()) e.ForgetIfGone(Actor, CurrentVision.VisibleNodes);
-            World.RemoveGhostMarkers(Actor, CurrentVision.VisibleNodes);
+            Actor.Memory.OnNodesSeen(CurrentVision.VisibleNodes);
 
             foreach (Chunk c in changedVisibilityChunks) World.OnVisibilityChanged(c, Actor);
 
@@ -1272,7 +1236,7 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Instantly teleports this entity to the given node.
+        /// Instantly teleports this entity to the given node. Actors that don't see where it goes remember it where it was.
         /// </summary>
         public void Teleport(BlockmapNode targetNode, Direction newRotation = Direction.None)
         {
@@ -1288,35 +1252,15 @@ namespace BlockmapFramework
             List<Entity> entitiesNearTargetPosition = World.GetNearbyEntities(targetNode.MeshCenterWorldPosition);
             List<Entity> entitiesToUpdate = entitiesNearSourcePosition.Union(entitiesNearTargetPosition).ToList();
 
-            if (BlocksVision()) World.UpdateEntityVisionDelayed(entitiesToUpdate, callback: OnPostTeleportVisionCalcDone);
+            if (BlocksVision()) World.UpdateEntityVisionDelayed(entitiesToUpdate, callback: UpdateVisibility);
             else
             {
                 // Only update the vision of itself and of entities from other actors
                 entitiesToUpdate = entitiesToUpdate.Where(x => x.Actor != Actor).ToList(); 
-                World.UpdateEntityVisionDelayed(entitiesToUpdate, callback: OnPostTeleportVisionCalcDone);
+                World.UpdateEntityVisionDelayed(entitiesToUpdate, callback: UpdateVisibility);
                 UpdateVision();
             }
         }
-        /// <summary>
-        /// Gets called when the vision of all entities is recalculated after this entity teleported.
-        /// <br/>Updates its visibility and removes last known position of all actors that can't see it anymore.
-        /// </summary>
-        private void OnPostTeleportVisionCalcDone()
-        {
-            // Remove last know position for all players that don't see it anymore
-            foreach(Actor actor in World.GetAllActors())
-            {
-                if (actor == Actor) continue;
-                if (!IsVisibleBy(actor))
-                {
-                    RemoveLastSeenInformationFor(actor);
-                }
-            }
-
-            // Update visibility
-            UpdateVisibility();
-        }
-
         /// <summary>
         /// Sets the height of the entity. Does not affect anything immediately.
         /// </summary>
@@ -1354,13 +1298,7 @@ namespace BlockmapFramework
         public void AddToInventory(Entity newHolder)
         {
             // Remove last known position for everyone who sees it getting picked up
-            foreach(Actor actor in World.GetAllActors())
-            {
-                if(IsVisibleBy(actor))
-                {
-                    RemoveLastSeenInformationFor(actor);
-                }
-            }
+            ForgetForActorsSeeingThis();
 
             // Set to be in the holders inventory
             Holder = newHolder;
@@ -1400,11 +1338,38 @@ namespace BlockmapFramework
             bool blockedVision = BlocksVision();
 
             // Nobody knows its last position anymore
-            foreach (Actor actor in World.GetAllActors()) RemoveLastSeenInformationFor(actor);
+            foreach (Actor actor in World.GetAllActors()) actor.Memory.Forget(this);
 
             LeaveWorld();
 
             if (blockedVision) World.UpdateVisionOfNearbyEntitiesDelayed(previousNode.MeshCenterWorldPosition);
+        }
+
+        /// <summary>
+        /// Gets called when this entity gets removed and doesn't exist anymore. Actors that don't see it right now still remember it.
+        /// </summary>
+        public void OnRemoved()
+        {
+            ForgetForActorsSeeingThis();
+            IsRemoved = true;
+
+            if (IsInInventory)
+            {
+                Holder.RemoveFromInventory(this);
+                Holder = null;
+            }
+            if (IsInWorld) LeaveWorld();
+        }
+
+        /// <summary>
+        /// Lets all actors forget this entity that see it right now, and therefore also see how it disappears.
+        /// </summary>
+        private void ForgetForActorsSeeingThis()
+        {
+            foreach (Actor actor in World.GetAllActors())
+            {
+                if (IsVisibleBy(actor)) actor.Memory.Forget(this);
+            }
         }
 
         /// <summary>
@@ -1541,41 +1506,8 @@ namespace BlockmapFramework
         {
             foreach (Actor actor in World.GetAllActors())
             {
-                if (IsVisibleBy(actor)) UpdateLastSeenInformationFor(actor);
+                if (IsVisibleBy(actor)) actor.Memory.Remember(this);
             }
-        }
-
-        /// <summary>
-        /// Sets the "last seen information" for the given actor to the entity's current state.
-        /// <br/>Does nothing if the entity is invisible for them, unless evenIfHidden is true.
-        /// </summary>
-        public void UpdateLastSeenInformationFor(Actor actor, bool evenIfHidden = false)
-        {
-            if (World.VisionMode == VisionMode.Off) return; // Nothing gets remembered
-            if (ExploredBehaviour == ExploredBehaviour.None) return; // Don't save last known positions for entities that can't be explored (They are either visible or not)
-            if (IsHiddenFrom(actor) && !evenIfHidden) return;
-
-            LastSeenInfo[actor] = new LastSeenInfo(WorldPosition, WorldRotation, OriginNode, OccupiedNodes, StateIndex, Attachments, World.CurrentTick);
-        }
-
-        /// <summary>
-        /// Removes all "last seen information" for the given actor about this entity.
-        /// </summary>
-        public void RemoveLastSeenInformationFor(Actor actor)
-        {
-            LastSeenInfo[actor] = null;
-        }
-
-        /// <summary>
-        /// Removes the "last seen information" for the given actor if they now see the node where they last saw this entity, but not the entity itself.
-        /// </summary>
-        private void ForgetIfGone(Actor actor, HashSet<BlockmapNode> visibleNodes)
-        {
-            if (ExploredBehaviour != ExploredBehaviour.ExploredUntilNotSeenOnLastKnownPosition) return;
-            if (LastSeenInfo[actor] == null || !visibleNodes.Contains(LastSeenInfo[actor].OriginNode)) return;
-            if (IsVisibleBy(actor)) return;
-
-            RemoveLastSeenInformationFor(actor);
         }
 
         #endregion

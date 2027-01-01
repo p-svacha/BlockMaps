@@ -19,6 +19,7 @@ namespace CaptureTheFlag
                 Impassable = false,
                 BlocksVision = false,
                 WaterBehaviour = WaterBehaviour.HalfBelowWaterSurface,
+                ExploredBehaviour = ExploredBehaviour.KeepLastSeen,
                 RenderProperties = new EntityRenderProperties()
                 {
                     RenderType = EntityRenderType.StandaloneModel,
@@ -60,6 +61,7 @@ namespace CaptureTheFlag
                 Impassable = false,
                 BlocksVision = false,
                 WaterBehaviour = WaterBehaviour.HalfBelowWaterSurface,
+                ExploredBehaviour = ExploredBehaviour.KeepLastSeen,
                 RenderProperties = new EntityRenderProperties()
                 {
                     RenderType = EntityRenderType.StandaloneModel,

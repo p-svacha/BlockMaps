@@ -13,10 +13,10 @@ namespace CaptureTheFlag
 
         // Components
         public Comp_CtfItem ItemComp { get; private set; }
-        public ItemCategoryDef Category => Def.GetCompProperties<CompProperties_CtfItem>().Category; // Not from the comp, because ghost markers don't have any
-        public ItemRarityDef Rarity => Def.GetCompProperties<CompProperties_CtfItem>().Rarity;
+        public ItemCategoryDef Category => ItemComp.Category;
+        public ItemRarityDef Rarity => ItemComp.Rarity;
         public ItemSlot Slot => Category.Slot;
-        public CharacterTypeDef UsableBy => Def.GetCompProperties<CompProperties_CtfItem>().UsableBy;
+        public CharacterTypeDef UsableBy => ItemComp.UsableBy;
         public string UsableByText => $"Only for {UsableBy.Label}s";
 
         // Animation

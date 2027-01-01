@@ -19,6 +19,7 @@ namespace WorldEditor
                 EntityClass = typeof(EditorMovingEntity),
                 VariableHeight = true,
                 Impassable = false,
+                ExploredBehaviour = ExploredBehaviour.KeepLastSeen,
                 RenderProperties = new EntityRenderProperties()
                 {
                     RenderType = EntityRenderType.StandaloneModel,

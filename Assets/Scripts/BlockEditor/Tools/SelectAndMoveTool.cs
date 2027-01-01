@@ -166,7 +166,7 @@ namespace WorldEditor
             // Select entity
             if (World.HoveredEntity != null)
             {
-                if (World.HoveredEntity is MovingEntity movingEntity)
+                if (World.HoveredEntity is MovingEntity movingEntity && movingEntity.IsInWorld)
                 {
                     SelectEntity(movingEntity);
                 }

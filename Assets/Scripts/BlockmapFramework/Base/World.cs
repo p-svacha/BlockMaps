@@ -108,6 +108,7 @@ namespace BlockmapFramework
         /// </summary>
         public bool IsUpdating => CurrentWorldSystemUpdate != null || PendingWorldUpdates.Count > 0;
 
+        private HashSet<Entity> RemovedEntities = new HashSet<Entity>(); // Entities that don't exist anymore, but that some actors still remember
         private Dictionary<Entity, bool> EntitiesToRemoveThisTick = new(); // Value is if the world gets updated
 
         // Database
@@ -181,8 +182,7 @@ namespace BlockmapFramework
         public DynamicNode HoveredAirNode { get; private set; }
         public DynamicNode HoveredGroundNode { get; private set; }
         public DynamicNode HoveredDynamicNode { get; private set; }
-        public Entity HoveredEntity { get; private set; }
-        public Entity HoveredGhostMarker { get; private set; } // Separate from HoveredEntity, because the entity doesn't exist anymore
+        public Entity HoveredEntity { get; private set; } // Where the active vision actor has last seen it, so it can be somewhere else or not exist anymore
         public Chunk HoveredChunk { get; private set; }
         public WaterBody HoveredWaterBody { get; private set; }
         public Fence HoveredFence { get; private set; }
@@ -397,8 +397,7 @@ namespace BlockmapFramework
 
             // Entities
             foreach (Entity e in Entities.Values) e.Render(alpha);
-            foreach(Actor a in Actors.Values)
-                foreach (Entity e in a.GhostMarkers) e.RenderGhostMarker();
+            foreach (Entity e in RemovedEntities) e.Render(alpha);
         }
 
         public void Tick()
@@ -465,7 +464,6 @@ namespace BlockmapFramework
 
             Entity oldHoveredEntity = HoveredEntity;
             Entity newHoveredEntity = null;
-            Entity newHoveredGhostMarker = null;
 
             WaterBody oldHoveredWaterBody = HoveredWaterBody;
             WaterBody newHoveredWaterBody = null;
@@ -577,8 +575,7 @@ namespace BlockmapFramework
 
                     if (hitEntity != null && hitEntity.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
                     {
-                        if (hitEntity.IsGhostMarker) newHoveredGhostMarker = hitEntity;
-                        else newHoveredEntity = hitEntity;
+                        newHoveredEntity = hitEntity;
 
                         LastSeenInfo lastSeenInfo = hitEntity.GetLastSeenInfo(ActiveVisionActor); // It is drawn there, but may already be somewhere else
                         newHoveredNode = lastSeenInfo.OccupiedNodes.FirstOrDefault(n => n.WorldCoordinates == HoveredWorldCoordinates);
@@ -612,7 +609,6 @@ namespace BlockmapFramework
             HoveredDynamicNode = newHoveredDynamicNode;
             HoveredChunk = newHoveredChunk;
             HoveredEntity = newHoveredEntity;
-            HoveredGhostMarker = newHoveredGhostMarker;
             HoveredWaterBody = newHoveredWaterBody;
             HoveredFence = newHoveredFence;
             HoveredWall = newHoveredWall;
@@ -1055,11 +1051,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Updates the navmesh around the given entity right away. Useful if it only changes where others can move, so that nothing else needs to be updated.
         /// </summary>
-        public void UpdateNavmesh(Entity entity)
-        {
-            Vector3Int dimensions = entity.GetTranslatedDimensions();
-            UpdateNavmesh(new Parcel(entity.OriginNode.WorldCoordinates, new Vector2Int(dimensions.x, dimensions.z)));
-        }
+        public void UpdateNavmesh(Entity entity) => UpdateNavmesh(entity.OccupiedArea);
 
         #endregion
 
@@ -1146,7 +1138,7 @@ namespace BlockmapFramework
         public void ResetExploration(Actor actor)
         {
             foreach (BlockmapNode node in Nodes.Values) node.RemoveExploredBy(actor);
-            foreach (Entity entity in Entities.Values) entity.RemoveLastSeenInformationFor(actor);
+            actor.Memory.Clear();
             foreach (Wall wall in Walls.Values) wall.RemoveExploredBy(actor);
             foreach (Wall wall in GetAllBlockWalls()) wall.RemoveExploredBy(actor);
 
@@ -1157,7 +1149,7 @@ namespace BlockmapFramework
         public void ExploreEverything(Actor actor)
         {
             foreach (BlockmapNode node in Nodes.Values) node.AddExploredBy(actor);
-            foreach (Entity entity in Entities.Values.Where(x => x.IsInWorld)) entity.UpdateLastSeenInformationFor(actor);
+            foreach (Entity entity in Entities.Values.Where(x => x.IsInWorld)) actor.Memory.Remember(entity);
             foreach (Wall wall in Walls.Values) wall.AddExploredBy(actor);
             foreach (Wall wall in GetAllBlockWalls()) wall.AddExploredBy(actor);
 
@@ -1507,77 +1499,35 @@ namespace BlockmapFramework
         public void MarkEntityToBeRemovedThisTick(Entity e, bool updateWorld) => EntitiesToRemoveThisTick[e] = updateWorld;
         public void RemoveEntity(Entity entityToRemove, bool updateWorld)
         {
-            // De-register entity
+            if (entityToRemove.IsRemoved) return; // Someone just doesn't know it yet
+
             DeregisterEntity(entityToRemove);
 
-            // Create ghost markers for actors that have previously explored the entity, but don't currently see it at their last known position.
-            // The ghost markers will disappear once actors see an affected node again.
-            // Only for standalone entities. Batch entities are part of the chunk mesh and disappear right away for everyone, like fences.
-            if (entityToRemove.IsStandaloneEntity && entityToRemove.ExploredBehaviour != ExploredBehaviour.None)
-            {
-                foreach (Actor actor in GetAllActors())
-                {
-                    if (actor != entityToRemove.Actor)
-                    {
-                        if (!entityToRemove.IsVisibleBy(actor) && entityToRemove.IsExploredBy(actor))
-                        {
-                            CreateGhostMarker(entityToRemove, actor, entityToRemove.GetLastSeenInfo(actor));
-                        }
-                    }
-                }
-            }
+            // Batch entities are part of the chunk mesh and disappear right away for everyone, so nobody can remember them
+            if (!entityToRemove.IsStandaloneEntity)
+                foreach (Actor actor in GetAllActors()) actor.Memory.Forget(entityToRemove);
 
-            // Remove entity vision reference on all nodes, entities and walls
-            HashSet<Chunk> chunksAffectedByVision = new HashSet<Chunk>();
-            foreach (BlockmapNode node in entityToRemove.CurrentVision.VisibleNodes)
-            {
-                node.RemoveVisionBy(entityToRemove);
-                chunksAffectedByVision.Add(node.Chunk);
-            }
-            foreach (Entity e in entityToRemove.CurrentVision.VisibleEntities)
-            {
-                e.RemoveVisionBy(entityToRemove);
-                if (!e.IsInWorld) continue;
-                foreach (BlockmapNode eNode in e.OccupiedNodes) chunksAffectedByVision.Add(eNode.Chunk);
-            }
-            foreach (WallColumn c in entityToRemove.CurrentVision.VisibleWallColumns)
-            {
-                c.RemoveVisionBy(entityToRemove);
-                chunksAffectedByVision.Add(c.Chunk);
-            }
-
-            // Remove node & chunk occupation
-            if (entityToRemove.PlacementType == EntityPlacementType.AttachedToNode)
-            {
-                foreach (BlockmapNode node in entityToRemove.OccupiedNodes)
-                {
-                    node.RemoveEntity(entityToRemove);
-                    node.Chunk.RemoveEntity(entityToRemove);
-                }
-            }
-
-            // Remove from inventory
-            if (entityToRemove.IsInInventory)
-            {
-                entityToRemove.Holder.RemoveFromInventory(entityToRemove);
-            }
-
-            // Update world around coordinates
-            if (entityToRemove.IsInWorld)
-            {
-                if (updateWorld) UpdateWorldSystems(new Parcel(entityToRemove.OriginNode.WorldCoordinates, new Vector2Int(entityToRemove.GetTranslatedDimensions().x, entityToRemove.GetTranslatedDimensions().z)));
-            }
-
-            // Update visibility of all chunks affected by the entity vision if the entity belongs to the active vision actor
-            if (entityToRemove.Actor == ActiveVisionActor)
-                foreach (Chunk c in chunksAffectedByVision)
-                    UpdateVisibility(c);
+            // Take it out of the world
+            Parcel area = entityToRemove.IsInWorld ? entityToRemove.OccupiedArea : null;
+            entityToRemove.OnRemoved();
+            if (updateWorld && area != null) UpdateWorldSystems(area);
 
             // Fire content change event
             OnWorldContentChanged?.Invoke();
 
-            // Destroy
-            entityToRemove.DestroyGameObject();
+            // Keep it as long as someone doesn't know that it's gone
+            RemovedEntities.Add(entityToRemove);
+            OnRemovedEntityForgotten(entityToRemove);
+        }
+        /// <summary>
+        /// Gets called when an actor knows that an entity doesn't exist anymore. Destroys it as soon as nobody remembers it.
+        /// </summary>
+        public void OnRemovedEntityForgotten(Entity entity)
+        {
+            if (Actors.Values.Any(a => a.Memory.Remembers(entity))) return;
+
+            RemovedEntities.Remove(entity);
+            entity.DestroyGameObject();
         }
         public void RemoveEntities(BlockmapNode node, bool updateWorld)
         {
@@ -1591,7 +1541,7 @@ namespace BlockmapFramework
             if (entity.Def.RenderProperties.RenderType == EntityRenderType.Batch) entity.Chunk.RegisterBatchEntity(entity);
 
             // Update world around coordinates
-            if (updateWorld) UpdateWorldSystems(new Parcel(entity.OriginNode.WorldCoordinates, new Vector2Int(entity.GetTranslatedDimensions().x, entity.GetTranslatedDimensions().z)));
+            if (updateWorld) UpdateWorldSystems(entity.OccupiedArea);
 
             entity.OnRegister();
         }
@@ -1603,22 +1553,6 @@ namespace BlockmapFramework
             if (entity.Def.RenderProperties.RenderType == EntityRenderType.Batch) entity.Chunk.DeregisterBatchEntity(entity);
 
             entity.OnDeregister();
-        }
-
-        public void CreateGhostMarker(Entity removedEntity, Actor actor, LastSeenInfo lastSeenInfo)
-        {
-            // Create entity as ghost marker
-            Entity newGhostMarker = (Entity)System.Activator.CreateInstance(removedEntity.Def.EntityClass);
-            newGhostMarker.InitAsGhostMarker(this, removedEntity, actor, lastSeenInfo);
-            actor.GhostMarkers.Add(newGhostMarker);
-        }
-        public void RemoveGhostMarkers(Actor actor, HashSet<BlockmapNode> nodes) // Removes all ghost markers for the given actor that touch one of the given nodes
-        {
-            foreach (Entity ghostMarker in actor.GhostMarkers.Where(g => g.OccupiedNodes.Any(n => nodes.Contains(n))).ToList())
-            {
-                ghostMarker.DestroyGameObject();
-                actor.GhostMarkers.Remove(ghostMarker);
-            }
         }
 
         public WaterBody CanAddWater(DynamicNode node, int maxDepth) // returns null when cannot
@@ -2048,7 +1982,7 @@ namespace BlockmapFramework
             if (zone.ProvidesVision)
             {
                 foreach (Entity entity in zone.Nodes.SelectMany(n => n.Entities).Distinct())
-                    if (entity.IsVisibleBy(zone.Actor)) entity.UpdateLastSeenInformationFor(zone.Actor);
+                    if (entity.IsVisibleBy(zone.Actor)) zone.Actor.Memory.Remember(entity);
             }
 
             Zones.Remove(zone.Id);
@@ -2221,6 +2155,10 @@ namespace BlockmapFramework
         public void UpdateVisibility()
         {
             foreach (Chunk c in Chunks.Values) UpdateVisibility(c);
+
+            // Entities without a position are on no chunk, but are still drawn for actors that don't know that they are gone
+            foreach (Entity e in Entities.Values.Where(e => !e.IsInWorld)) e.UpdateVisibility();
+            foreach (Entity e in RemovedEntities) e.UpdateVisibility();
         }
         /// <summary>
         /// Updates the visibility display for one chunk according to the current actor vision.
@@ -2457,6 +2395,10 @@ namespace BlockmapFramework
         public List<Chunk> GetAllChunks() => Chunks.Values.ToList();
         public List<Actor> GetAllActors() => Actors.Values.ToList();
         public List<Entity> GetAllEntities() => Entities.Values.ToList();
+        /// <summary>
+        /// Returns all entities of a type that the given actor sees or remembers, also ones that don't exist anymore if the actor doesn't know that yet. Use GetLastSeenInfo() to get where they are as far as the actor knows.
+        /// </summary>
+        public IEnumerable<T> GetEntitiesKnownBy<T>(Actor actor) where T : Entity => Entities.Values.Concat(RemovedEntities).OfType<T>().Where(e => e.IsExploredBy(actor));
         public List<WaterBody> GetAllWaterBodies() => WaterBodies.Values.ToList();
         public List<Fence> GetAllFences() => Fences.Values.ToList();
         public List<Zone> GetAllZones() => Zones.Values.ToList();

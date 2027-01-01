@@ -17,7 +17,7 @@ namespace CaptureTheFlag.AI
         {
             CtfItem closestItem = null;
             float closestDistance = c.ItemDistance;
-            foreach (CtfItem item in c.Match.Items.Concat(c.Player.Actor.GhostMarkers.OfType<CtfItem>())) // Also the ones we don't know are gone
+            foreach (CtfItem item in c.Character.World.GetEntitiesKnownBy<CtfItem>(c.Player.Actor)) // Also the ones we don't know are gone
             {
                 if (item is CtfFlag) continue; // Has its own rules
                 if (!c.Character.CanUseItem(item) || c.Character.GetItem(item.Slot) != null) continue;

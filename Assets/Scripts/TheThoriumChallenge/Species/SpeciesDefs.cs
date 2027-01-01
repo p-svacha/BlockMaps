@@ -17,6 +17,7 @@ namespace TheThoriumChallenge
                 Impassable = false,
                 BlocksVision = false,
                 VisionColliderType = VisionColliderType.NodeBased,
+                ExploredBehaviour = ExploredBehaviour.KeepLastSeen,
                 RenderProperties = new EntityRenderProperties()
                 {
                     RenderType = EntityRenderType.StandaloneModel,

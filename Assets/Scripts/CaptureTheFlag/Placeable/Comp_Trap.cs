@@ -26,14 +26,14 @@ namespace CaptureTheFlag
             if (!victim.IsInJail)
             {
                 // The owner of the trap now knows where the victim is, even if they can't see them. If they go to jail, this is forgotten again.
-                victim.UpdateLastSeenInformationFor(entity.Actor, evenIfHidden: true);
+                entity.Actor.Memory.Remember(victim, evenIfHidden: true);
                 victim.UpdateVisibility();
                 victim.Match.OnTrapTriggered(entity, victim);
 
                 foreach (KeyValuePair<ModifierDef, int> modifier in Props.GivenModifiers) victim.AddModifier(modifier.Key, modifier.Value);
             }
 
-            entity.RemoveLastSeenInformationFor(victim.Actor); // If they knew about the trap, they know that it is gone now
+            victim.Actor.Memory.Forget(entity); // If they knew about the trap, they know that it is gone now
             World.MarkEntityToBeRemovedThisTick(entity, updateWorld: false); // Nothing around it depends on a trap
         }
     }

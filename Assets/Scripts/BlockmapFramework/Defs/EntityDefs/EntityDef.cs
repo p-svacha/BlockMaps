@@ -89,9 +89,9 @@ namespace BlockmapFramework
         public bool VariableHeight { get; init; } = false;
 
         /// <summary>
-        /// How the entity gets rendered when explored, but not currently visible
+        /// What actors remember about this entity when they don't see it right now.
         /// </summary>
-        public ExploredBehaviour ExploredBehaviour { get; init; } = ExploredBehaviour.ExploredForever;
+        public ExploredBehaviour ExploredBehaviour { get; init; } = ExploredBehaviour.ForgetWhenGone;
 
         /// <summary>
         /// How the entity behaves around water - if and how it can exist on water.
@@ -200,24 +200,23 @@ namespace BlockmapFramework
     }
 
     /// <summary>
-    /// How the explored state of the entity behaves.
+    /// What actors remember about an entity when they don't see it right now.
+    /// <br/>In all cases, they always know where it really is while they see it, and forget it if they see the place where they last saw it after it was removed from the world.
     /// </summary>
     public enum ExploredBehaviour
     {
         /// <summary>
-        /// Once explored, the entity stays in that explored state until it is seen again.
-        /// <br/>Default behaviour that works well for static entities that never move and also for characters where you want to know where you've last seen them.
+        /// Actors remember where they have last seen it, until they see that place again and it isn't there anymore.
         /// </summary>
-        ExploredForever,
+        ForgetWhenGone,
 
         /// <summary>
-        /// Once explored, the entity stays in that explored state until we go back to the node where we have last seen it (LastKnownPosition).
-        /// <br/>If it is still there, it is visible and therefore explored. If it is no longer there, it gets marked as unexplored again (LastKnownPosition gets removed).
+        /// Actors always remember where they have last seen it, even if they know that it isn't there anymore. Useful for characters, to know where they disappeared.
         /// </summary>
-        ExploredUntilNotSeenOnLastKnownPosition,
+        KeepLastSeen,
 
         /// <summary>
-        /// The entity has no explored state. It is either visible or unexplored.
+        /// Actors don't remember it. It is either visible or unexplored.
         /// </summary>
         None
     }

@@ -22,7 +22,6 @@ namespace CaptureTheFlag
             BlocksVision = false,
             CanBeHeldByOtherEntities = true,
             WaterBehaviour = WaterBehaviour.AboveWater,
-            ExploredBehaviour = ExploredBehaviour.ExploredUntilNotSeenOnLastKnownPosition,
             RenderProperties = new EntityRenderProperties()
             {
                 RenderType = EntityRenderType.StandaloneModel,

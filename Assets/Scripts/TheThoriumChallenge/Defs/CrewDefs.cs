@@ -18,6 +18,7 @@ namespace TheThoriumChallenge
                 Impassable = false,
                 BlocksVision = false,
                 WaterBehaviour = WaterBehaviour.HalfBelowWaterSurface,
+                ExploredBehaviour = ExploredBehaviour.KeepLastSeen,
                 RenderProperties = new EntityRenderProperties()
                 {
                     RenderType = EntityRenderType.StandaloneModel,

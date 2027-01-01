@@ -33,8 +33,9 @@ namespace CaptureTheFlag
             TurnsLeft--;
             if (TurnsLeft > 0) return;
 
+            Parcel area = entity.OccupiedArea;
             World.RemoveEntity(entity, updateWorld: false);
-            if (entity.Impassable) World.UpdateNavmesh(entity);
+            if (entity.Impassable) World.UpdateNavmesh(area);
         }
     }
 }

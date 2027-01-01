@@ -12,7 +12,6 @@ namespace BlockmapFramework
         /// <summary>
         /// Exact world position at which the entity has last been seen.
         /// </summary>
-        /// 
         public Vector3 Position { get; private set; }
         /// <summary>
         /// Exact world rotation at which the entity has last been seen.
@@ -44,15 +43,18 @@ namespace BlockmapFramework
         /// </summary>
         public int Tick { get; private set; }
 
-        public LastSeenInfo(Vector3 position, Quaternion rotation, BlockmapNode node, HashSet<BlockmapNode> occupiedNodes, int stateIndex, List<Attachment> attachments, int tick)
+        /// <summary>
+        /// Stores how the given entity is right now.
+        /// </summary>
+        public LastSeenInfo(Entity entity)
         {
-            Position = position;
-            Rotation = rotation;
-            OriginNode = node;
-            OccupiedNodes = new HashSet<BlockmapNode>(occupiedNodes);
-            StateIndex = stateIndex;
-            Attachments = new List<Attachment>(attachments);
-            Tick = tick;
+            Position = entity.WorldPosition;
+            Rotation = entity.WorldRotation;
+            OriginNode = entity.OriginNode;
+            OccupiedNodes = new HashSet<BlockmapNode>(entity.OccupiedNodes);
+            StateIndex = entity.StateIndex;
+            Attachments = new List<Attachment>(entity.Attachments);
+            Tick = entity.World.CurrentTick;
         }
 
         /// <summary>

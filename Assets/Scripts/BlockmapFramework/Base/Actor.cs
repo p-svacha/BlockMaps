@@ -17,7 +17,11 @@ namespace BlockmapFramework
         public Color Color;
 
         public List<Entity> Entities { get; private set; }
-        public List<Entity> GhostMarkers { get; private set; }
+
+        /// <summary>
+        /// What this actor remembers about everything they don't see right now.
+        /// </summary>
+        public ActorMemory Memory { get; private set; }
 
         public Actor() { }
         public Actor(World world, int id, string name, Color color)
@@ -38,7 +42,7 @@ namespace BlockmapFramework
         private void Init()
         {
             Entities = new List<Entity>();
-            GhostMarkers = new List<Entity>();
+            Memory = new ActorMemory(this);
         }
 
         #region Save / Load

@@ -127,7 +127,7 @@ namespace WorldEditor
             // V - Enable perspective vision cutoff
             if(Input.GetKeyDown(KeyCode.V))
             {
-                if(World.HoveredEntity != null)
+                if(World.HoveredEntity != null && World.HoveredEntity.IsInWorld)
                 {
                     World.EnablePerspectiveVisionCutoff(World.HoveredEntity);
                     RefreshSettings();

@@ -157,7 +157,7 @@ namespace BlockmapFramework
             TargetPath.RemoveFirstTransition();
 
             // Update the last known position of this entity for all actors that can currently see it
-            foreach (Entity e in entity.SeenBy) entity.UpdateLastSeenInformationFor(e.Actor);
+            foreach (Entity e in entity.SeenBy) e.Actor.Memory.Remember(entity);
 
             // Inform all other entities on the reached node
             foreach (Entity e in reachedNode.Entities.Where(e => e != entity).ToList()) e.OnEntityEntered(Entity);

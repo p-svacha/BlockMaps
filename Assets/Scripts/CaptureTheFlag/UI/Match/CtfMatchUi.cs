@@ -251,9 +251,9 @@ namespace CaptureTheFlag.UI
             if (hoveredCharacter != null) text += "\n" + UiColors.Highlight((hoveredCharacter.Owner == Match.LocalPlayer ? "" : "Enemy ") + hoveredCharacter.LabelCap) + GetLastSeenText(hoveredCharacter);
 
             // Add item or placeable
-            Entity hoveredEntity = Match.World?.HoveredEntity ?? Match.World?.HoveredGhostMarker; // Items that are gone must look the same until the player sees it
+            Entity hoveredEntity = Match.World?.HoveredEntity;
             if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCapWord, item.Rarity.Color) + GetStateText(item) + "  " + UiColors.Detail(item.Category.LabelCap) + GetLastSeenText(item);
-            else if (hoveredEntity != null && hoveredEntity.Def.HasCompProperties<CompProperties_Placeable>()) text += "\n" + hoveredEntity.LabelCapWord + GetTurnsLeftText(hoveredEntity) + GetLastSeenText(hoveredEntity); // Not from the comp, because ghost markers don't have any
+            else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Placeable>()) text += "\n" + hoveredEntity.LabelCapWord + GetTurnsLeftText(hoveredEntity) + GetLastSeenText(hoveredEntity);
 
             // Add whose vision is shown
             if (Match.IsPreviewingVision && Match.VisionPreviewEntity != null) text += "\n" + GetVisionPreviewText();
@@ -286,12 +286,12 @@ namespace CaptureTheFlag.UI
         /// </summary>
         private string GetStateText(Entity entity)
         {
-            if (!entity.Def.HasCompProperties<CompProperties_States>()) return ""; // Not from the comp, because ghost markers don't have any
+            if (entity.States == null) return "";
 
             LastSeenInfo lastSeenInfo = entity.GetLastSeenInfo(Match.LocalPlayer.Actor);
             if (lastSeenInfo == null || lastSeenInfo.StateIndex == 0) return "";
 
-            return $" ({entity.Def.GetCompProperties<CompProperties_States>().States[lastSeenInfo.StateIndex].Label})";
+            return $" ({entity.States.Props.States[lastSeenInfo.StateIndex].Label})";
         }
 
         /// <summary>
