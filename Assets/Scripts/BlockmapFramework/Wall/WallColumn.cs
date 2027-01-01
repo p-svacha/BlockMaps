@@ -10,6 +10,7 @@ namespace BlockmapFramework
     /// <br/>The vision system works with wall columns instead of single walls, meaning that as soon as one wall of a column is seen, the whole column is.
     /// <br/>Columns are split at floors, so seeing the walls of one storey doesn't reveal the ones above or below.
     /// <br/>Block walls are never in the same column as other walls.
+    /// <br/>Each removed wall that someone still knows has its own column, which only previews and the mouse can hit.
     /// <br/>Wall columns are derived from the walls and nodes in the world and never change. They get replaced by new ones when something on their coordinate changes (see Chunk.RebuildWallColumns). The vision state itself is stored in the walls.
     /// </summary>
     public class WallColumn
@@ -25,6 +26,12 @@ namespace BlockmapFramework
         public int MinAltitude => Walls[0].MinAltitude;
         public int MaxAltitude => Walls[Walls.Count - 1].MaxAltitude;
         public bool BlocksVision => Walls[0].BlocksVision;
+        public bool IsBlockWall => Walls[0].IsBlockWall;
+
+        /// <summary>
+        /// If this is the column of a removed wall.
+        /// </summary>
+        public bool IsRemoved { get; private set; }
 
         /// <summary>
         /// All nodes that get explored when this column is seen. Only used for block walls, for the nodes next to them.
@@ -39,10 +46,11 @@ namespace BlockmapFramework
         {
             Chunk = chunk;
             Walls = walls;
+            IsRemoved = walls[0].IsRemoved;
             ExploredNodes = walls.SelectMany(x => x.RevealingNodes).Distinct().Where(n => n != walls[0].BlockNode || !HasWallOnTop()).ToList();
 
             foreach (Wall wall in Walls) wall.SetColumn(this);
-            if (Walls[0].IsBlockWall) CreateBlockVisionColliders();
+            if (IsBlockWall) CreateBlockVisionColliders();
             else CreateVisionCollider();
         }
 
@@ -55,22 +63,14 @@ namespace BlockmapFramework
 
             foreach (IGrouping<(Direction Side, DynamicNode BlockNode), Wall> wallsOnSide in walls.GroupBy(x => (x.Side, x.BlockNode)))
             {
-                HashSet<int> floorAltitudes = new HashSet<int>();
-                if (wallsOnSide.Key.BlockNode == null) floorAltitudes = nodes.Select(x => x.GetMinAltitude(wallsOnSide.Key.Side)).ToHashSet();
-
                 List<Wall> currentStack = new List<Wall>();
                 foreach (Wall wall in wallsOnSide.OrderBy(x => x.MinAltitude))
                 {
                     // Check if a new column starts with this wall
-                    if (currentStack.Count > 0)
+                    if (currentStack.Count > 0 && !AreConnected(currentStack[currentStack.Count - 1], wall, nodes))
                     {
-                        Wall wallBelow = currentStack[currentStack.Count - 1];
-                        bool isConnected = wall.MinAltitude == wallBelow.MaxAltitude + 1 && wall.BlocksVision == wallBelow.BlocksVision && !floorAltitudes.Contains(wall.MinAltitude);
-                        if (!isConnected)
-                        {
-                            columns.Add(new WallColumn(chunk, currentStack));
-                            currentStack = new List<Wall>();
-                        }
+                        columns.Add(new WallColumn(chunk, currentStack));
+                        currentStack = new List<Wall>();
                     }
 
                     currentStack.Add(wall);
@@ -79,6 +79,15 @@ namespace BlockmapFramework
             }
 
             return columns;
+        }
+
+        /// <summary>
+        /// Returns if two walls on the same side belong to the same column.
+        /// </summary>
+        private static bool AreConnected(Wall wallBelow, Wall wallAbove, List<DynamicNode> nodes)
+        {
+            if (wallAbove.MinAltitude != wallBelow.MaxAltitude + 1 || wallAbove.BlocksVision != wallBelow.BlocksVision) return false;
+            return wallAbove.IsBlockWall || !nodes.Any(n => n.GetMinAltitude(wallAbove.Side) == wallAbove.MinAltitude); // Floors split columns
         }
 
         /// <summary>
@@ -126,7 +135,7 @@ namespace BlockmapFramework
         private GameObject CreateVisionColliderObject()
         {
             GameObject colliderObject = new GameObject("wallVisionCollider_" + WorldCoordinates + "_" + Side + "_" + MinAltitude);
-            colliderObject.layer = Chunk.World.Layer_WallVisionCollider;
+            colliderObject.layer = IsRemoved ? Chunk.World.Layer_RemovedWallCollider : Chunk.World.Layer_WallVisionCollider;
             colliderObject.transform.SetParent(Chunk.ChunkObject.transform, worldPositionStays: false);
 
             WorldObjectCollider evc = colliderObject.AddComponent<WorldObjectCollider>();
@@ -176,11 +185,24 @@ namespace BlockmapFramework
         #region Getters
 
         /// <summary>
+        /// Returns if this column would be one with the given column on the same coordinate if none of their walls was removed, or is at the same place.
+        /// </summary>
+        public bool IsConnectedTo(WallColumn other)
+        {
+            if (Side != other.Side || IsBlockWall || other.IsBlockWall) return false;
+
+            List<DynamicNode> nodes = Chunk.World.GetDynamicNodes(WorldCoordinates);
+            if (MinAltitude > other.MaxAltitude) return AreConnected(other.Walls[other.Walls.Count - 1], Walls[0], nodes);
+            if (MaxAltitude < other.MinAltitude) return AreConnected(Walls[Walls.Count - 1], other.Walls[0], nodes);
+            return true;
+        }
+
+        /// <summary>
         /// Returns if this column is facing the given position. Always true for everything except block walls, since those can only be seen from outside.
         /// </summary>
         public bool IsFacing(Vector3 worldPosition)
         {
-            if (!Walls[0].IsBlockWall) return true;
+            if (!IsBlockWall) return true;
 
             Vector2Int outwards = HelperFunctions.GetDirectionVectorInt(Side);
             Vector3 toPosition = worldPosition - Walls[0].GetCenterWorldPosition();

@@ -185,8 +185,10 @@ namespace BlockmapFramework
         public void RebuildWallColumns(Vector2Int localCoordinates)
         {
             // Remove old columns
+            List<Wall> removedWalls = new List<Wall>();
             if (WallColumns.TryGetValue(localCoordinates, out List<WallColumn> oldColumns))
             {
+                removedWalls = oldColumns.SelectMany(c => c.Walls).Where(w => w.IsRemoved && w.IsExplored).ToList(); // Someone doesn't know yet that they are gone
                 foreach (WallColumn column in oldColumns) column.DestroyVisionColliders();
                 WallColumns.Remove(localCoordinates);
             }
@@ -201,8 +203,10 @@ namespace BlockmapFramework
             }
 
             // Create new columns
-            if (walls.Count == 0) return;
-            WallColumns.Add(localCoordinates, WallColumn.CreateColumns(this, walls, nodes));
+            if (walls.Count == 0 && removedWalls.Count == 0) return;
+            List<WallColumn> newColumns = WallColumn.CreateColumns(this, walls, nodes);
+            foreach (Wall wall in removedWalls) newColumns.Add(new WallColumn(this, new List<Wall>() { wall }));
+            WallColumns.Add(localCoordinates, newColumns);
         }
 
         #endregion

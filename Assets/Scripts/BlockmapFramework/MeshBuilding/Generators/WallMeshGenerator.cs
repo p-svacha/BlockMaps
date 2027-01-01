@@ -315,12 +315,12 @@ namespace BlockmapFramework
         {
             if (HelperFunctions.IsSide(dir))
             {
-                Wall adjWall = world.GetWall(HelperFunctions.GetAdjacentWallCellCoordinates(globalCellCoordinates, side, dir), side);
+                Wall adjWall = world.GetWallKnownBy(world.ActiveVisionActor, HelperFunctions.GetAdjacentWallCellCoordinates(globalCellCoordinates, side, dir), side);
                 return (adjWall != null && adjWall.Shape == WallShapeDefOf.Window);
             }
             else
             {
-                Wall adjWall = world.GetWall(HelperFunctions.GetAdjacentWallCellCoordinates(globalCellCoordinates, side, dir), side);
+                Wall adjWall = world.GetWallKnownBy(world.ActiveVisionActor, HelperFunctions.GetAdjacentWallCellCoordinates(globalCellCoordinates, side, dir), side);
                 bool connectPrev = ShouldConnectWindowInDirection(world, globalCellCoordinates, side, HelperFunctions.GetPreviousDirection8(dir));
                 bool connectNext = ShouldConnectWindowInDirection(world, globalCellCoordinates, side, HelperFunctions.GetNextDirection8(dir));
                 return (adjWall != null && adjWall.Shape == WallShapeDefOf.Window && connectPrev && connectNext);

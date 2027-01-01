@@ -4,6 +4,7 @@ Todo's for [[Capture The Flag]].
 - Instructions page or tutorial that explains the game
 - Support multi-language with a clean setup
 	- Add German
+- Update repository readme section about game
 
 ## List of planned items
 - Note: The categories here don't necessarily have to match the technical categories in the game. This is just for sorting.

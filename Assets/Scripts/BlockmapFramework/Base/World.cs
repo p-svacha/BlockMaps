@@ -170,6 +170,7 @@ namespace BlockmapFramework
         public int Layer_ProceduralEntityMesh;
         public int Layer_WallMesh;
         public int Layer_WallVisionCollider;
+        public int Layer_RemovedWallCollider => Layer_WallMesh; // The mesh itself has no collider, so the layer is free for walls that are only drawn anymore
 
         public int Layer_AllMouseHoverLayers;
 
@@ -300,7 +301,7 @@ namespace BlockmapFramework
             Layer_WallMesh = LayerMask.NameToLayer("WallMesh");
             Layer_WallVisionCollider = LayerMask.NameToLayer("WallVisionCollider");
 
-            Layer_AllMouseHoverLayers = (1 << Layer_NodeMesh | 1 << Layer_WaterMesh | 1 << Layer_FenceMesh | 1 << Layer_WallVisionCollider | 1 << Layer_EntityMesh | 1 << Layer_ProceduralEntityMesh);
+            Layer_AllMouseHoverLayers = (1 << Layer_NodeMesh | 1 << Layer_WaterMesh | 1 << Layer_FenceMesh | 1 << Layer_WallVisionCollider | 1 << Layer_RemovedWallCollider | 1 << Layer_EntityMesh | 1 << Layer_ProceduralEntityMesh);
 
             // Create chunks
             if (Nodes.Count > 0) // World is being loaded. Chunks are not part of the save file, so create all that contain a loaded node
@@ -546,11 +547,11 @@ namespace BlockmapFramework
                 }
 
                 // Hit wall
-                else if (objectHit.gameObject.layer == Layer_WallVisionCollider)
+                else if (objectHit.gameObject.layer == Layer_WallVisionCollider || objectHit.gameObject.layer == Layer_RemovedWallCollider)
                 {
                     Wall hitWall = GetWallFromRaycastHit(hit);
                     
-                    if (hitWall != null && hitWall.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
+                    if (hitWall.GetVisibility(ActiveVisionActor) != VisibilityType.Unrevealed)
                     {
                         newHoveredWall = hitWall;
                         HoveredWorldCoordinates = hitWall.WorldCoordinates;
@@ -761,14 +762,13 @@ namespace BlockmapFramework
             return bottomWall.Column;
         }
         /// <summary>
-        /// Returns the exact wall within a wall column that was hit, or null if it has been removed since the columns were last updated.
+        /// Returns the exact wall within a wall column that was hit. Can be a removed one that someone still knows.
         /// </summary>
         private Wall GetWallFromRaycastHit(RaycastHit hit)
         {
             WallColumn hitColumn = GetWallColumnFromRaycastHit(hit);
             int hitAltitude = Mathf.Clamp(Mathf.FloorToInt(hit.point.y / NodeHeight), hitColumn.MinAltitude, hitColumn.MaxAltitude);
-            if (hitColumn.Walls[0].IsBlockWall) return hitColumn.Walls.First(x => x.MinAltitude <= hitAltitude && x.MaxAltitude >= hitAltitude);
-            return GetWall(new Vector3Int(hitColumn.WorldCoordinates.x, hitAltitude, hitColumn.WorldCoordinates.y), hitColumn.Side);
+            return hitColumn.Walls.First(x => x.MinAltitude <= hitAltitude && x.MaxAltitude >= hitAltitude);
         }
 
         /// <summary>
@@ -1148,6 +1148,7 @@ namespace BlockmapFramework
             actor.Memory.Clear();
             foreach (Wall wall in Walls.Values) wall.RemoveExploredBy(actor);
             foreach (Wall wall in GetAllBlockWalls()) wall.RemoveExploredBy(actor);
+            foreach (Wall wall in GetRemovedWalls()) wall.RemoveExploredBy(actor);
 
             foreach (Entity entity in Entities.Values.Where(x => x.Actor == actor)) entity.UpdateVision();
 
@@ -1160,6 +1161,7 @@ namespace BlockmapFramework
             actor.Memory.ForgetOldNavmesh();
             foreach (Wall wall in Walls.Values) wall.AddExploredBy(actor);
             foreach (Wall wall in GetAllBlockWalls()) wall.AddExploredBy(actor);
+            foreach (Wall wall in GetRemovedWalls()) wall.RemoveExploredBy(actor);
 
             foreach (Entity entity in Entities.Values.Where(x => x.Actor == actor)) entity.UpdateVision();
 
@@ -1879,9 +1881,11 @@ namespace BlockmapFramework
         public void RemoveWall(Wall wall, bool updateWorld)
         {
             if (wall.IsBlockWall) throw new System.Exception($"Block wall {wall} can't be removed because it is part of a solid block.");
+            if (wall.IsRemoved) return; // Someone just doesn't know it yet
 
             // Deregister
             DeregisterWall(wall);
+            wall.OnRemoved();
 
             // Fire content change event
             OnWorldContentChanged?.Invoke();
@@ -1908,8 +1912,7 @@ namespace BlockmapFramework
             WallsByWorldCoordinates2D[wall.WorldCoordinates].Remove(wall);
             if(wall.OppositeWall != null)
             {
-                wall.OppositeWall.SetOppositeWall(null);
-                wall.SetOppositeWall(null);
+                wall.OppositeWall.SetOppositeWall(null); // Not the other way around, because the vision cutoff still needs it if someone remembers the removed wall
             }
         }
 
@@ -2406,6 +2409,10 @@ namespace BlockmapFramework
         public List<Zone> GetAllZones() => Zones.Values.ToList();
         public List<Wall> GetAllWalls() => Walls.Values.ToList();
         private List<Wall> GetAllBlockWalls() => Nodes.Values.OfType<DynamicNode>().SelectMany(x => x.BlockWalls).ToList();
+        /// <summary>
+        /// Returns all walls that don't exist anymore, but that some actors still know.
+        /// </summary>
+        private List<Wall> GetRemovedWalls() => Chunks.Values.SelectMany(c => c.WallColumns.Values).SelectMany(x => x).SelectMany(c => c.Walls).Where(w => w.IsRemoved).ToList();
 
         public BlockmapNode GetNode(int id) => Nodes.ContainsKey(id) ? Nodes[id] : null;
         public Actor GetActor(int id) => Actors[id];
@@ -2693,6 +2700,17 @@ namespace BlockmapFramework
         public Wall GetWall(Vector3Int globalCellCoordinates, Direction side)
         {
             return GetWalls(globalCellCoordinates).FirstOrDefault(x => x.Side == side);
+        }
+        /// <summary>
+        /// Returns the wall that should be drawn for the given actor, which can be one that was removed without them knowing it.
+        /// </summary>
+        public Wall GetWallKnownBy(Actor actor, Vector3Int globalCellCoordinates, Direction side)
+        {
+            foreach (WallColumn column in GetWallColumns(new Vector2Int(globalCellCoordinates.x, globalCellCoordinates.z)))
+            {
+                if (column.IsRemoved && column.Side == side && column.MinAltitude == globalCellCoordinates.y && column.Walls[0].IsExploredBy(actor)) return column.Walls[0];
+            }
+            return GetWall(globalCellCoordinates, side);
         }
         public List<WallColumn> GetWallColumns(Vector2Int worldCoordinates)
         {

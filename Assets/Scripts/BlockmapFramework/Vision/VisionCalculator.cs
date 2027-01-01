@@ -87,6 +87,7 @@ namespace BlockmapFramework
             LayerMask = (1 << World.Layer_NodeMesh) |
                     (1 << World.Layer_WaterMesh) | (1 << World.Layer_EntityVisionCollider) |
                     (1 << World.Layer_FenceMesh) | (1 << World.Layer_WallVisionCollider);
+            if (IsPreview) LayerMask |= 1 << World.Layer_RemovedWallCollider; // The actor maybe doesn't know that they are gone
         }
 
         /// <summary>
@@ -172,7 +173,7 @@ namespace BlockmapFramework
                     }
                 }
 
-                foreach (WallColumn wallColumn in World.GetWallColumns(worldCoordinates))
+                foreach (WallColumn wallColumn in GetWallColumns(worldCoordinates))
                 {
                     Targets.Add(wallColumn, null);
                     if (!wallColumn.IsFacing(EyePosition)) continue; // Column can't be seen from here
@@ -209,7 +210,7 @@ namespace BlockmapFramework
                     foreach (Entity e in GetEntitiesOn(node)) if (e != Entity) See(e);
                 }
 
-                foreach (WallColumn wallColumn in World.GetWallColumns(worldCoordinates))
+                foreach (WallColumn wallColumn in GetWallColumns(worldCoordinates))
                 {
                     if (wallColumn.Walls.Any(w => IsInRange(w.GetCenterWorldPosition()))) See(wallColumn);
                 }
@@ -364,8 +365,8 @@ namespace BlockmapFramework
                 {
                     foreach (WallColumn column in GetWallColumnsNextTo(node.WorldCoordinates))
                     {
-                        if (column.Walls[0].IsBlockWall) continue; // Already visible because of the node in front of them
-                        if (column.MaxAltitude >= node.BaseAltitude && column.MinAltitude <= GetMaxAltitude(e)) Vision.AddVisibleWallColumn(column);
+                        if (column.IsBlockWall) continue; // Already visible because of the node in front of them
+                        if (column.MaxAltitude >= node.BaseAltitude && column.MinAltitude <= GetMaxAltitude(e)) See(column);
                     }
                 }
             }
@@ -376,11 +377,11 @@ namespace BlockmapFramework
         /// </summary>
         private List<WallColumn> GetWallColumnsNextTo(Vector2Int worldCoordinates)
         {
-            List<WallColumn> columns = new List<WallColumn>(World.GetWallColumns(worldCoordinates));
+            List<WallColumn> columns = GetWallColumns(worldCoordinates);
             foreach (Direction side in HelperFunctions.GetSides())
             {
                 Direction oppositeSide = HelperFunctions.GetOppositeDirection(side);
-                columns.AddRange(World.GetWallColumns(HelperFunctions.GetCoordinatesInDirection(worldCoordinates, side)).Where(c => c.Side == oppositeSide));
+                columns.AddRange(GetWallColumns(HelperFunctions.GetCoordinatesInDirection(worldCoordinates, side)).Where(c => c.Side == oppositeSide));
             }
             return columns;
         }
@@ -431,14 +432,17 @@ namespace BlockmapFramework
         /// </summary>
         private Collider HandleHits(object target, Vector3 sourcePosition, Vector3 point, RaycastHit[] hits)
         {
-            // Things standing on a node start at the exact same height as the underside of an air node, so make sure that the node always comes first
-            if (hits.Length > 1) System.Array.Sort(System.Array.ConvertAll(hits, GetHitDistance), hits);
+            if (hits.Length > 1) System.Array.Sort(System.Array.ConvertAll(hits, hit => GetHitDistance(hit, target)), hits);
 
             foreach (RaycastHit hit in hits)
             {
                 bool isTarget = IsTarget(hit, target);
                 if (!isTarget && !BlocksVision(hit)) continue;
-                if (!isTarget && IsIgnored(hit)) return LookBehind(hit, target, sourcePosition, point);
+                if (!isTarget && IsIgnored(hit))
+                {
+                    if (HasOwnCollider(hit)) continue;
+                    return LookBehind(hit, target, sourcePosition, point);
+                }
 
                 if (isTarget && target is DynamicNode node && IsHitFromBelow(hit, node)) Vision.AddExploredNode(node);
                 else if (isTarget) See(target);
@@ -455,7 +459,7 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Continues a ray behind something that gets ignored. Needed because a ray hits each mesh only once, even if there is something else of it further behind.
+        /// Continues a ray behind something that gets ignored. Needed for meshes containing many things, because a ray hits each mesh only once, even if there is something else of it further behind.
         /// </summary>
         private Collider LookBehind(RaycastHit hit, object target, Vector3 sourcePosition, Vector3 point)
         {
@@ -478,7 +482,7 @@ namespace BlockmapFramework
             int layer = hit.transform.gameObject.layer;
             if (layer == World.Layer_NodeMesh) return IsUnexplored(World.GetDynamicNodeFromRaycastHit(hit));
             if (layer == World.Layer_WaterMesh) return IsUnexplored(World.GetGroundNode(World.GetWorldCoordinates(hit.point)));
-            if (layer == World.Layer_WallVisionCollider) return !World.GetWallColumnFromRaycastHit(hit).Walls.Any(w => w.IsExploredBy(Entity.Actor));
+            if (IsWallLayer(layer)) return !World.GetWallColumnFromRaycastHit(hit).Walls.Any(w => w.IsExploredBy(Entity.Actor));
             if (layer == World.Layer_EntityVisionCollider) return !((Entity)hit.transform.GetComponent<WorldObjectCollider>().Object).IsExploredBy(Entity.Actor);
             if (layer == World.Layer_FenceMesh) return IsUnexplored(World.GetFenceFromRaycastHit(hit)?.Node);
             throw new System.Exception($"Vision ray hit an object on layer {layer}, which is not handled.");
@@ -497,7 +501,7 @@ namespace BlockmapFramework
                 return World.GetDynamicNodeFromRaycastHit(hit) == node;
             }
             if (target is Entity) return layer == World.Layer_EntityVisionCollider && hit.transform.GetComponent<WorldObjectCollider>().Object == target;
-            if (target is WallColumn) return layer == World.Layer_WallVisionCollider && World.GetWallColumnFromRaycastHit(hit) == target;
+            if (target is WallColumn) return IsWallLayer(layer) && World.GetWallColumnFromRaycastHit(hit) == target;
             throw new System.Exception($"Vision target of type {target.GetType()} is not handled.");
         }
 
@@ -505,7 +509,7 @@ namespace BlockmapFramework
         {
             int layer = hit.transform.gameObject.layer;
             if (layer == World.Layer_NodeMesh || layer == World.Layer_WaterMesh) return true;
-            if (layer == World.Layer_WallVisionCollider) return World.GetWallColumnFromRaycastHit(hit).BlocksVision;
+            if (IsWallLayer(layer)) return World.GetWallColumnFromRaycastHit(hit).BlocksVision;
             if (layer == World.Layer_EntityVisionCollider)
             {
                 Entity entity = (Entity)hit.transform.GetComponent<WorldObjectCollider>().Object;
@@ -518,6 +522,13 @@ namespace BlockmapFramework
             }
             throw new System.Exception($"Vision ray hit an object on layer {layer}, which is not handled.");
         }
+
+        /// <summary>
+        /// Returns if the collider that was hit only belongs to one thing, unlike the meshes that contain all nodes or fences of a chunk.
+        /// </summary>
+        private bool HasOwnCollider(RaycastHit hit) => hit.transform.TryGetComponent(out WorldObjectCollider _);
+
+        private bool IsWallLayer(int layer) => layer == World.Layer_WallVisionCollider || layer == World.Layer_RemovedWallCollider;
 
         /// <summary>
         /// Returns if the underside of the node was hit, or its side from a lower position. Then it only gets explored.
@@ -552,6 +563,13 @@ namespace BlockmapFramework
             {
                 Vision.AddVisibleWallColumn(column);
                 foreach (BlockmapNode n in column.ExploredNodes) Vision.AddExploredNode(n);
+
+                // Removed walls are seen together with the column they were part of. In a preview also the other way around, because there they still connect it
+                foreach (WallColumn other in GetWallColumns(column.WorldCoordinates))
+                {
+                    bool canBeSeenTogether = other.IsRemoved || (IsPreview && column.IsRemoved);
+                    if (canBeSeenTogether && !IsSeen(other) && column.IsConnectedTo(other)) See(other);
+                }
             }
         }
 
@@ -570,6 +588,11 @@ namespace BlockmapFramework
         }
         private HashSet<BlockmapNode> GetOccupiedNodes(Entity entity) => OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.OccupiedNodes : entity.OccupiedNodes;
         private int GetMaxAltitude(Entity entity) => entity.GetMaxAltitude(OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.OriginNode : entity.OriginNode);
+
+        /// <summary>
+        /// Returns all wall columns on the given coordinate, including removed walls that the actor still knows. If the real vision reaches the place of one, the actor forgets it.
+        /// </summary>
+        private List<WallColumn> GetWallColumns(Vector2Int worldCoordinates) => World.GetWallColumns(worldCoordinates).Where(c => !c.IsRemoved || c.Walls[0].IsExploredBy(Entity.Actor)).ToList();
 
         /// <summary>
         /// Returns all world coordinates that could possibly be within vision range.
@@ -612,9 +635,15 @@ namespace BlockmapFramework
         }
 
         /// <summary>
-        /// Returns the distance used to order the hits of a vision ray. Nodes count as slightly closer, so they come before everything that starts at the same position.
+        /// Returns the distance used to order the hits of a vision ray, so that it's never random what comes first if several things start at the same position.
+        /// <br/>Nodes come first (things standing on a node start at the exact same height as the underside of an air node), then the target.
         /// </summary>
-        private float GetHitDistance(RaycastHit hit) => hit.transform.gameObject.layer == World.Layer_NodeMesh ? hit.distance - 0.001f : hit.distance;
+        private float GetHitDistance(RaycastHit hit, object target)
+        {
+            if (hit.transform.gameObject.layer == World.Layer_NodeMesh) return hit.distance - 0.001f;
+            if (target is not BlockmapNode && IsTarget(hit, target)) return hit.distance - 0.0005f;
+            return hit.distance;
+        }
 
         /// <summary>
         /// Returns the world position at which the "eyes" of the entity are when it stands on the origin node.

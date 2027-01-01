@@ -158,7 +158,7 @@ namespace WorldEditor
         public override void HandleMiddleClick()
         {
             Wall targetWall = World.HoveredWall;
-            if (targetWall == null) return;
+            if (targetWall == null || targetWall.IsRemoved) return;
 
             // Only the material can be changed for block walls
             if (targetWall.IsBlockWall)

@@ -1,6 +1,7 @@
 
 ## General
 - Move away completely from built-in render pipeline and go to URP
+- Update GitHub repository readme
 
 ## Bugs
 - In RoomPerspective cutoff mode, sometimes the edge of walls that should be invisible because of perspective still get rendered because adjacent wall does too (fog of war overlap)
@@ -11,7 +12,7 @@
 - Camera MSAA Anti-Aliasing is causing black pixel artifacts on air node mesh seams that use the surface shader
 	- so MSAA is turned off for now
 - Surface blending in SurfaceShader isn't perfect (but good enough so it's usually not noticable)
-- Vision flips between seeing and not seeing single things after a world update, if the rays go exactly between two diagonal hedges or walls (probably because both are hit at the same distance)
+- `PathSearch` can find equally close nodes in a different order on each computer. Stepping aside takes the first free one, so in multiplayer this could rarely cause a desync
 
 ## Misc
 - find better solution for z fighting (instead of offset)
@@ -125,12 +126,11 @@ What works now: [[Entity Shape]]. Still open:
 		- Entities can be climbable per cell wall
 - They already work pretty well in general
 - Need a solution for highlighting (i.e. in CTF later how is it displayed nicely in ability targeting when hovering an entity that is part of a batch render)
-- Maybe one mesh per altitude level is no longer needed and we can make the same system like the wall meshes with vertex visibility.
+- Maybe one mesh per altitude level is no longer needed and we can make the same system like the wall meshes with vertex visibility for visibility and fog of war.
 	- Then we could have one mesh per chunk.
 
-## Air Nodes
-- Maybe one mesh per altitude level is no longer needed and we can make the same system like the wall meshes with vertex visibility.
-	- Then we could have one mesh per chunk.
+## Walls
+- WallColumns need a solution for hightlighting (i.e. in CTF later how is it displayed nicely in ability targeting when hovering a wallcolumn)
 
 
 ## Interactable entities
@@ -171,6 +171,7 @@ One general system for everything that a [[Moving Entity]] can use to change its
 	- You can only jump to nodes you actively see
 -  Allow climbinging starting and stopping on slopes (uneven nodes)
 	- Calculate climb distance according to center height of where climb starts/ends
+	- This also includes climbing over sloped fences
 - Maybe: Split climbing transitions into steps, so characters can stop mid climb
 	- 1 step per altitiude/climbable piece
 	- Would require some invisible, vertical nodes
@@ -186,8 +187,7 @@ One general system for everything that a [[Moving Entity]] can use to change its
 	- entity gets removed completely and world systems are updated (navmesh, vision, etc.)
 	- basically just a version of existing entity removal with an animation
 - Removed things need to stay drawn for an actor that explored them, until they see the node again. Else you instantly notice when something gets destroyed far away
-	- Works for all entities, including hedges (see [[Actor Memory]])
-	- Missing for walls: [[Actor Memory]] should remember removed ones too, with a vision collider that is only active in the vision preview
+	- Works for all entities, including hedges, and for walls (see [[Actor Memory]])
 	- Missing for fences: solved once they are entities
 	- Not planned for nodes of the terrain (air nodes, blocks), so they shouldn't be destroyable during a game
 

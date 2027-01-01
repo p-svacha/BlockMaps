@@ -104,6 +104,11 @@ namespace BlockmapFramework
         public Direction ClimbSide => Side;
         public bool IsClimbable => Shape.IsClimbable && ClimbSkillRequirement != ClimbingCategory.Unclimbable;
 
+        /// <summary>
+        /// True if this wall doesn't exist anymore. It is still drawn for all actors that explored it, until they see its place again and forget it.
+        /// </summary>
+        public bool IsRemoved { get; private set; }
+
         #region Init
 
         public Wall() { }
@@ -158,6 +163,14 @@ namespace BlockmapFramework
         public void SetRevealingNodes(List<BlockmapNode> nodes) => RevealingNodes = nodes;
         public void SetInteriorRoom(Room room) => InteriorRoom = room;
 
+        /// <summary>
+        /// Gets called when this wall is removed from the world. Everyone who sees it right now knows that it's gone.
+        /// </summary>
+        public void OnRemoved()
+        {
+            foreach (Actor actor in World.GetAllActors().Where(a => IsVisibleBy(a))) RemoveExploredBy(actor);
+            IsRemoved = true;
+        }
 
         #endregion
 
@@ -168,6 +181,12 @@ namespace BlockmapFramework
 
         public void AddVisionBy(Entity e)
         {
+            if (IsRemoved) // Only its place is seen
+            {
+                RemoveExploredBy(e.Actor);
+                return;
+            }
+
             ExploredBy.Add(e.Actor);
             SeenBy.Add(e);
         }
@@ -186,6 +205,7 @@ namespace BlockmapFramework
 
         public bool IsVisibleBy(Actor actor) // Called for each wall when drawing a chunk, so no LINQ
         {
+            if (IsRemoved) return false;
             if (World.SeesEverything(actor)) return true;
             foreach (Zone z in Zones) if (z.ProvidesVision && z.Actor == actor) return true; // Wall is in a zone of actor that provides vision
             foreach (Entity e in SeenBy) if (e.Actor == actor) return true; // Wall is seen by an entity of given actor
@@ -195,12 +215,17 @@ namespace BlockmapFramework
         }
         public bool IsExploredBy(Actor actor)
         {
-            if (World.SeesEverything(actor)) return true;
+            if (World.SeesEverything(actor)) return !IsRemoved;
             if (ExploredBy.Contains(actor)) return true;
             foreach (BlockmapNode n in RevealingNodes) if (n.IsExploredBy(actor)) return true; // A node next to this block wall is explored
 
             return false;
         }
+
+        /// <summary>
+        /// Returns if any actor knows this wall.
+        /// </summary>
+        public bool IsExplored => ExploredBy.Count > 0;
 
         #endregion
 
