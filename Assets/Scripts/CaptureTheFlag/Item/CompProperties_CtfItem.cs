@@ -56,6 +56,16 @@ namespace CaptureTheFlag
         /// </summary>
         public bool SpawnsRandomly { get; init; } = true;
 
+        /// <summary>
+        /// The effect that gets triggered when the given character uses an item with these properties. The item itself is not needed, so it can also come directly from somewhere else.
+        /// </summary>
+        public void TriggerUseEffect(CtfCharacter character)
+        {
+            if (GivenModifiers.Count > 0) character.AddModifier(character.Match.ChooseRandomly(() => GivenModifiers.RandomElement()), ModifierTurns); // First, because it can raise the maximum
+            character.AddEnergy(EnergyRestored);
+            character.AddActionPoints(ActionPointsRestored);
+        }
+
         public override bool Validate(EntityDef parent)
         {
             if (Category == null) parent.ThrowValidationError("Items must have a Category.");

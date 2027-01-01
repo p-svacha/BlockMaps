@@ -120,12 +120,12 @@ namespace CaptureTheFlag
                         // The color is random and says nothing about the effect
                         Variants = new List<EntityVariant>()
                         {
-                            new EntityVariant() { VariantName = "Red", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryRed") },
-                            new EntityVariant() { VariantName = "Orange", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryOrange") },
-                            new EntityVariant() { VariantName = "Yellow", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryYellow") },
-                            new EntityVariant() { VariantName = "Green", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryGreen") },
-                            new EntityVariant() { VariantName = "Blue", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryBlue") },
-                            new EntityVariant() { VariantName = "Pink", UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryPink") },
+                            new EntityVariant() { VariantName = "Red", Color = new Color32(238, 16, 36, 255), UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryRed") },
+                            new EntityVariant() { VariantName = "Orange", Color = new Color32(255, 122, 0, 255), UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryOrange") },
+                            new EntityVariant() { VariantName = "Yellow", Color = new Color32(255, 214, 0, 255), UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryYellow") },
+                            new EntityVariant() { VariantName = "Green", Color = new Color32(0, 205, 70, 255), UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryGreen") },
+                            new EntityVariant() { VariantName = "Blue", Color = new Color32(0, 98, 255, 255), UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryBlue") },
+                            new EntityVariant() { VariantName = "Pink", Color = new Color32(255, 30, 170, 255), UiSprite = HelperFunctions.TextureToSprite(BerryTexturePath + "MysberryPink") },
                         },
                     },
                     Components = new List<CompProperties>()

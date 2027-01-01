@@ -34,6 +34,30 @@ namespace CaptureTheFlag
 
                 new AbilityDef()
                 {
+                    DefName = "PickGrownItem",
+                    Label = "pick",
+                    Description = "Take it from the plant and carry it.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Hand"),
+                    AbilityClass = typeof(Ability_PickGrownItem),
+                    Cost = 2f,
+                    Group = AbilityGroup.World,
+                    RequiredInteraction = InteractionCategory.Basic,
+                },
+
+                new AbilityDef()
+                {
+                    DefName = "ConsumeGrownItem",
+                    Label = "consume",
+                    Description = "Consume it directly from the plant.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
+                    AbilityClass = typeof(Ability_ConsumeGrownItem),
+                    Cost = 2f,
+                    Group = AbilityGroup.World,
+                    RequiredInteraction = InteractionCategory.Basic,
+                },
+
+                new AbilityDef()
+                {
                     DefName = "PickUpItem",
                     Label = "pick up item",
                     Description = "Pick up the item on this tile.",
@@ -60,7 +84,6 @@ namespace CaptureTheFlag
                     DefName = "UseItem",
                     Label = "use item",
                     Description = "Get the effect of the item.\n\nIt is gone afterwards.",
-                    UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
                     AbilityClass = typeof(Ability_UseItem),
                     Group = AbilityGroup.Item,
                 },
@@ -92,7 +115,7 @@ namespace CaptureTheFlag
                     DefName = "PlaceFlag",
                     Label = "place flag",
                     Description = "Put your Flag on this tile, with a new flag zone around it.",
-                    UiSprite = HelperFunctions.TextureToSprite("CaptureTheFlag/Icons/Flag"),
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Place"),
                     AbilityClass = typeof(Ability_PlaceFlag),
                     Group = AbilityGroup.Item,
                     RequiredInteraction = InteractionCategory.Basic,
@@ -149,6 +172,8 @@ namespace CaptureTheFlag
         public static AbilityDef GoToJail;
         public static AbilityDef Interact;
         public static AbilityDef UseLadder;
+        public static AbilityDef PickGrownItem;
+        public static AbilityDef ConsumeGrownItem;
         public static AbilityDef PickUpItem;
         public static AbilityDef SwapItem;
         public static AbilityDef DropItem;

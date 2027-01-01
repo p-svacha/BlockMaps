@@ -58,16 +58,6 @@ namespace CaptureTheFlag
         #region Actions
 
         /// <summary>
-        /// The effect that gets triggered when the given character uses this item. They don't have to hold it.
-        /// </summary>
-        public virtual void TriggerUseEffect(CtfCharacter character)
-        {
-            if (ItemComp.GivenModifiers.Count > 0) character.AddModifier(character.Match.ChooseRandomly(() => ItemComp.GivenModifiers.RandomElement()), ItemComp.ModifierTurns); // First, because it can raise the maximum
-            character.AddEnergy(ItemComp.EnergyRestored);
-            character.AddActionPoints(ItemComp.ActionPointsRestored);
-        }
-
-        /// <summary>
         /// Returns the modifier that the given character has as long as they hold this item, or null if there is none.
         /// </summary>
         protected virtual ModifierDef GetModifierWhileHeld(CtfCharacter holder) => Category.WorksWhileHeld ? ItemComp.GivenModifiers.FirstOrDefault() : null;

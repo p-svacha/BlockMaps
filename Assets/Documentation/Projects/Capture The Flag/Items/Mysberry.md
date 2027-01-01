@@ -8,4 +8,4 @@ Type: Consumable
 - **Neutral**: nothing (Tasteless Berry)
 - **Bad**: one star less in speed, vision or all skills (slimed), or can't do anything (Stun Berry)
 
-Never lies on the map and can't be scavenged.
+Only grows on a [[Mysberry Bush]], never lies on the map at the start and can't be scavenged.

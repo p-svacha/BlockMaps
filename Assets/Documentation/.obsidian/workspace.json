@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/Capture The Flag/Item.md",
+                "file": "Todo/CTF Backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Item"
+              "title": "CTF Backlog"
             }
           }
         ]
@@ -193,14 +193,16 @@
   },
   "active": "e049ee24572866a1",
   "lastOpenFiles": [
-    "Projects/Capture The Flag/Items/Mysberry.md.meta",
-    "Projects/Capture The Flag/Items/Mysberry.md",
-    "Projects/Capture The Flag/Items/Running Shoes.md",
+    "Projects/Capture The Flag/Mysberry Bush.md.meta",
+    "Projects/Capture The Flag/Mysberry Bush.md",
+    "Todo/Framework Backlog.md",
     "Projects/Capture The Flag/Item.md",
+    "Projects/Capture The Flag/Items/Mysberry.md",
+    "Projects/Capture The Flag/Items/Mysberry.md.meta",
+    "Projects/Capture The Flag/Items/Running Shoes.md",
     "Todo/CTF Backlog.md",
     "Framework/Entity/Flight.md.meta",
     "Framework/Entity/Flight.md",
-    "Todo/Framework Backlog.md",
     "Projects/Capture The Flag/Items/Sledgehammer.md.meta",
     "Projects/Capture The Flag/Items/Sledgehammer.md",
     "Todo/Project Ideas.md",
@@ -225,10 +227,8 @@
     "Projects/Capture The Flag/Item/Item Types.md",
     "Projects/Capture The Flag/Item",
     "Projects/Capture The Flag/Items/Camouflage Cloak.md",
-    "Projects/Capture The Flag/Items/Color Trap.md",
     "Projects/Capture The Flag/Items.meta",
     "Projects/Capture The Flag/Items/Trekking Poles.md.meta",
-    "Projects/Capture The Flag/Items/X-Ray Glasses.md.meta",
     "Attachments/bug01.png",
     "bug01.png"
   ]

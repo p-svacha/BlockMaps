@@ -294,6 +294,7 @@ namespace BlockmapFramework
 
             // Subclass hook
             OnInitialized();
+            foreach (EntityComp comp in Components) comp.OnEntityInitialized();
         }
 
         /// <summary>
@@ -639,7 +640,10 @@ namespace BlockmapFramework
         {
             foreach (Attachment attachment in attachments)
             {
-                if (attachment.Properties.Scatter == null && !Def.RenderProperties.AttachmentPoints.ContainsKey(attachment.Properties.Point)) throw new System.Exception($"Can't attach a model to {LabelCap} because {Def.DefName} has no attachment point {attachment.Properties.Point}.");
+                if (attachment.Properties.Scatter != null) continue; // Needs no point
+
+                int numPoints = Def.RenderProperties.AttachmentPoints.TryGetValue(attachment.Properties.Point, out List<AttachmentPoint> points) ? points.Count : 0;
+                if (attachment.PointIndex >= numPoints) throw new System.Exception($"Can't attach a model to {LabelCap} because {Def.DefName} only has {numPoints} attachment points of the type {attachment.Properties.Point}, and number {attachment.PointIndex + 1} is needed.");
             }
 
             Attachments = attachments;
@@ -722,11 +726,11 @@ namespace BlockmapFramework
             if (CanBeTransparent && isInFogOfWar) transparency = LAST_SEEN_TRANSPARENCY;
             else if (CanBeTransparent && VisibilityMode == VisibilityMode.Invisible) transparency = INVISIBLE_TRANSPARENCY;
 
-            SetTintAndTransparency(MeshRenderer, Def.RenderProperties.PlayerColorMaterialIndex, Actor, isInFogOfWar, transparency);
-            foreach (var attached in AttachmentRenderers) SetTintAndTransparency(attached.Value, attached.Key.Properties.PlayerColorMaterialIndex, attached.Key.Actor, isInFogOfWar, transparency);
+            SetTintAndTransparency(MeshRenderer, Def.RenderProperties.PlayerColorMaterialIndex, Actor.Color, isInFogOfWar, transparency);
+            foreach (var attached in AttachmentRenderers) SetTintAndTransparency(attached.Value, attached.Key.Properties.ColorMaterialIndex, attached.Key.Color, isInFogOfWar, transparency);
         }
 
-        private void SetTintAndTransparency(MeshRenderer renderer, int playerColorMaterialIndex, Actor actor, bool isInFogOfWar, float transparency)
+        private void SetTintAndTransparency(MeshRenderer renderer, int colorMaterialIndex, Color color, bool isInFogOfWar, float transparency)
         {
             Material[] materials = renderer.materials;
             for (int i = 0; i < materials.Length; i++)
@@ -734,12 +738,12 @@ namespace BlockmapFramework
                 // Transparency (will only have an effect on materials with EntityShaderTransparent, not EntityShaderOpaque)
                 materials[i].SetFloat("_Transparency", transparency);
 
-                // Player color or fog of war tint
+                // Own color or fog of war tint
                 Color tint = isInFogOfWar ? new Color(0f, 0f, 0f, 0.4f) : Color.clear;
-                if (i == playerColorMaterialIndex)
+                if (i == colorMaterialIndex)
                 {
                     float brightness = isInFogOfWar ? 0.5f : 1f;
-                    tint = new Color(actor.Color.r * brightness, actor.Color.g * brightness, actor.Color.b * brightness, 0.5f);
+                    tint = new Color(color.r * brightness, color.g * brightness, color.b * brightness, 0.5f);
                 }
                 materials[i].SetColor("_TintColor", tint);
             }
@@ -766,7 +770,7 @@ namespace BlockmapFramework
         {
             if (attachment.Properties.Scatter != null) return CreateScatterObject(attachment.Properties.Scatter);
 
-            AttachmentPoint point = Def.RenderProperties.AttachmentPoints[attachment.Properties.Point];
+            AttachmentPoint point = Def.RenderProperties.AttachmentPoints[attachment.Properties.Point][attachment.PointIndex];
 
             GameObject attachmentObject = new GameObject($"attachment_{attachment.Properties.Point}");
             attachmentObject.layer = World.Layer_EntityMesh;
@@ -778,7 +782,7 @@ namespace BlockmapFramework
             attachmentObject.AddComponent<MeshFilter>().sharedMesh = attachment.Properties.Model.GetComponent<MeshFilter>().sharedMesh;
             MeshRenderer renderer = attachmentObject.AddComponent<MeshRenderer>();
             renderer.sharedMaterials = attachment.Properties.Model.GetComponent<MeshRenderer>().sharedMaterials;
-            if (attachment.Properties.PlayerColorMaterialIndex != -1) renderer.materials[attachment.Properties.PlayerColorMaterialIndex].color = attachment.Actor.Color;
+            if (attachment.Properties.ColorMaterialIndex != -1) renderer.materials[attachment.Properties.ColorMaterialIndex].color = attachment.Color;
 
             return renderer;
         }

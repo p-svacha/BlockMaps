@@ -36,6 +36,7 @@ namespace CaptureTheFlag
         public string Label { get; private set; }
         public string Description { get; private set; }
         public Sprite Icon { get; private set; }
+        public List<Entity> ShownEntities { get; private set; }
 
         private float energyCost;
         public override float EnergyCost => energyCost;
@@ -50,6 +51,7 @@ namespace CaptureTheFlag
             Label = def.Ability.GetLabel(c, target);
             Description = def.Ability.GetDescription(c, target);
             Icon = def.Ability.GetIcon(c, target);
+            ShownEntities = def.Ability.GetShownEntities(c, target);
             targetNode = def.Ability.GetTargetNode(c, target);
             UpdateCost();
         }
@@ -94,6 +96,7 @@ namespace CaptureTheFlag
         protected override void OnStartPerform()
         {
             Character.StartCooldown(Def);
+            PayCost(); // Before the effect, because that can give or take action points too
             Def.Ability.Perform(Character, Target, Choice, callback: EndAction);
         }
 

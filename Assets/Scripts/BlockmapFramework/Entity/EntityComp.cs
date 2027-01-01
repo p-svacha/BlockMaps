@@ -29,6 +29,11 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Gets called when the parent entity is completely initialized, so that its position and its model exist.
+        /// </summary>
+        public virtual void OnEntityInitialized() { }
+
+        /// <summary>
         /// Gets called every tick.
         /// </summary>
         public virtual void Tick() { }

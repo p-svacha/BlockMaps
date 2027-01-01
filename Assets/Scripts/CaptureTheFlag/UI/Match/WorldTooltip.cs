@@ -90,9 +90,9 @@ namespace CaptureTheFlag.UI
                 return;
             }
 
-            // Item or placeable
+            // Item, placeable or plant
             Entity hoveredEntity = Match.World.HoveredEntity;
-            if (hoveredEntity is CtfItem || (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Placeable>()))
+            if (hoveredEntity is CtfItem || (hoveredEntity != null && (hoveredEntity.HasComponent<Comp_Placeable>() || hoveredEntity.HasComponent<Comp_GrowsItems>())))
             {
                 title = hoveredEntity.LabelCapWord;
                 text = hoveredEntity is CtfItem item ? item.TooltipText : hoveredEntity.Description;

@@ -46,5 +46,10 @@ namespace BlockmapFramework
         /// For things worn on the head. The point is the middle of the head.
         /// </summary>
         Head,
+
+        /// <summary>
+        /// For things that grow on the entity, like berries.
+        /// </summary>
+        Fruit,
     }
 }

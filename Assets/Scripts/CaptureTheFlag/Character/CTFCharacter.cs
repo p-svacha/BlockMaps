@@ -337,7 +337,7 @@ namespace CaptureTheFlag
 
         private List<Attachment> GetAttachmentsFromModifiers()
         {
-            return Modifiers.Where(m => m.Def.Attachment != null).Select(m => new Attachment(m.Def.Attachment, m.Def.AttachmentHasOpponentColor ? Opponent.Actor : Actor)).ToList();
+            return Modifiers.Where(m => m.Def.Attachment != null).Select(m => new Attachment(m.Def.Attachment, m.Def.AttachmentHasOpponentColor ? Opponent.Actor.Color : Actor.Color)).ToList();
         }
 
         private VisionMode? GetVisionModeFromModifiers()

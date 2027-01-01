@@ -210,7 +210,7 @@ namespace CaptureTheFlag
         private void CreateCtfObjects(System.Action onDoneCallback)
         {
             // Turn world into a CTF map
-            CtfMapGenerator.CreateCtfMap(this, World, MatchInfo.Settings, onDoneCallback);
+            CtfMapGenerator.CreateCtfMap(this, World, WorldGenerator, MatchInfo.Settings, onDoneCallback);
 
             // Set map zones
             NeutralZone = World.GetZone(id: 1);
@@ -248,12 +248,12 @@ namespace CaptureTheFlag
 
         /// <summary>
         /// Creates a new item during the match that the character then holds. The slot for it must be empty.
-        /// <br/>If there are several variants of it, a random one is chosen.
+        /// <br/>If there are several variants of it and none is given, a random one is chosen.
         /// </summary>
-        public void GiveNewItem(CtfCharacter character, EntityDef itemDef)
+        public void GiveNewItem(CtfCharacter character, EntityDef itemDef, int? variantIndex = null)
         {
-            int variantIndex = ChooseRandomly(() => Random.Range(0, itemDef.RenderProperties.Variants.Count));
-            CtfItem item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false, variantIndex: variantIndex);
+            if (variantIndex == null) variantIndex = ChooseRandomly(() => Random.Range(0, itemDef.RenderProperties.Variants.Count));
+            CtfItem item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false, variantIndex: variantIndex.Value);
             RegisterItem(item);
             item.OnMatchReady(this);
             World.AddToInventory(item, character, updateWorld: false);
@@ -315,9 +315,6 @@ namespace CaptureTheFlag
         {
             // Check game over
             if (IsGameOver(out Player winner)) EndGame(won: winner == LocalPlayer);
-
-            // Reduce action/energy based on action cost
-            action.Character.ReduceActionAndEnergy(action.Cost, action.EnergyCost);
 
             action.Character.UpdateOwnFlagZoneModifier();
 

@@ -26,6 +26,7 @@ namespace CaptureTheFlag
             DefDatabase<ItemRarityDef>.AddDefs(ItemRarityDefs.GetDefs());
             DefDatabase<EntityDef>.AddDefs(PlaceableDefs.GetDefs());
             DefDatabase<EntityDef>.AddDefs(ItemDefs.GetDefs());
+            DefDatabase<EntityDef>.AddDefs(PlantDefs.GetDefs());
         }
     }
 }

@@ -41,6 +41,11 @@ namespace CaptureTheFlag
         public virtual Sprite GetIcon(CtfCharacter character, Entity target) => Def.UiSprite;
 
         /// <summary>
+        /// Returns the entities that are shown small next to the icon, so that it is clear at first glance what the ability is about. By default the item for all item abilities.
+        /// </summary>
+        public virtual List<Entity> GetShownEntities(CtfCharacter character, Entity target) => Def.Group == AbilityGroup.Item ? new List<Entity>() { target } : new List<Entity>();
+
+        /// <summary>
         /// Returns how many action points this ability costs. The choice is null if the ability doesn't need one or as long as nothing is chosen, then it's the lowest possible cost.
         /// </summary>
         public virtual float GetCost(CtfCharacter character, Entity target, IVisionTarget choice) => Def.Cost;

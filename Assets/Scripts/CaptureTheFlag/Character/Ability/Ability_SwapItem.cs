@@ -22,6 +22,7 @@ namespace CaptureTheFlag
         private CtfItem GetHeldItem(CtfCharacter character, Entity target) => character.GetItem(((CtfItem)target).Slot);
 
         public override string GetLabel(CtfCharacter character, Entity target) => $"Swap {GetHeldItem(character, target).LabelCapWord} for {target.LabelCapWord}";
+        public override List<Entity> GetShownEntities(CtfCharacter character, Entity target) => new List<Entity>() { GetHeldItem(character, target), target };
         public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => SkillValues.INTERACTION_ITEM_SLOT[((CtfItem)target).Slot];
 
         public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)

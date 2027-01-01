@@ -12,14 +12,20 @@ namespace BlockmapFramework
         public AttachmentProperties Properties { get; private set; }
 
         /// <summary>
-        /// The actor whose color the attached model has. Can be a different one than the actor of the entity it is attached to.
+        /// The color of the material at AttachmentProperties.ColorMaterialIndex, like the one of a player.
         /// </summary>
-        public Actor Actor { get; private set; }
+        public Color Color { get; private set; }
 
-        public Attachment(AttachmentProperties properties, Actor actor)
+        /// <summary>
+        /// Which attachment point is used if the entity has several ones of the same type.
+        /// </summary>
+        public int PointIndex { get; private set; }
+
+        public Attachment(AttachmentProperties properties, Color color, int pointIndex = 0)
         {
             Properties = properties;
-            Actor = actor;
+            Color = color;
+            PointIndex = pointIndex;
         }
     }
 
@@ -32,7 +38,7 @@ namespace BlockmapFramework
         public GameObject Model { get; init; } = null;
 
         /// <summary>
-        /// The attachment point that the model is attached to.
+        /// The type of attachment point that the model is attached to.
         /// </summary>
         public AttachmentPointType Point { get; init; } = AttachmentPointType.Carry;
 
@@ -42,10 +48,10 @@ namespace BlockmapFramework
         public ScatterProperties Scatter { get; init; } = null;
 
         /// <summary>
-        /// The index of the material that is colored based on the player color.
+        /// The index of the material that gets the color of the attachment (Attachment.Color).
         /// <br/> -1 means there is no material.
         /// </summary>
-        public int PlayerColorMaterialIndex { get; init; } = -1;
+        public int ColorMaterialIndex { get; init; } = -1;
     }
 
     /// <summary>

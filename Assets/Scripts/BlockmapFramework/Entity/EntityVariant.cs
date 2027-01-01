@@ -25,6 +25,11 @@ namespace BlockmapFramework
         public Sprite UiSprite { get; init; } = null;
 
         /// <summary>
+        /// The main color of this variant, for other things that should have the same one. Has no effect on the entity itself.
+        /// </summary>
+        public Color Color { get; init; } = Color.white;
+
+        /// <summary>
         /// Creates a new entity variant.
         /// </summary>
         public EntityVariant() { }
@@ -37,6 +42,7 @@ namespace BlockmapFramework
             VariantName = orig.VariantName;
             OverwrittenMaterials = orig.OverwrittenMaterials.ToDictionary(x => x.Key, x => x.Value);
             UiSprite = orig.UiSprite;
+            Color = orig.Color;
         }
 
     }

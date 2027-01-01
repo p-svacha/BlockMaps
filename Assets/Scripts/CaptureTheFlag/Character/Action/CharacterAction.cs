@@ -75,6 +75,14 @@ namespace CaptureTheFlag
         }
         protected abstract void OnStartPerform();
 
+        /// <summary>
+        /// Takes the cost from the character. Each action decides when that happens.
+        /// </summary>
+        protected void PayCost()
+        {
+            Character.ReduceActionAndEnergy(Cost, EnergyCost);
+        }
+
         public void PauseAction()
         {
             if (State != CharacterActionState.Performing) throw new System.Exception("Can only pause an action that is currently being performed.");

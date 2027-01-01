@@ -64,6 +64,7 @@ namespace CaptureTheFlag
 
             // Only pay for what was really walked, which can be less if something stopped the character or if something was not in the way anymore
             Cost = Character.MovementComp.WalkedCost;
+            PayCost();
 
             EndAction();
         }

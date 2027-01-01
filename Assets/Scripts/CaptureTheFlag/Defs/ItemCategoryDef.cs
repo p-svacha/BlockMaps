@@ -16,6 +16,7 @@ namespace CaptureTheFlag
 
     /// <summary>
     /// Defines in which slot an item is held, how it is used and how much interaction skill is needed for it.
+    /// <br/>The UiSprite is the icon for using it.
     /// </summary>
     public class ItemCategoryDef : Def
     {
@@ -34,6 +35,8 @@ namespace CaptureTheFlag
 
     public static class ItemCategoryDefs
     {
+        private const string IconPath = "CaptureTheFlag/ActionIcons/";
+
         public static List<ItemCategoryDef> GetDefs()
         {
             return new List<ItemCategoryDef>()
@@ -62,6 +65,7 @@ namespace CaptureTheFlag
                     DefName = "Consumable",
                     Label = "consumable",
                     Description = "Can be consumed once, also from the ground.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Consume"),
                     RequiredInteraction = InteractionCategory.Basic,
                 },
 
@@ -70,6 +74,7 @@ namespace CaptureTheFlag
                     DefName = "Placeable",
                     Label = "placeable",
                     Description = "Can be placed in the world once.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Place"),
                     RequiredInteraction = InteractionCategory.Intermediate,
                 },
 
@@ -78,6 +83,7 @@ namespace CaptureTheFlag
                     DefName = "SingleUse",
                     Label = "single-use",
                     Description = "Can be used once for a unique effect.",
+                    UiSprite = ResourceManager.LoadSprite(IconPath + "Hand"),
                     RequiredInteraction = InteractionCategory.Intermediate,
                 },
             };

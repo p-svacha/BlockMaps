@@ -32,6 +32,9 @@ namespace CaptureTheFlag
         public const float NEUTRAL_ZONE_SIZE = 0.1f; // size of neutral zone strip in %
         public const float FLAG_ZONE_RADIUS = 7.5f;  // Amount of tiles around flag that can't be entered by own team
 
+        // Plants
+        private const float MYSBERRY_BUSH_CHANCE_PER_CHUNK = 0.06f; // About 2 on a standard map
+
         // Items
         private static readonly Dictionary<ItemFrequency, float> ItemDensities = new Dictionary<ItemFrequency, float>() // per chunk
         {
@@ -68,7 +71,7 @@ namespace CaptureTheFlag
         /// Adds all CTF world objects (zones, flags, characters, etc.) to an existing, fully initialized world.
         /// <br/>When all objects are created and the vision of the placed characters is done being recalculated, a callback can be called.
         /// </summary>
-        public static void CreateCtfMap(CtfMatch match, World world, MatchSettings settings, System.Action onDoneCallback)
+        public static void CreateCtfMap(CtfMatch match, World world, WorldGenerator generator, MatchSettings settings, System.Action onDoneCallback)
         {
             if (!world.IsInitialized) throw new System.Exception("World needs to be initialized");
 
@@ -80,6 +83,7 @@ namespace CaptureTheFlag
             P1Actor = world.GetActor(1);
             P2Actor = world.GetActor(2);
 
+            if (generator is WorldGenerator_Forest) AddMysberryBushes(); // First, so that nothing else is where they are
             CreateMapZones();
             CreatePlayerBases();
             CreateMapHalves();
@@ -87,6 +91,29 @@ namespace CaptureTheFlag
 
             // Recalculate vision
             world.UpdateEntityVisionDelayed(CreatedEntities, onDoneCallback);
+        }
+
+        /// <summary>
+        /// Adds a random amount of bushes somewhere on open ground, but never on paths.
+        /// </summary>
+        private static void AddMysberryBushes()
+        {
+            HashSet<BlockmapNode> allowedNodes = World.GetAllGroundNodes().Where(n => n.Room == null && n.SurfaceDef != SurfaceDefOf.DirtPath).ToHashSet<BlockmapNode>();
+
+            foreach (Chunk chunk in World.GetAllChunks())
+            {
+                if (Random.value >= MYSBERRY_BUSH_CHANCE_PER_CHUNK) continue;
+
+                Vector2Int minCoordinates = chunk.Coordinates * World.ChunkSize;
+                EntitySpawner.TrySpawnEntity(new EntitySpawnProperties(World)
+                {
+                    Def = EntityDefOf.MysberryBush,
+                    PositionProperties = new EntitySpawnPositionProperties_WithinArea(minCoordinates.x, minCoordinates.x + World.ChunkSize - 1, minCoordinates.y, minCoordinates.y + World.ChunkSize - 1),
+                    RandomRotation = true,
+                    AllowedNodes = allowedNodes,
+                    ForbiddenNodeTags = new List<string>() { NodeTags.NO_SPAWN },
+                }, inWorldGen: false, maxAttempts: 50, updateWorld: true);
+            }
         }
 
         /// <summary>

@@ -32,7 +32,7 @@ namespace CaptureTheFlag
             if (IsConsumable(target)) return $"Consume {target.LabelCapWord}{(target.IsInInventory ? "" : " from Ground")}";
             return $"{(GetEffect(target) == null ? "Use" : GetEffect(target).Verb)} {target.LabelCapWord}";
         }
-        public override Sprite GetIcon(CtfCharacter character, Entity target) => IsConsumable(target) ? Def.UiSprite : target.UiSprite;
+        public override Sprite GetIcon(CtfCharacter character, Entity target) => ((CtfItem)target).Category.UiSprite;
         public override float GetCost(CtfCharacter character, Entity target, IVisionTarget choice) => ((CtfItem)target).ItemComp.UseCost / character.InteractionAptitude;
         public override InteractionCategory GetRequiredInteraction(CtfCharacter character, Entity target) => ((CtfItem)target).Category.RequiredInteraction;
 
@@ -44,7 +44,7 @@ namespace CaptureTheFlag
 
         public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
-            ((CtfItem)target).TriggerUseEffect(character);
+            target.Def.GetCompProperties<CompProperties_CtfItem>().TriggerUseEffect(character);
             character.World.RemoveEntity(target, updateWorld: true);
 
             if (GetEffect(target) != null) GetEffect(target).Perform(character, choice, callback);

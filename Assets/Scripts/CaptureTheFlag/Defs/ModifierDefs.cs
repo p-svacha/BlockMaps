@@ -17,7 +17,7 @@ namespace CaptureTheFlag
             {
                 Model = Resources.Load<GameObject>("Models/EntityModels/flag/flag_fbx"),
                 Point = AttachmentPointType.Carry,
-                PlayerColorMaterialIndex = 1,
+                ColorMaterialIndex = 1,
             };
 
             AttachmentProperties slimeAttachment = new AttachmentProperties()
@@ -172,7 +172,7 @@ namespace CaptureTheFlag
                     {
                         Model = Resources.Load<GameObject>("CaptureTheFlag/Models/Placeables/BearTrap"),
                         Point = AttachmentPointType.Feet,
-                        PlayerColorMaterialIndex = 1,
+                        ColorMaterialIndex = 1,
                     },
                     AttachmentHasOpponentColor = true,
                 },

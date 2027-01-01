@@ -254,10 +254,11 @@ namespace CaptureTheFlag.UI
             // Add character
             if (hoveredCharacter != null) text += "\n" + UiColors.Highlight((hoveredCharacter.Owner == Match.LocalPlayer ? "" : "Enemy ") + hoveredCharacter.LabelCap) + GetLastSeenText(hoveredCharacter);
 
-            // Add item or placeable
+            // Add item, placeable or plant
             Entity hoveredEntity = Match.World?.HoveredEntity;
             if (hoveredEntity is CtfItem item) text += "\n" + UiColors.SetColor(item.LabelCapWord, item.Rarity.Color) + GetStateText(item) + "  " + UiColors.Detail(item.Category.LabelCap) + GetLastSeenText(item);
             else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_Placeable>()) text += "\n" + hoveredEntity.LabelCapWord + GetTurnsLeftText(hoveredEntity) + GetLastSeenText(hoveredEntity);
+            else if (hoveredEntity != null && hoveredEntity.HasComponent<Comp_GrowsItems>()) text += "\n" + hoveredEntity.LabelCapWord + GetGrownItemsText(hoveredEntity) + GetLastSeenText(hoveredEntity);
 
             // Add whose vision is shown
             if (Match.IsPreviewingVision && Match.VisionPreviewEntity != null) text += "\n" + GetVisionPreviewText();
@@ -308,6 +309,15 @@ namespace CaptureTheFlag.UI
             int? turnsLeft = entity.GetComponent<Comp_Placeable>().TurnsLeft;
             if (turnsLeft == null) return "";
             return "  " + UiColors.Detail(turnsLeft == 1 ? "1 turn left" : $"{turnsLeft} turns left");
+        }
+
+        /// <summary>
+        /// Returns how many items have grown on the given entity, as far as the local player knows.
+        /// </summary>
+        private string GetGrownItemsText(Entity entity)
+        {
+            Comp_GrowsItems plant = entity.GetComponent<Comp_GrowsItems>();
+            return "  " + UiColors.Detail($"{plant.GetKnownAmount(Match.LocalPlayer.Actor)} of {plant.MaxItems} grown");
         }
 
         /// <summary>

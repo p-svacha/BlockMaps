@@ -86,25 +86,7 @@ Things in the world that are part of map generation, but can be interact with in
 	- Cooldown of 5 turns.
 	- small chance to spawn next to walls inside or outside shack in forest
 		- Chance applied per shack
-- **Mysberry Bush**:
-	- Spawn randomly as part of normal foliage
-	- 2x2, height 2 (hides dogs but not humans), thick bushes that block vision and movement, lowest point
-	- Does not require flat land, but has a max altitude difference in its footprint of 1
-		- this should be doable through a general rule in the framework Def
-	- It grows a Mysberry every 3-10 turns, up to 3. They are clearly visible near the top of the model and have randomized colors (attachment?)
-		- The timer stops at 3 and restarts when one is taken
-		- Hovering shows how many there are
-	- Spawns with 0-2 berries initially
-	- When standing next to it, offers two abilities:
-		- "Pick Berry": adds a Mysberry to the carry slot, not available when already carrying something
-		- "Consume Berry": eats it directly from the bush, also possible while carrying something
-		- Both:
-			- Always shown, but not available when no berries on bush
-			- Cost 2 AP
-			- Require interaction 1
-			- Reduce bush berries by 1
-	- When the bush gets destroyed, its berries are gone too
-	- Spawn rate maybe around 2 on average on a standard forest map, but no limits enforced for variety
+- Bots pick and eat berries from a [[Mysberry Bush]]
 
 ## UI / UX
 - Note for a missing skill also when it's needed on the way there, like climbing up a cliff (now only for the hovered node itself)
