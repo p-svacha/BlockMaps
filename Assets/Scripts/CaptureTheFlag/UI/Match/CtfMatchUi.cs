@@ -178,7 +178,7 @@ namespace CaptureTheFlag.UI
                 if (IsShowingTimedCenterNotification) HideCenterNotification(); // The warning is no longer true
             }
 
-            EndTurnButton.interactable = canResume || Match.State == MatchState.PlayerTurn;
+            EndTurnButton.interactable = canResume || (Match.State == MatchState.PlayerTurn && !Match.LocalPlayer.Characters.Any(c => c.IsInAction));
             button.InnerFrame.color = canResume ? UiColors.GOOD : IsConfirmingEndTurn ? UiColors.BAD : EndTurnButton.interactable ? button.OffColor : UiColors.NOT_INTERACTABLE;
             EndTurnButton.GetComponentInChildren<TextMeshProUGUI>().text = canResume ? "Resume" : IsConfirmingEndTurn ? "End Anyway" : $"End {(Match.CurrentPhase == TurnPhase.All ? "Turn" : Match.CurrentPhase)}";
         }

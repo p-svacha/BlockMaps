@@ -25,6 +25,7 @@ namespace CaptureTheFlag
         private bool HasTriggeredEffect;
 
         public bool IsDone => ElapsedTime >= Duration;
+        public bool IsPartOfAction => OnEnd != null; // Else it just plays while the character can already do something else
 
         public CharacterAnimation(CtfCharacter character, GameObject model, System.Action onEffect, System.Action onEnd)
         {
@@ -55,7 +56,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// Needs to be called when the animation is done or gets stopped. If the effect hasn't happened yet, it doesn't anymore.
         /// </summary>
-        public virtual void End() => OnEnd();
+        public virtual void End() => OnEnd?.Invoke();
 
         /// <summary>
         /// Returns if everything that is needed to see this animation is visible for the given actor.

@@ -314,7 +314,7 @@ namespace CaptureTheFlag
         public void OnActionDone(CharacterAction action)
         {
             // Check game over
-            if (IsGameOver(out Player winner)) EndGame(won: winner == LocalPlayer);
+            if (IsMatchRunning && IsGameOver(out Player winner)) EndGame(won: winner == LocalPlayer);
 
             action.Character.UpdateOwnFlagZoneModifier();
 
@@ -364,9 +364,10 @@ namespace CaptureTheFlag
         private void TakeBackFlag(CtfCharacter carrier, CtfCharacter tagger)
         {
             CtfItem flag = carrier.CarriedItem;
+            ItemOrigin origin = new ItemOrigin(carrier.OriginNode, carrier.HeadPosition, isHidden: true); // Not the carrier, because they go to jail now
             carrier.DropItem(flag, carrier.OriginNode);
             if (tagger.CarriedItem != null) tagger.DropItem(tagger.CarriedItem, GetClosestNodeWithoutItem(tagger.OriginNode, ignoredItem: flag));
-            World.AddToInventory(flag, tagger, updateWorld: false);
+            tagger.TakeItem(flag, origin);
         }
 
         /// <summary>

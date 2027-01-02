@@ -173,7 +173,7 @@ namespace CaptureTheFlag
         public void SwingTool(GameObject tool, Vector3 position, System.Action onHit, System.Action onEnd)
         {
             SetRotation(HelperFunctions.GetDirection8FromAngle(Mathf.Atan2(position.x - WorldPosition.x, position.z - WorldPosition.z) * Mathf.Rad2Deg));
-            Animation = new ToolSwing(this, tool, onHit, onEnd);
+            StartAnimation(new ToolSwing(this, tool, onHit, onEnd));
         }
 
         /// <summary>
@@ -181,15 +181,15 @@ namespace CaptureTheFlag
         /// </summary>
         public void ConsumeItem(EntityDef itemDef, int variantIndex, ItemOrigin origin, System.Action onEnd)
         {
-            Animation = new ItemAnimation(this, itemDef, variantIndex, World.Gaia, origin, onLanded: () => TriggerItemEffect(itemDef), onEnd);
+            StartAnimation(new ItemAnimation(this, itemDef, variantIndex, World.Gaia, origin, onLanded: () => TriggerItemEffect(itemDef), onEnd));
         }
 
         /// <summary>
-        /// Gives an item to this character. They hold it immediately, but it is shown flying to them first. onEnd gets called at the end, also if the character gets stopped before.
+        /// Gives an item to this character. They hold it immediately, but it is shown flying to them first. onEnd gets called at the end, also if the character gets stopped before. Not needed if it isn't part of an action.
         /// </summary>
-        public void TakeItem(CtfItem item, ItemOrigin origin, System.Action onEnd)
+        public void TakeItem(CtfItem item, ItemOrigin origin, System.Action onEnd = null)
         {
-            Animation = new ItemAnimation(this, item.Def, item.Variant, item.Actor, origin, onLanded: () => { }, onEnd); // First, so that the item isn't drawn on the character yet
+            StartAnimation(new ItemAnimation(this, item.Def, item.Variant, item.Actor, origin, onLanded: () => { }, onEnd)); // First, so that the item isn't drawn on the character yet
             World.AddToInventory(item, this, updateWorld: false);
         }
 
@@ -199,12 +199,18 @@ namespace CaptureTheFlag
             itemDef.GetCompProperties<CompProperties_CtfItem>().TriggerUseEffect(this);
         }
 
+        private void StartAnimation(CharacterAnimation animation)
+        {
+            if (Animation != null) EndAnimation(); // Not all of them are part of an action that prevents doing something else
+            Animation = animation;
+        }
+
         /// <summary>
         /// Gets called every tick of the match.
         /// </summary>
         public void TickAnimation()
         {
-            if (Animation == null || CurrentAction.IsPaused) return;
+            if (Animation == null || IsAnimationPaused) return;
 
             if (IsFastForwarded && !Animation.IsVisibleBy(World.ActiveVisionActor)) Animation.Skip(); // Nobody has to wait for what they don't see
             Animation.Tick();
@@ -410,10 +416,12 @@ namespace CaptureTheFlag
         public Vector3 HeadPosition => WorldPosition + new Vector3(0f, WorldHeight, 0f);
 
         /// <summary>
-        /// Lets an entity that this character has just put somewhere fly there from their head. Only visual.
+        /// Lets an entity that this character has just put somewhere fly there from their head. Only visual, and only for those who see the character, so that invisible ones aren't given away.
         /// </summary>
         public void ShowThrow(Entity entity, float speed, bool isGrowing = false)
         {
+            if (!IsVisible) return;
+
             speed = Mathf.Min(speed, Vector3.Distance(HeadPosition, entity.WorldPosition) / MIN_THROW_TIME);
             entity.ShowFlight(OriginNode, HeadPosition, speed, THROW_ARC_HEIGHT, isGrowing);
         }
@@ -425,7 +433,7 @@ namespace CaptureTheFlag
         public override void Render(float alpha)
         {
             base.Render(alpha);
-            if (Animation != null && Animation.IsVisibleBy(World.ActiveVisionActor)) Animation.Render(CurrentAction.IsPaused ? 0f : alpha);
+            if (Animation != null && Match.IsMatchRunning && Animation.IsVisibleBy(World.ActiveVisionActor)) Animation.Render(IsAnimationPaused ? 0f : alpha); // After the match, it would be stuck
         }
 
         #endregion
@@ -434,6 +442,7 @@ namespace CaptureTheFlag
 
         public Vector2Int WorldCoordinates => OriginNode.WorldCoordinates;
         public bool IsInAction => CurrentAction != null;
+        private bool IsAnimationPaused => Animation.IsPartOfAction && CurrentAction.IsPaused;
         public bool IsInCurrentPhase => Phase == Match.CurrentPhase;
         public bool IsOurTurn => Owner.IsOurTurn && IsInCurrentPhase;
         public override bool CanStopOn(BlockmapNode node) => Match.CanCharacterMoveOn(this, node);
