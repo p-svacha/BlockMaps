@@ -37,8 +37,8 @@ namespace BlockmapFramework.WorldGeneration
 
         private static Dictionary<EntityDef, float> LogProbabilities = new Dictionary<EntityDef, float>()
         {
-            { EntityDefOf.Log_01_Short, 1f },
-            { EntityDefOf.Log_01_Long, 1f },
+            { EntityDefOf.Log_01_Short, 0.5f },
+            { EntityDefOf.Log_01_Long, 0.5f },
         };
 
         protected override List<System.Action> GetGenerationSteps()

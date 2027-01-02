@@ -35,17 +35,23 @@
 	- Would maybe need diagonal climbing, else it would feel lacking probably
 	- Would probably also need to allow diagonal walls (also inside and outside, both sides)
 
-## Entities clipping into terrain
+## Entities that don't need or block their whole footprint
+Goal: entities that don't need ground on all nodes below them and/or don't block all of them. Only rough ideas for now.
+- Foundations: an entity can define which of its nodes are foundations
+	- Only the nodes on the foundations get blocked
+	- Only foundation nodes next to each other need to be connected, but there can be several separate groups (like the two ends of a bridge)
+	- The max. altitude difference of the ground still counts
 - remove/make optional requirement that footprint needs to be fully connected. If it's not, then these just don't get added to occupied nodes
 	- i need this i.e. so that rocks can clip into cliffs
 	- THEN ALSO CHECK in blockmapnode.isImpassable if another nearby entity blocks this node according to its origin, size and shape
 - Maybe this can also be solved by simply finally using the EntityPlacementType.FreeFloating, where entities float in 3D space and pathfinding impact gets resolved from there. Needs some analysis for sure how to best tackle this issue.
 
 ## Entity nodes
-- So that entities are not always just blocking: crates, containers and cars to walk on. Only used in the editor for now, not on CTF maps
+- So that entities are not always just blocking: crates, containers and cars to walk on. Crates and cars are only used in the editor for now, not on CTF maps
 - Decided: models have to match their nodes (no detection), only whole altitudes, [[Falling|falling]] does no damage
-- What works now: [[Entity Node]], used by the crate and the cars
-- Next steps: car models that match their nodes (hood flat at 2, windshield as a straight slope over 1 node, roof at 3 or 4), then hollow entities (containers, arches, bridges), then elevators and moving platforms
+- What works now: [[Entity Node]], used by crates, cars and logs
+- Later: hollow entities to walk into, under and onto (containers, arches, bridges). Needs blocked parts per altitude ([[#Entity shape]]), nodes inside, a camera cutoff for their roofs, and for some of them [[#Entities that don't need or block their whole footprint|foundations]]
+- Later: elevators and moving platforms
 
 ## Destroying air nodes
 - So that the Sledgehammer can break bridges, floors and roofs (not solid blocks)

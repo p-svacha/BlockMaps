@@ -135,7 +135,6 @@ Goal: 4 Utility Skills and 4 Movement Skills with all being useful and having a 
 
 ## Forest
 - add some shrubs, sparingly. Several on the same node make a thicket
-- Add a new, bigger log that can be climbed on (needs entity nodes)
 - Shacks can rarely have a ladder from inside a room to the roof (with a roof piece missing there so you can get through)
 - Add a new step, which adds tunnels between shacks (should be rare! avg 0-2 on standard  map size, but no enforced limits)
 	- Tunnel floors is decided and the tunnel is then flat at this height
