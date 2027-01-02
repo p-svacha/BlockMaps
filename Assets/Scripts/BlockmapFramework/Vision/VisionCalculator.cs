@@ -55,6 +55,10 @@ namespace BlockmapFramework
         /// Where and in what state the actor last saw each entity that is not like that anymore. Previews use this instead of how it really is, else it's empty.
         /// </summary>
         private Dictionary<Entity, LastSeenInfo> OutdatedInfos;
+        /// <summary>
+        /// All nodes that don't exist anymore without the actor knowing it. Only has some in previews.
+        /// </summary>
+        private List<EntityNode> RemovedNodes;
 
         private Vector3 EyePosition;
         private float VisionRange;
@@ -79,6 +83,7 @@ namespace BlockmapFramework
             DebugVisionRays = debugVisionRays;
             IsPreview = previewNode != null;
             OutdatedInfos = IsPreview ? entity.Actor.Memory.GetOutdatedInfos() : new Dictionary<Entity, LastSeenInfo>();
+            RemovedNodes = IsPreview ? entity.Actor.Memory.GetRemovedNodes() : new List<EntityNode>();
             OriginNode = previewNode ?? entity.OriginNode;
 
             EyePosition = GetEyePosition();
@@ -157,7 +162,7 @@ namespace BlockmapFramework
             List<(object Target, Vector3 Point)> looks = new List<(object, Vector3)>();
             foreach (Vector2Int worldCoordinates in GetCoordinatesInRange())
             {
-                foreach (BlockmapNode node in World.GetNodes(worldCoordinates))
+                foreach (BlockmapNode node in GetNodes(worldCoordinates))
                 {
                     if (!IsInRange(node.MeshCenterWorldPosition)) continue;
 
@@ -208,7 +213,7 @@ namespace BlockmapFramework
         {
             foreach (Vector2Int worldCoordinates in GetCoordinatesInRange())
             {
-                foreach (BlockmapNode node in World.GetNodes(worldCoordinates))
+                foreach (BlockmapNode node in GetNodes(worldCoordinates))
                 {
                     if (!IsInRange(node.MeshCenterWorldPosition)) continue;
 
@@ -580,7 +585,7 @@ namespace BlockmapFramework
         private void SeeEntity(Entity entity)
         {
             Vision.AddVisibleEntity(entity, GetOccupiedNodes(entity));
-            foreach (EntityNode node in entity.EntityNodes)
+            foreach (EntityNode node in GetEntityNodes(entity))
             {
                 Vision.AddVisibleNode(node);
                 foreach (Entity e in GetEntitiesOn(node).Where(x => x.Def.VisionColliderType == VisionColliderType.NodeBased)) SeeEntity(e);
@@ -600,6 +605,12 @@ namespace BlockmapFramework
             foreach ((Entity e, LastSeenInfo info) in OutdatedInfos) if (info.OccupiedNodes.Contains(node)) entities.Add(e);
             return entities;
         }
+        private IEnumerable<BlockmapNode> GetNodes(Vector2Int worldCoordinates)
+        {
+            List<BlockmapNode> nodes = World.GetNodes(worldCoordinates);
+            return RemovedNodes.Count == 0 ? nodes : nodes.Concat(RemovedNodes.Where(n => n.WorldCoordinates == worldCoordinates));
+        }
+        private List<EntityNode> GetEntityNodes(Entity entity) => OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.EntityNodes : entity.EntityNodes;
         private HashSet<BlockmapNode> GetOccupiedNodes(Entity entity) => OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.OccupiedNodes : entity.OccupiedNodes;
         private int GetMaxAltitude(Entity entity) => entity.GetMaxAltitude(OutdatedInfos.TryGetValue(entity, out LastSeenInfo info) ? info.OriginNode : entity.OriginNode);
 

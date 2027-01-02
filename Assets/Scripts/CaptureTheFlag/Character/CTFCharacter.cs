@@ -32,7 +32,6 @@ namespace CaptureTheFlag
         public CharacterAction CurrentAction { get; private set; }
 
         private const int MAX_PREVIEW_TURNS = 99;
-        private const int MAX_NODES_TO_MOVE_AWAY = 200; // How many nodes are searched for a free one
         private const float THROW_SPEED = 12f; // Tiles per second
         private const float THROW_ARC_HEIGHT = 0.3f; // Relative to the distance
         private const float MIN_THROW_TIME = 0.35f; // In seconds, so that it can also be seen over short distances
@@ -289,12 +288,15 @@ namespace CaptureTheFlag
         public void MoveAwayFrom(BlockmapNode node)
         {
             StopCurrentAction(); // Can also be on the way to the node or away from it
+            TeleportToClosestNode(excludedNode: node);
+        }
 
-            PathSearch search = new PathSearch(OriginNode, this, useRealWorld: true);
-            search.Continue(maxNodes: MAX_NODES_TO_MOVE_AWAY);
-            BlockmapNode closestNode = search.FoundNodes.FirstOrDefault(n => n != node && CanStopOn(n));
-            if (closestNode == null) closestNode = World.GetAllNodes().OrderBy(n => Vector3.Distance(n.MeshCenterWorldPosition, WorldPosition)).First(n => n != node && CanBePutOn(n)); // Can't walk anywhere
-            Teleport(closestNode);
+        /// <summary>
+        /// Falling onto a node is the same as walking there, so it can end next to an opponent too.
+        /// </summary>
+        public override void OnLanded()
+        {
+            if (Match != null && IsInWorld) Match.TagCharactersOn(OriginNode, firstPlayer: Owner);
         }
 
         public void RefreshLabelText()
@@ -445,11 +447,11 @@ namespace CaptureTheFlag
         private bool IsAnimationPaused => Animation.IsPartOfAction && CurrentAction.IsPaused;
         public bool IsInCurrentPhase => Phase == Match.CurrentPhase;
         public bool IsOurTurn => Owner.IsOurTurn && IsInCurrentPhase;
-        public override bool CanStopOn(BlockmapNode node) => Match.CanCharacterMoveOn(this, node);
+        public override bool CanStopOn(BlockmapNode node) => Match == null || Match.CanCharacterMoveOn(this, node); // There is no match in the editor
         /// <summary>
         /// Returns if this character can be placed on a node without walking there and without getting stuck.
         /// </summary>
-        public bool CanBePutOn(BlockmapNode node) => node.IsPassable(this) && CanStopOn(node) && Pathfinder.HasRoamingArea(node, CtfMapGenerator.REQUIRED_SPAWN_ROAMING_AREA, this);
+        public override bool CanBePutOn(BlockmapNode node) => base.CanBePutOn(node) && Pathfinder.HasRoamingArea(node, CtfMapGenerator.REQUIRED_SPAWN_ROAMING_AREA, this);
         public BlockmapNode Node => OriginNode;
         public bool IsVisibleByOpponent => IsVisibleBy(Owner.Opponent.Actor);
         public bool IsInOwnTerritory => IsInWorld && Owner.Territory.ContainsNode(OriginNode);

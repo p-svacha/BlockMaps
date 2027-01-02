@@ -1,11 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace BlockmapFramework
 {
     public class MovingEntity : Entity
     {
+        private const int MAX_NODES_TO_MOVE_AWAY = 200; // How many nodes are searched for a free one
+
         // Component cache
         public Comp_Movement MovementComp { get; private set; }
 
@@ -20,6 +23,31 @@ namespace BlockmapFramework
         {
             if (Dimensions.x != 1 || Dimensions.z != 1) throw new System.Exception("Moving entities must be 1x1 big.");
             if (MovementComp == null) throw new System.Exception($"Moving entities must have a Comp_Movement. {LabelCap} does not.");
+        }
+
+        #endregion
+
+        #region Hooks
+
+        /// <summary>
+        /// Gets called after this entity has fallen down because the node it stood on doesn't exist anymore.
+        /// </summary>
+        public virtual void OnLanded() { }
+
+        #endregion
+
+        #region Actions
+
+        /// <summary>
+        /// Teleports this entity to the closest node where it can stay, except for the given one. That's the first one that it could walk to, or else just the closest.
+        /// </summary>
+        public void TeleportToClosestNode(BlockmapNode excludedNode)
+        {
+            PathSearch search = new PathSearch(OriginNode, this, useRealWorld: true);
+            search.Continue(maxNodes: MAX_NODES_TO_MOVE_AWAY);
+            BlockmapNode closestNode = search.FoundNodes.FirstOrDefault(n => n != excludedNode && CanStopOn(n));
+            if (closestNode == null) closestNode = World.GetAllNodes().OrderBy(n => Vector3.Distance(n.MeshCenterWorldPosition, WorldPosition)).First(n => n != excludedNode && CanBePutOn(n)); // Can't walk anywhere
+            Teleport(closestNode);
         }
 
         #endregion
@@ -44,10 +72,13 @@ namespace BlockmapFramework
                     alpha
                 );
 
+                if (Flight != null) interpolatedPosition = UpdateFlight(interpolatedPosition);
+
                 // Apply to the MeshObject for rendering
                 MeshObject.transform.position = interpolatedPosition;
                 MeshObject.transform.rotation = interpolatedRotation;
             }
+            else base.Render(alpha);
         }
 
         #endregion
@@ -78,6 +109,11 @@ namespace BlockmapFramework
         /// Returns if this entity can end a movement early on the given node, or if it can only pass through.
         /// </summary>
         public virtual bool CanStopOn(BlockmapNode node) => true;
+
+        /// <summary>
+        /// Returns if this entity can be placed on a node without walking there.
+        /// </summary>
+        public virtual bool CanBePutOn(BlockmapNode node) => node.IsPassable(this) && CanStopOn(node);
 
         /// <summary>
         /// Returns how well this entity moves on the given surface. The higher the value, the lower the cost.

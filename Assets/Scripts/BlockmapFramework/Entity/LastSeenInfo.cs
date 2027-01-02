@@ -34,6 +34,11 @@ namespace BlockmapFramework
         public HashSet<BlockmapNode> OccupiedNodes { get; private set; }
 
         /// <summary>
+        /// All nodes that were part of the entity when it has last been seen. Can also be ones that don't exist anymore.
+        /// </summary>
+        public List<EntityNode> EntityNodes { get; private set; }
+
+        /// <summary>
         /// Index of the state the entity was in when it has last been seen. Always 0 for entities without states.
         /// </summary>
         public int StateIndex { get; private set; }
@@ -58,6 +63,7 @@ namespace BlockmapFramework
             Rotation = entity.Rotation;
             OriginNode = entity.OriginNode;
             OccupiedNodes = new HashSet<BlockmapNode>(entity.OccupiedNodes);
+            EntityNodes = new List<EntityNode>(entity.EntityNodes);
             StateIndex = entity.StateIndex;
             Attachments = new List<Attachment>(entity.Attachments);
             Tick = entity.World.CurrentTick;
@@ -74,6 +80,17 @@ namespace BlockmapFramework
         public void SetTick(int tick)
         {
             Tick = tick;
+        }
+
+        /// <summary>
+        /// Changes where the entity has last been seen, because the node there doesn't exist anymore.
+        /// </summary>
+        public void SetNode(MovingEntity entity, BlockmapNode node)
+        {
+            WorldPosition = entity.GetWorldPosition(node, Rotation, entity.Height, entity.IsMirrored);
+            WorldRotation = HelperFunctions.Get2dRotationByDirection(Rotation);
+            OriginNode = node;
+            OccupiedNodes = new HashSet<BlockmapNode>() { node };
         }
     }
 }

@@ -98,6 +98,11 @@ namespace BlockmapFramework
 
         public HashSet<Entity> RemovedEntities { get; private set; } = new HashSet<Entity>(); // Entities that don't exist anymore, but that some actors still remember
         private Dictionary<Entity, bool> EntitiesToRemoveThisTick = new(); // Value is if the world gets updated
+        private Dictionary<int, EntityNode> RemovedEntityNodes = new(); // All that ever existed, because actors can still remember them and plan paths over them
+
+        // Changes that are handled in the next update of the world systems
+        private Dictionary<Entity, HashSet<BlockmapNode>> ChangedEntities = new(); // Entities that were placed, changed, moved or removed, with all nodes where that makes a difference
+        private HashSet<MovingEntity> FallenEntities = new();
 
         // Database
         private Dictionary<int, BlockmapNode> Nodes = new Dictionary<int, BlockmapNode>();
@@ -424,8 +429,9 @@ namespace BlockmapFramework
             foreach (Entity e in Entities.Values) e.Tick();
 
             // Remove entities that are marked to be removed
-            foreach (KeyValuePair<Entity, bool> e in EntitiesToRemoveThisTick) RemoveEntity(e.Key, updateWorld: e.Value);
-            EntitiesToRemoveThisTick.Clear();
+            List<KeyValuePair<Entity, bool>> entitiesToRemove = EntitiesToRemoveThisTick.ToList();
+            EntitiesToRemoveThisTick.Clear(); // Before removing them, because something can fall into a trap that then gets removed too
+            foreach (KeyValuePair<Entity, bool> e in entitiesToRemove) RemoveEntity(e.Key, updateWorld: e.Value);
 
             UpdateVisionNow();
         }
@@ -574,7 +580,7 @@ namespace BlockmapFramework
                         newHoveredEntity = hitEntity;
 
                         LastSeenInfo lastSeenInfo = hitEntity.GetLastSeenInfo(ActiveVisionActor); // It is drawn there, but may already be somewhere else
-                        newHoveredNode = GetEntityNodeFromRaycastHit(hit, ray, hitEntity);
+                        newHoveredNode = GetEntityNodeFromRaycastHit(hit, ray, lastSeenInfo);
                         if (newHoveredNode != null) HoveredWorldCoordinates = newHoveredNode.WorldCoordinates;
                         else newHoveredNode = lastSeenInfo.OccupiedNodes.FirstOrDefault(n => n.WorldCoordinates == HoveredWorldCoordinates);
                         newHoveredChunk = newHoveredNode != null ? newHoveredNode.Chunk : lastSeenInfo.OriginNode.Chunk;
@@ -708,11 +714,11 @@ namespace BlockmapFramework
         /// Returns the node of the given entity that the mouse is on, or null if it is on another part of the entity, for example its side.
         /// <br/>What counts is where the ray passes the surface of the node, because the model can have small gaps and bumps there.
         /// </summary>
-        private EntityNode GetEntityNodeFromRaycastHit(RaycastHit hit, Ray ray, Entity entity)
+        private EntityNode GetEntityNodeFromRaycastHit(RaycastHit hit, Ray ray, LastSeenInfo entityInfo)
         {
             if (ray.direction.y >= 0f) return null; // Looking from below
 
-            foreach (EntityNode node in entity.EntityNodes)
+            foreach (EntityNode node in entityInfo.EntityNodes)
             {
                 Vector2 relativePosition = new Vector2(Mathf.Clamp01(hit.point.x - node.WorldCoordinates.x), Mathf.Clamp01(hit.point.z - node.WorldCoordinates.y));
                 float heightDifference = hit.point.y - node.GetWorldShapeAltitude(relativePosition);
@@ -862,7 +868,7 @@ namespace BlockmapFramework
         /// </summary>
         public void UpdateWorldSystems(Parcel area)
         {
-            RemoveEntitiesOnDisconnectedTerrain(ref area);
+            RemoveEntitiesOnDisconnectedTerrain(area);
 
             // Step 1: Draw meshes
             Profiler.Begin("Rebuild Wall Columns");
@@ -883,6 +889,7 @@ namespace BlockmapFramework
             // Step 3: Generate navmesh
             Profiler.Begin("Generate Navmesh");
             UpdateNavmesh(area);
+            if (area == null) ChangedEntities.Clear(); // Everything is already being updated
             Profiler.End("Generate Navmesh");
 
             // Step 4: Reposition entities
@@ -899,30 +906,64 @@ namespace BlockmapFramework
 
             // Step 5: Update entity vision
             UpdateEntityVisionDelayed(area == null ? Entities.Values.ToList() : GetEntitiesThatCanSeeParcel(area));
+
+            // Step 6: Update everything that was removed or has fallen down because of the change
+            UpdateChangedEntities();
         }
 
         /// <summary>
         /// Updates everything that depends on the given entity after it was placed or has changed.
         /// </summary>
-        public void UpdateWorldSystems(Entity entity) => UpdateWorldSystems(entity, GetAffectedNodes(entity));
-        /// <summary>
-        /// Updates everything that depends on the given entity after it was placed, changed or removed on the given nodes. The terrain stays the same, so this is much less than updating an area.
-        /// </summary>
-        private void UpdateWorldSystems(Entity entity, HashSet<BlockmapNode> changedNodes)
+        public void UpdateWorldSystems(Entity entity)
         {
-            Parcel area = Parcel.GetBounds(changedNodes.Select(n => n.WorldCoordinates).ToList());
+            AddChangedNodes(entity, GetAffectedNodes(entity));
+            UpdateChangedEntities();
+        }
 
-            if (entity.AffectsNavmesh) UpdateNavmesh(area, changedNodes, cause: entity);
+        /// <summary>
+        /// Remembers that the given entity has made a difference on the given nodes until the next update.
+        /// </summary>
+        private void AddChangedNodes(Entity entity, HashSet<BlockmapNode> nodes)
+        {
+            if (nodes == null) return; // Had no position in the world
 
-            // Draw
-            if (entity.Def.RenderProperties.RenderType == EntityRenderType.Batch)
+            if (!ChangedEntities.ContainsKey(entity)) ChangedEntities.Add(entity, new HashSet<BlockmapNode>());
+            ChangedEntities[entity].UnionWith(nodes);
+        }
+
+        /// <summary>
+        /// Updates everything that depends on all entities that were placed, changed, moved or removed since the last update. The terrain stays the same, so this is much less than updating an area.
+        /// </summary>
+        private void UpdateChangedEntities()
+        {
+            List<(Entity Entity, HashSet<BlockmapNode> Nodes, Parcel Area)> changes = ChangedEntities.Select(x => (x.Key, x.Value, Parcel.GetBounds(x.Value.Select(n => n.WorldCoordinates).ToList()))).ToList();
+            ChangedEntities.Clear();
+
+            // Navmesh
+            HashSet<BlockmapNode> navmeshNodes = new HashSet<BlockmapNode>();
+            foreach ((Entity entity, HashSet<BlockmapNode> changedNodes, Parcel area) in changes)
             {
-                foreach (Chunk chunk in changedNodes.Select(n => n.Chunk).Distinct()) UpdateVisibility(chunk);
+                if (entity.AffectsNavmesh) navmeshNodes.UnionWith(PrepareNavmeshUpdate(area, changedNodes, cause: entity));
             }
-            else if (entity.IsInWorld) entity.UpdateVisibility();
+            if (navmeshNodes.Count > 0) UpdateNavmesh(navmeshNodes.ToList());
 
-            // Vision (if something disappears that doesn't block it, nothing changes for anyone)
-            if (entity.IsInWorld || entity.BlocksVision()) UpdateEntityVisionDelayed(GetEntitiesThatCanSeeParcel(area));
+            foreach ((Entity entity, HashSet<BlockmapNode> changedNodes, Parcel area) in changes)
+            {
+                // Draw
+                if (entity.Def.RenderProperties.RenderType == EntityRenderType.Batch)
+                {
+                    foreach (Chunk chunk in changedNodes.Select(n => n.Chunk).Distinct()) UpdateVisibility(chunk);
+                }
+                else if (entity.IsInWorld) entity.UpdateVisibility();
+
+                // Vision (if something disappears that doesn't block it, nothing changes for anyone)
+                if (entity.IsInWorld || entity.BlocksVision()) UpdateEntityVisionDelayed(GetEntitiesThatCanSeeParcel(area));
+            }
+
+            // Let everything that has fallen down arrive
+            List<MovingEntity> fallenEntities = FallenEntities.ToList();
+            FallenEntities.Clear();
+            foreach (MovingEntity entity in fallenEntities) if (entity.IsInWorld) entity.MovementComp.Land();
         }
 
         /// <summary>
@@ -938,7 +979,7 @@ namespace BlockmapFramework
             Parcel area = new Parcel(wall.WorldCoordinates, Vector2Int.one);
 
             wall.Chunk.RebuildWallColumns(wall.Chunk.GetLocalCoordinates(wall.WorldCoordinates));
-            UpdateNavmesh(area, GetNodes(wall.WorldCoordinates).ToHashSet(), cause: wall);
+            UpdateNavmesh(PrepareNavmeshUpdate(area, GetNodes(wall.WorldCoordinates).ToHashSet(), cause: wall));
             UpdateVisibility(wall.Chunk);
             UpdateEntityVisionDelayed(GetEntitiesThatCanSeeParcel(area));
         }
@@ -974,16 +1015,15 @@ namespace BlockmapFramework
 
         /// <summary>
         /// Removes all entities whose footprint is no longer fully connected because the terrain below them has changed.
-        /// <br/>They could not be placed like this, and a world containing them could not be loaded again. The area gets expanded, so that it contains everything that was below them.
+        /// <br/>They could not be placed like this, and a world containing them could not be loaded again.
         /// </summary>
-        private void RemoveEntitiesOnDisconnectedTerrain(ref Parcel area)
+        private void RemoveEntitiesOnDisconnectedTerrain(Parcel area)
         {
             foreach (Entity e in GetEntitiesInUpdateArea(area))
             {
                 if (e.PlacementType != EntityPlacementType.AttachedToNode) continue;
                 if (e.GetOccupiedNodes() != null) continue;
 
-                if (area != null) area = Parcel.GetBounds(new List<Parcel>() { area, e.OccupiedArea });
                 RemoveEntity(e, updateWorld: false);
             }
         }
@@ -1017,19 +1057,25 @@ namespace BlockmapFramework
         public void UpdateNavmesh(Parcel area)
         {
             if (area == null) foreach (Actor actor in Actors.Values) actor.Memory.ForgetOldNavmesh();
-            UpdateNavmesh(area, GetNodesInUpdateArea(area).Where(n => area != null && area.Contains(n.WorldCoordinates)).ToHashSet(), cause: null);
+            UpdateNavmesh(PrepareNavmeshUpdate(area, GetNodesInUpdateArea(area).Where(n => area != null && area.Contains(n.WorldCoordinates)).ToHashSet(), cause: null));
         }
+        private void UpdateNavmesh(List<BlockmapNode> nodes)
+        {
+            Navmesh.Update(nodes);
+            UpdateNavmeshDisplay();
+        }
+
         /// <summary>
-        /// Updates the navmesh on and directly next to the given area, because something has changed on the given nodes. The cause is the entity or wall that has changed, or null if it was the terrain.
+        /// Has to be called before the navmesh on and directly next to the given area gets updated, because something has changed on the given nodes. The cause is the entity or wall that has changed, or null if it was the terrain.
+        /// <br/>Returns all nodes that have to be updated.
         /// </summary>
-        private void UpdateNavmesh(Parcel area, HashSet<BlockmapNode> changedNodes, IVisionTarget cause)
+        private List<BlockmapNode> PrepareNavmeshUpdate(Parcel area, HashSet<BlockmapNode> changedNodes, IVisionTarget cause)
         {
             List<BlockmapNode> nodes = GetNodesInUpdateArea(area);
             if (changedNodes.Count > 0)
                 foreach (Actor actor in Actors.Values) actor.Memory.OnNavmeshChanging(nodes, changedNodes, cause);
 
-            Navmesh.Update(nodes);
-            UpdateNavmeshDisplay();
+            return nodes;
         }
 
         #endregion
@@ -1047,24 +1093,113 @@ namespace BlockmapFramework
             // Zones
             foreach (Zone zone in node.Chunk.Zones.Where(z => z.WorldCoordinates.Contains(node.WorldCoordinates))) zone.AddNode(node);
         }
-        public void DeregisterNode(BlockmapNode node)
+        public void DeregisterNode(BlockmapNode node) => DeregisterNodes(new List<BlockmapNode>() { node });
+        /// <summary>
+        /// Deregisters several nodes at once, so that nothing falls from one onto another.
+        /// </summary>
+        private void DeregisterNodes(List<BlockmapNode> nodes)
         {
-            // Destroy entities that are bound to the node
-            foreach (Entity e in node.Entities.Where(e => e.Def.FollowsGround).ToList()) RemoveEntity(e, updateWorld: false);
-
-            // Destroy ladders from and to node
-            while (node.SourceLadders.Count > 0) RemoveEntity(node.SourceLadders.Values.ToList()[0], updateWorld: false);
-            while (node.TargetLadders.Count > 0) RemoveEntity(node.TargetLadders.Values.ToList()[0], updateWorld: false);
-
-            // Node
-            Nodes.Remove(node.Id); // Global registry
-            if (node.Room != null) node.Room.OnNodeRemoved(node);
-            foreach (Zone zone in node.Zones.ToList()) zone.RemoveNode(node);
-            foreach (Actor actor in Actors.Values) actor.Memory.OnNodeRemoved(node);
-
-            // Chunk registry
-            node.Chunk.DeregisterNode(node);
+            TakeNodesOutOfWorld(nodes);
+            LetEntitiesFall(nodes);
         }
+
+        /// <summary>
+        /// Removes all references to the given nodes. What stands on them stays there, so LetEntitiesFall() has to be called afterwards.
+        /// </summary>
+        private void TakeNodesOutOfWorld(IEnumerable<BlockmapNode> nodes)
+        {
+            foreach (BlockmapNode node in nodes)
+            {
+                // Destroy entities that are bound to the node
+                foreach (Entity e in node.Entities.Where(e => e.Def.FollowsGround).ToList()) BreakEntity(e);
+
+                // Destroy ladders from and to node
+                while (node.SourceLadders.Count > 0) BreakEntity(node.SourceLadders.Values.First());
+                while (node.TargetLadders.Count > 0) BreakEntity(node.TargetLadders.Values.First());
+
+                // Node
+                Nodes.Remove(node.Id); // Global registry
+                if (node is EntityNode entityNode) RemovedEntityNodes.Add(node.Id, entityNode);
+                if (node.Room != null) node.Room.OnNodeRemoved(node);
+                foreach (Zone zone in node.Zones.ToList()) zone.RemoveNode(node);
+                foreach (Actor actor in Actors.Values) actor.Memory.OnNodeRemoved(node);
+
+                // Chunk registry
+                node.Chunk.DeregisterNode(node);
+            }
+        }
+
+        /// <summary>
+        /// Lets everything fall that stands on one of the given nodes, which don't exist anymore.
+        /// </summary>
+        private void LetEntitiesFall(IEnumerable<BlockmapNode> removedNodes)
+        {
+            // Always in the same order, so that it's the same for everyone in a multiplayer game
+            foreach (Entity entity in removedNodes.SelectMany(n => n.Entities).Distinct().OrderBy(e => e is MovingEntity).ThenBy(e => e.Id).ToList())
+            {
+                if (removedNodes.Any(n => n.Entities.Contains(entity))) LetFall(entity); // Else it has already fallen or broken together with something else
+            }
+        }
+
+        /// <summary>
+        /// Lets an entity fall down to the next node, together with everything on it. It breaks if it can't be placed there.
+        /// <br/>Moving entities always land there and move to the closest free node as soon as the world is up to date again.
+        /// </summary>
+        private void LetFall(Entity entity)
+        {
+            AddChangedNodes(entity, GetAffectedNodes(entity));
+            List<BlockmapNode> ownNodes = TakeEntityNodesOutOfWorld(entity);
+
+            BlockmapNode landingNode = GetLandingNode(entity);
+            if (landingNode == null) BreakEntity(entity);
+            else
+            {
+                entity.FallTo(landingNode);
+                AddChangedNodes(entity, GetAffectedNodes(entity));
+
+                // Characters that it has landed on can only be invisible ones, because others would have been in the way
+                if (entity is MovingEntity movingEntity) FallenEntities.Add(movingEntity);
+                else if (entity.Impassable) FallenEntities.UnionWith(entity.OccupiedNodes.SelectMany(n => n.Entities).OfType<MovingEntity>());
+            }
+
+            LetEntitiesFall(ownNodes);
+        }
+
+        /// <summary>
+        /// Returns the node that an entity falls onto because a node that it stood on or was going to doesn't exist anymore. Null if it can't land anywhere.
+        /// </summary>
+        private BlockmapNode GetLandingNode(Entity entity)
+        {
+            if (entity is MovingEntity && !entity.OriginNode.IsRemoved) return entity.OriginNode; // Has only lost the node that it was going to
+            if (entity.OccupiedNodes.Any(n => !n.IsRemoved)) return null; // Would have to tilt
+
+            Vector3 position = entity.OriginNode.ShapeCenterWorldPosition;
+            BlockmapNode nodeBelow = GetNodes(entity.OriginNode.WorldCoordinates).Where(n => n.ShapeCenterWorldPosition.y < position.y).OrderByDescending(n => n.ShapeCenterWorldPosition.y).FirstOrDefault();
+            if (nodeBelow == null || entity is MovingEntity) return nodeBelow;
+
+            EntitySpawnProperties placement = new EntitySpawnProperties(this)
+            {
+                Def = entity.Def,
+                Actor = entity.Actor,
+                Rotation = entity.Rotation,
+                Mirrored = entity.IsMirrored,
+                CustomHeight = entity.Def.VariableHeight ? entity.Height : 0,
+                PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(nodeBelow),
+            };
+            if (!placement.Validate(inWorldGen: true, out string failReason)) throw new System.Exception($"Can't check where {entity} lands: {failReason}");
+            placement.Resolve();
+            return EntitySpawner.CanSpawnEntity(placement, inWorldGen: true, out _) ? nodeBelow : null; // Like in world generation, because the navmesh is not up to date yet
+        }
+
+        /// <summary>
+        /// Removes an entity that has lost its place. At runtime, it falls into pieces.
+        /// </summary>
+        private void BreakEntity(Entity entity)
+        {
+            if (IsInitialized) ShowShatterEffect(new List<IVisionTarget>() { entity }, hitFrom: null);
+            RemoveEntity(entity, updateWorld: false);
+        }
+
         public void RegisterChunk(Chunk chunk)
         {
             Chunks.Add(chunk.Coordinates, chunk);
@@ -1237,12 +1372,6 @@ namespace BlockmapFramework
             OnWorldContentChanged?.Invoke();
 
             return newNode;
-        }
-        public bool CanRemoveAirNode(DynamicNode node)
-        {
-            if (node.Entities.Any(e => !e.Def.FollowsGround)) return false;
-
-            return true;
         }
         public void RemoveAirNode(DynamicNode node, bool updateWorld)
         {
@@ -1485,16 +1614,17 @@ namespace BlockmapFramework
             }
         }
         /// <summary>
-        /// Removes all nodes that are part of the given entity, together with everything on them.
+        /// Removes and returns all nodes that are part of the given entity. What stands on them stays there, so LetEntitiesFall() has to be called afterwards.
         /// </summary>
-        private void RemoveEntityNodes(Entity entity, bool updateWorld)
+        private List<BlockmapNode> TakeEntityNodesOutOfWorld(Entity entity)
         {
-            foreach (EntityNode node in entity.EntityNodes)
-            {
-                RemoveEntities(node, updateWorld);
-                DeregisterNode(node);
-            }
+            List<BlockmapNode> nodes = entity.EntityNodes.ToList<BlockmapNode>();
+            if (nodes.Count == 0) return nodes;
+
+            entity.UpdateLastSeenInformation(); // Who sees the nodes must know them, else they wouldn't notice that they are gone
+            TakeNodesOutOfWorld(nodes);
             entity.EntityNodes.Clear();
+            return nodes;
         }
         public void MarkEntityToBeRemovedThisTick(Entity e, bool updateWorld) => EntitiesToRemoveThisTick[e] = updateWorld;
         public void RemoveEntity(Entity entityToRemove, bool updateWorld)
@@ -1505,14 +1635,16 @@ namespace BlockmapFramework
 
             // Take it out of the world
             HashSet<BlockmapNode> previousNodes = GetAffectedNodes(entityToRemove); // Afterwards, it has none
-            RemoveEntityNodes(entityToRemove, updateWorld);
+            List<BlockmapNode> ownNodes = TakeEntityNodesOutOfWorld(entityToRemove);
             entityToRemove.OnRemoved();
+            AddChangedNodes(entityToRemove, previousNodes);
 
             // Keep it as long as someone doesn't know that it's gone
             RemovedEntities.Add(entityToRemove);
             OnRemovedEntityForgotten(entityToRemove);
 
-            if (updateWorld && previousNodes != null) UpdateWorldSystems(entityToRemove, previousNodes);
+            LetEntitiesFall(ownNodes);
+            if (updateWorld) UpdateChangedEntities();
 
             // Fire content change event
             OnWorldContentChanged?.Invoke();
@@ -1535,13 +1667,18 @@ namespace BlockmapFramework
         }
         public void DestroyObjects(List<IVisionTarget> targets, Vector3? hitFrom = null)
         {
-            // Create the pieces first, because the models are gone afterwards
+            ShowShatterEffect(targets, hitFrom);
+            foreach (IVisionTarget target in targets) RemoveObject(target, updateWorld: true);
+        }
+        /// <summary>
+        /// Shows how the given entities and walls fall into pieces. Has to be called before they are removed, because their models are gone afterwards.
+        /// </summary>
+        private void ShowShatterEffect(List<IVisionTarget> targets, Vector3? hitFrom)
+        {
             ObjectModel model = new ObjectModel();
             foreach (IVisionTarget target in targets.Where(t => t.IsVisibleBy(ActiveVisionActor))) model.Add(target);
             ShatterEffects.Add(new ShatterEffect(this, model, hitFrom));
             model.Clear();
-
-            foreach (IVisionTarget target in targets) RemoveObject(target, updateWorld: true);
         }
         public void RemoveEntities(BlockmapNode node, bool updateWorld)
         {
@@ -1685,13 +1822,12 @@ namespace BlockmapFramework
                     );
                 if (isUnderwater) // underwater
                 {
-                    // Remove drowned entities
-                    List<Entity> drownedEntities = GetEntities(checkNode.WorldCoordinates, 0, shoreHeight - 1);
-                    foreach (Entity drownedEntity in drownedEntities) RemoveEntity(drownedEntity, updateWorld: false);
-
                     // Remove drowned air nodes
                     List<DynamicNode> drownedAirNodes = GetAirNodes(checkNode.WorldCoordinates, 0, shoreHeight - 1);
                     foreach (DynamicNode drownedAirNode in drownedAirNodes) RemoveAirNode(drownedAirNode, updateWorld: false);
+
+                    // Remove drowned entities, also the ones that fall into their place
+                    while (GetEntities(checkNode.WorldCoordinates, 0, shoreHeight - 1).FirstOrDefault() is Entity drownedEntity) RemoveEntity(drownedEntity, updateWorld: false);
 
                     waterBody.CoveredGroundNodes.Add(checkNode);
 
@@ -1715,7 +1851,7 @@ namespace BlockmapFramework
             foreach (DynamicNode node in water.CoveredGroundNodes) node.SetWaterNode(null);
 
             // Deregister deleted water nodes
-            foreach (WaterNode node in water.WaterNodes) DeregisterNode(node);
+            DeregisterNodes(water.WaterNodes.ToList<BlockmapNode>());
 
             // Fire content change event
             OnWorldContentChanged?.Invoke();
@@ -1930,24 +2066,25 @@ namespace BlockmapFramework
         {
             if (!item.CanBeHeldByOtherEntities) throw new System.Exception($"Can't add {item.LabelCap} to the inventory of {holder.LabelCap} because it can't be held by other entities.");
 
-            HashSet<BlockmapNode> previousNodes = item.OccupiedNodes;
+            AddChangedNodes(item, item.OccupiedNodes);
             item.AddToInventory(holder);
 
-            if (updateWorld) UpdateWorldSystems(item, previousNodes);
+            if (updateWorld) UpdateChangedEntities();
         }
         public void DropFromInventory(Entity item, BlockmapNode newOriginNode, bool updateWorld)
         {
             item.DropFromInventory(newOriginNode);
+            AddChangedNodes(item, item.OccupiedNodes);
 
-            if (updateWorld) UpdateWorldSystems(item);
+            if (updateWorld) UpdateChangedEntities();
         }
 
         public void TakeOutOfWorld(Entity entity, bool updateWorld)
         {
-            HashSet<BlockmapNode> previousNodes = entity.OccupiedNodes;
+            AddChangedNodes(entity, entity.OccupiedNodes);
             entity.TakeOutOfWorld();
 
-            if (updateWorld) UpdateWorldSystems(entity, previousNodes);
+            if (updateWorld) UpdateChangedEntities();
         }
         public void PutIntoWorld(Entity entity, BlockmapNode newOriginNode, bool updateWorld)
         {
@@ -2302,7 +2439,14 @@ namespace BlockmapFramework
         /// </summary>
         private List<Wall> GetRemovedWalls() => Chunks.Values.SelectMany(c => c.WallColumns.Values).SelectMany(x => x).SelectMany(c => c.Walls).Where(w => w.IsRemoved).ToList();
 
-        public BlockmapNode GetNode(int id) => Nodes.ContainsKey(id) ? Nodes[id] : null;
+        /// <summary>
+        /// Returns the node with the given id, or null if there is none. With includeRemoved, also nodes of entities that don't exist anymore, because actors can still remember them.
+        /// </summary>
+        public BlockmapNode GetNode(int id, bool includeRemoved = false)
+        {
+            if (Nodes.TryGetValue(id, out BlockmapNode node)) return node;
+            return includeRemoved && RemovedEntityNodes.TryGetValue(id, out EntityNode removedNode) ? removedNode : null;
+        }
         public Actor GetActor(int id) => Actors[id];
         public Entity GetEntity(int id) => Entities[id];
         public WaterBody GetWaterBody(int id) => WaterBodies[id];

@@ -328,7 +328,7 @@ namespace CaptureTheFlag
         /// Tags all characters on a node that are there together with an opponent.
         /// <br/>If two flag carriers meet in neutral, both could be tagged. Then only the player that comes first tags.
         /// </summary>
-        private void TagCharactersOn(BlockmapNode node, Player firstPlayer)
+        public void TagCharactersOn(BlockmapNode node, Player firstPlayer)
         {
             foreach (Player player in new Player[] { firstPlayer, firstPlayer.Opponent })
             {

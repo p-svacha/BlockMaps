@@ -27,9 +27,13 @@ namespace WorldEditor
         public override int MaxHopUpDistance => customMaxHopUpDistance;
         public override int MaxHopDownDistance => customMaxHopDownDistance;
 
-        protected override void OnInitialized()
+        protected override void OnGameObjectInitialized()
         {
             MeshObject.transform.localScale = new Vector3(1f, 1f * Dimensions.y, 1f);
+        }
+
+        protected override void OnInitialized()
+        {
 
             TargetFlag = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             TargetFlag.transform.SetParent(MeshObject.transform.parent);

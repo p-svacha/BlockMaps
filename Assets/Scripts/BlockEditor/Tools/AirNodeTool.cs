@@ -101,7 +101,7 @@ namespace WorldEditor
 
         public override void HandleRightClick()
         {
-            if (World.HoveredAirNode != null && World.CanRemoveAirNode(World.HoveredAirNode)) World.RemoveAirNode(World.HoveredAirNode, updateWorld: true);
+            if (World.HoveredAirNode != null) World.RemoveAirNode(World.HoveredAirNode, updateWorld: true);
         }
 
         public override void OnSelect()

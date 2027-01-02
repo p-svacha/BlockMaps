@@ -53,6 +53,6 @@ Owner's docs: `README.md` (public overview) and the Obsidian vault `Assets/Docum
 - UI references and prefabs are wired in the inspector. Small hookups can be edited directly in the `.unity` file; tell the owner to reload the scene. Don't hand-edit `.prefab` or `.meta` files; tell the owner what to hook up.
 - When moving, renaming or deleting an asset or script, do the same with its `.meta`.
 - C# files use CRLF. `ISaveAndLoadable.cs`, `HelperFunctions.cs` and `RidgedMultifractalNoise.cs` are not valid UTF-8: avoid rewriting them whole.
-- Large files, grep before reading: `World.cs` (2600 lines), `Entity.cs` (1600), `BlockmapNode.cs` (1000), `HelperFunctions.cs` (900), `CtfMatch.cs` (830).
+- Large files, grep before reading: `World.cs` (3000 lines), `Entity.cs` (1700), `BlockmapNode.cs` (1000), `HelperFunctions.cs` (900), `CtfMatch.cs` (830).
 - If a change makes these docs wrong, update them in the same change. Keep them short.
 - Same for the wiki: new concepts get a page (linked from `Home.md`), finished todos get removed (plain lists, no checkboxes). The owner reads it, so only explain how things work in a few lines, in simple words, with `[[links]]` to other terms.

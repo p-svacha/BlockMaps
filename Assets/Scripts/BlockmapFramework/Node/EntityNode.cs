@@ -6,7 +6,7 @@ namespace BlockmapFramework
 {
     /// <summary>
     /// A node that is part of an entity, like the top of a crate. Defined in the EntityShape of its Def.
-    /// <br/>It exists as long as the entity does and gets seen and remembered together with it. It is not drawn, because the model of the entity has the same shape.
+    /// <br/>It exists as long as the entity stays where it is and gets seen and remembered together with it. It is not drawn, because the model of the entity has the same shape.
     /// </summary>
     public class EntityNode : BlockmapNode
     {
@@ -38,9 +38,23 @@ namespace BlockmapFramework
 
         #region Vision Target
 
-        public override bool IsVisibleBy(Actor actor) => Entity.IsVisibleBy(actor);
-        public override bool IsExploredBy(Actor actor) => Entity.IsExploredBy(actor);
-        public override void AddExploredBy(Actor actor) => actor.Memory.Remember(Entity);
+        public override bool IsVisibleBy(Actor actor) => !IsRemoved && Entity.IsVisibleBy(actor);
+
+        /// <summary>
+        /// Also true for a node that doesn't exist anymore, as long as the actor doesn't know that yet.
+        /// </summary>
+        public override bool IsExploredBy(Actor actor)
+        {
+            if (Entity.IsVisibleBy(actor)) return !IsRemoved;
+            if (World.SeesEverything(actor)) return false;
+
+            LastSeenInfo lastSeenInfo = actor.Memory.GetLastSeenInfo(Entity);
+            return lastSeenInfo != null && lastSeenInfo.EntityNodes.Contains(this);
+        }
+        public override void AddExploredBy(Actor actor)
+        {
+            if (!IsRemoved) actor.Memory.Remember(Entity);
+        }
 
         public override VisibilityType GetVisibility(Actor activeVisionActor)
         {

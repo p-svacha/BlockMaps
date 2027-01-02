@@ -91,7 +91,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Where this entity is flying at the moment. Null if it's not. Only a visual effect and not saved, start with ShowFlight().
         /// </summary>
-        private Flight Flight;
+        protected Flight Flight { get; private set; }
         private Vector3 MeshObjectScale; // Normal size of the mesh object
 
         /// <summary>
@@ -404,12 +404,12 @@ namespace BlockmapFramework
                 // Reference entity in its collider
                 WorldObjectCollider ec = MeshObject.AddComponent<WorldObjectCollider>();
                 ec.Object = this;
-
-                MeshObjectScale = MeshObject.transform.localScale;
             }
 
             // Subclass hook
             OnGameObjectInitialized();
+
+            if (IsStandaloneEntity) MeshObjectScale = MeshObject.transform.localScale;
         }
 
         /// <summary>
@@ -953,7 +953,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns where this entity is on its flight to the given position, and sets its size. Ends the flight when it has arrived.
         /// </summary>
-        private Vector3 UpdateFlight(Vector3 targetPosition)
+        protected Vector3 UpdateFlight(Vector3 targetPosition)
         {
             Vector3 position = Flight.GetCurrentPosition(targetPosition, out float scale, out bool isFinished);
             MeshObject.transform.localScale = MeshObjectScale * scale;
@@ -1363,14 +1363,44 @@ namespace BlockmapFramework
             // Before setting new origin, update last known position for all players seeing this entity
             if (OriginNode != null) UpdateLastSeenInformation(); // Only if it had an origin node before
 
-            // Set new origin
-            OriginNode = node;
-            UpdateOccupiedNodes();
-
-            // Update position of vision collider
-            UpdateVisionColliderPosition();
+            PlaceOn(node);
 
             pm_SetOriginNode.End();
+        }
+
+        private void PlaceOn(BlockmapNode node)
+        {
+            OriginNode = node;
+            UpdateOccupiedNodes();
+            UpdateVisionColliderPosition();
+        }
+
+        /// <summary>
+        /// Moves this entity down to the given node, because the one it stood on doesn't exist anymore. Everyone who sees it right now notices that. Only gets called by the world.
+        /// </summary>
+        public void FallTo(BlockmapNode node)
+        {
+            List<Actor> witnesses = World.GetAllActors().Where(a => IsVisibleBy(a)).ToList();
+            List<Entity> supports = OccupiedNodes.OfType<EntityNode>().Select(n => n.Entity).ToList();
+            bool isVisible = IsVisible;
+            Vector3 startPosition = WorldPosition;
+
+            // Move
+            PlaceOn(node);
+            ResetWorldPositonAndRotation();
+            World.CreateEntityNodes(this);
+
+            // Who sees it also knows that what it stood on is gone
+            foreach (Actor witness in witnesses)
+            {
+                witness.Memory.Remember(this);
+                foreach (Entity support in supports) witness.Memory.Refresh(support);
+            }
+
+            // Show it
+            if (!isVisible || !IsStandaloneEntity) return;
+            Flight = Flight.CreateFall(startPosition);
+            UpdateMeshObjectTransform(); // So that it is never drawn at the bottom first
         }
 
         /// <summary>
@@ -1437,7 +1467,7 @@ namespace BlockmapFramework
             // Drop everything it holds
             if (IsInWorld)
             {
-                foreach (Entity item in Inventory.ToList()) World.DropFromInventory(item, OriginNode, updateWorld: true);
+                foreach (Entity item in Inventory.ToList()) World.DropFromInventory(item, OriginNode, updateWorld: false); // Gets updated together with this entity
             }
 
             if (IsInInventory)
@@ -1621,7 +1651,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Sets the "last seen information" to the entity's current state for all actors that see it right now.
         /// </summary>
-        private void UpdateLastSeenInformation()
+        public void UpdateLastSeenInformation()
         {
             foreach (Actor actor in World.GetAllActors())
             {

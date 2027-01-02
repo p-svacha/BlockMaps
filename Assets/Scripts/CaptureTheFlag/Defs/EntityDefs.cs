@@ -140,7 +140,6 @@ namespace CaptureTheFlag
                 Description = "Very fast swimmer who is also good on rough ground."
             };
             katie.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Swimming] = 3;
-            katie.GetCompProperties<CompProperties_CtfCharacter>().SkillLevels[SkillDefOf.Hiking] = 2;
 
             EntityDef yaroslava = new EntityDef(HumanBase)
             {

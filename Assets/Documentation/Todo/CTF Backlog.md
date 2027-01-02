@@ -24,11 +24,19 @@ Todo's for [[Capture The Flag]].
 			- Visibility should basically just be for a tick, so stuff gets explored and revealed, but doesnt stay visible.
 - **Passive**
 	- **Carried**: Items that work while being in the carry slot.
-		- **name tbd**: (rare) Auto-used (not dropped!) when going to jail to instantly respawn next turn.
+		- **Jail Key**: (epic) Auto-used (not dropped!) when going to jail to instantly respawn (give ability to respawn like usual when getting out of jail, basically just instantly reduced turnsleft of jail to 0 right after getting the modifier)
 - **Equipment**
-	- **name and design tbd**:
-		- item that gives an ability with cooldown
-			- The item has to remember the cooldown, not the character, else it could be passed around and used every turn
+	- **Spring Boots**: (epic, but make running shoes rare)
+		- Gives Ability "Jump"
+			- Target a node that is visible (also teammate vision counts)
+			- Jump to that node (use general Arc/Hop system maybe)
+			- Costs more the further you jump
+			- More expensive than just walking
+				- But can close gaps or allow movement over terrain that is not possible otherwise
+			- Cost is calculated from node center to node center
+				- affected by xz-distance and altitude difference
+			- Blocked if anything blocks direct path in between (pretty lenient, just not straight through a wall or something)
+			- Cooldown of 2 turns (so it can be used every other turn)
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
@@ -68,6 +76,7 @@ Todo's for [[Capture The Flag]].
 	- Use in existing map generators where it makes sense
 	- This doesn't replace the current system or frequency, but is rather an extension to it, and the two systems should work well together
 		- But maybe lower standard spawn rate a little when this is in place so the overall amount of items doesn't increase too much
+- Changed shared effect of all Mysberries to "+5 Energy" isntead of +2 AP, so it's more consistent with other common consumables
 
 ## Modifiers
 - New modifiers:
@@ -95,16 +104,18 @@ Things in the world that are part of map generation, but can be interact with in
 	- This should be linked with the abilities. So hovering an option in the context menu would also highlight the ability in the ability panel on the screen bottom
 	- This would then work automatically for doors, ladder, berry bushes, sledgehammer, and all upcoming items since it would work inherently with abilities and ability targeting.
 
-## Movement & Skills
-- Jump over gaps (needs new jumping transition type in framework, pathfinding support)
-	- With that, the Jumping skill could also be re-added
-- Maybe remove "Hiking" skill alltogether and generalize slope to max 2, 3 stairs and remove rough terrian modifier
-	- see how it currently plays first, maybe it's actually fun enough to stay
-	- reasons
-		- it doesn't have a character specialized in it
-		- it has less identity than other skills
-		- it would avoid those with hiking 1 getting stuck in maps
-		- removing it would lead to a nice 3 utility skills + 3 movement skills
+## Skills & Characters
+Goal: 4 Utility Skills and 4 Movement Skills with all being useful and having a clear identity
+
+- Merge "Climbing" and (removed) "Jumping" skill into new "Parkour" Skill:
+	- Has both effects combined (better climbing, bigger hop up/down distance)
+	- Balance like before
+	- Climber becomed the signature character for this skill
+	- actually no this doesn't work because of dogs
+		- dogs cant climb but are actually pretty good at jumping up and down things
+	- rethink this
+	- maybe movement skills are actually fine as they are
+- Find a good candidate for 4th Utility skill
 
 
 # Maps

@@ -174,13 +174,33 @@ namespace BlockmapFramework
             // Update the last known position of this entity for all actors that can currently see it
             foreach (Entity e in entity.SeenBy) e.Actor.Memory.Remember(entity);
 
-            // Inform all other entities on the reached node
-            foreach (Entity e in reachedNode.Entities.Where(e => e != entity).ToList()) e.OnEntityEntered(Entity);
+            InformEntitiesOn(reachedNode);
             if (!IsMoving) return; // One of them stopped the movement
 
             // Target reached or stopping early
             if (RemainingSteps.Count == 0 || (IsStopRequested && Entity.CanStopOn(reachedNode))) Stop();
             else StartNextStep();
+        }
+
+        /// <summary>
+        /// Gets called when the entity has fallen down and everything in the world is up to date again. Any movement is over.
+        /// </summary>
+        public void Land()
+        {
+            // Can't stay here
+            if (!entity.OriginNode.IsPassable(Entity) || !Entity.CanStopOn(entity.OriginNode)) Entity.TeleportToClosestNode(excludedNode: entity.OriginNode);
+
+            InformEntitiesOn(entity.OriginNode);
+            if (IsMoving) Stop();
+            Entity.OnLanded();
+        }
+
+        /// <summary>
+        /// Informs all other entities on the given node that the entity has arrived there.
+        /// </summary>
+        private void InformEntitiesOn(BlockmapNode node)
+        {
+            foreach (Entity e in node.Entities.Where(e => e != entity).ToList()) e.OnEntityEntered(Entity);
         }
 
         /// <summary>

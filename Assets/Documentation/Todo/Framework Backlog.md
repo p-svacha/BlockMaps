@@ -48,12 +48,9 @@
 
 ## Entity nodes
 - So that entities are not always just blocking: crates, containers and cars to walk on
-- Decided: models have to match their nodes (no detection), only whole altitudes, falling does no damage, cars get a sloped node on the windshield
+- Decided: models have to match their nodes (no detection), only whole altitudes, [[Falling|falling]] does no damage, cars get a sloped node on the windshield
 - What works now: [[Entity Node]], used by the crate
-- Next steps: memory + falling + stacking, then CTF maps, then hollow entities (containers, arches, bridges), then elevators and moving platforms
-- [[Actor Memory]]: who remembers the entity also remembers its nodes. Transitions to removed nodes have to stay until the actor notices it
-- If the entity gets removed or moved, characters and items on top fall onto the node below
-- Entities can already be stacked, but removing the lower one still removes everything on top
+- Next steps: CTF maps (crates, cars), then hollow entities (containers, arches, bridges), then elevators and moving platforms
 
 ## Entity shape
 What works now: [[Entity Shape]]. Still open:

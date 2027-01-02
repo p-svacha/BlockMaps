@@ -21,7 +21,7 @@ namespace BlockmapFramework
         void RegisterNode(BlockmapNode node, bool registerInWorld = true);
 
         /// <summary>
-        /// Deregisters a node from the world and its chunk. Removes attached structures/entities (fences, ladders).
+        /// Deregisters a node from the world and its chunk. Attached structures/entities (fences, ladders) break, everything else on it falls down to the next node.
         /// </summary>
         /// <param name="node">Node to deregister.</param>
         void DeregisterNode(BlockmapNode node);
@@ -135,14 +135,7 @@ namespace BlockmapFramework
         DynamicNode BuildAirNode(Vector2Int worldCoordinates, int altitude, SurfaceDef surfaceDef, bool updateWorld);
 
         /// <summary>
-        /// Checks whether an air node can be removed (e.g., not occupied).
-        /// </summary>
-        /// <param name="node">Air node.</param>
-        /// <returns>True if removal is allowed.</returns>
-        bool CanRemoveAirNode(DynamicNode node);
-
-        /// <summary>
-        /// Removes an air node and optionally updates nearby systems.
+        /// Removes an air node and optionally updates nearby systems. Everything on it falls down.
         /// </summary>
         /// <param name="node">Air node to remove.</param>
         /// <param name="updateWorld">If true, updates world systems around the node.</param>
@@ -217,7 +210,7 @@ namespace BlockmapFramework
         void MarkEntityToBeRemovedThisTick(Entity e, bool updateWorld);
 
         /// <summary>
-        /// Removes an entity immediately, updates visibility (actors that don't see it still remember it), and optionally updates nearby systems.
+        /// Removes an entity immediately, updates visibility (actors that don't see it still remember it), and optionally updates nearby systems. Everything on top of it falls down.
         /// </summary>
         /// <param name="entityToRemove">Entity to remove.</param>
         /// <param name="updateWorld">If true, updates world systems around occupied area.</param>

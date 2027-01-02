@@ -12,14 +12,14 @@ namespace CaptureTheFlag
     public static class SkillValues
     {
         // General
-        public static readonly float[] VISION_RANGE = { 0f, 5f, 8f, 13f };
-        public static readonly float[] ENERGY_REGENERATION = { 0f, 4f, 6f, 9f };
+        public static readonly float[] VISION_RANGE = { 0f, 5f, 8f, 12f };
+        public static readonly float[] ENERGY_REGENERATION = { 0f, 4f, 6f, 8f };
 
         // Movement
         public static readonly float[] WALKING_APTITUDE = { 1f, 1f, 1.5f, 2f };
         public static readonly ClimbingCategory[] CLIMBING_CATEGORY = { ClimbingCategory.None, ClimbingCategory.Basic, ClimbingCategory.Intermediate, ClimbingCategory.Advanced };
         public static readonly float[] CLIMBING_APTITUDE = { 1f, 1f, 1.5f, 3f };
-        public static readonly float[] SWIMMING_APTITUDE = { 1f, 1f, 2f, 3f };
+        public static readonly float[] SWIMMING_APTITUDE = { 1f, 1f, 2.25f, 3.5f };
         public static readonly int[] MAX_SLOPE = { 0, 1, 2, 3 };
         public static readonly int[] MAX_STAIR_SLOPE = { 0, 2, 3, 4 };
         public static readonly float[] ROUGH_GROUND_APTITUDE = { 1f, 1f, 1.5f, 3f }; // Only divides what slow ground costs more than normal ground

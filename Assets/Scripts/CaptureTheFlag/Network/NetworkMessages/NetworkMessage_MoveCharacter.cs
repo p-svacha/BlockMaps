@@ -28,7 +28,7 @@ namespace CaptureTheFlag.Network
         {
             if (!character.IsInWorld || character.OriginNode.Id != OriginNodeId) return null;
 
-            return new Action_Movement(character, StepNodeIds.Select((id, i) => new PathStep(character.World.GetNode(id), StepCosts[i])).ToList());
+            return new Action_Movement(character, StepNodeIds.Select((id, i) => new PathStep(character.World.GetNode(id, includeRemoved: true), StepCosts[i])).ToList());
         }
     }
 }
