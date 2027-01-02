@@ -139,6 +139,12 @@ namespace BlockmapFramework
                     Description = "A crate.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "crate/crate01_fbx"),
                     Dimensions = new Vector3Int(2, 4, 2),
+                    Shape = new EntityShape() { TopSurface = SurfaceDefOf.Wood },
+                    ClimbProperties = new EntityClimbProperties()
+                    {
+                        SkillRequirement = ClimbingCategory.Basic,
+                        Width = 0f,
+                    },
                     MaxGroundAltitudeDifference = 0,
                     RenderProperties = new EntityRenderProperties()
                     {

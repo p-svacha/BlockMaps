@@ -8,5 +8,6 @@ namespace BlockmapFramework
     {
         Dynamic,
         Water,
+        Entity,
     }
 }

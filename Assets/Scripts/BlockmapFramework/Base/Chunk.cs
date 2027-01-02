@@ -43,7 +43,7 @@ namespace BlockmapFramework
         /// <summary>
         /// All zones that include at least one position in this chunk.
         /// </summary>
-        private List<Zone> Zones = new List<Zone>();
+        public List<Zone> Zones { get; private set; } = new List<Zone>();
 
         // Meshes (many types of things like nodes and walls are combined into one mesh per chunk to increase performance)
         public List<NodeMesh> NodeMeshes; // 1 mesh per layer (see DynamicNodes)

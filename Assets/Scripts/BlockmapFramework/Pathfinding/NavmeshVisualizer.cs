@@ -14,6 +14,7 @@ namespace BlockmapFramework
         private Material SurfaceNodeMat;
         private Material AirNodeMat;
         private Material WaterNodeMat;
+        private Material EntityNodeMat;
         private Material ImpassableNodeMat;
 
         private Material WalkTransitionMat;
@@ -30,10 +31,12 @@ namespace BlockmapFramework
             SurfaceNodeMat = new Material(Shader.Find("Sprites/Default"));
             AirNodeMat = new Material(Shader.Find("Sprites/Default"));
             WaterNodeMat = new Material(Shader.Find("Sprites/Default"));
+            EntityNodeMat = new Material(Shader.Find("Sprites/Default"));
             ImpassableNodeMat = new Material(Shader.Find("Sprites/Default"));
             SurfaceNodeMat.color = Color.green;
             AirNodeMat.color = Color.gray;
             WaterNodeMat.color = Color.blue;
+            EntityNodeMat.color = new Color(1f, 0.5f, 0f);
             ImpassableNodeMat.color = Color.red;
 
             WalkTransitionMat = new Material(Shader.Find("Sprites/Default"));
@@ -121,6 +124,7 @@ namespace BlockmapFramework
             {
                 NodeType.Dynamic => ((DynamicNode)node).HasBody ? SurfaceNodeMat : AirNodeMat,
                 NodeType.Water => WaterNodeMat,
+                NodeType.Entity => EntityNodeMat,
                 _ => throw new System.Exception("node type " + node.Type.ToString() + " not handled.")
             };
         }

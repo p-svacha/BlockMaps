@@ -91,6 +91,14 @@ namespace BlockmapFramework
             }
         }
 
+        /// <summary>
+        /// Gets called when the entity doesn't exist anymore. Else it would stay on the node that it was moving to.
+        /// </summary>
+        public override void OnRemoved()
+        {
+            if (IsMoving) Stop();
+        }
+
         public override void Validate()
         {
             if (entity.Height > MaxEntityHeight) throw new System.Exception($"Height cannot be greater than {MaxEntityHeight} for moving entities.");

@@ -40,7 +40,7 @@ namespace TheThoriumChallenge
             OnDoneCallback.Invoke();
         }
 
-        protected DynamicNode OriginNode => (DynamicNode)Creature.OriginNode;
+        protected BlockmapNode OriginNode => Creature.OriginNode;
 
         protected HashSet<BlockmapNode> AdjacentNodes
         {

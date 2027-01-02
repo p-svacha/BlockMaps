@@ -135,13 +135,14 @@ namespace BlockmapFramework
                     throw new System.Exception($"VisionMode {Entity.VisionMode} of {Entity.LabelCap} is not handled.");
             }
 
-            // Add all nodes that are reachable from the origin node
+            // Add the node it stands on and all nodes that are reachable from there
+            See(OriginNode);
             foreach (Transition t in OriginNode.GetTransitions(knownBy: IsPreview ? Entity.Actor : null)) See(t.To);
 
             // Add all entities on the same node. The rays never hit them because they start inside of them.
             foreach (Entity e in GetEntitiesOn(OriginNode))
             {
-                if (e != Entity && GetOccupiedNodes(e).Contains(OriginNode)) Vision.AddVisibleEntity(e, GetOccupiedNodes(e)); // Entities moving towards this node are already in the list too
+                if (e != Entity && GetOccupiedNodes(e).Contains(OriginNode)) SeeEntity(e); // Entities moving towards this node are already in the list too
             }
 
             return Vision;
@@ -160,13 +161,16 @@ namespace BlockmapFramework
                 {
                     if (!IsInRange(node.MeshCenterWorldPosition)) continue;
 
-                    looks.Add((node, node.MeshCenterWorldPosition));
-                    Targets.Add(node, null);
+                    if (node is not EntityNode) // Only visible together with its entity
+                    {
+                        looks.Add((node, node.MeshCenterWorldPosition));
+                        Targets.Add(node, null);
+                    }
 
                     // Entities are in range if one of their nodes is
                     foreach (Entity e in GetEntitiesOn(node))
                     {
-                        if (e.Actor == Entity.Actor) continue; // Don't check for entities of the same actor since they see them anyway
+                        if (e.Actor == Entity.Actor && e.EntityNodes.Count == 0) continue; // Don't check for entities of the same actor since they see them anyway. But what is on top of them can depend on it
                         if (e.Def.VisionColliderType == VisionColliderType.NodeBased) continue; // Only visible together with its node
                         if (Targets.ContainsKey(e)) continue;
 
@@ -544,15 +548,16 @@ namespace BlockmapFramework
         /// </summary>
         private void See(object target)
         {
-            if (target is BlockmapNode node)
+            if (target is EntityNode entityNode) See(entityNode.Entity);
+            else if (target is BlockmapNode node)
             {
                 Vision.AddVisibleNode(node);
                 if (node is WaterNode waterNode) Vision.AddVisibleNode(waterNode.GroundNode);
-                foreach (Entity nodeEntity in GetEntitiesOn(node).Where(x => x.Def.VisionColliderType == VisionColliderType.NodeBased)) Vision.AddVisibleEntity(nodeEntity, GetOccupiedNodes(nodeEntity));
+                foreach (Entity nodeEntity in GetEntitiesOn(node).Where(x => x.Def.VisionColliderType == VisionColliderType.NodeBased)) SeeEntity(nodeEntity);
             }
             else if (target is Entity e)
             {
-                Vision.AddVisibleEntity(e, GetOccupiedNodes(e));
+                SeeEntity(e);
                 foreach (BlockmapNode n in GetOccupiedNodes(e)) Vision.AddExploredNode(n);
             }
             else if (target is WallColumn column)
@@ -566,6 +571,19 @@ namespace BlockmapFramework
                     bool canBeSeenTogether = other.IsRemoved || (IsPreview && column.IsRemoved);
                     if (canBeSeenTogether && !IsSeen(other) && column.IsConnectedTo(other)) See(other);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Adds the entity to the vision, together with its own nodes and everything on them that is only visible together with its node.
+        /// </summary>
+        private void SeeEntity(Entity entity)
+        {
+            Vision.AddVisibleEntity(entity, GetOccupiedNodes(entity));
+            foreach (EntityNode node in entity.EntityNodes)
+            {
+                Vision.AddVisibleNode(node);
+                foreach (Entity e in GetEntitiesOn(node).Where(x => x.Def.VisionColliderType == VisionColliderType.NodeBased)) SeeEntity(e);
             }
         }
 

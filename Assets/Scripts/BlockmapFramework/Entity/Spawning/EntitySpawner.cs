@@ -60,6 +60,13 @@ namespace BlockmapFramework
                 return false;
             }
 
+            // Check if there is space for the nodes of the entity itself
+            if (EntityManager.GetEntityNodes(def, spawnProps.World, spawnProps.ResolvedTargetNode, spawnProps.ResolvedRotation, spawnProps.ResolvedMirrored).Any(n => !spawnProps.World.IsSpaceFreeForNode(n.Coordinates, n.Altitude)))
+            {
+                failReason = "Something is in the way";
+                return false;
+            }
+
             // Perform some checks for all nodes that would be occupied when placing the entity on the given node
             foreach (BlockmapNode occupiedNode in occupiedNodes)
             {

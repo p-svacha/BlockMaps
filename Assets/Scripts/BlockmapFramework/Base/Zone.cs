@@ -79,6 +79,24 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Gets called when a new node was created on the coordinates of this zone.
+        /// </summary>
+        public void AddNode(BlockmapNode node)
+        {
+            Nodes.Add(node);
+            node.AddZone(this);
+        }
+
+        /// <summary>
+        /// Gets called when a node in this zone doesn't exist anymore.
+        /// </summary>
+        public void RemoveNode(BlockmapNode node)
+        {
+            Nodes.Remove(node);
+            node.RemoveZone(this);
+        }
+
+        /// <summary>
         /// Updates the zone references in all nodes, walls and chunks this zone is on.
         /// </summary>
         private void UpdateAffectedWorldObjects()

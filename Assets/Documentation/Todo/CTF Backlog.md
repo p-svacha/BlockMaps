@@ -32,14 +32,17 @@ Todo's for [[Capture The Flag]].
 - **Placeable**: Items that are placaeble in the world (standard place logic like editor with collision rules)
 	- **Traps**: 2x2 items, invisible to the opponent, trigger an effect when they step on it
 		- **Catapult Trap:** (epic) Victim gets catapulted in the chosen direction (by placement rotation, NESW) ~40 tiles.
-		- **Conversion Trap**: (epic) applies "Converted" for 3 turns.
+		- **Conversion Trap**: (legendary) applies "Converted" for 3 turns.
 	- **Utility**: visible to opponent
 		- **Wall:** (epic)
 			- 1x4 (height=6) Wall entity fully blocking the area
-			- does not requier flat land
-			- not flat top so it's clear that it isn't climbable
+			- max height difference = 4
+			- flat top, climbable, can go on top of it (to make use of new entity node system)
 			- does nothing except affect navmesh to block chokepoints
 			- can be on water too
+			- permanent
+			- not hidden
+			- Requires climbing 2
 		- **Tent:** (legendary, special, no-spawn)
 			- Spawn as objects as part of map generation
 			- Big (4x3), one character can be inside at a time
@@ -121,6 +124,7 @@ Things in the world that are part of map generation, but can be interact with in
 ## Forest
 - add some shrubs, sparingly. Several on the same node make a thicket
 - Add a new, bigger log that can be climbed on (needs entity nodes)
+- Shacks can rarely have a ladder from inside a room to the roof (with a roof piece missing there so you can get through)
 - Add a new step, which adds tunnels between shacks (should be rare! avg 0-2 on standard  map size, but no enforced limits)
 	- Tunnel floors is decided and the tunnel is then flat at this height
 	- Both shacks get a stairs leading down to a cellar with that tunnel

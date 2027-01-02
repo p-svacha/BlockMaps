@@ -32,6 +32,7 @@ namespace BlockmapFramework
             {
                 if (parent.Impassable) parent.ThrowValidationError("The states of an impassable entity can not have an own shape, since it already blocks everything.");
                 if (state.Shape.OverrideHeights.Count > 0) parent.ThrowValidationError("The heights of an entity must be the same in all states.");
+                if (state.Shape.HasNodes) parent.ThrowValidationError("The shape of a state can not have nodes.");
                 if (!state.Shape.FitsInto(parent.Dimensions)) parent.ThrowValidationError("The shape of a state can not define anything outside of the dimensions of the entity.");
             }
 

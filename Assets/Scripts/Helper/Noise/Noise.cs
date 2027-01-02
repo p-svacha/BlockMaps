@@ -33,8 +33,7 @@ namespace UltimateNoiseLibrary
         public void SetSeed(int newSeed)
         {
             Seed = newSeed;
-            Random.InitState(Seed);
-            OnNewSeed();
+            new RandomStream(Seed).Run(OnNewSeed);
         }
 
         public void SetScale(float newScale)
@@ -44,7 +43,7 @@ namespace UltimateNoiseLibrary
 
         /// <summary>
         /// Gets called when the noise receives a new seed to set new random values.
-        /// <br/> RNG has already been set with the new seed when this gets called.
+        /// <br/> Within this function, the RNG uses the new seed.
         /// </summary>
         protected virtual void OnNewSeed() { }
 

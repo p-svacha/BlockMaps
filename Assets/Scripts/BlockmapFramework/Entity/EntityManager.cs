@@ -245,6 +245,34 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Returns where all own nodes of an EntityDef would be in the world when placed on the given originNode with the given properties.
+        /// </summary>
+        public static List<EntityNodeProperties> GetEntityNodes(EntityDef def, World world, BlockmapNode originNode, Direction rotation, bool isMirrored)
+        {
+            List<EntityNodeProperties> nodes = new List<EntityNodeProperties>();
+            if (!def.Shape.HasNodes) return nodes;
+
+            List<EntityNodeProperties> localNodes = def.Shape.GetNodes(def.Dimensions);
+            int entityAltitude = Mathf.RoundToInt(GetWorldPosition(def, world, originNode, rotation, def.Dimensions.y, isMirrored).y / World.NodeHeight);
+            Vector2Int localDimensions = new Vector2Int(def.Dimensions.x, def.Dimensions.z);
+            Vector2Int worldDimensions = GetTranslatedDimensions2d(localDimensions, rotation);
+
+            for (int x = 0; x < worldDimensions.x; x++)
+            {
+                for (int y = 0; y < worldDimensions.y; y++)
+                {
+                    Vector2Int localCoordinates = GetTranslatedPosition(new Vector2Int(x, y), localDimensions, rotation, isMirrored);
+                    foreach (EntityNodeProperties localNode in localNodes.Where(n => n.Coordinates == localCoordinates))
+                    {
+                        Dictionary<Direction, int> altitude = HelperFunctions.GetCorners().ToDictionary(c => c, c => entityAltitude + localNode.Altitude[GetTranslatedDirection(c, rotation, isMirrored)]);
+                        nodes.Add(new EntityNodeProperties(originNode.WorldCoordinates + new Vector2Int(x, y), altitude, localNode.SurfaceDef));
+                    }
+                }
+            }
+            return nodes;
+        }
+
+        /// <summary>
         /// Returns if an entity with the given shape and properties would block the given part (None = center, side or corner) of a node when placed on the given originNode.
         /// </summary>
         public static bool IsBlockedByShape(EntityShape shape, Vector2Int dimensions, BlockmapNode originNode, Direction rotation, bool isMirrored, BlockmapNode node, Direction part)

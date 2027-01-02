@@ -2,7 +2,7 @@ Mini-wiki for the BlockMaps framework and the projects using it. One page per te
 
 ## The world
 - [[World]] · [[Coordinates]] · [[Chunk]]
-- [[Node]] · [[Slope]] · [[Ground Node]] · [[Air Node]] · [[Solid Body]] · [[Surface]] · [[Node Tag]] · [[Node Overlay]] · [[Water]]
+- [[Node]] · [[Slope]] · [[Ground Node]] · [[Air Node]] · [[Entity Node]] · [[Solid Body]] · [[Surface]] · [[Node Tag]] · [[Node Overlay]] · [[Water]]
 - [[Wall]] · [[Wall Column]] · [[Block Wall]]
 - [[Actor]] · [[Zone]] · [[Room]]
 

@@ -12,5 +12,6 @@ A walkable tile. [[Entity|Entities]] stand on nodes and move between them.
 Types:
 - **Dynamic node**: the normal node, shape can be changed. With a [[Solid Body]] it is the top of something solid, without one it is an [[Air Node]]. The lowest one is the [[Ground Node]].
 - **Water node**: surface of [[Water]].
+- **[[Entity Node]]**: part of an entity, like the top of a crate.
 
-Code: `BlockmapNode.cs`, `DynamicNode.cs`, `WaterNode.cs`
+Code: `BlockmapNode.cs`, `DynamicNode.cs`, `WaterNode.cs`, `EntityNode.cs`

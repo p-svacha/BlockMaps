@@ -48,7 +48,7 @@ Owner's docs: `README.md` (public overview) and the Obsidian vault `Assets/Docum
 
 ## Working here
 
-- Check for an existing helper first: `HelperFunctions` (directions, corners, colors, UI), `ListExtensions` (`RandomElement`, `GetShuffledList`), `DictionaryExtensions` (`GetWeightedRandomElement`), `ResourceManager`/`MaterialManager` (cached loading).
+- Check for an existing helper first: `HelperFunctions` (directions, corners, colors, UI), `ListExtensions` (`RandomElement`, `GetShuffledList`), `DictionaryExtensions` (`GetWeightedRandomElement`), `ResourceManager`/`MaterialManager` (cached loading), `RandomStream` (seeded random values).
 - Compile check after changing C#: `bash .claude/scripts/compile-check.sh` (~2 seconds, works while Unity is open). It proves compilation only; behaviour, visuals and scenes must be checked by the owner in Unity.
 - UI references and prefabs are wired in the inspector. Small hookups can be edited directly in the `.unity` file; tell the owner to reload the scene. Don't hand-edit `.prefab` or `.meta` files; tell the owner what to hook up.
 - When moving, renaming or deleting an asset or script, do the same with its `.meta`.

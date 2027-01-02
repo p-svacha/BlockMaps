@@ -154,7 +154,7 @@ namespace BlockmapFramework.WorldGeneration
 
         public static WalkwayStyle Wooden => new WalkwayStyle()
         {
-            Surface = SurfaceDefOf.WoodPlanks,
+            Surface = SurfaceDefOf.Wood,
             WallMaterial = WallMaterialDefOf.WoodPlanks,
             Fence = EntityDefOf.WoodenFence,
         };

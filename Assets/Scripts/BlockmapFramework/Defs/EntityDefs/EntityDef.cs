@@ -214,11 +214,52 @@ namespace BlockmapFramework
             if (FollowsGround && RenderProperties.RenderType != EntityRenderType.Batch) ThrowValidationError("Only batch-rendered entities can follow the ground.");
             if (RenderProperties.PositionType == PositionType.CenterPoint && (Dimensions.x != 1 || Dimensions.z != 1)) ThrowValidationError("CenterPoint positioning is only implemented for 1x1 entities atm.");
 
+            if (Shape.HasNodes) ValidateNodes();
+
             foreach (CompProperties props in Components)
                 if(!props.Validate(this))
                     return false;
 
             return base.Validate();
+        }
+
+        /// <summary>
+        /// Checks if everything about this entity works together with having own nodes (see EntityShape.TopSurface and EntityShape.Nodes).
+        /// </summary>
+        private void ValidateNodes()
+        {
+            // The nodes need to stay where they are
+            if (typeof(MovingEntity).IsAssignableFrom(EntityClass) || HasCompProperties<CompProperties_Movement>()) ThrowValidationError("Entities with own nodes can't move.");
+            if (HasCompProperties<CompProperties_States>()) ThrowValidationError("Entities with own nodes can't have states.");
+            if (CanBeHeldByOtherEntities) ThrowValidationError("Entities with own nodes can't be held by other entities.");
+            if (VariableHeight) ThrowValidationError("Entities with own nodes can't have a variable height.");
+
+            // The nodes need to be on whole altitudes
+            if (RenderProperties.PositionType != PositionType.LowestPoint && RenderProperties.PositionType != PositionType.HighestPoint) ThrowValidationError("The PositionType of entities with own nodes must be LowestPoint or HighestPoint, because their nodes need to be on whole altitudes.");
+            if (WaterBehaviour == WaterBehaviour.HalfBelowWaterSurface) ThrowValidationError("Entities with own nodes can't be half below the water surface, because their nodes need to be on whole altitudes.");
+
+            // The nodes get seen, remembered and hovered together with the entity
+            if (RenderProperties.RenderType != EntityRenderType.StandaloneModel && RenderProperties.RenderType != EntityRenderType.StandaloneGenerated) ThrowValidationError("Entities with own nodes must have standalone rendering.");
+            if (VisibilityMode == VisibilityMode.Invisible) ThrowValidationError("Entities with own nodes can't be invisible.");
+            if (ExploredBehaviour != ExploredBehaviour.ForgetWhenGone) ThrowValidationError("The ExploredBehaviour of entities with own nodes must be ForgetWhenGone.");
+
+            // Only the top of solid entities is supported at the moment
+            if (!Impassable) ThrowValidationError("Entities with own nodes must be impassable.");
+            if (Shape.Nodes.Select(n => n.Coordinates).Distinct().Count() != Shape.Nodes.Count) ThrowValidationError("An entity can only have one node on each of its coordinates.");
+
+            List<Direction> corners = HelperFunctions.GetCorners();
+            foreach (EntityNodeProperties node in Shape.GetNodes(Dimensions))
+            {
+                if (node.SurfaceDef == null) ThrowValidationError($"The node of the entity on {node.Coordinates} has no surface.");
+                if (node.SurfaceDef.Impassable || node.SurfaceDef == SurfaceDefOf.Water || node.SurfaceDef == SurfaceDefOf.Void) ThrowValidationError($"The node of the entity on {node.Coordinates} can't have the surface {node.SurfaceDef.DefName}.");
+                if (node.Altitude.Count != corners.Count || corners.Any(c => !node.Altitude.ContainsKey(c))) ThrowValidationError($"The node of the entity on {node.Coordinates} needs exactly one altitude for each of the 4 corners.");
+                if (node.Altitude.Values.Min() < 0 || node.Altitude.Values.Max() != Shape.GetHeight(node.Coordinates, defaultHeight: Dimensions.y)) ThrowValidationError($"The highest corner of the node on {node.Coordinates} must be exactly as high as the entity there, and no corner can be below it.");
+                foreach (Direction side in HelperFunctions.GetSides())
+                {
+                    List<Direction> sideCorners = HelperFunctions.GetAffectedCorners(side);
+                    if (Mathf.Abs(node.Altitude[sideCorners[0]] - node.Altitude[sideCorners[1]]) > World.MAX_NODE_STEEPNESS) ThrowValidationError($"The node of the entity on {node.Coordinates} is too steep.");
+                }
+            }
         }
 
         public override void ResolveReferences()

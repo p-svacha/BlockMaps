@@ -72,7 +72,7 @@ namespace BlockmapFramework
             {
                 int firstVertex = meshBuilder.Vertices.Count;
                 if (node is WaterNode waterNode) WaterMeshGenerator.BuildWaterMeshForSingleNode(meshBuilder, waterNode);
-                else if (node.SurfaceDef.RenderProperties.Type == SurfaceRenderType.NoRender) NodeMeshGenerator.DrawDefaultNodeSurface(node, meshBuilder, Material, height: 0f);
+                else if (node is EntityNode) NodeMeshGenerator.DrawDefaultNodeSurface(node, meshBuilder, Material, height: 0f); // Has no mesh itself
                 else node.DrawSurface(meshBuilder);
 
                 // Nodes are drawn at their position within the chunk

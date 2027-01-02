@@ -121,8 +121,8 @@ namespace BlockmapFramework
 
             new SurfaceDef()
             {
-                DefName = "WoodPlanks",
-                Label = "wood planks",
+                DefName = "Wood",
+                Label = "wood",
                 Description = "Weathered wooden planks for outside",
                 HasStairsOnSlopes = true,
                 RenderProperties = new SurfaceRenderProperties()
@@ -257,6 +257,6 @@ namespace BlockmapFramework
         public static SurfaceDef Void;
         public static SurfaceDef Water;
         public static SurfaceDef WoodParquet;
-        public static SurfaceDef WoodPlanks;
+        public static SurfaceDef Wood;
     }
 }

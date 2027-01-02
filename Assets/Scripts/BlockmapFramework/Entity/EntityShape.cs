@@ -24,6 +24,16 @@ namespace BlockmapFramework
         public Dictionary<Vector2Int, List<Direction>> BlockedParts { get; init; } = new();
 
         /// <summary>
+        /// If set, the entity has a flat node with this surface on top of each of its nodes, so that others can walk and stand on it. Null means that it has none.
+        /// </summary>
+        public SurfaceDef TopSurface { get; init; } = null;
+
+        /// <summary>
+        /// Exact nodes of the entity, for everything that isn't flat. Replaces the one from TopSurface on the same coordinates.
+        /// </summary>
+        public List<EntityNodeProperties> Nodes { get; init; } = new();
+
+        /// <summary>
         /// Creates a new EntityShape.
         /// </summary>
         public EntityShape() { }
@@ -35,14 +45,44 @@ namespace BlockmapFramework
         {
             OverrideHeights = orig.OverrideHeights.ToDictionary(x => x.Key, x => x.Value);
             BlockedParts = orig.BlockedParts.ToDictionary(x => x.Key, x => new List<Direction>(x.Value));
+            TopSurface = orig.TopSurface;
+            Nodes = orig.Nodes.Select(n => new EntityNodeProperties(n)).ToList();
         }
 
         public int GetHeight(Vector2Int localCoordinates, int defaultHeight) => OverrideHeights.TryGetValue(localCoordinates, out int height) ? height : defaultHeight;
         public bool Blocks(Vector2Int localCoordinates, Direction localPart) => BlockedParts.TryGetValue(localCoordinates, out List<Direction> parts) && parts.Contains(localPart);
 
         /// <summary>
+        /// Returns if an entity with this shape has own nodes.
+        /// </summary>
+        public bool HasNodes => TopSurface != null || Nodes.Count > 0;
+
+        /// <summary>
+        /// Returns all nodes that an entity with this shape and the given dimensions has.
+        /// </summary>
+        public List<EntityNodeProperties> GetNodes(Vector3Int dimensions)
+        {
+            List<EntityNodeProperties> nodes = new List<EntityNodeProperties>(Nodes);
+            if (TopSurface == null) return nodes;
+
+            for (int x = 0; x < dimensions.x; x++)
+            {
+                for (int y = 0; y < dimensions.z; y++)
+                {
+                    Vector2Int localCoordinates = new Vector2Int(x, y);
+                    int height = GetHeight(localCoordinates, defaultHeight: dimensions.y);
+                    if (height == 0) continue;
+                    if (Nodes.Any(n => n.Coordinates == localCoordinates)) continue;
+
+                    nodes.Add(new EntityNodeProperties(localCoordinates, HelperFunctions.GetFlatHeights(height), TopSurface));
+                }
+            }
+            return nodes;
+        }
+
+        /// <summary>
         /// Returns if everything that is defined here is within the given dimensions.
         /// </summary>
-        public bool FitsInto(Vector3Int dimensions) => OverrideHeights.Keys.Concat(BlockedParts.Keys).All(c => c.x >= 0 && c.y >= 0 && c.x < dimensions.x && c.y < dimensions.z);
+        public bool FitsInto(Vector3Int dimensions) => OverrideHeights.Keys.Concat(BlockedParts.Keys).Concat(Nodes.Select(n => n.Coordinates)).All(c => c.x >= 0 && c.y >= 0 && c.x < dimensions.x && c.y < dimensions.z);
     }
 }

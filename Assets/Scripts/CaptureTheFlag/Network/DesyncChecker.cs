@@ -85,7 +85,7 @@ namespace CaptureTheFlag.Network
                 if (e.HasComponent<Comp_GrowsItems>()) summary.Add($"{e.Def.DefName} {e.Id}: items ({string.Join(", ", e.GetComponent<Comp_GrowsItems>().GrownItems.Select(i => i.VariantIndex))}), next in {e.GetComponent<Comp_GrowsItems>().TurnsUntilNextItem} turns");
                 if (e.HasComponent<Comp_Placeable>()) summary.Add($"{e.Def.DefName} {e.Id}: node {GetNodeText(e)}, turns left {e.GetComponent<Comp_Placeable>().TurnsLeft}");
             }
-            summary.Add($"Random values: {JsonUtility.ToJson(Match.RandomState)}");
+            summary.Add($"Random values: {JsonUtility.ToJson(Match.RandomStream.State)}");
             summary.Add($"{Match.World.GetAllEntities().Count} entities, {Match.World.GetAllWalls().Count} walls");
 
             return summary;

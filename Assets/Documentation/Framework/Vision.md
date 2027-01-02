@@ -21,6 +21,8 @@ With rays, some things get explored without being visible, because they belong t
 - nodes on top of and in front of a visible [[Block Wall]], but not the one on top if a [[Wall]] stands on that edge (like the floor of a house)
 - nodes seen from below, like a ceiling. Nothing standing on them is revealed.
 
+[[Entity Node|Entity nodes]] are seen together with their entity.
+
 For entities, each actor remembers where it last saw them ([[Actor Memory]]). They are drawn darker there, and transparent if they can move.
 
 The **visibility mode** of an entity decides how other actors can see it. Its own actor always sees it.

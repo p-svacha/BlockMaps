@@ -49,6 +49,7 @@ namespace BlockmapFramework
         // Generation
         private int CurrentGenerationStep;
         private List<System.Action> GenerationSteps;
+        private RandomStream RandomStream; // So that the same seed always creates the same world, even if something else needs random values between two steps
 
         /// <summary>
         /// Starts a new world generation process with this generator that is continued every time UpdateGeneration() is called until the GenerationPhase is Done.
@@ -58,7 +59,7 @@ namespace BlockmapFramework
             Profiler.Begin("World Generation");
 
             if (seed == -1) seed = GetRandomSeed();
-            Random.InitState(seed);
+            RandomStream = new RandomStream(seed);
             Debug.Log($"Starting world generation '{Label}' with {numChunks}x{numChunks} chunks. Seed = {seed}");
 
             if (World.ChunkSize * numChunks > MAX_WORLD_SIZE) throw new System.Exception("World size can't be bigger than " + MAX_WORLD_SIZE +  ".");
@@ -97,7 +98,8 @@ namespace BlockmapFramework
         /// <summary>
         /// Call this every tick.
         /// </summary>
-        public void UpdateGeneration()
+        public void UpdateGeneration() => RandomStream.Run(ExecuteNextPhase);
+        private void ExecuteNextPhase()
         {
             switch(GenerationPhase)
             {

@@ -434,7 +434,7 @@ namespace BlockmapFramework
             ExploredBy.Remove(p);
         }
 
-        public bool IsVisibleBy(Actor actor) // Called for each node when drawing a chunk, so no LINQ
+        public virtual bool IsVisibleBy(Actor actor) // Called for each node when drawing a chunk, so no LINQ
         {
             if (World.SeesEverything(actor)) return true;
             foreach (Zone z in Zones) if (z.ProvidesVision && z.Actor == actor) return true; // Node is in a zone of actor that provides vision
@@ -443,7 +443,7 @@ namespace BlockmapFramework
 
             return false;
         }
-        public bool IsExploredBy(Actor actor)
+        public virtual bool IsExploredBy(Actor actor)
         {
             if (World.SeesEverything(actor)) return true;
             return ExploredBy.Contains(actor);
@@ -559,13 +559,13 @@ namespace BlockmapFramework
         public Vector3Int BaseCellCoordinates => new Vector3Int(WorldCoordinates.x, BaseAltitude, WorldCoordinates.y);
 
         /// <summary>
-        /// Checks and returns if a node with the same surface exists in the given direction with a matching height to this node.
+        /// Checks and returns if a node with the same surface exists in the given direction with a matching height to this node. Ignores nodes of entities, because their surface isn't drawn.
         /// </summary>
         public bool HasSurfaceConnection(Direction dir)
         {
             List<BlockmapNode> adjNodes = World.GetAdjacentNodes(WorldCoordinates, dir);
             foreach (BlockmapNode adjNode in adjNodes)
-                if (adjNode.SurfaceDef == SurfaceDef && World.DoAdjacentHeightsMatch(this, adjNode, dir))
+                if (adjNode is not EntityNode && adjNode.SurfaceDef == SurfaceDef && World.DoAdjacentHeightsMatch(this, adjNode, dir))
                     return true;
             return false;
         }

@@ -142,6 +142,11 @@ namespace BlockmapFramework
         public HashSet<BlockmapNode> OccupiedNodes { get; private set; }
 
         /// <summary>
+        /// The nodes that are part of this entity, so that others can stand on it. Not the ones that it stands on itself.
+        /// </summary>
+        public List<EntityNode> EntityNodes { get; private set; } = new();
+
+        /// <summary>
         /// List of all entities currently held by this entity.
         /// </summary>
         public List<Entity> Inventory { get; private set; }
@@ -262,6 +267,8 @@ namespace BlockmapFramework
 
             OnPostLoad();
             Init();
+
+            if (EntityNodes.Count == 0) World.CreateEntityNodes(this); // The world was saved before this entity had nodes
         }
 
         /// <summary>
@@ -637,6 +644,7 @@ namespace BlockmapFramework
         public void SetVisibilityMode(VisibilityMode mode)
         {
             if (mode == VisibilityMode) return;
+            if (mode == VisibilityMode.Invisible && Def.Shape.HasNodes) throw new System.Exception($"Can't make {LabelCap} invisible because it has own nodes.");
 
             UpdateLastSeenInformation(); // For actors that may not see it anymore afterwards
             visibilityMode = mode;
@@ -885,11 +893,12 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns if this entity gets hidden by the current vision altitude cutoff settings, given the vision of the provided actor.
         /// </summary>
-        private bool IsHiddenByVisionCutoff(Actor activeVisionActor)
+        public bool IsHiddenByVisionCutoff(Actor activeVisionActor)
         {
             if (!World.DisplaySettings.IsVisionCutoffEnabled) return false;
 
             BlockmapNode lastSeenNode = GetLastSeenNode(activeVisionActor); // Entities in an inventory have no origin node themselves
+            if (lastSeenNode is EntityNode entityNode) return entityNode.Entity.IsHiddenByVisionCutoff(activeVisionActor); // Entities on top of others are shown together with them
             if (GetMinAltitude(lastSeenNode) <= World.DisplaySettings.VisionCutoffAltitude) return false;
             if (lastSeenNode is WaterNode waterNode && !waterNode.IsHiddenByVisionCutoff) return false; // same for entities in water
             if (lastSeenNode is DynamicNode dynamicNode && dynamicNode.HasBody && !dynamicNode.IsHiddenByVisionCutoff) return false; // we always render entities attached to solid bodies that are drawn
@@ -1349,6 +1358,7 @@ namespace BlockmapFramework
             pm_SetOriginNode.Begin();
 
             if (PlacementType != EntityPlacementType.AttachedToNode) throw new System.Exception($"Can't set origin node of {LabelCap} because its placement type is not 'AttachedToNode'.");
+            if (EntityNodes.Count > 0 && node != OriginNode) throw new System.Exception($"Can't move {LabelCap} because it has own nodes.");
 
             // Before setting new origin, update last known position for all players seeing this entity
             if (OriginNode != null) UpdateLastSeenInformation(); // Only if it had an origin node before
@@ -1471,6 +1481,8 @@ namespace BlockmapFramework
         /// </summary>
         private void LeaveWorld()
         {
+            if (EntityNodes.Count > 0) throw new System.Exception($"Can't take {LabelCap} out of the world because it has own nodes.");
+
             PlacementType = EntityPlacementType.OutsideWorld;
 
             // Remove entity from all currently occupied nodes and chunks

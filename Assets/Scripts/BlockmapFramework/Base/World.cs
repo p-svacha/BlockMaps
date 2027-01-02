@@ -359,15 +359,6 @@ namespace BlockmapFramework
             Camera.SetZoom(20f);
             Camera.SetAngle(225);
 
-            // Init database id's
-            NodeIdCounter = Nodes.Count == 0 ? 0 : Nodes.Max(x => x.Key) + 1;
-            EntityIdCounter = Entities.Count == 0 ? 0 : Entities.Max(x => x.Key) + 1;
-            WaterBodyIdCounter = WaterBodies.Count == 0 ? 0 : WaterBodies.Max(x => x.Key) + 1;
-            ActorIdCounter = Actors.Count == 0 ? 0 : Actors.Max(x => x.Key) + 1;
-            ZoneIdCounter = Zones.Count == 0 ? 0 : Zones.Max(x => x.Key) + 1;
-            WallIdCounter = Walls.Count == 0 ? 0 : Walls.Max(x => x.Key) + 1;
-            RoomIdCounter = Rooms.Count == 0 ? 0 : Rooms.Max(x => x.Key) + 1;
-
             // Draw everything, generate the navmesh and calculate the vision
             UpdateFullWorld();
             UpdateVisionNow();
@@ -583,7 +574,9 @@ namespace BlockmapFramework
                         newHoveredEntity = hitEntity;
 
                         LastSeenInfo lastSeenInfo = hitEntity.GetLastSeenInfo(ActiveVisionActor); // It is drawn there, but may already be somewhere else
-                        newHoveredNode = lastSeenInfo.OccupiedNodes.FirstOrDefault(n => n.WorldCoordinates == HoveredWorldCoordinates);
+                        newHoveredNode = GetEntityNodeFromRaycastHit(hit, ray, hitEntity);
+                        if (newHoveredNode != null) HoveredWorldCoordinates = newHoveredNode.WorldCoordinates;
+                        else newHoveredNode = lastSeenInfo.OccupiedNodes.FirstOrDefault(n => n.WorldCoordinates == HoveredWorldCoordinates);
                         newHoveredChunk = newHoveredNode != null ? newHoveredNode.Chunk : lastSeenInfo.OriginNode.Chunk;
                         break;
                     }
@@ -710,6 +703,25 @@ namespace BlockmapFramework
 
             if (closestNode == null) Debug.LogWarning("GetDynamicNodeFromRaycastHit failed to find a node at world position: " + hit.point.ToString());
             return closestNode;
+        }
+        /// <summary>
+        /// Returns the node of the given entity that the mouse is on, or null if it is on another part of the entity, for example its side.
+        /// <br/>What counts is where the ray passes the surface of the node, because the model can have small gaps and bumps there.
+        /// </summary>
+        private EntityNode GetEntityNodeFromRaycastHit(RaycastHit hit, Ray ray, Entity entity)
+        {
+            if (ray.direction.y >= 0f) return null; // Looking from below
+
+            foreach (EntityNode node in entity.EntityNodes)
+            {
+                Vector2 relativePosition = new Vector2(Mathf.Clamp01(hit.point.x - node.WorldCoordinates.x), Mathf.Clamp01(hit.point.z - node.WorldCoordinates.y));
+                float heightDifference = hit.point.y - node.GetWorldShapeAltitude(relativePosition);
+                if (Mathf.Abs(heightDifference) > NodeHeight * 0.5f) continue;
+
+                Vector3 surfacePosition = hit.point - ray.direction * (heightDifference / ray.direction.y);
+                if (GetWorldCoordinates(surfacePosition) == node.WorldCoordinates) return node;
+            }
+            return null;
         }
         public WallColumn GetWallColumnFromRaycastHit(RaycastHit hit)
         {
@@ -892,7 +904,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Updates everything that depends on the given entity after it was placed or has changed.
         /// </summary>
-        public void UpdateWorldSystems(Entity entity) => UpdateWorldSystems(entity, entity.OccupiedNodes);
+        public void UpdateWorldSystems(Entity entity) => UpdateWorldSystems(entity, GetAffectedNodes(entity));
         /// <summary>
         /// Updates everything that depends on the given entity after it was placed, changed or removed on the given nodes. The terrain stays the same, so this is much less than updating an area.
         /// </summary>
@@ -912,6 +924,11 @@ namespace BlockmapFramework
             // Vision (if something disappears that doesn't block it, nothing changes for anyone)
             if (entity.IsInWorld || entity.BlocksVision()) UpdateEntityVisionDelayed(GetEntitiesThatCanSeeParcel(area));
         }
+
+        /// <summary>
+        /// Returns all nodes that the given entity stands on or that are part of it. Null if it has no position in the world.
+        /// </summary>
+        private HashSet<BlockmapNode> GetAffectedNodes(Entity entity) => entity.EntityNodes.Count == 0 ? entity.OccupiedNodes : entity.OccupiedNodes.Concat(entity.EntityNodes).ToHashSet();
 
         /// <summary>
         /// Updates everything that depends on the given wall after it was built or removed. The terrain stays the same, so this is much less than updating an area.
@@ -1026,6 +1043,9 @@ namespace BlockmapFramework
 
             // Chunk registry
             node.Chunk.RegisterNode(node);
+
+            // Zones
+            foreach (Zone zone in node.Chunk.Zones.Where(z => z.WorldCoordinates.Contains(node.WorldCoordinates))) zone.AddNode(node);
         }
         public void DeregisterNode(BlockmapNode node)
         {
@@ -1039,6 +1059,7 @@ namespace BlockmapFramework
             // Node
             Nodes.Remove(node.Id); // Global registry
             if (node.Room != null) node.Room.OnNodeRemoved(node);
+            foreach (Zone zone in node.Zones.ToList()) zone.RemoveNode(node);
             foreach (Actor actor in Actors.Values) actor.Memory.OnNodeRemoved(node);
 
             // Chunk registry
@@ -1439,6 +1460,7 @@ namespace BlockmapFramework
 
             // Initialize entity
             newEntity.Init();
+            CreateEntityNodes(newEntity);
 
             // Register new entity
             RegisterEntity(newEntity, updateWorld);
@@ -1449,6 +1471,31 @@ namespace BlockmapFramework
             // Return new instance
             return newEntity;
         }
+        /// <summary>
+        /// Creates all nodes that are part of the given entity according to the shape of its Def.
+        /// </summary>
+        public void CreateEntityNodes(Entity entity)
+        {
+            foreach (EntityNodeProperties properties in EntityManager.GetEntityNodes(entity.Def, this, entity.OriginNode, entity.Rotation, entity.IsMirrored))
+            {
+                Chunk chunk = GetChunk(properties.Coordinates);
+                EntityNode node = new EntityNode(this, chunk, NodeIdCounter++, chunk.GetLocalCoordinates(properties.Coordinates), properties.Altitude, properties.SurfaceDef, entity);
+                entity.EntityNodes.Add(node);
+                RegisterNode(node);
+            }
+        }
+        /// <summary>
+        /// Removes all nodes that are part of the given entity, together with everything on them.
+        /// </summary>
+        private void RemoveEntityNodes(Entity entity, bool updateWorld)
+        {
+            foreach (EntityNode node in entity.EntityNodes)
+            {
+                RemoveEntities(node, updateWorld);
+                DeregisterNode(node);
+            }
+            entity.EntityNodes.Clear();
+        }
         public void MarkEntityToBeRemovedThisTick(Entity e, bool updateWorld) => EntitiesToRemoveThisTick[e] = updateWorld;
         public void RemoveEntity(Entity entityToRemove, bool updateWorld)
         {
@@ -1457,7 +1504,8 @@ namespace BlockmapFramework
             DeregisterEntity(entityToRemove);
 
             // Take it out of the world
-            HashSet<BlockmapNode> previousNodes = entityToRemove.OccupiedNodes; // Afterwards, it has none
+            HashSet<BlockmapNode> previousNodes = GetAffectedNodes(entityToRemove); // Afterwards, it has none
+            RemoveEntityNodes(entityToRemove, updateWorld);
             entityToRemove.OnRemoved();
 
             // Keep it as long as someone doesn't know that it's gone
@@ -2650,6 +2698,8 @@ namespace BlockmapFramework
         /// </summary>
         public float GetWorldAltitudeAt(Vector2 worldPosition2d, BlockmapNode node)
         {
+            if (node.Type == NodeType.Entity) return node.GetWorldShapeAltitude(worldPosition2d - node.WorldCoordinates); // Has no mesh, the shape is exact
+
             RaycastHit[] hits = Physics.RaycastAll(new Vector3(worldPosition2d.x, 20f, worldPosition2d.y), -Vector3.up, 1000f);
             foreach (RaycastHit hit in hits)
             {
@@ -2735,6 +2785,22 @@ namespace BlockmapFramework
         }
 
         /// <summary>
+        /// Returns if a node with the given corner altitudes could be on the given coordinates. It needs to be clearly above or below each other node and can't share more than 2 corners with one.
+        /// </summary>
+        public bool IsSpaceFreeForNode(Vector2Int worldCoordinates, Dictionary<Direction, int> altitude, params BlockmapNode[] ignoredNodes)
+        {
+            if (altitude.Values.Any(x => x < 0 || x > MAX_ALTITUDE)) return false;
+
+            foreach (BlockmapNode node in GetNodes(worldCoordinates))
+            {
+                if (ignoredNodes.Contains(node)) continue;
+                if (!IsAbove(altitude, node.Altitude) && !IsAbove(node.Altitude, altitude)) return false;
+                if (GetNumOverlappingCorners(altitude, node.Altitude) > 2) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
         /// Returns the amount of overlapping corners between two node altitudes
         /// </summary>
         public int GetNumOverlappingCorners(Dictionary<Direction, int> n1, Dictionary<Direction, int> n2)
@@ -2788,6 +2854,15 @@ namespace BlockmapFramework
             if (SaveLoadManager.IsLoading)
             {
                 Init();
+
+                // Continue after the highest loaded id's (before PostLoad, which can create new objects)
+                NodeIdCounter = Nodes.Count == 0 ? 0 : Nodes.Max(x => x.Key) + 1;
+                EntityIdCounter = Entities.Count == 0 ? 0 : Entities.Max(x => x.Key) + 1;
+                WaterBodyIdCounter = WaterBodies.Count == 0 ? 0 : WaterBodies.Max(x => x.Key) + 1;
+                ActorIdCounter = Actors.Count == 0 ? 0 : Actors.Max(x => x.Key) + 1;
+                ZoneIdCounter = Zones.Count == 0 ? 0 : Zones.Max(x => x.Key) + 1;
+                WallIdCounter = Walls.Count == 0 ? 0 : Walls.Max(x => x.Key) + 1;
+                RoomIdCounter = Rooms.Count == 0 ? 0 : Rooms.Max(x => x.Key) + 1;
 
                 foreach (Actor actor in Actors.Values) actor.PostLoad();
                 foreach (BlockmapNode node in Nodes.Values) node.PostLoad();
