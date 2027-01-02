@@ -247,16 +247,16 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Creates a new item during the match that the character then holds. The slot for it must be empty.
+        /// Creates a new item on the given node during the match. Only for giving it to a character right afterwards.
         /// <br/>If there are several variants of it and none is given, a random one is chosen.
         /// </summary>
-        public void GiveNewItem(CtfCharacter character, EntityDef itemDef, int? variantIndex = null)
+        public CtfItem CreateItem(EntityDef itemDef, BlockmapNode node, int? variantIndex = null)
         {
             if (variantIndex == null) variantIndex = ChooseRandomly(() => Random.Range(0, itemDef.RenderProperties.Variants.Count));
-            CtfItem item = (CtfItem)World.SpawnEntity(itemDef, character.OriginNode, Direction.N, isMirrored: false, World.Gaia, updateWorld: false, variantIndex: variantIndex.Value);
+            CtfItem item = (CtfItem)World.SpawnEntity(itemDef, node, Direction.N, isMirrored: false, World.Gaia, updateWorld: false, variantIndex: variantIndex.Value);
             RegisterItem(item);
             item.OnMatchReady(this);
-            World.AddToInventory(item, character, updateWorld: false);
+            return item;
         }
 
         /// <summary>
@@ -1403,8 +1403,8 @@ namespace CaptureTheFlag
         }
         public void AddItemInDevMode(CtfCharacter character, EntityDef itemDef)
         {
-            if (itemDef == EntityDefOf.Flag) World.AddToInventory(character.Opponent.Flag, character, updateWorld: false);
-            else GiveNewItem(character, itemDef);
+            CtfItem item = itemDef == EntityDefOf.Flag ? character.Opponent.Flag : CreateItem(itemDef, character.OriginNode);
+            World.AddToInventory(item, character, updateWorld: false);
 
             foreach (CtfCharacter c in Characters) c.UpdatePossibleActions(); // Without the flag zone, others can go to more nodes too
             if (SelectedCharacter == character) RefreshSelectedCharacter();

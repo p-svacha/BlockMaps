@@ -8,7 +8,7 @@ namespace CaptureTheFlag
 {
     /// <summary>
     /// A short animation with a model that only exists while a character does something with it, like swinging a tool. Its effect happens at a certain moment of it.
-    /// <br/>Runs by ticks, so that the effect comes at the same time for everyone. The model is only drawn for those who see the character.
+    /// <br/>Runs by ticks, so that the effect comes at the same time for everyone. The model is only drawn for those who can see the animation.
     /// </summary>
     public abstract class CharacterAnimation
     {
@@ -56,6 +56,11 @@ namespace CaptureTheFlag
         /// Needs to be called when the animation is done or gets stopped. If the effect hasn't happened yet, it doesn't anymore.
         /// </summary>
         public virtual void End() => OnEnd();
+
+        /// <summary>
+        /// Returns if everything that is needed to see this animation is visible for the given actor.
+        /// </summary>
+        public virtual bool IsVisibleBy(Actor actor) => Character.IsVisibleBy(actor);
 
         /// <summary>
         /// Draws the model for this frame.

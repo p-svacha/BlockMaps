@@ -1476,6 +1476,13 @@ namespace BlockmapFramework
             OriginNode = null;
             OccupiedNodes = null;
 
+            // Stop flying
+            if (Flight != null)
+            {
+                Flight = null;
+                MeshObject.transform.localScale = MeshObjectScale;
+            }
+
             // Nobody sees it anymore and it doesn't see anything anymore
             SeenBy.Clear();
             UpdateVision();

@@ -18,10 +18,9 @@ namespace CaptureTheFlag
 
         public override string GetLabel(CtfCharacter character, Entity target) => $"Pick {GetPlant(target).Item.LabelCapWord}";
 
-        protected override void OnItemTaken(CtfCharacter character, EntityDef itemDef, GrownItem item, Vector3 position, System.Action callback)
+        protected override void OnItemTaken(CtfCharacter character, EntityDef itemDef, GrownItem item, ItemOrigin origin, System.Action callback)
         {
-            character.Match.GiveNewItem(character, itemDef, item.VariantIndex);
-            callback();
+            character.TakeItem(character.Match.CreateItem(itemDef, character.OriginNode, item.VariantIndex), origin, callback);
         }
     }
 }

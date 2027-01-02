@@ -55,9 +55,6 @@ Todo's for [[Capture The Flag]].
 			- if placed, can be packed up as seperate ability to gain item back
 
 ## Items
-- picked berries fly from the bush to the character (maybe with the general arc)
-	- only visible if both the bush and the character are seen, like other animations
-	- only visual, no change to gameplay
 - Node tag support
 	- Map generator can tag nodes as CTF_ITEMSPAWN_{groupid}
 	- {groupid} can be anything

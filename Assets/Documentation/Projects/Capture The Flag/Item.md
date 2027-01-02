@@ -116,6 +116,8 @@ Characters in [[Capture The Flag]] have two slots, with one item in each. Pickin
 
 Picking up or swapping an item only affects the slot it belongs to.
 
+Items fly up and onto the character who picks them up, also from a [[Mysberry Bush]] or when scavenging. The character already holds them during that, but has to wait until they land. Dropped items fly to their tile. Flights can only be seen by those who see both ends.
+
 **Throwing**: the carried item (also the enemy flag) lands on any visible tile in range that has no item yet. It costs more the farther and higher the tile is, and less the lower it is. With more stars in the interaction [[Skills|skill]], the same throw is cheaper, so the range is bigger.
 
 ## Type
@@ -123,7 +125,7 @@ The type decides in which slot an item goes, how it is used and which level of t
 
 - **Passive** (1): gives a [[Modifier]] while being held (the [[Flag]]).
 - **Equipment** (2): same, but goes in the equipment slot (Running Shoes, Trekking Poles, X-Ray Glasses).
-- **Consumable** (1): consumed once, by the holder or directly from the ground without picking it up, for energy, action points and/or a [[Modifier]]. Never more than the maximum. It flies up and back onto the character, and the effect comes when it lands.
+- **Consumable** (1): consumed once, by the holder or directly from the ground without picking it up, for energy, action points and/or a [[Modifier]]. Never more than the maximum. It flies onto the character in the same way, and the effect comes when it lands.
 - **Placeable** (2): placed in the world once (Camera, traps), see below.
 - **Single-Use** (2): used once for any other effect (Camouflage Cloak, [[Sledgehammer]]). The cloak flies like a consumable.
 

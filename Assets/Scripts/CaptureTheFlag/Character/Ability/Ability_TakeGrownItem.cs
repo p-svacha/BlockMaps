@@ -45,15 +45,14 @@ namespace CaptureTheFlag
         public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
             Comp_GrowsItems plant = GetPlant(target);
-            Vector3 position = target.GetAttachmentPosition(plant.NextItem.Attachment);
-            OnItemTaken(character, plant.Item, plant.TakeNextItem(), position, callback);
+            ItemOrigin origin = new ItemOrigin(target, target.GetAttachmentPosition(plant.NextItem.Attachment), isHidden: true); // Looks different while it grows
+            OnItemTaken(character, plant.Item, plant.TakeNextItem(), origin, callback);
         }
 
         /// <summary>
         /// Gets called when the item is no longer on the entity. The callback must be called when everything is done.
         /// </summary>
-        /// <param name="position">Where the item has been until now.</param>
-        protected abstract void OnItemTaken(CtfCharacter character, EntityDef itemDef, GrownItem item, Vector3 position, System.Action callback);
+        protected abstract void OnItemTaken(CtfCharacter character, EntityDef itemDef, GrownItem item, ItemOrigin origin, System.Action callback);
 
         protected Comp_GrowsItems GetPlant(Entity target) => target.GetComponent<Comp_GrowsItems>();
     }

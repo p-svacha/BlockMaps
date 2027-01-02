@@ -33,7 +33,9 @@ namespace CaptureTheFlag
 
         private const int MAX_PREVIEW_TURNS = 99;
         private const int MAX_NODES_TO_MOVE_AWAY = 200; // How many nodes are searched for a free one
+        private const float THROW_SPEED = 12f; // Tiles per second
         private const float THROW_ARC_HEIGHT = 0.3f; // Relative to the distance
+        private const float MIN_THROW_TIME = 0.35f; // In seconds, so that it can also be seen over short distances
 
         // Movement speed (only affects how fast it looks, not the cost)
         private const float MOVEMENT_SPEED = 2f;
@@ -175,11 +177,20 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Lets an item fly from the given position onto this character, who gets its effect when it lands. The item itself must already be gone. onEnd gets called at the end, also if the character gets stopped before.
+        /// Lets an item fly onto this character, who gets its effect when it lands. The item itself must already be gone. onEnd gets called at the end, also if the character gets stopped before.
         /// </summary>
-        public void ConsumeItem(EntityDef itemDef, int variantIndex, Vector3 startPosition, bool isGrowing, System.Action onEnd)
+        public void ConsumeItem(EntityDef itemDef, int variantIndex, ItemOrigin origin, System.Action onEnd)
         {
-            Animation = new ConsumeAnimation(this, itemDef, variantIndex, startPosition, isGrowing, onEffect: () => TriggerItemEffect(itemDef), onEnd);
+            Animation = new ItemAnimation(this, itemDef, variantIndex, World.Gaia, origin, onLanded: () => TriggerItemEffect(itemDef), onEnd);
+        }
+
+        /// <summary>
+        /// Gives an item to this character. They hold it immediately, but it is shown flying to them first. onEnd gets called at the end, also if the character gets stopped before.
+        /// </summary>
+        public void TakeItem(CtfItem item, ItemOrigin origin, System.Action onEnd)
+        {
+            Animation = new ItemAnimation(this, item.Def, item.Variant, item.Actor, origin, onLanded: () => { }, onEnd); // First, so that the item isn't drawn on the character yet
+            World.AddToInventory(item, this, updateWorld: false);
         }
 
         private void TriggerItemEffect(EntityDef itemDef)
@@ -195,7 +206,7 @@ namespace CaptureTheFlag
         {
             if (Animation == null || CurrentAction.IsPaused) return;
 
-            if (IsFastForwarded && !IsVisible) Animation.Skip(); // Nobody has to wait for what they don't see
+            if (IsFastForwarded && !Animation.IsVisibleBy(World.ActiveVisionActor)) Animation.Skip(); // Nobody has to wait for what they don't see
             Animation.Tick();
             if (Animation != null && Animation.IsDone) EndAnimation(); // Its effect can also have stopped it
         }
@@ -204,6 +215,7 @@ namespace CaptureTheFlag
         {
             CharacterAnimation animation = Animation;
             Animation = null;
+            UpdateAttachments();
             animation.End();
         }
 
@@ -339,7 +351,7 @@ namespace CaptureTheFlag
             SetVisionModeOverride(GetVisionModeFromModifiers());
             if (VisionRange != previousVisionRange || SeesInvisible != CurrentVision.SeesInvisible) UpdateVision();
 
-            SetAttachments(GetAttachmentsFromModifiers());
+            if (Animation == null) UpdateAttachments(); // Else when it ends, because an item can still be flying to the character
             VisibilityMode newVisibilityMode = GetVisibilityModeFromModifiers();
             if (newVisibilityMode == VisibilityMode.Invisible && VisibilityMode != VisibilityMode.Invisible) Match.OnTurnInvisible(this);
             SetVisibilityMode(newVisibilityMode);
@@ -350,9 +362,9 @@ namespace CaptureTheFlag
             Match.OnModifiersChanged(this);
         }
 
-        private List<Attachment> GetAttachmentsFromModifiers()
+        private void UpdateAttachments()
         {
-            return Modifiers.Where(m => m.Def.Attachment != null).Select(m => new Attachment(m.Def.Attachment, m.Def.AttachmentHasOpponentColor ? Opponent.Actor.Color : Actor.Color)).ToList();
+            SetAttachments(Modifiers.Where(m => m.Def.Attachment != null).Select(m => new Attachment(m.Def.Attachment, m.Def.AttachmentHasOpponentColor ? Opponent.Actor.Color : Actor.Color)).ToList());
         }
 
         private VisionMode? GetVisionModeFromModifiers()
@@ -384,11 +396,12 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
-        /// Puts a held item on the given node.
+        /// Puts a held item on the given node and shows it flying there.
         /// </summary>
         public void DropItem(CtfItem item, BlockmapNode node)
         {
             World.DropFromInventory(item, node, updateWorld: true);
+            ShowThrow(item, THROW_SPEED);
         }
 
         /// <summary>
@@ -401,6 +414,7 @@ namespace CaptureTheFlag
         /// </summary>
         public void ShowThrow(Entity entity, float speed, bool isGrowing = false)
         {
+            speed = Mathf.Min(speed, Vector3.Distance(HeadPosition, entity.WorldPosition) / MIN_THROW_TIME);
             entity.ShowFlight(OriginNode, HeadPosition, speed, THROW_ARC_HEIGHT, isGrowing);
         }
 
@@ -411,7 +425,7 @@ namespace CaptureTheFlag
         public override void Render(float alpha)
         {
             base.Render(alpha);
-            if (Animation != null && IsVisibleBy(World.ActiveVisionActor)) Animation.Render(CurrentAction.IsPaused ? 0f : alpha);
+            if (Animation != null && Animation.IsVisibleBy(World.ActiveVisionActor)) Animation.Render(CurrentAction.IsPaused ? 0f : alpha);
         }
 
         #endregion

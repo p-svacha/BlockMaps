@@ -44,12 +44,11 @@ namespace CaptureTheFlag
 
         public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
-            bool isHeld = target.IsInInventory;
-            Vector3 startPosition = isHeld ? character.HeadPosition : target.GetWorldCenter();
+            ItemOrigin origin = target.IsInInventory ? ItemOrigin.Held(character) : ItemOrigin.OnGround(target);
             character.World.RemoveEntity(target, updateWorld: true);
 
             if (GetEffect(target) != null) GetEffect(target).Perform(character, choice, callback);
-            else character.ConsumeItem(target.Def, target.Variant, startPosition, isGrowing: isHeld, callback);
+            else character.ConsumeItem(target.Def, target.Variant, origin, callback);
         }
     }
 }

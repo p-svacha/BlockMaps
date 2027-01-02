@@ -27,8 +27,7 @@ namespace CaptureTheFlag
         public override void Perform(CtfCharacter character, Entity target, IVisionTarget choice, System.Action callback)
         {
             character.DropItem(GetHeldItem(character, target), character.OriginNode);
-            character.World.AddToInventory(target, character, updateWorld: false);
-            callback();
+            character.TakeItem((CtfItem)target, ItemOrigin.OnGround(target), callback);
         }
     }
 }
