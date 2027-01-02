@@ -38,7 +38,7 @@ namespace WorldEditor
         {
             // Update tile overlay
             if (World.HoveredDynamicNode != null)
-                World.HoveredDynamicNode.ShowOverlay(ResourceManager.FullTileSelector, Color.white);
+                Overlay.Draw(World.HoveredDynamicNode, ResourceManager.FullTileSelector, Color.white);
         }
 
         public override void HandleLeftDrag()
@@ -48,21 +48,7 @@ namespace WorldEditor
                 if (World.HoveredDynamicNode.SurfaceDef == SelectedSurface) return;
 
                 World.SetSurface(World.HoveredDynamicNode, SelectedSurface, updateWorld: true);
-
-                // Update overlay
-                World.HoveredDynamicNode.ShowOverlay(ResourceManager.FullTileSelector, Color.white);
             }
-        }
-
-        public override void OnHoveredNodeChanged(BlockmapNode oldNode, BlockmapNode newNode)
-        {
-            // Hide previous node overlay
-            if (oldNode != null) oldNode.ShowOverlay(false);
-        }
-        public override void OnDeselect()
-        {
-            // Hide node overlay
-            if (World.HoveredNode != null) World.HoveredNode.ShowOverlay(false);
         }
     }
 }

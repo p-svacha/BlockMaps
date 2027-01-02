@@ -68,6 +68,8 @@ namespace CaptureTheFlag
         private AbilityTargeting Targeting; // Only set while the player is choosing something for an ability
         public Action_UseAbility TargetingAction => Targeting?.Action;
         private HashSet<BlockmapNode> HighlightedNodes = new();
+        private Color HighlightColor;
+        private NodeOverlay HighlightOverlay = new();
 
         // Path preview
         private const int PATH_SEARCH_NODES_PER_FRAME = 500;
@@ -979,6 +981,7 @@ namespace CaptureTheFlag
                 UpdateVisionPreview();
                 SightLines.Show(GetSightsOf(FocusedCharacter));
             }
+            HighlightOverlay.Draw(HighlightedNodes, ReachableTileOverlay, HighlightColor);
 
             switch(State)
             {
@@ -1270,31 +1273,16 @@ namespace CaptureTheFlag
             UnhighlightNodes();
             if (!SelectedCharacter.IsInAction)
             {
-                HighlightNodes(SelectedCharacter.PossibleMoves.Select(x => x.Key).ToHashSet(), MultiOverlayColor.Green);
+                HighlightNodes(SelectedCharacter.PossibleMoves.Select(x => x.Key).ToHashSet(), Color.green);
             }
         }
 
-        private void HighlightNodes(HashSet<BlockmapNode> nodes, MultiOverlayColor color)
+        private void HighlightNodes(HashSet<BlockmapNode> nodes, Color color)
         {
             HighlightedNodes = nodes;
-            HashSet<BlockmapNode> addedNodes = new HashSet<BlockmapNode>();
-            foreach (BlockmapNode node in HighlightedNodes)
-            {
-                node.ShowMultiOverlay(ReachableTileOverlay, color);
-                if (node is DynamicNode surfaceNode && surfaceNode.WaterNode != null) // Also highlight waternodes on top of surface nodes
-                {
-                    surfaceNode.WaterNode.ShowMultiOverlay(ReachableTileOverlay, color);
-                    addedNodes.Add(surfaceNode.WaterNode);
-                }
-            }
-
-            foreach (BlockmapNode node in addedNodes) HighlightedNodes.Add(node);
+            HighlightColor = color;
         }
-        private void UnhighlightNodes()
-        {
-            foreach (BlockmapNode node in HighlightedNodes) node.HideMultiOverlay();
-            HighlightedNodes.Clear();
-        }
+        private void UnhighlightNodes() => HighlightedNodes.Clear();
 
         /// <summary>
         /// Performs an ability of the local player. If something in the world needs to be chosen for it, the player has to do that first.
@@ -1324,7 +1312,7 @@ namespace CaptureTheFlag
             HoveredPath = null;
             PathPreview.gameObject.SetActive(false);
             UnhighlightNodes();
-            HighlightNodes(Targeting.Choices.OfType<BlockmapNode>().ToHashSet(), MultiOverlayColor.Yellow);
+            HighlightNodes(Targeting.Choices.OfType<BlockmapNode>().ToHashSet(), Color.yellow);
 
             // Without a position of the character, the nodes can be anywhere, so show the closest one
             if (!action.Character.IsInWorld) World.Camera.PanTo(0.5f, Targeting.Choices.OfType<BlockmapNode>().Select(n => n.MeshCenterWorldPosition).OrderBy(p => Vector3.Distance(p, World.Camera.CurrentPosition)).First());

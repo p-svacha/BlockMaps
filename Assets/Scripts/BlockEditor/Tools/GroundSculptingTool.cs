@@ -39,14 +39,13 @@ namespace WorldEditor
                     else if (canIncrease || canDecrease) c = Color.yellow;
                     else c = Color.red;
 
-                    World.HoveredGroundNode.ShowOverlay(overlayTexture, c);
+                    Overlay.Draw(World.HoveredGroundNode, overlayTexture, c);
                 }
 
                 else // Multitile height change
                 {
-                    Texture2D overlayTexture = ResourceManager.FullTileSelector;
-                    Color c = Color.white;
-                    World.HoveredGroundNode.ShowOverlay(overlayTexture, c, AreaSize);
+                    Vector2Int coordinates = World.HoveredGroundNode.WorldCoordinates;
+                    Overlay.Draw(World.GetGroundNodes(coordinates, AreaSize, AreaSize), ResourceManager.FullTileSelector, Color.white, area: new Rect(coordinates.x, coordinates.y, AreaSize, AreaSize));
                 }
                 
             }
@@ -127,22 +126,6 @@ namespace WorldEditor
                     }
                 }
             }
-        }
-
-        public override void OnHoveredGroundNodeChanged(DynamicNode oldNode, DynamicNode newNode)
-        {
-            // Hide overlay from all chunks around previously hovered node
-            if(oldNode != null)
-                foreach (Chunk chunk in World.GetChunks(oldNode.Chunk.Coordinates, 2, 2)) 
-                    chunk.GroundMesh.ShowOverlay(false);
-        }
-
-        public override void OnDeselect()
-        {
-            // Hide overlay from all chunks around previously hovered node
-            if (World.HoveredGroundNode != null)
-                foreach (Chunk chunk in World.GetChunks(World.HoveredGroundNode.Chunk.Coordinates, 2, 2))
-                    chunk.GroundMesh.ShowOverlay(false);
         }
     }
 }

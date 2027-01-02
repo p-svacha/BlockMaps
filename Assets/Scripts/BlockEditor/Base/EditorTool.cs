@@ -16,11 +16,17 @@ namespace WorldEditor
         protected const string IconBasePath = "BlockEditor/ToolIcons/";
 
         /// <summary>
+        /// Shows the node or area that would be changed. Each tool draws it every frame in UpdateTool().
+        /// </summary>
+        protected NodeOverlay Overlay { get; private set; }
+
+        /// <summary>
         /// Gets called once when the editor is stared up
         /// </summary>
         public virtual void Init(BlockEditor editor)
         {
             Editor = editor;
+            Overlay = new NodeOverlay();
         }
 
         /// <summary>

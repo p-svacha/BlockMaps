@@ -14,7 +14,7 @@ Shader "Custom/NodeMaterialShaderSimple"
 
         _TriplanarBlendSharpness("Blend Sharpness", Range(0.1, 8)) = 1
 
-        // Overlays
+        // Fog of war
         _FogOfWarColor("Fog of war Color", Color) = (0,0,0,0.5)
 
         _GridTex("Grid Texture", 2D) = "none" {}
@@ -42,7 +42,6 @@ Shader "Custom/NodeMaterialShaderSimple"
         struct Input
         {
             float2 uv_MainTex;
-            float2 uv2_TileOverlayTex;
             float2 uv2_GridTex;
             float3 worldPos;
             float3 worldNormal;

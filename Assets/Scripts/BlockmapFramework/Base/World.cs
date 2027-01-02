@@ -185,6 +185,11 @@ namespace BlockmapFramework
         private float HoverEdgeSensitivity = 0.3f; // sensitivity for NodeHoverMode
 
         /// <summary>
+        /// Increases each time some nodes are drawn again. Everything that is made from their surfaces is outdated then.
+        /// </summary>
+        public int NodeVersion { get; private set; }
+
+        /// <summary>
         /// All entities and walls that are highlighted right now. Purely visual.
         /// </summary>
         private Dictionary<IVisionTarget, HighlightType> HighlightedObjects = new();
@@ -393,7 +398,11 @@ namespace BlockmapFramework
             UpdateHoveredObjects();
 
             // Entities
-            foreach (Entity e in Entities.Values) e.Render(alpha);
+            foreach (Entity e in Entities.Values)
+            {
+                e.Render(alpha);
+                e.DrawSelectionIndicator();
+            }
             foreach (Entity e in RemovedEntities) e.Render(alpha);
 
             // Highlight (after the entities, because it has to be at the same position)
@@ -1982,6 +1991,7 @@ namespace BlockmapFramework
         public void RedrawChunk(Chunk chunk)
         {
             pm_RedrawChunk.Begin();
+            NodeVersion++;
             chunk.DrawMeshes();
             chunk.SetVisibility(ActiveVisionActor);
             chunk.ShowGrid(DisplaySettings.IsShowingGrid);

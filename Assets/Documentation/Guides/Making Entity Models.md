@@ -1,4 +1,4 @@
-How to make a new [[Entity]] model. Use `log_2x1_blend.blend` as reference.
+How to make a new [[Entity]] model. Use `crate01.blend` as reference.
 
 ## In Blender
 - 1 Blender unit = 1 [[Node]] in Unity

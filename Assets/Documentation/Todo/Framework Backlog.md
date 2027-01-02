@@ -48,11 +48,11 @@
 
 ## Entity nodes
 - So that entities are not always just blocking: crates, containers, logs and cars to walk on
+- Decided: models have to match their nodes (no detection), only whole altitudes, falling does no damage, cars get a sloped node on the windshield
+- Steps: foundation with the crate, then memory + falling + stacking, then CTF maps, then hollow entities (containers, arches, bridges), then elevators and moving platforms
 - Most of them need climbable sides too: done with `ClimbProperties`, see [[Climbing]]
-- Order: things that stand still, then elevators and platforms that stop at fixed places, then things that move freely
 - [[Actor Memory]]: who remembers the entity also remembers its nodes. Transitions to removed nodes have to stay until the actor notices it
 - If the entity gets removed or moved, characters and items on top fall onto the node below
-- Nodes only have whole altitude steps, so things in between (car roofs, logs) need a small offset for how high characters stand
 - make it possible to define invisible EntityNodes per entity
 	- `List<EntityNodeData>`, where key is the local cell and value is the node altitudes
 	- Can be defined up to 1 higher than entity height (like a crate has height 2, but a node could be defined at (0/2/0) with altitude (0,0,0,0) to make it walkable on top)

@@ -206,9 +206,9 @@ namespace BlockmapFramework
         public List<Collider> VisionColliders { get; private set; } = new();
 
         /// <summary>
-        /// Object that gets activated when this entity is selected. Created the first time it is needed.
+        /// The circle on the ground around this entity while it is selected, else null.
         /// </summary>
-        private SelectionIndicator SelectionIndicator;
+        private NodeOverlay SelectionIndicator;
 
         /// <summary>
         /// How transparent invisible moving entities are drawn for those who can see them.
@@ -465,6 +465,7 @@ namespace BlockmapFramework
         public void DestroyGameObject()
         {
             GameObject.Destroy(Wrapper);
+            ShowSelectionIndicator(false);
         }
 
         #endregion
@@ -542,6 +543,17 @@ namespace BlockmapFramework
         public virtual void Render(float alpha)
         {
             if (Flight != null) UpdateMeshObjectTransform();
+        }
+
+        /// <summary>
+        /// Draws the circle around this entity if it is selected. Only on nodes that it stands on or can directly walk to.
+        /// </summary>
+        public void DrawSelectionIndicator()
+        {
+            if (SelectionIndicator == null || !IsInWorld || !MeshRenderer.enabled) return;
+
+            Vector3 position = MeshObject.transform.position;
+            SelectionIndicator.Draw(OccupiedNodes.Concat(OccupiedNodes.SelectMany(n => n.WalkTransitions.Values).Select(t => t.To)), ResourceManager.SelectionCircle, Color.white, area: new Rect(position.x - 0.5f, position.z - 0.5f, 1f, 1f));
         }
 
         /// <summary>
@@ -1286,16 +1298,12 @@ namespace BlockmapFramework
         /// </summary>
         public void ShowSelectionIndicator(bool value)
         {
-            if (SelectionIndicator == null)
+            if (value) SelectionIndicator ??= new NodeOverlay(isOnTop: true);
+            else
             {
-                if (!value) return;
-
-                GameObject indicatorObject = new GameObject("selectionIndicator");
-                indicatorObject.transform.SetParent(Wrapper.transform);
-                SelectionIndicator = indicatorObject.AddComponent<SelectionIndicator>();
-                SelectionIndicator.Init(this);
+                SelectionIndicator?.Clear();
+                SelectionIndicator = null;
             }
-            SelectionIndicator.gameObject.SetActive(value);
         }
 
         /// <summary>

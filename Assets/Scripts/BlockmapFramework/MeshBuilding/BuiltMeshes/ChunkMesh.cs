@@ -19,7 +19,6 @@ namespace BlockmapFramework
         private MaterialPropertyBlock MaterialPropertyBlock;
 
         public MeshRenderer Renderer { get; private set; }
-        private float[] MultiOverlayColorIndices;
         private float[] TileVisibility;
 
         protected void OnInit(Chunk chunk)
@@ -29,8 +28,6 @@ namespace BlockmapFramework
             transform.SetParent(chunk.ChunkObject.transform);
             transform.localPosition = Vector3.zero;
 
-            MultiOverlayColorIndices = new float[256];
-            for (int i = 0; i < MultiOverlayColorIndices.Length; i++) MultiOverlayColorIndices[i] = -1;
             TileVisibility = new float[(chunk.Size + 2) * (chunk.Size + 2)];
         }
 
@@ -107,12 +104,6 @@ namespace BlockmapFramework
             Renderer.SetPropertyBlock(MaterialPropertyBlock);
         }
 
-        public void ShowOverlay(bool show)
-        {
-            Renderer.GetPropertyBlock(MaterialPropertyBlock);
-            MaterialPropertyBlock.SetFloat("_ShowTileOverlay", show ? 1 : 0);
-            Renderer.SetPropertyBlock(MaterialPropertyBlock);
-        }
         public void ShowZoneBorders(float[] zoneBorderArray, float[] zoneBorderColors)
         {
             Renderer.GetPropertyBlock(MaterialPropertyBlock);
@@ -121,72 +112,18 @@ namespace BlockmapFramework
             Renderer.SetPropertyBlock(MaterialPropertyBlock);
         }
 
-        public void ShowOverlay(Vector2Int localCoordinates, Texture2D texture, Color color, int size)
-        {
-            ShowOverlay(true);
-
-            Renderer.GetPropertyBlock(MaterialPropertyBlock);
-
-            MaterialPropertyBlock.SetTexture("_TileOverlayTex", texture);
-            MaterialPropertyBlock.SetFloat("_TileOverlayX", localCoordinates.x);
-            MaterialPropertyBlock.SetFloat("_TileOverlayY", localCoordinates.y);
-            MaterialPropertyBlock.SetFloat("_TileOverlaySize", size);
-            MaterialPropertyBlock.SetColor("_TileOverlayColor", color);
-
-            Renderer.SetPropertyBlock(MaterialPropertyBlock);
-        }
-
-        public void SetMultiOverlayTexture(Texture2D texture)
-        {
-            Renderer.GetPropertyBlock(MaterialPropertyBlock);
-            MaterialPropertyBlock.SetTexture("_MultiOverlayTex", texture);
-            Renderer.SetPropertyBlock(MaterialPropertyBlock);
-        }
-
-        public void ShowMultiOverlayOnNode(Vector2Int localCoordinates, MultiOverlayColor color)
-        {
-            int index = localCoordinates.x * 16 + localCoordinates.y;
-            MultiOverlayColorIndices[index] = (int)color;
-
-            Renderer.GetPropertyBlock(MaterialPropertyBlock);
-            MaterialPropertyBlock.SetFloatArray("_MultiOverlayColorIndices", MultiOverlayColorIndices);
-            Renderer.SetPropertyBlock(MaterialPropertyBlock);
-        }
-        public void HideMultiOverlayOnNode(Vector2Int localCoordinates)
-        {
-            MultiOverlayColorIndices[localCoordinates.x * 16 + localCoordinates.y] = -1;
-
-            Renderer.GetPropertyBlock(MaterialPropertyBlock);
-            MaterialPropertyBlock.SetFloatArray("_MultiOverlayColorIndices", MultiOverlayColorIndices);
-            Renderer.SetPropertyBlock(MaterialPropertyBlock);
-        }
-
         /// <summary>
-        /// Passes all static (and initial) data from the chunk to all shaders of this mesh.
+        /// Passes all static data from the chunk to all shaders of this mesh.
         /// </summary>
         public void SetChunkShaderValues()
         {
-            List<Color> multiOverlayColors = new List<Color>() { Color.white, Color.green, Color.yellow }; // Needs to match enum MultiOverlayColor
-
             Renderer.GetPropertyBlock(MaterialPropertyBlock);
 
-            // Static values
             MaterialPropertyBlock.SetFloat("_ChunkSize", Chunk.Size);
             MaterialPropertyBlock.SetFloat("_ChunkCoordinatesX", Chunk.Coordinates.x);
             MaterialPropertyBlock.SetFloat("_ChunkCoordinatesY", Chunk.Coordinates.y);
-            MaterialPropertyBlock.SetVectorArray("_MultiOverlayColors", multiOverlayColors.Select(x => HelperFunctions.ColorToVec4(x)).ToArray()); 
-
-            // Initial values
-            MaterialPropertyBlock.SetFloatArray("_MultiOverlayColorIndices", MultiOverlayColorIndices);
 
             Renderer.SetPropertyBlock(MaterialPropertyBlock);
         }
-    }
-
-    public enum MultiOverlayColor
-    {
-        White = 0,
-        Green = 1,
-        Yellow = 2
     }
 }

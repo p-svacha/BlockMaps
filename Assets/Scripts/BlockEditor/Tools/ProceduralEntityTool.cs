@@ -122,7 +122,6 @@ namespace WorldEditor
         public override void OnDeselect()
         {
             BuildPreview.Clear();
-            if (World.HoveredNode != null) World.HoveredNode.ShowOverlay(false);
             Tooltip.Instance.gameObject.SetActive(false);
         }
     }

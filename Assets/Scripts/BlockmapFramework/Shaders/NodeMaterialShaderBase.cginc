@@ -49,25 +49,12 @@ sampler2D _AOMap;
 // Player colors
 fixed4 _PlayerColors[8];
 
-// Overlays
+// Fog of war
 fixed4 _FogOfWarColor;
 
 sampler2D _GridTex;
 fixed4 _GridColor;
 float _ShowGrid;
-
-// Overlay texture over a single area
-float _ShowTileOverlay;
-sampler2D _TileOverlayTex;
-fixed4 _TileOverlayColor;
-float _TileOverlayX;
-float _TileOverlayY;
-float _TileOverlaySize;
-
-// Overlay texture over multiple tiles repeated. One tile is exactly 1x1 world units, so the world position is used as uv (texture needs wrap mode repeat).
-float _MultiOverlayColorIndices[256]; // index of which color of _MultiOverlayColors should be shown (-1 = overlay not drawn)
-sampler2D _MultiOverlayTex;
-fixed4 _MultiOverlayColors[8]; // color for the multi-overlay on each tile
 
 // Zone borders
 // Each list element represents one node and the value represents the sides on which the border should be drawn. (0/1 for each side N/E/S/W)
@@ -235,48 +222,6 @@ void NodeMaterialSurf(Input IN, inout SurfaceOutputStandard o) {
         c.rgb *= _TextureTint.rgb;
     }
 
-
-    // ######################################################################### OVERLAYS #########################################################################
-
-
-    // Single overlay texture that stretches across multiple tiles
-    if (_ShowTileOverlay == 1 && isFacingUpwards == 1)
-    {
-        // Get adjusted wolld position, clamping it within the chunk coordinates
-        float adjustedWorldPosX = IN.worldPos.x;
-        if (adjustedWorldPosX > (_ChunkCoordinatesX + 1) * _ChunkSize) adjustedWorldPosX = _ChunkCoordinatesX * _ChunkSize;
-        if (adjustedWorldPosX < _ChunkCoordinatesX * _ChunkSize) adjustedWorldPosX = _ChunkCoordinatesX * _ChunkSize;
-
-        float adjustedWorldPosY = IN.worldPos.z;
-        if (adjustedWorldPosY > (_ChunkCoordinatesY + 1) * _ChunkSize) adjustedWorldPosY = _ChunkCoordinatesY * _ChunkSize;
-        if (adjustedWorldPosY < _ChunkCoordinatesY * _ChunkSize) adjustedWorldPosY = _ChunkCoordinatesY * _ChunkSize;
-
-        // Calculate exact local coordinate on the chunk that we're on
-        float exactLocalCoordinatesX = adjustedWorldPosX - _ChunkCoordinatesX * _ChunkSize;
-        float exactLocalCoordinatesY = adjustedWorldPosY - _ChunkCoordinatesY * _ChunkSize;
-
-        // If we are within the area that the overlay should be drawn, draw it
-        if (exactLocalCoordinatesX >= _TileOverlayX &&
-            exactLocalCoordinatesX < _TileOverlayX + _TileOverlaySize &&
-            exactLocalCoordinatesY >= _TileOverlayY &&
-            exactLocalCoordinatesY < _TileOverlayY + _TileOverlaySize)
-        {
-            float uvX = (exactLocalCoordinatesX - _TileOverlayX) / _TileOverlaySize;
-            float uvY = (exactLocalCoordinatesY - _TileOverlayY) / _TileOverlaySize;
-            float2 uv = float2(uvX, uvY);
-
-            fixed4 tileOverlayColor = tex2D(_TileOverlayTex, uv) * _TileOverlayColor;
-            c = (tileOverlayColor.a * tileOverlayColor) + ((1 - tileOverlayColor.a) * c); // Add overlay to current color based on overlay alpha
-        }
-    }
-
-    // Overlay texture that gets repeated over multuple tiles
-    float colorIndex = _MultiOverlayColorIndices[tileIndex];
-    if (colorIndex != -1 && isFacingUpwards == 1)
-    {
-        fixed4 overlayColor = tex2D(_MultiOverlayTex, IN.worldPos.xz) * _MultiOverlayColors[colorIndex];
-        c = lerp(c, overlayColor, overlayColor.a);
-    }
 
     // ######################################################################### ZONE BORDER #########################################################################
     if (isFacingUpwards == 1)

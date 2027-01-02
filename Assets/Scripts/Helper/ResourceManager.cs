@@ -99,4 +99,5 @@ public static class ResourceManager
         return null;
     }
     public static Texture2D FullTileSelector => GetTileSelector(Direction.None);
+    public static Texture2D SelectionCircle => LoadTexture(TileOverlaysPath + "selection_trans");
 }

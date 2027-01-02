@@ -1,12 +1,13 @@
-// Draws a texture from above around a center on all surfaces facing up. Everything else is transparent.
-Shader "Custom/SelectionIndicatorShader"
+// Draws a texture from above on all surfaces facing up, either repeated on every node or once over an area. Everything else is transparent.
+Shader "Custom/NodeOverlayShader"
 {
     Properties
     {
+        // All set by NodeOverlay.cs
         _MainTex("Texture", 2D) = "white" {}
-        _Radius("Radius", Float) = 0.5
-        _MaxHeightDifference("Max height difference to center", Float) = 1.2
-        // _Center is set by SelectionIndicator.cs
+        _Color("Color", Color) = (1, 1, 1, 1)
+        _Area("Area (x, z, size x, size z)", Vector) = (0, 0, 1, 1)
+        [Toggle] _IsRepeated("Is texture repeated", Float) = 1
     }
 
     SubShader
@@ -25,14 +26,14 @@ Shader "Custom/SelectionIndicatorShader"
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
-            float _Radius;
-            float _MaxHeightDifference;
-            float4 _Center;
+            fixed4 _Color;
+            float4 _Area;
+            float _IsRepeated;
 
             struct v2f
             {
                 float4 pos : SV_POSITION;
-                float3 relativePos : TEXCOORD0;
+                float2 uv : TEXCOORD0;
                 float3 normal : TEXCOORD1;
             };
 
@@ -40,7 +41,7 @@ Shader "Custom/SelectionIndicatorShader"
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(vertex);
-                o.relativePos = mul(unity_ObjectToWorld, vertex).xyz - _Center.xyz;
+                o.uv = (mul(unity_ObjectToWorld, vertex).xz - _Area.xy) / _Area.zw;
                 o.normal = UnityObjectToWorldNormal(normal);
                 return o;
             }
@@ -48,10 +49,9 @@ Shader "Custom/SelectionIndicatorShader"
             fixed4 frag(v2f i) : SV_Target
             {
                 clip(i.normal.y - 0.01);
-                clip(_MaxHeightDifference - abs(i.relativePos.y));
-                clip(_Radius - max(abs(i.relativePos.x), abs(i.relativePos.z)));
+                if (_IsRepeated == 0) clip(0.5 - max(abs(i.uv.x - 0.5), abs(i.uv.y - 0.5)));
 
-                return tex2D(_MainTex, i.relativePos.xz / (2 * _Radius) + 0.5);
+                return tex2D(_MainTex, i.uv) * _Color;
             }
             ENDCG
         }

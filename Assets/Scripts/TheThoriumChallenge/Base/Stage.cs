@@ -23,9 +23,10 @@ namespace TheThoriumChallenge
         public Creature HoveredCreature { get; private set; }
         private Ability ActiveTargetChoosingAbility;
         private HashSet<BlockmapNode> PossibleTargetNodes;
-        private HashSet<BlockmapNode> HighlightedNodes = new();
         private HashSet<BlockmapNode> CurrentImpactNodes;
         private BlockmapNode HoveredTargetNode;
+        private NodeOverlay TargetOverlay = new();
+        private NodeOverlay ImpactOverlay = new();
 
         public Stage(Game game, World world, Vector2Int entryPoint, Dictionary<Vector2Int, Biome> exitPoints)
         {
@@ -128,7 +129,6 @@ namespace TheThoriumChallenge
             HoveredTargetNode = null;
             PossibleTargetNodes = null;
             ActiveTargetChoosingAbility = null;
-            UpdateHighlightedNodes();
 
             action.StartPerform();
         }
@@ -148,6 +148,15 @@ namespace TheThoriumChallenge
         }
 
         #endregion
+
+        /// <summary>
+        /// Gets called every frame.
+        /// </summary>
+        public void Render(float alpha)
+        {
+            World.Render(alpha);
+            DrawHighlightedNodes();
+        }
 
         #region Player Inputs
 
@@ -244,7 +253,6 @@ namespace TheThoriumChallenge
             HoveredTargetNode = null;
 
             GameUI.Instance.ActionSelection.SetSelectedAbility(ability);
-            UpdateHighlightedNodes();
         }
 
         public void LeaveChooseTargetMode()
@@ -254,7 +262,6 @@ namespace TheThoriumChallenge
             HoveredTargetNode = null;
 
             GameUI.Instance.ActionSelection.UnsetSelectedAbility();
-            UpdateHighlightedNodes();
         }
 
         public void SetHoveredTargetNode(BlockmapNode target)
@@ -272,44 +279,22 @@ namespace TheThoriumChallenge
                 CurrentImpactNodes = ActiveTargetChoosingAbility.GetImpactedNodes(target);
                 GameUI.Instance.ActionSelection.SetHighlightedTarget(target);
             }
-            
-            UpdateHighlightedNodes();
         }
 
-        private void UpdateHighlightedNodes()
+        /// <summary>
+        /// Draws which nodes can be chosen and which ones would be affected.
+        /// </summary>
+        private void DrawHighlightedNodes()
         {
-            UnhighlightNodes();
-
-            if (PossibleTargetNodes != null) HighlightPossibleTargetNodes();
+            List<BlockmapNode> impactNodes = new List<BlockmapNode>();
             if (HoveredTargetNode != null)
             {
-                HighlightSelectedTargetNode();
-                HighlightImpactNodes();
-            }
-        }
-        private void HighlightPossibleTargetNodes() => HighlightNodes(PossibleTargetNodes, MultiOverlayColor.Green);
-        private void HighlightSelectedTargetNode() => HighlightNodes(new HashSet<BlockmapNode>() { HoveredTargetNode }, MultiOverlayColor.Yellow);
-        private void HighlightImpactNodes() => HighlightNodes(CurrentImpactNodes, MultiOverlayColor.Yellow);
-        private void HighlightNodes(HashSet<BlockmapNode> nodesToHighlight, MultiOverlayColor color)
-        {
-            HashSet<BlockmapNode> addedNodes = new HashSet<BlockmapNode>();
-            foreach (BlockmapNode node in nodesToHighlight)
-            {
-                addedNodes.Add(node);
-                node.ShowMultiOverlay(Game.TileOverlay, color);
-                if (node is DynamicNode surfaceNode && surfaceNode.WaterNode != null) // Also highlight waternodes on top of surface nodes
-                {
-                    surfaceNode.WaterNode.ShowMultiOverlay(Game.TileOverlay, color);
-                    addedNodes.Add(surfaceNode.WaterNode);
-                }
+                impactNodes.Add(HoveredTargetNode);
+                impactNodes.AddRange(CurrentImpactNodes);
             }
 
-            foreach (BlockmapNode node in addedNodes) HighlightedNodes.Add(node);
-        }
-        private void UnhighlightNodes()
-        {
-            foreach (BlockmapNode node in HighlightedNodes) node.HideMultiOverlay();
-            HighlightedNodes.Clear();
+            if (PossibleTargetNodes != null) TargetOverlay.Draw(PossibleTargetNodes.Except(impactNodes), Game.TileOverlay, Color.green);
+            ImpactOverlay.Draw(impactNodes, Game.TileOverlay, Color.yellow);
         }
 
         #endregion

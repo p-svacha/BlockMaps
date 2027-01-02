@@ -464,52 +464,6 @@ namespace BlockmapFramework
             if (SurfaceDef.RenderProperties.Type == SurfaceRenderType.CustomMeshGeneration) SurfaceDef.RenderProperties.CustomRenderFunction(this, meshBuilder);
         }
 
-        /// <summary>
-        /// Shows or hides the currently set tile overlay.
-        /// </summary>
-        public void ShowOverlay(bool show)
-        {
-            if (Mesh == null) return; // Mesh has been destroyed because this node was the last one on its layer
-            Mesh.ShowOverlay(show);
-        }
-
-        /// <summary>
-        /// Shows the given texture as the tile overlay.
-        /// <br/> Areas bigger than 1 only work for ground nodes.
-        /// </summary>
-        public void ShowOverlay(Texture2D texture, Color color, int size = 1)
-        {
-            Mesh.ShowOverlay(LocalCoordinates, texture, color, size);
-
-            if (size > 1)
-            {
-                // Get chunks for each corner of the overlay area
-                Chunk chunk_NW = World.GetChunk(WorldCoordinates.x, WorldCoordinates.y + size - 1);
-                Chunk chunk_NE = World.GetChunk(WorldCoordinates.x + size - 1, WorldCoordinates.y + size - 1);
-                Chunk chunk_SE = World.GetChunk(WorldCoordinates.x + size - 1, WorldCoordinates.y);
-
-                if (chunk_NE != null && chunk_NE != Chunk)
-                    chunk_NE.GroundMesh.ShowOverlay(new Vector2Int(LocalCoordinates.x - Chunk.Size, LocalCoordinates.y - Chunk.Size), texture, color, size);
-
-                if (chunk_NW != null && chunk_NW != Chunk)
-                    chunk_NW.GroundMesh.ShowOverlay(new Vector2Int(LocalCoordinates.x, LocalCoordinates.y - Chunk.Size), texture, color, size);
-
-                if(chunk_SE != null && chunk_SE != Chunk)
-                    chunk_SE.GroundMesh.ShowOverlay(new Vector2Int(LocalCoordinates.x - Chunk.Size, LocalCoordinates.y), texture, color, size);
-            }
-        }
-
-        public void ShowMultiOverlay(Texture2D texture, MultiOverlayColor color)
-        {
-            Mesh.SetMultiOverlayTexture(texture);
-            Mesh.ShowMultiOverlayOnNode(LocalCoordinates, color);
-        }
-        public void HideMultiOverlay()
-        {
-            Mesh.HideMultiOverlayOnNode(LocalCoordinates);
-        }
-
-
         public void SetMesh(ChunkMesh mesh)
         {
             Mesh = mesh;

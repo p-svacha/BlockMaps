@@ -134,21 +134,6 @@ namespace BlockmapFramework
 
                 new EntityDef()
                 {
-                    DefName = "Log_01_Small",
-                    Label = "small log",
-                    Description = "A small log.",
-                    UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "log_2x1/log_2x1_fbx"),
-                    Dimensions = new Vector3Int(2, 1, 1),
-                    MaxGroundAltitudeDifference = 0,
-                    RenderProperties = new EntityRenderProperties()
-                    {
-                        RenderType = EntityRenderType.StandaloneModel,
-                        Model = Resources.Load<GameObject>(EntityModelPath + "log_2x1/log_2x1_fbx"),
-                    },
-                },
-
-                new EntityDef()
-                {
                     DefName = "Crate",
                     Label = "crate",
                     Description = "A crate.",
@@ -227,7 +212,5 @@ namespace BlockmapFramework
         public static EntityDef Saguaro_01_Small;
         public static EntityDef Saguaro_01_Medium;
         public static EntityDef Saguaro_01_Big;
-
-        public static EntityDef Log_01_Small;
     }
 }

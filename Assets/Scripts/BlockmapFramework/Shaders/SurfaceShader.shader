@@ -9,19 +9,13 @@ Shader "Custom/SurfaceShader"
         // Terrain texture
         _TerrainTextures("Terrain Textures", 2DArray) = "" { }
 
-        // Overlays
+        // Fog of war
         _FogOfWarColor("Fog of war Color", Color) = (0,0,0,0.5)
 
         _GridTex("Grid Texture", 2D) = "none" {}
         [Toggle] _ShowGrid("Show Grid", Float) = 1
         _GridColor("Grid Color", Color) = (0,0,0,1)
 
-        [Toggle] _ShowTileOverlay("Show Tile Overlay", Float) = 0
-        _TileOverlayTex("Overlay Texture", 2D) = "none" {}
-        _TileOverlayColor("Overlay Color", Color) = (0,0,0,0)
-        _TileOverlayX("Overlay X Coord", Float) = 0
-        _TileOverlayY("Overlay Y Coord", Float) = 0
-        _TileOverlaySize("Overlay Size", Float) = 1
 
         _ZoneBorderWidth("Zone Border Width", Float) = 0.1
 
@@ -65,25 +59,12 @@ Shader "Custom/SurfaceShader"
         UNITY_DECLARE_TEX2DARRAY(_TerrainTextures);
         float _TerrainTextureScale[256];
 
-        // Overlays
+        // Fog of war
         fixed4 _FogOfWarColor;
 
         sampler2D _GridTex;
         fixed4 _GridColor;
         float _ShowGrid;
-
-        // Overlay texture over a single area
-        float _ShowTileOverlay;
-        sampler2D _TileOverlayTex;
-        fixed4 _TileOverlayColor;
-        float _TileOverlayX;
-        float _TileOverlayY;
-        float _TileOverlaySize;
-
-        // Overlay texture over multiple tiles repeated. One tile is exactly 1x1 world units, so the world position is used as uv (texture needs wrap mode repeat).
-        float _MultiOverlayColorIndices[256]; // index of which color of _MultiOverlayColors should be shown (-1 = overlay not drawn)
-        sampler2D _MultiOverlayTex;
-        fixed4 _MultiOverlayColors[4]; // color for the multi-overlay on each tile
 
         // Material attributes
         half _Glossiness;
@@ -113,7 +94,6 @@ Shader "Custom/SurfaceShader"
         struct Input
         {
             float2 uv_TerrainTextures;
-            float2 uv2_TileOverlayTex;
             float2 uv2_GridTex;
             float3 worldPos;
         };
@@ -409,47 +389,6 @@ Shader "Custom/SurfaceShader"
                 c = baseColor;
             }
 
-            // ######################################################################### OVERLAYS #########################################################################
-
-            // Single overlay texture that stretches across multiple tiles
-            if (_ShowTileOverlay == 1)
-            {
-                // Get adjusted wolld position, clamping it within the chunk coordinates
-                float adjustedWorldPosX = IN.worldPos.x;
-                if (adjustedWorldPosX > (_ChunkCoordinatesX + 1) * _ChunkSize) adjustedWorldPosX = (_ChunkCoordinatesX + 1) * _ChunkSize - 0.001;
-                if (adjustedWorldPosX < _ChunkCoordinatesX * _ChunkSize) adjustedWorldPosX = _ChunkCoordinatesX * _ChunkSize;
-
-                float adjustedWorldPosY = IN.worldPos.z;
-                if (adjustedWorldPosY > (_ChunkCoordinatesY + 1) * _ChunkSize) adjustedWorldPosY = (_ChunkCoordinatesY + 1) * _ChunkSize - 0.001;
-                if (adjustedWorldPosY < _ChunkCoordinatesY * _ChunkSize) adjustedWorldPosY = _ChunkCoordinatesY * _ChunkSize;
-
-                // Calculate exact local coordinate on the chunk that we're on
-                float exactLocalCoordinatesX = adjustedWorldPosX - _ChunkCoordinatesX * _ChunkSize;
-                float exactLocalCoordinatesY = adjustedWorldPosY - _ChunkCoordinatesY * _ChunkSize;
-
-                // If we are within the area that the overlay should be drawn, draw it
-                if (exactLocalCoordinatesX >= _TileOverlayX &&
-                    exactLocalCoordinatesX < _TileOverlayX + _TileOverlaySize &&
-                    exactLocalCoordinatesY >= _TileOverlayY &&
-                    exactLocalCoordinatesY < _TileOverlayY + _TileOverlaySize)
-                {
-                    float uvX = (exactLocalCoordinatesX - _TileOverlayX) / _TileOverlaySize;
-                    float uvY = (exactLocalCoordinatesY - _TileOverlayY) / _TileOverlaySize;
-                    float2 uv = float2(uvX, uvY);
-
-                    fixed4 tileOverlayColor = tex2D(_TileOverlayTex, uv) * _TileOverlayColor;
-                    c = (tileOverlayColor.a * tileOverlayColor) + ((1 - tileOverlayColor.a) * c); // Add overlay to current color based on overlay alpha
-                }
-            }
-
-            // Overlay texture that gets repeated over multuple tiles
-            float colorIndex = _MultiOverlayColorIndices[tileIndex];
-            if (colorIndex != -1)
-            {
-                fixed4 overlayColor = tex2D(_MultiOverlayTex, IN.worldPos.xz) * _MultiOverlayColors[colorIndex];
-                c = lerp(c, overlayColor, overlayColor.a);
-            }
-            
             // ######################################################################### ZONE BORDER #########################################################################
             uint zoneValue = _ZoneBorders[tileIndex];
             uint borderWest = zoneValue % 10;

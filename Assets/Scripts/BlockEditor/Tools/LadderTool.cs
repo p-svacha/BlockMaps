@@ -34,7 +34,7 @@ namespace WorldEditor
                 bool canBuild = possibleTargets.Count > 0;
 
                 Color c = canBuild ? Color.white : Color.red;
-                World.HoveredNode.ShowOverlay(overlayTexture, c);
+                Overlay.Draw(World.HoveredNode, overlayTexture, c);
 
                 if (canBuild)
                 {
@@ -73,16 +73,12 @@ namespace WorldEditor
 
         public override void OnHoveredNodeChanged(BlockmapNode oldNode, BlockmapNode newNode)
         {
-            if (oldNode != null) oldNode.ShowOverlay(false);
-            if (newNode != null) newNode.ShowOverlay(true);
-
             TargetIndex = 0;
         }
 
         public override void OnDeselect()
         {
             BuildPreview.Clear();
-            if (World.HoveredNode != null) World.HoveredNode.ShowOverlay(false);
         }
     }
 }

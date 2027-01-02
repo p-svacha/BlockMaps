@@ -22,7 +22,7 @@ namespace CaptureTheFlag
 
         private World World => Action.Character.World;
         private ObjectModel Preview = new();
-        private BlockmapNode MarkedNode;
+        private NodeOverlay MarkerOverlay = new(isOnTop: true);
         private bool IsShowingTooltip;
 
         public AbilityTargeting(Action_UseAbility action)
@@ -42,7 +42,7 @@ namespace CaptureTheFlag
             if (isMouseOverUi) HideTooltip();
             else UpdateHoveredChoice();
 
-            MarkNode(Preview.Parts.Count == 0 ? HoveredChoice as BlockmapNode : null);
+            if (Preview.Parts.Count == 0 && HoveredChoice is BlockmapNode node) MarkerOverlay.Draw(node, ResourceManager.FullTileSelector, Color.white); // So that it is clear what a click would choose
             foreach (IVisionTarget choice in Choices) Highlight(choice, choice == HoveredChoice ? HighlightType.Strong : HighlightType.Weak);
             Action.Choice = HoveredChoice; // Updates the cost
         }
@@ -94,18 +94,6 @@ namespace CaptureTheFlag
             }
         }
 
-        /// <summary>
-        /// Marks the given node, so that it is clear what a click would choose. Null for none.
-        /// </summary>
-        private void MarkNode(BlockmapNode node)
-        {
-            if (node == MarkedNode) return;
-
-            if (MarkedNode != null) MarkedNode.ShowOverlay(false);
-            if (node != null) node.ShowOverlay(ResourceManager.FullTileSelector, Color.white);
-            MarkedNode = node;
-        }
-
         private void UpdatePlacement(EntitySpawnProperties placement)
         {
             placement.Validate(inWorldGen: false, out _);
@@ -135,7 +123,7 @@ namespace CaptureTheFlag
         public void End()
         {
             Preview.Clear();
-            MarkNode(null);
+            MarkerOverlay.Clear();
             foreach (IVisionTarget choice in Choices) Highlight(choice, HighlightType.None);
             HideTooltip();
         }

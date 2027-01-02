@@ -25,7 +25,7 @@ namespace WorldEditor
                 else if (canIncrease || canDecrease) c = Color.yellow;
                 else c = Color.red;
 
-                World.HoveredDynamicNode.ShowOverlay(overlayTexture, c);
+                Overlay.Draw(World.HoveredDynamicNode, overlayTexture, c);
             }
         }
 
@@ -43,17 +43,6 @@ namespace WorldEditor
             {
                 World.ChangeShape(World.HoveredDynamicNode, World.NodeHoverMode9, isIncrease: false, updateWorld: true);
             }
-        }
-
-        public override void OnHoveredNodeChanged(BlockmapNode oldNode, BlockmapNode newNode)
-        {
-            // Hide previous node overlay
-            if (oldNode != null) oldNode.ShowOverlay(false);
-        }
-        public override void OnDeselect()
-        {
-            // Hide node overlay
-            if (World.HoveredNode != null) World.HoveredNode.ShowOverlay(false);
         }
     }
 }

@@ -14,7 +14,7 @@ Shader "Custom/NodeMaterialShader"
 
         _TriplanarBlendSharpness("Blend Sharpness", Range(0.1, 8)) = 1
 
-        // Overlays
+        // Fog of war
         _FogOfWarColor("Fog of war Color", Color) = (0,0,0,0.5)
 
         _GridTex("Grid Texture", 2D) = "none" {}
@@ -22,15 +22,6 @@ Shader "Custom/NodeMaterialShader"
         _GridColor("Grid Color", Color) = (0,0,0,1)
 
         _ZoneBorderWidth("Zone Border Width", Float) = 0.1
-
-        /* Should not be set in inspector
-        [Toggle] _ShowTileOverlay("Show Tile Overlay", Float) = 0
-        _TileOverlayTex("Overlay Texture", 2D) = "none" {}
-        _TileOverlayColor("Overlay Color", Color) = (0,0,0,0)
-        _TileOverlayX("Overlay X Coord", Float) = 0
-        _TileOverlayY("Overlay Y Coord", Float) = 0
-         _TileOverlaySize("Overlay Size", Float) = 1
-        */
 
         _RoughnessTex("Roughness Texture", 2D) = "white" {}
 
@@ -62,7 +53,6 @@ Shader "Custom/NodeMaterialShader"
         struct Input
         {
             float2 uv_MainTex;
-            float2 uv2_TileOverlayTex;
             float2 uv2_GridTex;
             float3 worldPos;
             float3 worldNormal;

@@ -111,7 +111,7 @@ namespace TheThoriumChallenge
 
         #region Udate Loop
 
-        protected override void Render(float alpha) => CurrentStage?.World?.Render(alpha);
+        protected override void Render(float alpha) => CurrentStage?.Render(alpha);
         
         protected override void OnFrame() { }
 

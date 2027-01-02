@@ -48,7 +48,7 @@ namespace WorldEditor
         {
             UpdateParcelSizeWithInput();
 
-            if(World.HoveredNode != null) World.HoveredNode.ShowOverlay(ResourceManager.FullTileSelector, Color.white);
+            if(World.HoveredNode != null) Overlay.Draw(World.HoveredNode, ResourceManager.FullTileSelector, Color.white);
         }
 
         private void UpdateParcelSizeWithInput()
@@ -88,8 +88,6 @@ namespace WorldEditor
 
         public override void OnHoveredNodeChanged(BlockmapNode oldNode, BlockmapNode newNode)
         {
-            if (oldNode != null) oldNode.ShowOverlay(false);
-            if (newNode != null) newNode.ShowOverlay(true);
             UpdateParcelAndPreview();
         }
 
@@ -100,7 +98,6 @@ namespace WorldEditor
 
         public override void OnDeselect()
         {
-            if (World.HoveredNode != null) World.HoveredNode.ShowOverlay(false);
             Destroy(ParcelPreview);
         }
 

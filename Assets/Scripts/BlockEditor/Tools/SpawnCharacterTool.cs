@@ -93,7 +93,7 @@ namespace WorldEditor
             if (World.HoveredNode != null)
             {
                 bool canSpawn = World.HoveredNode.IsPassable();
-                World.HoveredNode.ShowOverlay(ResourceManager.FullTileSelector, canSpawn ? Color.white : Color.red);
+                Overlay.Draw(World.HoveredNode, ResourceManager.FullTileSelector, canSpawn ? Color.white : Color.red);
             }
         }
 
@@ -120,16 +120,5 @@ namespace WorldEditor
             else World.SpawnEntity(SelectedEntity, spawnNode, Direction.N, isMirrored: false, owner, updateWorld: true);
         }
         public override IVisionTarget GetRemovableObject() => World.HoveredEntity != null && World.HoveredEntity.HasComponent<Comp_Movement>() ? World.HoveredEntity : null;
-
-        public override void OnHoveredNodeChanged(BlockmapNode oldNode, BlockmapNode newNode)
-        {
-            if (oldNode != null) oldNode.ShowOverlay(false);
-            if (newNode != null) newNode.ShowOverlay(true);
-        }
-
-        public override void OnDeselect()
-        {
-            if (World.HoveredNode != null) World.HoveredNode.ShowOverlay(false);
-        }
     }
 }
