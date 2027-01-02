@@ -147,6 +147,7 @@ namespace BlockmapFramework
         protected BlockmapNode(World world, Chunk chunk, int id, Vector2Int localCoordinates, Dictionary<Direction, int> height, SurfaceDef surfaceDef)
         {
             if (surfaceDef == null) throw new System.Exception("SurfaceDef is null");
+            CheckSurface(surfaceDef);
 
             World = world;
             Chunk = chunk;
@@ -476,7 +477,12 @@ namespace BlockmapFramework
         public void SetSurface(SurfaceDef def)
         {
             if (def == null) throw new System.Exception("Cannot set SurfaceDef to null. That is not allowed.");
+            CheckSurface(def);
             SurfaceDef = def;
+        }
+        private void CheckSurface(SurfaceDef def)
+        {
+            if (def.OnlyForEntityNodes && Type != NodeType.Entity) throw new System.Exception($"Only nodes of entities can have the surface {def.DefName}.");
         }
 
         public void AddEntity(Entity e)

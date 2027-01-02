@@ -22,7 +22,7 @@
 - Make vision radius of entities based on their dimensions (so i.e. 2x2 entities dont only use their origin node as source, giving more vision in that direction)
 - Increase vision slightly when looking at things lower than you
 
-## Diagonals
+## Diagonals _(big maybe, probably not feasible in a way so the code stays human-understandable)_
 - Allow diagonally cut nodes
 - A node can be cut diagonally (either one direction or the other, not both)
 - The two sides can have different surfaces
@@ -35,11 +35,6 @@
 	- Would maybe need diagonal climbing, else it would feel lacking probably
 	- Would probably also need to allow diagonal walls (also inside and outside, both sides)
 
-## Performance
-- Increase performance of detecting climb transitions on empty perlin map
-	- maybe also other steps
-	- Goal: 512 x 512 map (32 chunks) in 10 seconds preferred, 20 max. Now it takes like 50
-
 ## Entities clipping into terrain
 - remove/make optional requirement that footprint needs to be fully connected. If it's not, then these just don't get added to occupied nodes
 	- i need this i.e. so that rocks can clip into cliffs
@@ -47,10 +42,17 @@
 - Maybe this can also be solved by simply finally using the EntityPlacementType.FreeFloating, where entities float in 3D space and pathfinding impact gets resolved from there. Needs some analysis for sure how to best tackle this issue.
 
 ## Entity nodes
-- So that entities are not always just blocking: crates, containers and cars to walk on
-- Decided: models have to match their nodes (no detection), only whole altitudes, [[Falling|falling]] does no damage, cars get a sloped node on the windshield
-- What works now: [[Entity Node]], used by the crate
-- Next steps: CTF maps (crates, cars), then hollow entities (containers, arches, bridges), then elevators and moving platforms
+- So that entities are not always just blocking: crates, containers and cars to walk on. Only used in the editor for now, not on CTF maps
+- Decided: models have to match their nodes (no detection), only whole altitudes, [[Falling|falling]] does no damage
+- What works now: [[Entity Node]], used by the crate and the cars
+- Next steps: car models that match their nodes (hood flat at 2, windshield as a straight slope over 1 node, roof at 3 or 4), then hollow entities (containers, arches, bridges), then elevators and moving platforms
+
+## Destroying air nodes
+- So that the Sledgehammer can break bridges, floors and roofs (not solid blocks)
+- Falling already works ([[Falling]]). Missing:
+	- [[Actor Memory]] for air nodes: removed ones stay drawn and known until someone sees their place, like [[Wall|walls]]. Best as one rule together with the [[Entity Node]]
+	- A model for nodes, for highlighting and shattering
+	- [[Bot AI|Bots]] have to know when it is worth it
 
 ## Entity shape
 What works now: [[Entity Shape]]. Still open:
@@ -136,7 +138,7 @@ Which entities can share a [[Node|node]], see [[Entity]]. Now there is room for 
 	- silly with just hopping from one side to the other with slight rotation would probably already look fun
 - Add flying entities
 	- fleight height = fixed altitude
-- New pathfinding transition: Jumping
+- (maybe) New pathfinding transition: Jumping
 	- makes transition OVER nodes (up to 4 apart / 3 in between, with altitude limits according to max hop up / max hop down)
 	- like this horizontal gaps can be closed (i.e. from roof to roof), or allows for jumping characters (with better jump than movement)
 	- goes together with max hop up distance, and max hop down distance for altitude changes between jump source and target

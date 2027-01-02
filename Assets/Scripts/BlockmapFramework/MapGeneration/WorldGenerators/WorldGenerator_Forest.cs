@@ -35,6 +35,12 @@ namespace BlockmapFramework.WorldGeneration
             { EntityDefOf.Rock_01_Large, 0.5f },
         };
 
+        private static Dictionary<EntityDef, float> LogProbabilities = new Dictionary<EntityDef, float>()
+        {
+            { EntityDefOf.Log_01_Short, 1f },
+            { EntityDefOf.Log_01_Long, 1f },
+        };
+
         protected override List<System.Action> GetGenerationSteps()
         {
             return new List<System.Action>()
@@ -48,6 +54,7 @@ namespace BlockmapFramework.WorldGeneration
                 AddShacks,
                 MakePathsWalkable,
                 AddFencesAroundPaths,
+                AddLogs,
             };
         }
 
@@ -175,6 +182,21 @@ namespace BlockmapFramework.WorldGeneration
                     }
                 }
             }
+        }
+
+        #endregion
+
+        #region Logs
+
+        private const float LOG_CHANCE = 0.01f; // Per node, but they need flat ground
+
+        /// <summary>
+        /// Adds fallen trees on the grass, but not right next to paths and shacks. The terrain can't change anymore afterwards, because one can walk on them.
+        /// </summary>
+        private void AddLogs()
+        {
+            HashSet<BlockmapNode> allowedNodes = World.GetAllGroundNodes().Where(n => n.SurfaceDef == SurfaceDefOf.Grass && n.GetAdjacentGroundNodes8().All(a => a.SurfaceDef == SurfaceDefOf.Grass)).ToHashSet<BlockmapNode>();
+            ScatterEntities(World, LogProbabilities, LOG_CHANCE, variantName: "", randomRotation: true, allowedNodes);
         }
 
         #endregion

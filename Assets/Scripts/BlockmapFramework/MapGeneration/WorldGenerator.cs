@@ -252,7 +252,7 @@ namespace BlockmapFramework
         /// <summary>
         /// Spawns random entities on random ground nodes. The chance is per node.
         /// </summary>
-        protected static void ScatterEntities(World world, Dictionary<EntityDef, float> probabilities, float chance, string variantName, bool randomRotation = false)
+        protected static void ScatterEntities(World world, Dictionary<EntityDef, float> probabilities, float chance, string variantName, bool randomRotation = false, HashSet<BlockmapNode> allowedNodes = null)
         {
             foreach (DynamicNode groundNode in world.GetAllGroundNodes())
             {
@@ -264,6 +264,7 @@ namespace BlockmapFramework
                         PositionProperties = new EntitySpawnPositionProperties_ExactlyOnNode(groundNode),
                         VariantName = variantName,
                         RandomRotation = randomRotation,
+                        AllowedNodes = allowedNodes,
                     });
                 }
             }

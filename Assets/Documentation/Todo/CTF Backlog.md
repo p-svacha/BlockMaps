@@ -77,6 +77,7 @@ Todo's for [[Capture The Flag]].
 	- This doesn't replace the current system or frequency, but is rather an extension to it, and the two systems should work well together
 		- But maybe lower standard spawn rate a little when this is in place so the overall amount of items doesn't increase too much
 - Changed shared effect of all Mysberries to "+5 Energy" isntead of +2 AP, so it's more consistent with other common consumables
+- Make sledgehammer epic
 
 ## Modifiers
 - New modifiers:

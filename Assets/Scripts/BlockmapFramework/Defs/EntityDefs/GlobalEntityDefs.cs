@@ -70,12 +70,18 @@ namespace BlockmapFramework
                     Description = "A car.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "car/car1_fbx"),
                     Dimensions = new Vector3Int(4, 3, 2),
-                    Shape = new EntityShape()
+                    Shape = new EntityShape() // Flat hood, windshield as a slope, flat roof
                     {
+                        TopSurface = SurfaceDefOf.DiamondPlate,
                         OverrideHeights = new Dictionary<Vector2Int, int>()
                         {
                             { new Vector2Int(0, 0), 2 },
                             { new Vector2Int(0, 1), 2 },
+                        },
+                        Nodes = new List<EntityNodeProperties>()
+                        {
+                            new EntityNodeProperties(new Vector2Int(1, 0), HelperFunctions.GetSlopeHeights(2, Direction.E), SurfaceDefOf.DiamondPlate),
+                            new EntityNodeProperties(new Vector2Int(1, 1), HelperFunctions.GetSlopeHeights(2, Direction.E), SurfaceDefOf.DiamondPlate),
                         },
                     },
                     MaxGroundAltitudeDifference = 0,
@@ -93,8 +99,9 @@ namespace BlockmapFramework
                     Description = "A car.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "car/car2_fbx"),
                     Dimensions = new Vector3Int(3, 3, 2),
-                    Shape = new EntityShape()
+                    Shape = new EntityShape() // Flat hood, flat roof
                     {
+                        TopSurface = SurfaceDefOf.DiamondPlate,
                         OverrideHeights = new Dictionary<Vector2Int, int>()
                         {
                             { new Vector2Int(0, 0), 2 },
@@ -116,12 +123,13 @@ namespace BlockmapFramework
                     Description = "A car.",
                     UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "car/car3_fbx"),
                     Dimensions = new Vector3Int(4, 4, 2),
-                    Shape = new EntityShape()
+                    Shape = new EntityShape() // Very steep front, flat roof
                     {
-                        OverrideHeights = new Dictionary<Vector2Int, int>()
+                        TopSurface = SurfaceDefOf.DiamondPlate,
+                        Nodes = new List<EntityNodeProperties>()
                         {
-                            { new Vector2Int(0, 0), 3 },
-                            { new Vector2Int(0, 1), 3 },
+                            new EntityNodeProperties(new Vector2Int(0, 0), HelperFunctions.GetSlopeHeights(1, Direction.E, steepness: 3), SurfaceDefOf.DiamondPlate),
+                            new EntityNodeProperties(new Vector2Int(0, 1), HelperFunctions.GetSlopeHeights(1, Direction.E, steepness: 3), SurfaceDefOf.DiamondPlate),
                         },
                     },
                     MaxGroundAltitudeDifference = 0,

@@ -478,14 +478,14 @@ public static class HelperFunctions
     }
 
     /// <summary>
-    /// Returns the heights for a sloped surface based on its upwards direction and base height.
+    /// Returns the heights for a sloped surface based on its upwards direction, base height and how much higher it is on the upper side.
     /// </summary>
-    public static Dictionary<Direction, int> GetSlopeHeights(int baseHeight, Direction dir)
+    public static Dictionary<Direction, int> GetSlopeHeights(int baseHeight, Direction dir, int steepness = 1)
     {
         Dictionary<Direction, int> heights = new Dictionary<Direction, int>();
         foreach (Direction corner in GetAffectedCorners(dir))
         {
-            heights.Add(corner, baseHeight + 1);
+            heights.Add(corner, baseHeight + steepness);
             heights.Add(GetOppositeDirection(corner), baseHeight);
         }
         return heights;

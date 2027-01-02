@@ -1008,7 +1008,15 @@ namespace BlockmapFramework
         /// <summary>
         /// Returns the highest altitude this entity covers on the given side or corner of a node it is on.
         /// </summary>
-        public int GetMaxAltitude(BlockmapNode node, Direction side) => Def.FollowsGround ? node.GetMaxAltitude(side) + Height - 1 : MaxAltitude - (Height - GetHeightAt(node));
+        public int GetMaxAltitude(BlockmapNode node, Direction side)
+        {
+            if (Def.FollowsGround) return node.GetMaxAltitude(side) + Height - 1;
+
+            EntityNode nodeOnTop = EntityNodes.FirstOrDefault(n => n.WorldCoordinates == node.WorldCoordinates);
+            if (nodeOnTop != null) return nodeOnTop.GetMaxAltitude(side) - 1; // Can be a slope
+
+            return MaxAltitude - (Height - GetHeightAt(node));
+        }
         public int Height => Dimensions.y;
         public float WorldHeight => World.GetWorldY(Height);
 

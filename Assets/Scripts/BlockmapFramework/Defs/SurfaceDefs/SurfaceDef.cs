@@ -32,6 +32,11 @@ namespace BlockmapFramework
         public bool Paintable { get; init; } = true;
 
         /// <summary>
+        /// If true, only nodes of entities can have this surface, like the bark of a log. It doesn't need to be rendered, because the model of the entity is what you see.
+        /// </summary>
+        public bool OnlyForEntityNodes { get; init; } = false;
+
+        /// <summary>
         /// Property that contains all rules of how nodes with this surface should be rendered in the world.
         /// </summary>
         public SurfaceRenderProperties RenderProperties { get; init; } = null;
@@ -51,6 +56,7 @@ namespace BlockmapFramework
         {
             if ((RenderProperties.Type == SurfaceRenderType.Default_Blend || RenderProperties.Type == SurfaceRenderType.Default_NoBlend)  && RenderProperties.MaterialName == null) ThrowValidationError("SurfaceDefs that have a default RenderType need to have a Material defined.");
             if (RenderProperties.Type == SurfaceRenderType.CustomMeshGeneration && RenderProperties.CustomRenderFunction == null) ThrowValidationError("SurfaceDefs that have a RenderType of CustomMeshGeneration need to have a CustomRenderFunction.");
+            if (OnlyForEntityNodes && (Paintable || RenderProperties.Type != SurfaceRenderType.NoRender)) ThrowValidationError("SurfaceDefs that are only for entity nodes can't be Paintable and need to have the RenderType NoRender.");
             if (MovementSpeedModifier <= 0f) ThrowValidationError("MovementSpeedModifier must be greater than 0.");
             if (MovementSpeedModifier > 1f) ThrowValidationError("MovementSpeedModifier must not be greater than 1 since that would break pathfinding.");
             return base.Validate();

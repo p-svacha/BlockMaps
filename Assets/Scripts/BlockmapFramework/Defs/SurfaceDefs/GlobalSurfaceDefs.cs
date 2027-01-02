@@ -237,12 +237,27 @@ namespace BlockmapFramework
                     MaterialName = "DiamondPlate",
                 },
             },
+
+            new SurfaceDef()
+            {
+                DefName = "Bark",
+                Label = "bark",
+                Description = "The round and rough top of a fallen tree.",
+                MovementSpeedModifier = 0.6f,
+                Paintable = false,
+                OnlyForEntityNodes = true,
+                RenderProperties = new SurfaceRenderProperties()
+                {
+                    Type = SurfaceRenderType.NoRender,
+                },
+            },
         };
     }
 
     [DefOf]
     public static class SurfaceDefOf
     {
+        public static SurfaceDef Bark;
         public static SurfaceDef Concrete;
         public static SurfaceDef CorrugatedSteel;
         public static SurfaceDef DiamondPlate;

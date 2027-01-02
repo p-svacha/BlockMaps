@@ -32,6 +32,13 @@ namespace BlockmapFramework
                 },
             };
 
+            EntityDef LogBase = new EntityDef(TreeBase)
+            {
+                Label = "log",
+                Shape = new EntityShape() { TopSurface = SurfaceDefOf.Bark },
+                MaxGroundAltitudeDifference = 0,
+            };
+
             // Final defs
 
             return new List<EntityDef>()
@@ -161,6 +168,28 @@ namespace BlockmapFramework
                         ModelScale = new Vector3(1f, 1f, 1f),
                     },
                 },
+
+                new EntityDef(LogBase)
+                {
+                    DefName = "Log_01_Short",
+                    UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "trees/log_01_short_fbx"),
+                    Dimensions = new Vector3Int(4, 2, 1),
+                    RenderProperties = new EntityRenderProperties(LogBase.RenderProperties)
+                    {
+                        Model = Resources.Load<GameObject>(EntityModelPath + "trees/log_01_short_fbx"),
+                    },
+                },
+
+                new EntityDef(LogBase)
+                {
+                    DefName = "Log_01_Long",
+                    UiSprite = HelperFunctions.GetAssetPreviewSprite(EntityModelPath + "trees/log_01_long_fbx"),
+                    Dimensions = new Vector3Int(6, 2, 1),
+                    RenderProperties = new EntityRenderProperties(LogBase.RenderProperties)
+                    {
+                        Model = Resources.Load<GameObject>(EntityModelPath + "trees/log_01_long_fbx"),
+                    },
+                },
             };
         }
     }
@@ -180,5 +209,8 @@ namespace BlockmapFramework
         public static EntityDef Dead_Tree_03;
         public static EntityDef Dead_Tree_04;
         public static EntityDef Dead_Tree_05;
+
+        public static EntityDef Log_01_Short;
+        public static EntityDef Log_01_Long;
     }
 }
