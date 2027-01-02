@@ -959,7 +959,7 @@ namespace BlockmapFramework
         public virtual string LabelCap => Label.CapitalizeFirst();
         public virtual string LabelCapWord => Label.CapitalizeEachWord();
         public virtual string Description => Def.Description;
-        public virtual Sprite UiSprite => HasVariants && Def.RenderProperties.Variants[Variant].UiSprite != null ? Def.RenderProperties.Variants[Variant].UiSprite : Def.UiSprite;
+        public virtual Sprite UiSprite => Def.GetUiSprite(Variant);
         private bool HasVariants => Def.RenderProperties.Variants.Count > 0;
 
         public virtual bool Impassable => Def.Impassable;
@@ -1159,6 +1159,11 @@ namespace BlockmapFramework
                 return new Parcel(OriginNode.WorldCoordinates, new Vector2Int(dimensions.x, dimensions.z));
             }
         }
+
+        /// <summary>
+        /// Returns the world position where the given model is attached to this entity right now. Only for visual effects.
+        /// </summary>
+        public Vector3 GetAttachmentPosition(Attachment attachment) => MeshObject.transform.TransformPoint(Def.RenderProperties.AttachmentPoints[attachment.Properties.Point][attachment.PointIndex].Position);
 
         /// <summary>
         /// Returns the world position of the center of this entity.

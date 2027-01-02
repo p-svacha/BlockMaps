@@ -75,6 +75,7 @@ namespace CaptureTheFlag
             if (Category.WorksWhileHeld && GivenModifiers.Count > 1) parent.ThrowValidationError("Items that work while held can't have several GivenModifiers because nothing random happens when picking them up.");
             if (Category.WorksWhileHeld && UsableBy != null) parent.ThrowValidationError("Items that work while held can't have UsableBy because they work for everyone who holds them.");
             if (Category.WorksWhileHeld && Effect != null) parent.ThrowValidationError("Items that work while held can't have an Effect because they can't be used.");
+            if (Effect != null && (GivenModifiers.Count > 0 || EnergyRestored > 0f || ActionPointsRestored > 0f)) parent.ThrowValidationError("Items with an Effect can't change the character too.");
             if (Effect != null) Effect.Validate(parent);
 
             return base.Validate(parent);

@@ -9,6 +9,7 @@ A notification tells the player in [[Capture The Flag]] that something happened.
 - An opponent entering your flag zone or taking your flag is a red one, each time.
 - When your flag carrier is tagged, a red one says that you lost the enemy flag, instead of the normal one for tagged characters.
 - When an opponent destroys your [[Camera]] or trap with a [[Sledgehammer]], a red one says so and leads to where it was. Anything else you see getting destroyed, like a tree or a wall, is a yellow one. They never tell who it was. What you destroy yourself has none.
+- A yellow one tells when an opponent you see consumes an [[Item]] or uses a Camouflage Cloak. It names the item, but not what a [[Mysberry]] did.
 - A yellow one tells when the time of your [[Camera]] has run out, or of an enemy one that you see.
 - Finding the enemy flag is a green one, again each time it has a new place.
 - Getting your flag back is a green one. If it is placed automatically, there is a yellow one.

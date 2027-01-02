@@ -99,6 +99,15 @@ namespace CaptureTheFlag
 
                 new NotificationDef()
                 {
+                    DefName = "OpponentConsumedItem",
+                    Label = "opponent consumed item",
+                    Description = "A visible opponent got the effect of an item.",
+                    UiSprite = ResourceManager.LoadSprite("CaptureTheFlag/ActionIcons/Consume"),
+                    Text = "Enemy {0} {1} {2}.",
+                },
+
+                new NotificationDef()
+                {
                     DefName = "OpponentFlagFound",
                     Label = "enemy flag found",
                     Description = "The placed flag of the opponent became visible for the first time at this place.",
@@ -266,6 +275,7 @@ namespace CaptureTheFlag
         public static NotificationDef SpottedByOpponent;
         public static NotificationDef OpponentInFlagZone;
         public static NotificationDef OpponentTurnedInvisible;
+        public static NotificationDef OpponentConsumedItem;
         public static NotificationDef OpponentFlagFound;
         public static NotificationDef FlagTaken;
         public static NotificationDef OpponentFlagLost;

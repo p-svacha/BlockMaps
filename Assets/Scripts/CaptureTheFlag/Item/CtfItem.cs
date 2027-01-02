@@ -38,9 +38,16 @@ namespace CaptureTheFlag
 
         protected override void OnGameObjectInitialized()
         {
-            // Set rarity color and item texture on model
-            MeshRenderer.materials[0].color = Rarity.Color;
-            MeshRenderer.materials[1].mainTexture = UiSprite.texture;
+            SetMaterials(MeshRenderer.materials, Rarity, UiSprite);
+        }
+
+        /// <summary>
+        /// Shows the rarity color and the picture of an item on the materials of its model.
+        /// </summary>
+        public static void SetMaterials(Material[] materials, ItemRarityDef rarity, Sprite sprite)
+        {
+            materials[0].color = rarity.Color;
+            materials[1].mainTexture = sprite.texture;
         }
 
         public void OnMatchReady(CtfMatch match)

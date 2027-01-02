@@ -432,6 +432,18 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// Gets called right before a character gets the effect of an item.
+        /// <br/>The local player only gets to know which item it was, not what it did.
+        /// </summary>
+        public void OnItemConsumed(CtfCharacter character, EntityDef itemDef)
+        {
+            if (character.Owner != Opponent || !character.IsVisibleBy(LocalPlayer.Actor)) return;
+
+            string verb = itemDef.GetCompProperties<CompProperties_CtfItem>().Category == ItemCategoryDefOf.Consumable ? "consumed" : "used";
+            AddNotification(NotificationDefOf.OpponentConsumedItem, character.WorldPosition, UiColors.GetColoredName(character), verb, itemDef.LabelCapWord.WithArticle());
+        }
+
+        /// <summary>
         /// Gets called right before a character becomes invisible for their opponent.
         /// </summary>
         public void OnTurnInvisible(CtfCharacter character)
@@ -748,7 +760,7 @@ namespace CaptureTheFlag
             if (IsMatchRunning)
             {
                 CurrentTick++;
-                foreach (CtfCharacter c in Characters) c.TickToolSwing(); // After the world, because it can remove things from it
+                foreach (CtfCharacter c in Characters) c.TickAnimation(); // After the world, because it can remove things from it
 
                 if (MatchType == CtfMatchType.Multiplayer)
                 {

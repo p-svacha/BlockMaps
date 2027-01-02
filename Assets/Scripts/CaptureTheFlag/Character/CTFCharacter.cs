@@ -43,7 +43,7 @@ namespace CaptureTheFlag
         private const float HOPPING_APTITUDE = 1.5f;
         private bool IsFastForwarded;
 
-        private ToolSwing ToolSwing; // Null if no tool is being swung
+        private CharacterAnimation Animation; // Null if there is none at the moment
 
         // Items
         public CtfItem CarriedItem => GetItem(ItemSlot.Carry);
@@ -171,25 +171,40 @@ namespace CaptureTheFlag
         public void SwingTool(GameObject tool, Vector3 position, System.Action onHit, System.Action onEnd)
         {
             SetRotation(HelperFunctions.GetDirection8FromAngle(Mathf.Atan2(position.x - WorldPosition.x, position.z - WorldPosition.z) * Mathf.Rad2Deg));
-            ToolSwing = new ToolSwing(this, tool, onHit, onEnd);
+            Animation = new ToolSwing(this, tool, onHit, onEnd);
+        }
+
+        /// <summary>
+        /// Lets an item fly from the given position onto this character, who gets its effect when it lands. The item itself must already be gone. onEnd gets called at the end, also if the character gets stopped before.
+        /// </summary>
+        public void ConsumeItem(EntityDef itemDef, int variantIndex, Vector3 startPosition, bool isGrowing, System.Action onEnd)
+        {
+            Animation = new ConsumeAnimation(this, itemDef, variantIndex, startPosition, isGrowing, onEffect: () => TriggerItemEffect(itemDef), onEnd);
+        }
+
+        private void TriggerItemEffect(EntityDef itemDef)
+        {
+            Match.OnItemConsumed(this, itemDef); // First, because the character can become invisible
+            itemDef.GetCompProperties<CompProperties_CtfItem>().TriggerUseEffect(this);
         }
 
         /// <summary>
         /// Gets called every tick of the match.
         /// </summary>
-        public void TickToolSwing()
+        public void TickAnimation()
         {
-            if (ToolSwing == null || CurrentAction.IsPaused) return;
+            if (Animation == null || CurrentAction.IsPaused) return;
 
-            ToolSwing.Tick();
-            if (ToolSwing.IsDone) EndToolSwing();
+            if (IsFastForwarded && !IsVisible) Animation.Skip(); // Nobody has to wait for what they don't see
+            Animation.Tick();
+            if (Animation != null && Animation.IsDone) EndAnimation(); // Its effect can also have stopped it
         }
 
-        private void EndToolSwing()
+        private void EndAnimation()
         {
-            ToolSwing swing = ToolSwing;
-            ToolSwing = null;
-            swing.End();
+            CharacterAnimation animation = Animation;
+            Animation = null;
+            animation.End();
         }
 
         /// <summary>
@@ -198,7 +213,7 @@ namespace CaptureTheFlag
         private void StopCurrentAction()
         {
             if (MovementComp.IsMoving) MovementComp.Stop();
-            if (ToolSwing != null) EndToolSwing();
+            if (Animation != null) EndAnimation();
         }
 
         /// <summary>
@@ -377,11 +392,16 @@ namespace CaptureTheFlag
         }
 
         /// <summary>
+        /// Where things are held, as long as they are not drawn on the character.
+        /// </summary>
+        public Vector3 HeadPosition => WorldPosition + new Vector3(0f, WorldHeight, 0f);
+
+        /// <summary>
         /// Lets an entity that this character has just put somewhere fly there from their head. Only visual.
         /// </summary>
         public void ShowThrow(Entity entity, float speed, bool isGrowing = false)
         {
-            entity.ShowFlight(OriginNode, WorldPosition + new Vector3(0f, WorldHeight, 0f), speed, THROW_ARC_HEIGHT, isGrowing);
+            entity.ShowFlight(OriginNode, HeadPosition, speed, THROW_ARC_HEIGHT, isGrowing);
         }
 
         #endregion
@@ -391,7 +411,7 @@ namespace CaptureTheFlag
         public override void Render(float alpha)
         {
             base.Render(alpha);
-            if (ToolSwing != null && IsVisibleBy(World.ActiveVisionActor)) ToolSwing.Render(CurrentAction.IsPaused ? 0f : alpha);
+            if (Animation != null && IsVisibleBy(World.ActiveVisionActor)) Animation.Render(CurrentAction.IsPaused ? 0f : alpha);
         }
 
         #endregion

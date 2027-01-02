@@ -114,6 +114,15 @@ namespace BlockmapFramework
         public bool CanBeHeldByOtherEntities { get; init; } = false;
 
         /// <summary>
+        /// Returns the icon of the given variant. If it has no own one or if there are no variants, that's the icon of this def.
+        /// </summary>
+        public Sprite GetUiSprite(int variantIndex)
+        {
+            Sprite variantSprite = RenderProperties.Variants.Count > 0 ? RenderProperties.Variants[variantIndex].UiSprite : null;
+            return variantSprite != null ? variantSprite : UiSprite;
+        }
+
+        /// <summary>
         /// Creates a new EntityDef.
         /// </summary>
         public EntityDef() { }
