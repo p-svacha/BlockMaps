@@ -226,7 +226,6 @@ namespace BlockmapFramework
         #region Preview
 
         private const float PATH_PREVIEW_COLOR_CHANGE_LENGTH = 0.02f;
-        private static Material PathPreviewMaterial;
 
         /// <summary>
         /// Shows a path as a line in one color.
@@ -238,8 +237,7 @@ namespace BlockmapFramework
         /// </summary>
         public static void ShowPathPreview(LineRenderer line, NavigationPath path, float width, Color color, BlockmapNode colorChangeNode, Color colorAfterChange)
         {
-            if (PathPreviewMaterial == null) PathPreviewMaterial = new Material(Shader.Find("Sprites/Default"));
-            line.sharedMaterial = PathPreviewMaterial;
+            line.sharedMaterial = MaterialManager.LineMaterial;
             line.startWidth = width;
             line.endWidth = width;
 

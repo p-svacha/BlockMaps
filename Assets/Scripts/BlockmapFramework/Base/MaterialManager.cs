@@ -69,6 +69,7 @@ namespace BlockmapFramework
         public static Material WeakHighlightMaterial => LoadMaterial("Materials/Special/WeakHighlightMaterial"); // Is drawn after the strong one, which wins where both overlap
         public static Material NodeOverlayMaterial => LoadMaterial("Materials/Special/NodeOverlayMaterial");
         public static Material TopNodeOverlayMaterial => LoadMaterial("Materials/Special/TopNodeOverlayMaterial"); // Is drawn after the other one
+        public static Material LineMaterial => LoadMaterial("Materials/Special/LineMaterial"); // For everything drawn as a line or marker into the world, visible in front of entities
 
         #region Textures
 

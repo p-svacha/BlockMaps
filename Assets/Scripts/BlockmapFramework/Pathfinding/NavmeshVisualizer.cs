@@ -28,29 +28,20 @@ namespace BlockmapFramework
             GameObject navmeshObj = GameObject.Find("NavmeshVisualizer");
             if(navmeshObj != null) Singleton = navmeshObj.GetComponent<NavmeshVisualizer>();
 
-            SurfaceNodeMat = new Material(Shader.Find("Sprites/Default"));
-            AirNodeMat = new Material(Shader.Find("Sprites/Default"));
-            WaterNodeMat = new Material(Shader.Find("Sprites/Default"));
-            EntityNodeMat = new Material(Shader.Find("Sprites/Default"));
-            ImpassableNodeMat = new Material(Shader.Find("Sprites/Default"));
-            SurfaceNodeMat.color = Color.green;
-            AirNodeMat.color = Color.gray;
-            WaterNodeMat.color = Color.blue;
-            EntityNodeMat.color = new Color(1f, 0.5f, 0f);
-            ImpassableNodeMat.color = Color.red;
+            SurfaceNodeMat = CreateMaterial(Color.green);
+            AirNodeMat = CreateMaterial(Color.gray);
+            WaterNodeMat = CreateMaterial(Color.blue);
+            EntityNodeMat = CreateMaterial(new Color(1f, 0.5f, 0f));
+            ImpassableNodeMat = CreateMaterial(Color.red);
 
-            WalkTransitionMat = new Material(Shader.Find("Sprites/Default"));
-            InteractTransitionMat = new Material(Shader.Find("Sprites/Default"));
-            SingleClimbTransitionMat = new Material(Shader.Find("Sprites/Default"));
-            DoubleClimbTransitionMat = new Material(Shader.Find("Sprites/Default"));
-            HopTransitionMat = new Material(Shader.Find("Sprites/Default"));
-            WalkTransitionMat.color = Color.white;
-            InteractTransitionMat.color = Color.magenta;
-            SingleClimbTransitionMat.color = Color.cyan;
-            DoubleClimbTransitionMat.color = Color.blue;
-            HopTransitionMat.color = Color.yellow;
-
+            WalkTransitionMat = CreateMaterial(Color.white);
+            InteractTransitionMat = CreateMaterial(Color.magenta);
+            SingleClimbTransitionMat = CreateMaterial(Color.cyan);
+            DoubleClimbTransitionMat = CreateMaterial(Color.blue);
+            HopTransitionMat = CreateMaterial(Color.yellow);
         }
+
+        private Material CreateMaterial(Color color) => new Material(MaterialManager.LineMaterial) { color = color };
 
         /// <summary>
         /// Shows the navmesh of the world.
