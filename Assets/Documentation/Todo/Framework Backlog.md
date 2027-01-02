@@ -14,6 +14,9 @@
 
 ## Misc
 - find better solution for z fighting (instead of offset)
+- Remove old helpers that nothing uses anymore, like `World.DoFullyOverlap()`, `EntityManager.MakeEntity()`, `Entity.GetLocalPosition()` or `MeshBuilder.CarveHoleInPlane()`
+- Generated meshes and materials of removed entities (like hedges or colored characters) stay in memory until the scene changes. Should be destroyed together with the entity
+- Transitions for hopping: check if the highest possible entity height is included (`Navmesh.CreateHopTransitions()` stops one below)
 
 ## Vision
 - Make vision radius of entities based on their dimensions (so i.e. 2x2 entities dont only use their origin node as source, giving more vision in that direction)

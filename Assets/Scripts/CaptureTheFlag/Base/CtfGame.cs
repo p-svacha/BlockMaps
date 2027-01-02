@@ -18,7 +18,7 @@ namespace CaptureTheFlag
         /// <summary>
         /// The version of the game, shown in the main menu. Ends with "-dev" between two releases.
         /// </summary>
-        public const string VERSION = "0.0.11c-dev";
+        public const string VERSION = "0.0.11";
 
         /// <summary>
         /// If this is not a released version. Dev mode is only available then.
